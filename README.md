@@ -8,7 +8,7 @@
 5. [应用客户端(Netty)和设备管理端(Netty)如何交互](https://gitee.com/iteaj/iot/wikis/%E5%BA%94%E7%94%A8%E5%AE%A2%E6%88%B7%E7%AB%AF%E5%92%8C%E6%9C%8D%E5%8A%A1%E7%AB%AF%E4%BA%A4%E4%BA%92?sort_id=3663788)
 6. [端与端之间的同步和异步调用](https://gitee.com/iteaj/iot/wikis/%E5%90%8C%E6%AD%A5%E5%92%8C%E5%BC%82%E6%AD%A5%E8%B0%83%E7%94%A8?sort_id=3666218)
 #### 使用教程
-    1. 如何创建一个设备管理应用
+###### 1. 如何创建一个设备管理应用
 创建一个springboot应用, 在maven文件里面引入服务端jar, 默认会开启一个用于和应用客户端进行交互的端口(8088)
 
 ```
@@ -24,7 +24,7 @@
 iot.server.app.port=8090
 ```
 
-    2. 如何创建一个应用客户端
+###### 2. 如何创建一个应用客户端
 创建一个springboot应用，在maven文件里面引入客户端jar
 
 ```
