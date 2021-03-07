@@ -7,20 +7,12 @@
 4. [如何接入redis](https://gitee.com/iteaj/iot/wikis/%E5%A6%82%E4%BD%95%E6%8E%A5%E5%85%A5redis?sort_id=3663722)
 5. [应用客户端(Netty)和设备管理端(Netty)如何交互](https://gitee.com/iteaj/iot/wikis/%E5%BA%94%E7%94%A8%E5%AE%A2%E6%88%B7%E7%AB%AF%E5%92%8C%E6%9C%8D%E5%8A%A1%E7%AB%AF%E4%BA%A4%E4%BA%92?sort_id=3663788)
 ##### 版本管理
-正式版: 功能较少
+正式版
 ```
  <dependency>
      <groupId>com.iteaj</groupId>
      <artifactId>iot-xxx</artifactId>
-     <version>1.0.0</version>
- </dependency>
-```
-快照版：相比于1.0.0版本新增了很多实用功能并精简和优化了很多代码，所以不建议使用1.0.0版本，由于快照版本的api已经固定后期将不会大改，已经可以使用
-```
- <dependency>
-     <groupId>com.iteaj</groupId>
-     <artifactId>iot-xxx</artifactId>
-     <version>1.1.0-SNAPSHOT</version>
+     <version>1.1.0</version>
  </dependency>
 ```
 #### 1. 主要功能
