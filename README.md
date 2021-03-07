@@ -40,15 +40,6 @@ iot.server.app.port=8090
 iot.client.app.port=8088
 ```
 
-##### 版本管理
-正式版
-```
- <dependency>
-     <groupId>com.iteaj</groupId>
-     <artifactId>iot-xxx</artifactId>
-     <version>1.1.0</version>
- </dependency>
-```
 #### 1. 主要功能
 1. 支持监听多个端口, 对接多种设备类型
 2. 拥有一个设备库, 此库已经对接好多种设备
