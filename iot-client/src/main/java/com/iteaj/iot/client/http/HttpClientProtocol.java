@@ -5,6 +5,8 @@ import com.iteaj.network.FreeProtocolHandle;
 import com.iteaj.network.Protocol;
 import com.iteaj.network.ProtocolException;
 import com.iteaj.network.ProtocolHandle;
+import com.iteaj.network.client.ClientRelation;
+import com.iteaj.network.client.ClientRelationEntity;
 
 import java.net.ConnectException;
 import java.net.NoRouteToHostException;
@@ -12,7 +14,7 @@ import java.net.SocketTimeoutException;
 import java.util.HashMap;
 import java.util.Map;
 
-public abstract class HttpClientProtocol implements Protocol {
+public abstract class HttpClientProtocol<T extends HttpClientProtocol> implements Protocol, ClientRelation<T> {
 
     private String url;
 
@@ -45,6 +47,8 @@ public abstract class HttpClientProtocol implements Protocol {
      */
     private HttpResponseMessage responseMessage;
 
+    private ClientRelationEntity relationEntity;
+
     /**
      * 协议额外携带的参数
      */
@@ -60,11 +64,10 @@ public abstract class HttpClientProtocol implements Protocol {
     }
 
     /**
-     * @param <T>
      * @return 当前协议对象
      * @throws ProtocolException
      */
-    public <T extends HttpClientProtocol> T request() throws HttpProtocolException {
+    public T request() throws HttpProtocolException {
         requestMessage = doBuildRequestMessage();
         if(requestMessage == null) {
             throw new HttpProtocolException("构建Http协议请求报文失败, 请求报文不能未空");
@@ -138,11 +141,10 @@ public abstract class HttpClientProtocol implements Protocol {
     /**
      *
      * @param handle 自定义此协议的处理器
-     * @param <T>
      * @return 当前协议对象
      * @throws ProtocolException
      */
-    public  <T extends HttpClientProtocol> T request(FreeProtocolHandle<T> handle) throws ProtocolException {
+    public T request(FreeProtocolHandle<T> handle) throws ProtocolException {
         this.handle = handle;
         if(this.handle == null) {
             throw new ProtocolException("参数必填[FreeProtocolHandle]");
@@ -151,13 +153,13 @@ public abstract class HttpClientProtocol implements Protocol {
         return this.request();
     }
 
-    public <P extends HttpClientProtocol> P sync(long timeout) {
+    public T sync(long timeout) {
         this.sync = true;
         this.timeout = timeout;
-        return (P) this;
+        return (T) this;
     }
 
-    public <P extends HttpClientProtocol> P sync() {
+    public T sync() {
         return this.sync(HttpConst.DefaultTimeout);
     }
 
@@ -202,7 +204,7 @@ public abstract class HttpClientProtocol implements Protocol {
         return "Http客户端请求协议";
     }
 
-    public <T extends HttpClientProtocol> T timeout(long timeout) {
+    public T timeout(long timeout) {
         if(timeout <= 0) {
             throw new ProtocolException("超时时间必须大于0(s)");
         }
@@ -246,6 +248,26 @@ public abstract class HttpClientProtocol implements Protocol {
     @Override
     public String getEquipCode() {
         return this.deviceSn;
+    }
+
+    @Override
+    public boolean isClientStart() {
+        return false;
+    }
+
+    @Override
+    public T setClientStart(boolean start) {
+        return null;
+    }
+
+    @Override
+    public ClientRelationEntity getClientEntity() {
+        return this.relationEntity;
+    }
+
+    @Override
+    public void setClientEntity(ClientRelationEntity entity) {
+        this.relationEntity = entity;
     }
 
     public class HttpProtocolCall {

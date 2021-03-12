@@ -7,8 +7,9 @@ import java.util.List;
 /**
  * redis 消费者
  * @param <V> 消费的对象
+ * @param <R> 消费完之后返回的数据(主要用来要删除的消费后的Key) 如果是List类型返回消费的条数, 如果是Hash类型返回消费后的Key
  */
-public interface RedisConsumer<V> extends IotRedis {
+public interface RedisConsumer<V, R> extends IotRedis {
 
     /**
      * 返回key
@@ -27,7 +28,7 @@ public interface RedisConsumer<V> extends IotRedis {
 
     /**
      * redis 数据消费
-     * @return 消费的条数
+     * @return 消费的条数或者消费过的Key等
      */
-    Integer consumer(List<V> v);
+    R consumer(List<V> v);
 }

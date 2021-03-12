@@ -76,14 +76,12 @@ public class IotRedisConfiguration implements BeanPostProcessor {
 
     /**
      * 开启消费者任务执行管理器
-     * @param redisTemplate
      * @return
      */
     @Bean
     @ConditionalOnProperty(prefix = "iot.redis", value = "consumer", havingValue = "true")
-    public RedisConsumerOperaManager redisConsumerOperaManager(List<RedisConsumerOpera> operas
-            , RedisTemplate redisTemplate, ThreadPoolTaskExecutor executor) {
-        return new RedisConsumerOperaManager(operas, redisTemplate, executor);
+    public RedisConsumerOperaManager redisConsumerOperaManager(List<RedisConsumerOpera> operas, ThreadPoolTaskExecutor executor) {
+        return new RedisConsumerOperaManager(operas, executor);
     }
 
     @Bean

@@ -2,7 +2,7 @@ package com.iteaj.iot.redis.consumer;
 
 import java.util.List;
 
-public interface BlockConsumerOpera extends RedisConsumerOpera{
+public interface BlockConsumerOpera<C extends RedisConsumer<Object, R>, R> extends RedisConsumerOpera<C, R>{
 
 
     /**

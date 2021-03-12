@@ -1,11 +1,10 @@
 package com.iteaj.iot.redis.consumer;
 
-import com.alibaba.fastjson.JSONObject;
 import com.iteaj.iot.redis.IotRedis;
 
 import java.util.List;
 
-public interface RedisConsumerOpera extends IotRedis {
+public interface RedisConsumerOpera<C extends RedisConsumer<Object, R>, R> extends IotRedis {
 
     /**
      * 获取值
@@ -24,13 +23,13 @@ public interface RedisConsumerOpera extends IotRedis {
     /**
      * 移除已经消费的列表元素
      * @param key
-     * @param size
+     * @param r
      */
-    void remove(String key, int size);
+    void remove(String key, R r);
 
     /**
      * 普通的消费列表
      * @return
      */
-    List<RedisConsumer> consumers();
+    List<C> consumers();
 }

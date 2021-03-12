@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
-public class ListConsumerOpera implements BlockConsumerOpera {
+public class ListConsumerOpera implements BlockConsumerOpera<ListConsumer<Object>, Integer> {
 
     private List<ListConsumer> consumers;
 
@@ -47,8 +47,10 @@ public class ListConsumerOpera implements BlockConsumerOpera {
     }
 
     @Override
-    public void remove(String key, int size) {
-        template().opsForList().trim(key, size, -1);
+    public void remove(String key, Integer consumerNum) {
+        if(consumerNum != null) {
+            template().opsForList().trim(key, consumerNum, -1);
+        }
     }
 
     @Override
@@ -57,7 +59,7 @@ public class ListConsumerOpera implements BlockConsumerOpera {
     }
 
     @Override
-    public List<RedisConsumer> consumers() {
+    public List<ListConsumer<Object>> consumers() {
         return consumers.stream().filter(item -> !item.block()).collect(Collectors.toList());
     }
 }

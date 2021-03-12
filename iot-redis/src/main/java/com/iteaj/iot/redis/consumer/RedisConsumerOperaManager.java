@@ -20,8 +20,6 @@ import java.util.stream.Collectors;
 
 public class RedisConsumerOperaManager implements InitializingBean, DisposableBean {
 
-    private RedisTemplate redisTemplate;
-
     /**
      * 所有消费对象列表
      */
@@ -50,10 +48,9 @@ public class RedisConsumerOperaManager implements InitializingBean, DisposableBe
 
     private Logger logger = LoggerFactory.getLogger(getClass());
 
-    public RedisConsumerOperaManager(List<RedisConsumerOpera> operas, RedisTemplate redisTemplate, ThreadPoolTaskExecutor executor) {
+    public RedisConsumerOperaManager(List<RedisConsumerOpera> operas, ThreadPoolTaskExecutor executor) {
         this.operas = operas;
         this.executor = executor;
-        this.redisTemplate = redisTemplate;
     }
 
     @Override
@@ -145,13 +142,12 @@ public class RedisConsumerOperaManager implements InitializingBean, DisposableBe
 
                         // 继续读取数据列表
                         List list = consumerOpera.invoker(consumer.getKey(), consumer.maxSize());
-                        Integer consumerNum = consumerWrapper.consumer(list); // 消费数据的回调, 并且返回消费成功的条数
-
-                        // 如果没有返回消费成功的数据, 那么将读取的长度作为消费成功的长度进行移除
-                        consumerNum = consumerNum == null ? list.size() : consumerNum;
-                        if(consumerNum > 0) {
-                            consumerOpera.remove(consumer.getKey(), consumerNum);
-                        }
+                        /**
+                         * 消费数据的回调, 并且返回消费成功的
+                         * @see ListConsumer#consumer(List)
+                         */
+                        final Object r = consumerWrapper.consumer(list);
+                        consumerOpera.remove(consumer.getKey(), r);
                     }
                 } catch (Exception e) {
                     logger.error("Redis消费管理异常({}) - key: {} - 消费对象: {}", e.getMessage(), consumer.getKey(), consumer.getClass(), e);
@@ -220,13 +216,9 @@ public class RedisConsumerOperaManager implements InitializingBean, DisposableBe
 
                 // 执行消费回调
                 if(!CollectionUtils.isEmpty(invoker)) {
-                    Integer consumerNum = consumerWrapper.consumer(invoker);
-
+                    final Object r = consumerWrapper.consumer(invoker);
                     // 消费完之后移除消费的数据
-                    consumerNum = consumerNum == null ? invoker.size() : consumerNum;
-                    if(consumerNum != 0) {
-                        consumerWrapper.consumerOpera.remove(consumer.getKey(), consumerNum);
-                    }
+                    consumerWrapper.consumerOpera.remove(consumer.getKey(), r);
                 }
             } catch (Exception e) {
                 logger.error("Redis消费管理异常({}) - key: {} - 消费对象: {}", e.getMessage(), consumer.getKey(), consumer.getClass(), e);
@@ -260,7 +252,7 @@ public class RedisConsumerOperaManager implements InitializingBean, DisposableBe
         }
 
         @Override
-        public Integer consumer(List v) {
+        public Object consumer(List v) {
             if(valueClazz != null) {
                 v = consumerOpera.deserialize(v, valueClazz);
             }
