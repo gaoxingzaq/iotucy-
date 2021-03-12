@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
-public class ListConsumerOpera implements BlockConsumerOpera<ListConsumer<Object>, Integer> {
+public class ListConsumerOpera implements BlockConsumerOpera<ListConsumer, Integer> {
 
     private List<ListConsumer> consumers;
 
@@ -59,7 +59,7 @@ public class ListConsumerOpera implements BlockConsumerOpera<ListConsumer<Object
     }
 
     @Override
-    public List<ListConsumer<Object>> consumers() {
+    public List<ListConsumer> consumers() {
         return consumers.stream().filter(item -> !item.block()).collect(Collectors.toList());
     }
 }

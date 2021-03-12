@@ -4,7 +4,7 @@ import com.iteaj.iot.redis.IotRedis;
 
 import java.util.List;
 
-public interface RedisConsumerOpera<C extends RedisConsumer<Object, R>, R> extends IotRedis {
+public interface RedisConsumerOpera<C extends RedisConsumer, R> extends IotRedis {
 
     /**
      * 获取值

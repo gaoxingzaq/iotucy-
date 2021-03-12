@@ -7,11 +7,11 @@ import org.springframework.util.CollectionUtils;
 import java.util.Collection;
 import java.util.List;
 
-public class HashConsumerOpera implements RedisConsumerOpera<HashConsumer<Object>, Collection<String>>{
+public class HashConsumerOpera implements RedisConsumerOpera<HashConsumer, Collection<String>>{
 
-    private List<HashConsumer<Object>> consumers;
+    private List<HashConsumer> consumers;
 
-    public HashConsumerOpera(List<HashConsumer<Object>> consumers) {
+    public HashConsumerOpera(List<HashConsumer> consumers) {
         this.consumers = consumers;
     }
 
@@ -42,7 +42,7 @@ public class HashConsumerOpera implements RedisConsumerOpera<HashConsumer<Object
     }
 
     @Override
-    public List<HashConsumer<Object>> consumers() {
+    public List<HashConsumer> consumers() {
         return this.consumers;
     }
 }
