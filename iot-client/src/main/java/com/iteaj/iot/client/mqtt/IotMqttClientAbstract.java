@@ -8,20 +8,21 @@ import com.iteaj.iot.client.mqtt.api.MqttConsumerProcess;
 import com.iteaj.iot.client.mqtt.api.MqttProducerProcess;
 import com.iteaj.iot.client.mqtt.api.impl.MqttConsumerProcessImpl;
 import com.iteaj.iot.client.mqtt.api.impl.MqttProducerProcessImpl;
-import com.iteaj.iot.client.mqtt.common.*;
+import com.iteaj.iot.client.mqtt.common.MqttConnectOptions;
+import com.iteaj.iot.client.mqtt.common.NettyUtil;
 import com.iteaj.iot.client.mqtt.common.exception.LoginException;
 import com.iteaj.iot.client.mqtt.protocol.ClientProtocolProcess;
 import com.iteaj.iot.client.mqtt.protocol.ClientProtocolUtil;
-import com.iteaj.network.utils.StringsUtil;
 import io.netty.bootstrap.Bootstrap;
+import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelInboundHandler;
 import io.netty.channel.ChannelOption;
+import io.netty.channel.nio.AbstractNioChannel;
 import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.SocketChannel;
 import io.netty.handler.codec.mqtt.MqttDecoder;
 import io.netty.handler.codec.mqtt.MqttEncoder;
-import io.netty.handler.codec.mqtt.MqttQoS;
 import io.netty.handler.timeout.IdleStateHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -93,7 +94,7 @@ public abstract class IotMqttClientAbstract extends IotNettyClient implements Cl
     }
 
     @Override
-    protected void doInitChannel(SocketChannel ch) {
+    protected void doInitChannel(Channel ch) {
         ClientProtocolProcess proObj = new ClientProtocolProcess(this, consumerProcess, producerProcess);
 
         ch.pipeline().addFirst("decoder", new MqttDecoder());

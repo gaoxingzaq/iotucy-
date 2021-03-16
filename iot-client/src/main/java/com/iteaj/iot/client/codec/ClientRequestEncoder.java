@@ -2,6 +2,7 @@ package com.iteaj.iot.client.codec;
 
 import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.ClientRequestProtocol;
+import com.iteaj.iot.client.udp.UdpRequestProtocol;
 import com.iteaj.network.ProtocolException;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelHandlerContext;
@@ -27,6 +28,11 @@ public class ClientRequestEncoder extends MessageToMessageEncoder<ClientRequestP
             clientComponent.protocolTimeoutStorage().add(protocol.relationKey(), protocol, protocol.getTimeout());
         }
 
-        out.add(Unpooled.wrappedBuffer(protocol.requestMessage().getMessage()));
+        // Udp协议直接写出
+        if(protocol instanceof UdpRequestProtocol) {
+            out.add(((UdpRequestProtocol) protocol).getPacket());
+        } else {
+            out.add(Unpooled.wrappedBuffer(protocol.requestMessage().getMessage()));
+        }
     }
 }
