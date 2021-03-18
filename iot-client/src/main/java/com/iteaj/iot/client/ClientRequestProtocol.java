@@ -8,6 +8,7 @@ import com.iteaj.network.client.app.AppClientResponseBody;
 import com.iteaj.network.client.app.AppClientUtil;
 import com.iteaj.network.consts.ExecStatus;
 import io.netty.channel.ChannelFuture;
+import org.springframework.core.GenericTypeResolver;
 
 import java.nio.channels.ClosedChannelException;
 import java.util.Optional;
@@ -139,14 +140,6 @@ public abstract class ClientRequestProtocol<C extends ClientMessage> extends Abs
      */
     protected <T extends ClientRequestProtocol> T sendRequest() throws ProtocolException {
         try {
-            /**
-             *  如果没有指定协议业务 and 不是同步请求, 则去除超时时间
-             * @see #isRelation() 返回 false
-             * @see #isSyncRequest() 同步请求必须指定超时时间
-             */
-            if(!isSyncRequest() && !isProtocolHandle()) {
-                this.timeout = 0;
-            }
 
             ClientRequestProtocol requestProtocol = buildRequestMessage();
             if(requestProtocol == null) {
@@ -285,7 +278,9 @@ public abstract class ClientRequestProtocol<C extends ClientMessage> extends Abs
      */
     public abstract void doBuildResponseMessage(C message);
 
-    protected abstract IotNettyClient getIotNettyClient();
+    protected IotNettyClient getIotNettyClient() {
+        return IotClientBootstrap.getClient(requestMessage.getClass());
+    }
 
     /**
      * 此客户端是否激活

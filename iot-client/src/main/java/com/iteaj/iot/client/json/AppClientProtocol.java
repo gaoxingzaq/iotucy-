@@ -49,11 +49,6 @@ public class AppClientProtocol extends ClientRequestProtocol<AppClientMessage> {
     }
 
     @Override
-    protected IotNettyClient getIotNettyClient() {
-        return IotClientBootstrap.getClient(AppClientMessage.class);
-    }
-
-    @Override
     public CommonProtocolType protocolType() {
         return CommonProtocolType.TCClint;
     }
