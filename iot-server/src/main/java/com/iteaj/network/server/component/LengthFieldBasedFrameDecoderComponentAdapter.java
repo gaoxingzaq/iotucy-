@@ -50,8 +50,6 @@ public abstract class LengthFieldBasedFrameDecoderComponentAdapter<M extends UnP
         this.initialBytesToStrip = initialBytesToStrip;
     }
 
-
-
     @Override
     public ChannelInboundHandlerAdapter getMessageDecoder() {
         return new LengthFieldBasedFrameDecoderWrapper(byteOrder, maxFrameLength, lengthFieldOffset, lengthFieldLength, lengthAdjustment, initialBytesToStrip, failFast);

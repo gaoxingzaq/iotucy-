@@ -31,10 +31,8 @@ public interface DeviceMessageDecoder<M extends AbstractMessage, R extends Refer
      */
     default M proxy(ChannelHandlerContext ctx, R in) throws Exception {
         M message = decode(ctx, in);
-        if(message != null) {
-            if(message instanceof UnParseBodyMessage) {
-                ((UnParseBodyMessage) message).build();
-            }
+        if(message instanceof UnParseBodyMessage) {
+            ((UnParseBodyMessage) message).build();
         }
 
         return message;

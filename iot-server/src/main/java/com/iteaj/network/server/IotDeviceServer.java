@@ -1,5 +1,6 @@
 package com.iteaj.network.server;
 
+import com.iteaj.network.config.DeviceProperties;
 import io.netty.bootstrap.AbstractBootstrap;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.ChannelFuture;
@@ -10,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.util.StringUtils;
 
 /**
  * 设备服务端, 一款设备一般对应一个服务端口, 支持多设备接入
@@ -30,17 +32,34 @@ public interface IotDeviceServer {
 
     /**
      * 监听的端口
+     * @see #config()
      * @return
      */
+    @Deprecated
     int port();
+
+    /**
+     * 服务端配置
+     * @see DeviceProperties#getPort()
+     * @see DeviceProperties#getHost()
+     * @return
+     */
+    DeviceProperties config();
 
     /**
      * 开启监听端口并且绑定
      * @param sb
      */
     default void doBind(AbstractBootstrap sb, ApplicationContext context) {
+        ChannelFuture bind;
+        if(StringUtils.hasText(config().getHost())) {
+            bind = sb.bind(config().getHost(), config().getPort());
+        } else {
+            bind = sb.bind(config().getPort());
+        }
+
         // 绑定此设备要开启的端口
-        sb.bind(this.port()).addListener(future -> {
+        bind.addListener(future -> {
             if(future.isSuccess()) {
                 LOGGER.info("监听端口成功: {} - 设备: {} - 对应组件:{} - 说明: {}"
                         , this.port(), name(), this.getClass().getSimpleName(), desc());

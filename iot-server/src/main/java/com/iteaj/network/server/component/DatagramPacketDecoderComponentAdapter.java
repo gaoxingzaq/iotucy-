@@ -5,6 +5,7 @@ import com.iteaj.network.AbstractProtocol;
 import com.iteaj.network.DeviceProtocolFactory;
 import com.iteaj.network.Protocol;
 import com.iteaj.network.codec.DeviceMessageDecoder;
+import com.iteaj.network.config.DeviceProperties;
 import com.iteaj.network.message.UnParseBodyMessage;
 import com.iteaj.network.server.AbstractUdpServer;
 import com.iteaj.network.server.DeviceUdpServerComponent;
@@ -20,14 +21,18 @@ import org.springframework.core.GenericTypeResolver;
 public abstract class DatagramPacketDecoderComponentAdapter<M extends UnParseBodyMessage> extends DeviceUdpServerComponent
         implements IotDeviceServer, DeviceProtocolFactory<M>, DeviceMessageDecoder<M, DatagramPacket> {
 
-    private int port;
+    private DeviceProperties config;
     private UdpServerWrapper udpServerWrapper;
     private ProtocolFactoryComponentWrapper delegation;
     private DatagramPacketSimpleHandle datagramPacketSimpleHandle;
 
     public DatagramPacketDecoderComponentAdapter(int port) {
-        this.port = port;
-        this.udpServerWrapper = new UdpServerWrapper(port);
+        this(new DeviceProperties(port));
+    }
+
+    public DatagramPacketDecoderComponentAdapter(DeviceProperties config) {
+        this.config = config;
+        this.udpServerWrapper = new UdpServerWrapper(config);
         this.datagramPacketSimpleHandle = new DatagramPacketSimpleHandle();
         this.delegation = new ProtocolFactoryComponentWrapper(this);
     }
@@ -62,7 +67,12 @@ public abstract class DatagramPacketDecoderComponentAdapter<M extends UnParseBod
 
     @Override
     public int port() {
-        return this.port;
+        return this.config.getPort();
+    }
+
+    @Override
+    public DeviceProperties config() {
+        return this.config;
     }
 
     @Override
@@ -99,6 +109,10 @@ public abstract class DatagramPacketDecoderComponentAdapter<M extends UnParseBod
 
         public UdpServerWrapper(int port) {
             super(port);
+        }
+
+        public UdpServerWrapper(DeviceProperties config) {
+            super(config);
         }
 
         @Override

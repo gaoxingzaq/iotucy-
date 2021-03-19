@@ -20,7 +20,6 @@ public abstract class AbstractDeviceServer implements IotDeviceServer {
     private DeviceProperties config;
     public AbstractDeviceServer(int port) {
         this(new DeviceProperties(port));
-        this.port = port;
     }
 
     public AbstractDeviceServer(DeviceProperties serverConfig) {
@@ -31,6 +30,11 @@ public abstract class AbstractDeviceServer implements IotDeviceServer {
     @Override
     public int port() {
         return this.port;
+    }
+
+    @Override
+    public DeviceProperties config() {
+        return this.config;
     }
 
     /**

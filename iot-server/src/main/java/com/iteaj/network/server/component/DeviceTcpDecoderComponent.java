@@ -43,6 +43,11 @@ public abstract class DeviceTcpDecoderComponent<M extends UnParseBodyMessage> ex
     }
 
     @Override
+    public DeviceProperties config() {
+        return this.deviceProperties;
+    }
+
+    @Override
     protected IotDeviceServer createDeviceServer() {
         return this.deviceServerWrapper;
     }
