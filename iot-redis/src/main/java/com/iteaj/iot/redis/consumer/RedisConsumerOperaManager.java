@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.InitializingBean;
+import org.springframework.boot.autoconfigure.data.redis.RedisProperties;
 import org.springframework.core.GenericTypeResolver;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
@@ -20,6 +21,7 @@ import java.util.stream.Collectors;
 
 public class RedisConsumerOperaManager implements InitializingBean, DisposableBean {
 
+    private RedisProperties config;
     /**
      * 所有消费对象列表
      */
@@ -48,8 +50,9 @@ public class RedisConsumerOperaManager implements InitializingBean, DisposableBe
 
     private Logger logger = LoggerFactory.getLogger(getClass());
 
-    public RedisConsumerOperaManager(List<RedisConsumerOpera> operas, ThreadPoolTaskExecutor executor) {
+    public RedisConsumerOperaManager(List<RedisConsumerOpera> operas, ThreadPoolTaskExecutor executor, RedisProperties config) {
         this.operas = operas;
+        this.config = config;
         this.executor = executor;
     }
 
@@ -129,11 +132,16 @@ public class RedisConsumerOperaManager implements InitializingBean, DisposableBe
 
         @Override
         public void run() {
+            long timeout = config.getTimeout().getSeconds();
+            if(timeout > 5) { // 比指定的超时时间减少2秒
+                timeout = timeout - 2;
+            }
+
             RedisConsumer consumer = consumerWrapper.consumer;
             BlockConsumerOpera consumerOpera = (BlockConsumerOpera)consumerWrapper.consumerOpera;
             while (true) {
                 try {
-                    List invoker = consumerOpera.invoker(consumer.getKey(), (long) 30 * 60);
+                    List invoker = consumerOpera.invoker(consumer.getKey(), timeout);
                     // 如果已经生产队列里面已经有数据
                     if(!CollectionUtils.isEmpty(invoker)) {
 

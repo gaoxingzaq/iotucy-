@@ -15,6 +15,7 @@ import org.springframework.boot.autoconfigure.AutoConfigureBefore;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.data.redis.RedisProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
@@ -28,6 +29,8 @@ import java.util.List;
 @AutoConfigureBefore(name = "org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration")
 public class IotRedisConfiguration implements BeanPostProcessor {
 
+    @Autowired
+    private RedisProperties redisProperties;
     @Autowired
     private IotRedisProperties properties;
     @Autowired
@@ -81,7 +84,7 @@ public class IotRedisConfiguration implements BeanPostProcessor {
     @Bean
     @ConditionalOnProperty(prefix = "iot.redis", value = "consumer", havingValue = "true")
     public RedisConsumerOperaManager redisConsumerOperaManager(List<RedisConsumerOpera> operas, ThreadPoolTaskExecutor executor) {
-        return new RedisConsumerOperaManager(operas, executor);
+        return new RedisConsumerOperaManager(operas, executor, redisProperties);
     }
 
     @Bean
