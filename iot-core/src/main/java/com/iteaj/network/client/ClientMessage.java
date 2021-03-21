@@ -2,7 +2,6 @@ package com.iteaj.network.client;
 
 import com.iteaj.network.message.UnParseBodyMessage;
 import com.iteaj.network.utils.ByteUtil;
-import com.iteaj.network.utils.MessageUtil;
 
 import java.io.IOException;
 import java.util.UUID;
@@ -19,7 +18,7 @@ public class ClientMessage extends UnParseBodyMessage {
 
     @Override
     public UnParseBodyMessage build() throws IOException {
-        throw new UnsupportedOperationException("客户端报文不支持构建");
+        return this;
     }
 
     public ClientMessage(String deviceSn, byte[] message) {

@@ -3,6 +3,11 @@ package com.iteaj.network.config;
 public class DeviceProperties {
 
     /**
+     * 主机
+     */
+    private String host;
+
+    /**
      * 端口
      */
     private Integer port;
@@ -10,12 +15,12 @@ public class DeviceProperties {
     /**
      * 没读和没写多长时间判断失活
      */
-    private long allIdleTime = 0;
+    private long allIdleTime = 90;
 
     /**
      * 多久没读判断失活的时间
      */
-    private long readerIdleTime = 60;
+    private long readerIdleTime = 0;
 
     /**
      * 多久没写判断失活的时间
@@ -25,6 +30,11 @@ public class DeviceProperties {
     public DeviceProperties() { }
 
     public DeviceProperties(Integer port) {
+        this.port = port;
+    }
+
+    public DeviceProperties(String host, Integer port) {
+        this.host = host;
         this.port = port;
     }
 
@@ -41,6 +51,14 @@ public class DeviceProperties {
 
     public void setPort(Integer port) {
         this.port = port;
+    }
+
+    public String getHost() {
+        return host;
+    }
+
+    public void setHost(String host) {
+        this.host = host;
     }
 
     public long getAllIdleTime() {

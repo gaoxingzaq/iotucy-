@@ -7,6 +7,7 @@ import com.iteaj.iot.client.mqtt.protocol.ClientProtocolUtil;
 import com.iteaj.network.ProtocolException;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.*;
+import io.netty.channel.nio.AbstractNioChannel;
 import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.SocketChannel;
 import io.netty.channel.socket.nio.NioSocketChannel;
@@ -31,22 +32,25 @@ public abstract class IotNettyClient implements IotClient{
     }
 
     public void init(NioEventLoopGroup clientGroup) {
-        this.bootstrap = new Bootstrap().group(clientGroup)
-                .channel(NioSocketChannel.class)
-                .remoteAddress(getHost(), getPort());
+        this.bootstrap = new Bootstrap().group(clientGroup);
 
-        this.doInit(this.bootstrap).handler(new ChannelInitializer<SocketChannel>() {
+        this.doInit(this.bootstrap).handler(channelHandler());
+    }
+
+    protected ChannelHandler channelHandler() {
+        return new ChannelInitializer<SocketChannel>() {
             @Override
             protected void initChannel(SocketChannel channel) throws Exception {
                 IotNettyClient.this.channel = channel;
-
                 IotNettyClient.this.doInitChannel(channel);
             }
-        });
+        };
     }
 
     protected Bootstrap doInit(Bootstrap bootstrap) {
-        bootstrap.option(ChannelOption.SO_KEEPALIVE, true);
+        bootstrap.channel(NioSocketChannel.class)
+                .remoteAddress(getHost(), getPort())
+                .option(ChannelOption.SO_KEEPALIVE, true);
         return bootstrap;
     }
 
@@ -62,6 +66,7 @@ public abstract class IotNettyClient implements IotClient{
                     Throwable cause = future.cause();
                     logger.error("客户端({}) 连接服务器失败, 60秒后重新连接 - 远程主机 {}:{}"
                             , getClientComponent().name(), this.getHost(), this.getPort(), cause);
+
                     channelFuture.channel().eventLoop().schedule(()->{
                         logger.error("客户端({}) 客户端再次尝试重连 - 主机 {}:{}"
                                 , getClientComponent().name(), this.getHost(), this.getPort());
@@ -100,13 +105,19 @@ public abstract class IotNettyClient implements IotClient{
         }
     }
 
+    /**
+     * 写出协议报文
+     * @see ClientRequestEncoder 协议编码器, 此处是真正写出报文的地方
+     * @param clientRequestProtocol
+     * @return
+     */
     public ChannelFuture writeAndFlush(ClientRequestProtocol clientRequestProtocol) {
         return this.channel.writeAndFlush(clientRequestProtocol);
     }
 
     public void successCallback(ChannelFuture future) { }
 
-    protected void doInitChannel(SocketChannel channel) {
+    protected void doInitChannel(Channel channel) {
         ChannelPipeline pipeline = channel.pipeline();
 
         pipeline.addFirst("ClientRequestDecoder", initClientRequestDecoder());

@@ -1,17 +1,22 @@
 package com.iteaj.network;
 
 import com.iteaj.network.business.BusinessFactory;
-import com.iteaj.network.client.AppClientServerComponent;
+import com.iteaj.network.client.AppServerComponent;
 import com.iteaj.network.client.AppClientServerHandle;
+import com.iteaj.network.client.ClientHandleFactory;
+import com.iteaj.network.client.handle.ClientHandleBeanPostProcessor;
 import com.iteaj.network.server.*;
 import com.iteaj.network.server.codec.DeviceProtocolEncoder;
 import com.iteaj.network.server.handle.EventManagerHandler;
 import com.iteaj.network.server.handle.ProtocolBusinessHandler;
 import com.iteaj.network.server.manager.DevicePipelineManager;
+import io.netty.bootstrap.AbstractBootstrap;
+import io.netty.bootstrap.Bootstrap;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.*;
 import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.SocketChannel;
+import io.netty.channel.socket.nio.NioDatagramChannel;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 import io.netty.handler.logging.LoggingHandler;
 import io.netty.handler.ssl.SslContext;
@@ -21,11 +26,11 @@ import io.netty.util.concurrent.DefaultThreadFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeansException;
-import org.springframework.beans.factory.BeanFactory;
-import org.springframework.beans.factory.BeanFactoryAware;
-import org.springframework.beans.factory.DisposableBean;
-import org.springframework.beans.factory.InitializingBean;
+import org.springframework.beans.factory.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationEvent;
@@ -33,6 +38,7 @@ import org.springframework.context.ApplicationListener;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.event.ContextRefreshedEvent;
+import org.springframework.util.CollectionUtils;
 
 import javax.net.ssl.SSLException;
 import java.security.cert.CertificateException;
@@ -60,20 +66,27 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
     private EventLoopGroup workerGroup;
     @Autowired
     private DeviceManager deviceManager;
-    private ServerBootstrap serverBootstrap;
+
+    private ServerBootstrap tcpBootstrap;
 
     @Autowired
     public DeviceProtocolEncoder protocolEncoder;
+    @Autowired
+    private ProtocolBusinessHandler protocolHandler;
 
     public static ServerProtocolHandleFactory BUSINESS_FACTORY;
     private static ServerComponentFactory COMPONENT_FACTORY;
 
     private static Logger logger = LoggerFactory.getLogger(IotServeBootstrap.class);
 
+    public IotServeBootstrap() {
+        System.out.println("kdf");
+    }
+
     @Override
     public void afterPropertiesSet() throws Exception {
-        IotServeBootstrap.BUSINESS_FACTORY = BEAN_FACTORY.getBean(ServerProtocolHandleFactory.class);
         IotServeBootstrap.COMPONENT_FACTORY = BEAN_FACTORY.getBean(ServerComponentFactory.class);
+        IotServeBootstrap.BUSINESS_FACTORY = BEAN_FACTORY.getBean(ServerProtocolHandleFactory.class);
         if(null == BUSINESS_FACTORY) {
             throw new IllegalArgumentException("找不到业务工厂：" + ServerProtocolHandleFactory.class.getName());
         }
@@ -115,25 +128,13 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
             // Netty框架配置
             bossGroup = new NioEventLoopGroup(properties.getBossThreadNum(), new DefaultThreadFactory("IotSelector"));
             workerGroup = new NioEventLoopGroup(properties.getWorkerThreadNum(), new DefaultThreadFactory("IotWorker"));
-            serverBootstrap = new ServerBootstrap();
-            serverBootstrap.group(bossGroup, workerGroup)
-                    .channel(NioServerSocketChannel.class)
-                    .option(ChannelOption.SO_BACKLOG, 128)
-                    .childOption(ChannelOption.SO_KEEPALIVE, true)
-                    .handler(new LoggingHandler(properties.getLevel()))
-                    .childHandler(new ChannelInitializer<SocketChannel>() {
-                        @Override
-                        public void initChannel(SocketChannel ch) throws Exception {
-                            ChannelPipeline p = ch.pipeline();
-                            if (sslCtx != null) {
-                                p.addLast(sslCtx.newHandler(ch.alloc()));
-                            }
 
-                            int port = ch.localAddress().getPort();
-                            IotServeBootstrap.this.doChannelInitializer(ch, p, port);
-                        }
+            // 初始化tcp服务
+            final List<DeviceServerComponent> serverComponents = COMPONENT_FACTORY.getServerComponents();
+            if(!CollectionUtils.isEmpty(serverComponents)) {
+                initTcpServe(sslCtx);
+            }
 
-                    });
         } catch (CertificateException e) {
             logger.error("Nio服务端Ssl证书异常：", e);
         } catch (SSLException e) {
@@ -145,9 +146,29 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
         return this;
     }
 
-    protected void doChannelInitializer(SocketChannel ch, ChannelPipeline p, int port) {
-        DeviceServerComponent serverComponent = COMPONENT_FACTORY.getByPort(port);
-        if(serverComponent != null) {
+    protected void initTcpServe(SslContext sslCtx) {
+        tcpBootstrap = new ServerBootstrap().group(bossGroup, workerGroup)
+                .channel(NioServerSocketChannel.class)
+                .option(ChannelOption.SO_BACKLOG, 128)
+                .childOption(ChannelOption.SO_KEEPALIVE, true)
+                .handler(new LoggingHandler(properties.getLevel()))
+                .childHandler(new ChannelInitializer<SocketChannel>() {
+                    @Override
+                    public void initChannel(SocketChannel ch) throws Exception {
+                        ChannelPipeline p = ch.pipeline();
+                        if (sslCtx != null) {
+                            p.addLast(sslCtx.newHandler(ch.alloc()));
+                        }
+
+                        int port = ch.localAddress().getPort();
+                        IotServeBootstrap.this.doSocketChannelInitializer(ch, p, port);
+                    }
+                });
+    }
+
+    protected void doSocketChannelInitializer(SocketChannel ch, ChannelPipeline p, int port) {
+        ServerComponent serverComponent = COMPONENT_FACTORY.getByPort(port);
+        if(serverComponent instanceof DeviceServerComponent) {
             IotDeviceServer iotDeviceServer = serverComponent.deviceServer();
             if(iotDeviceServer instanceof BeanFactoryAware) {
                 ((BeanFactoryAware) iotDeviceServer).setBeanFactory(BEAN_FACTORY);
@@ -157,21 +178,42 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
 
             // 新增事件管理处理
             if(p.get("idleState") != null) { // 如果有启用超时处理
-                p.addAfter("idleState", "eventManager", new EventManagerHandler(deviceManager, serverComponent));
+                p.addAfter("idleState", "eventManager", EventManagerHandler.getInstance(deviceManager, COMPONENT_FACTORY));
             } else {
-                p.addLast("eventManager", new EventManagerHandler(deviceManager, serverComponent));
+                p.addLast("eventManager", EventManagerHandler.getInstance(deviceManager, COMPONENT_FACTORY));
             }
 
             p.addFirst("encode", protocolEncoder); // 设备协议编码通用
-            p.addLast("protocolHandle", new ProtocolBusinessHandler(COMPONENT_FACTORY, BUSINESS_FACTORY));
+            p.addLast("protocolHandle", protocolHandler);
         } else {
             logger.error("查无与端口: {}匹配的服务组件: {}, 所有与此端口连接的设备都无法处理", port, DeviceServerComponent.class.getSimpleName());
         }
     }
 
     protected void doBind(final ApplicationContext context){
-        // 开启端口监听
-        COMPONENT_FACTORY.getServerComponents().forEach(item -> item.deviceServer().doBind(serverBootstrap, context));
+        // 监听TCP端口
+        COMPONENT_FACTORY.getServerComponents().forEach(item -> item.deviceServer().doBind(tcpBootstrap, context));
+
+        // 监听UDP端口
+        COMPONENT_FACTORY.getUdpServerComponents().forEach(item -> item.deviceServer().doBind(getUdpBootstrap(item), context));
+    }
+
+    private AbstractBootstrap getUdpBootstrap(DeviceUdpServerComponent component) {
+        return new Bootstrap().group(workerGroup)
+                .channel(NioDatagramChannel.class)
+                // 设置读缓冲区为2M
+                .option(ChannelOption.SO_RCVBUF, 1024 * 1024)
+                // 设置写缓冲区为1M
+                .option(ChannelOption.SO_SNDBUF, 1024 * 1024)
+//                .option(EpollChannelOption.SO_REUSEPORT, true)
+                .option(ChannelOption.SO_BROADCAST, true)
+                .handler(new ChannelInitializer<NioDatagramChannel>() {
+                    @Override
+                    protected void initChannel(NioDatagramChannel ch) throws Exception {
+                        component.deviceServer().initChannelPipeline(ch.pipeline());
+                        ch.pipeline().addLast("protocolHandle", new ProtocolBusinessHandler(COMPONENT_FACTORY, BUSINESS_FACTORY));
+                    }
+                });
     }
 
     public static void publishApplicationEvent(ApplicationEvent event) {
@@ -182,7 +224,7 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
         return BEAN_FACTORY.getBean(requiredClass);
     }
 
-    public static DeviceServerComponent getServerComponent(Class<? extends AbstractMessage> messageClass) {
+    public static ServerComponent getServerComponent(Class<? extends AbstractMessage> messageClass) {
         return COMPONENT_FACTORY.getByClass(messageClass);
     }
 
@@ -195,14 +237,16 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
         return new ServerProtocolHandleFactory();
     }
 
-    @Bean
-    public AppClientServerHandle appClientServerService() {
-        return new AppClientServerHandle();
-    }
-
-    @Bean({"deviceManager"})
+    @Bean({"deviceManager", "devicePipelineManager"})
+    @ConditionalOnMissingBean(name = {"devicePipelineManager", "deviceManager"})
     public DevicePipelineManager devicePipelineManager() {
         return DevicePipelineManager.getInstance();
+    }
+
+    @Bean
+    public ProtocolBusinessHandler businessHandler(ServerComponentFactory componentFactory
+            , ServerProtocolHandleFactory handleFactory) {
+        return new ProtocolBusinessHandler(componentFactory, handleFactory);
     }
 
     /**
@@ -232,8 +276,21 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
      * @return
      */
     @Bean
-    public AppClientServerComponent clientServerComponent() {
-        return new AppClientServerComponent();
+    @ConditionalOnExpression("${iot.server.app.start:true}")
+    public AppServerComponent appServerComponent(IotServerProperties properties) {
+        return new AppServerComponent(properties.getApp());
+    }
+
+    @Bean
+    @ConditionalOnBean(AppServerComponent.class)
+    public AppClientServerHandle appClientServerHandle(ObjectProvider<ClientHandleFactory> handleFactories) {
+        return new AppClientServerHandle(handleFactories);
+    }
+
+    @Bean
+    @ConditionalOnBean(AppServerComponent.class)
+    public ClientHandleBeanPostProcessor clientHandleFactory() {
+        return new ClientHandleBeanPostProcessor();
     }
 
     /**
@@ -241,10 +298,14 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
      * @param componentFactory
      * @return
      */
-    @Bean
+    @Bean("serverTimeoutProtocolManager")
+    @ConditionalOnMissingBean(name = "serverTimeoutProtocolManager")
     public ServerTimeoutProtocolManager serverTimeoutProtocolManager(ServerComponentFactory componentFactory) {
         List<ProtocolTimeoutStorage> storages = componentFactory.getServerComponents()
-                .stream().map(item -> item.protocolTimeoutStorage()).collect(Collectors.toList());
+                .stream()
+                .filter(item->item.protocolTimeoutStorage() != null)
+                .map(item -> item.protocolTimeoutStorage())
+                .collect(Collectors.toList());
 
         return new ServerTimeoutProtocolManager(storages);
     }
@@ -267,7 +328,7 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
                 logger.warn("Spring ApplicationContext成功关闭");
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.error("关闭应用时错误", e);
         }
     }
 

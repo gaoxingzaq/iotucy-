@@ -2,6 +2,7 @@ package com.iteaj.network.server;
 
 import com.iteaj.network.ProtocolException;
 import com.iteaj.network.config.DeviceProperties;
+import io.netty.bootstrap.AbstractBootstrap;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelInboundHandlerAdapter;
@@ -19,7 +20,6 @@ public abstract class AbstractDeviceServer implements IotDeviceServer {
     private DeviceProperties config;
     public AbstractDeviceServer(int port) {
         this(new DeviceProperties(port));
-        this.port = port;
     }
 
     public AbstractDeviceServer(DeviceProperties serverConfig) {
@@ -28,33 +28,13 @@ public abstract class AbstractDeviceServer implements IotDeviceServer {
     }
 
     @Override
-    public void doBind(ServerBootstrap sb, ApplicationContext context) {
-        // 绑定此设备要开启的端口
-        sb.bind(this.port()).addListener(future -> {
-            if(future.isSuccess()) {
-                LOGGER.info("监听端口成功: {} - 设备: {} - 对应组件:{} - 说明: {}"
-                        , this.port(), name(), this.getClass().getSimpleName(), desc());
-            } else {
-                LOGGER.error("开启端口失败: {} - 设备: {} - 对应组件:{} - 说明: {} - 失败原因: {}", this.port(), name()
-                        , this.getClass().getSimpleName(), desc(), future.cause().getMessage(), future.cause());
-
-                bindPortFailHandle((ChannelFuture)future, (ConfigurableApplicationContext) context);
-            }
-        });
-    }
-
-    protected void bindPortFailHandle(ChannelFuture future, ConfigurableApplicationContext context) {
-        Throwable cause = future.cause();
-        LOGGER.warn("开启端口失败: {}, 将关闭Spring Application", this.port(), cause);
-        if(context.isActive()) {
-            context.close();
-            LOGGER.warn("关闭Spring Application: {} - 状态: 关闭完成", context.getApplicationName());
-        }
+    public int port() {
+        return this.port;
     }
 
     @Override
-    public int port() {
-        return this.port;
+    public DeviceProperties config() {
+        return this.config;
     }
 
     /**
@@ -62,7 +42,6 @@ public abstract class AbstractDeviceServer implements IotDeviceServer {
      * @param ch
      * @return
      */
-    @Override
     public boolean isMatcher(SocketChannel ch, int port) {
         return port == port();
     }
@@ -85,9 +64,4 @@ public abstract class AbstractDeviceServer implements IotDeviceServer {
         }
     }
 
-    /**
-     * 返回设备解码器
-     * @return
-     */
-    protected abstract ChannelInboundHandlerAdapter getMessageDecoder();
 }
