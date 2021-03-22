@@ -6,11 +6,9 @@ import io.netty.channel.ChannelPipeline;
 
 public abstract class AbstractUdpServer implements IotDeviceServer {
 
-    private int port;
     private DeviceProperties config;
 
     public AbstractUdpServer(int port) {
-        this.port = port;
         this.config = new DeviceProperties(port);
     }
 
@@ -20,7 +18,7 @@ public abstract class AbstractUdpServer implements IotDeviceServer {
 
     @Override
     public int port() {
-        return this.port;
+        return this.config.getPort();
     }
 
     @Override
