@@ -8,12 +8,12 @@ import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 
 /**
- * 测试一下组件, 基于换行符的解码器
+ * 测试基于换行符的解码器组件
  * @see com.iteaj.network.server.component.LineBasedFrameDecoderComponentAdapter
  */
-public class LineBasedFrameDecoderComponentTest extends LineBasedFrameDecoderComponentAdapter<LineMessage> {
+public class LineBasedFrameDecoderComponent extends LineBasedFrameDecoderComponentAdapter<LineMessage> {
 
-    public LineBasedFrameDecoderComponentTest(DeviceProperties deviceProperties) {
+    public LineBasedFrameDecoderComponent(DeviceProperties deviceProperties) {
         super(deviceProperties, 1024);
     }
 

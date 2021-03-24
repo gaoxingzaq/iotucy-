@@ -86,10 +86,6 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
     @Override
     public void afterPropertiesSet() throws Exception {
         IotServeBootstrap.COMPONENT_FACTORY = BEAN_FACTORY.getBean(ServerComponentFactory.class);
-        IotServeBootstrap.BUSINESS_FACTORY = BEAN_FACTORY.getBean(ServerProtocolHandleFactory.class);
-        if(null == BUSINESS_FACTORY) {
-            throw new IllegalArgumentException("找不到业务工厂：" + ServerProtocolHandleFactory.class.getName());
-        }
 
         //初始化Netty服务
         initNettyServer();
@@ -99,6 +95,11 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
     public void onApplicationEvent(ContextRefreshedEvent event) {
         logger.info("Spring容器启动完成, 正在开启Netty服务...");
         IotServeBootstrap.applicationContext = event.getApplicationContext();
+
+        IotServeBootstrap.BUSINESS_FACTORY = IotServeBootstrap.applicationContext.getBean(ServerProtocolHandleFactory.class);
+        if(null == BUSINESS_FACTORY) {
+            throw new IllegalArgumentException("找不到业务工厂：" + ServerProtocolHandleFactory.class.getName());
+        }
 
         try {
             doBind(applicationContext);

@@ -111,6 +111,17 @@ public abstract class DeviceRequestProtocol<M extends AbstractMessage> extends A
     }
 
     @Override
+    public String getEquipCode() {
+        String equipCode = super.getEquipCode();
+        if(equipCode == null && requestMessage() != null
+                && requestMessage.getHead() != null) {
+            equipCode = requestMessage().getHead().getEquipCode();
+        }
+
+        return equipCode;
+    }
+
+    @Override
     public M requestMessage() {
         return (M) super.requestMessage();
     }

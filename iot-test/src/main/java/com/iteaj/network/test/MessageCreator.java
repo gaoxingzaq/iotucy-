@@ -1,5 +1,6 @@
 package com.iteaj.network.test;
 
+import com.iteaj.network.ProtocolType;
 import com.iteaj.network.test.server.line.LineMessage;
 
 /**
@@ -12,12 +13,16 @@ public class MessageCreator {
      * @param deviceSn
      * @return
      */
-    public static byte[] line(String deviceSn, String messageId) {
+    public static LineMessage lineBuild(String deviceSn, ProtocolType type) {
 
         return null;
     }
+    public static LineMessage lineBuild(String deviceSn, ProtocolType type, LineMessage request) {
 
-    public static LineMessage line(byte[] message) {
+        return null;
+    }
+    public static LineMessage lineBuild(byte[] message) {
+
         return null;
     }
 }

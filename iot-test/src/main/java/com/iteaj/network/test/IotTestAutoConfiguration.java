@@ -1,6 +1,6 @@
 package com.iteaj.network.test;
 
-import com.iteaj.network.test.server.line.LineBasedFrameDecoderComponentTest;
+import com.iteaj.network.test.server.line.LineBasedFrameDecoderComponent;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -13,7 +13,7 @@ public class IotTestAutoConfiguration {
 
     @Bean
     @ConditionalOnExpression("${iot.test.server}")
-    public LineBasedFrameDecoderComponentTest lineBasedFrameDecoderComponentTest() {
-        return new LineBasedFrameDecoderComponentTest(properties.getLine());
+    public LineBasedFrameDecoderComponent lineBasedFrameDecoderComponentTest() {
+        return new LineBasedFrameDecoderComponent(properties.getLine());
     }
 }
