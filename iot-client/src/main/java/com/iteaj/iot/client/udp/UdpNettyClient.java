@@ -51,7 +51,7 @@ public abstract class UdpNettyClient extends IotNettyClient {
     @Override
     public void doConnect() {
         getBootstrap().bind(0).addListener(future -> {
-            System.out.println(future.isSuccess());
+            connectLogger((ChannelFuture) future);
         });
     }
 

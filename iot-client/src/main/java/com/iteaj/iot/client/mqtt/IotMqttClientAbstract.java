@@ -85,15 +85,6 @@ public abstract class IotMqttClientAbstract extends IotNettyClient implements Cl
     protected abstract String getClientId();
 
     @Override
-    protected Bootstrap doInit(Bootstrap bootstrap) {
-        bootstrap.option(ChannelOption.SO_KEEPALIVE, true);
-        bootstrap.option(ChannelOption.TCP_NODELAY, true);
-        bootstrap.option(ChannelOption.CONNECT_TIMEOUT_MILLIS, 30 * 1000);
-
-        return bootstrap;
-    }
-
-    @Override
     protected void doInitChannel(Channel ch) {
         ClientProtocolProcess proObj = new ClientProtocolProcess(this, consumerProcess, producerProcess);
 

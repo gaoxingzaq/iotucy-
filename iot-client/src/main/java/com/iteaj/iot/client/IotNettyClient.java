@@ -58,24 +58,28 @@ public abstract class IotNettyClient implements IotClient{
         try {
             this.bootstrap.connect().addListener(future -> {
                 ChannelFuture channelFuture = (ChannelFuture) future;
-                if (future.isSuccess()) {
-                    logger.info("客户端({}) 连接服务器成功 - 远程主机 {}:{}"
-                            , getClientComponent().name(), this.getHost(), this.getPort());
-                    IotNettyClient.this.successCallback(channelFuture);
-                } else {
-                    Throwable cause = future.cause();
-                    logger.error("客户端({}) 连接服务器失败, 60秒后重新连接 - 远程主机 {}:{}"
-                            , getClientComponent().name(), this.getHost(), this.getPort(), cause);
-
-                    channelFuture.channel().eventLoop().schedule(()->{
-                        logger.error("客户端({}) 客户端再次尝试重连 - 主机 {}:{}"
-                                , getClientComponent().name(), this.getHost(), this.getPort());
-                        doConnect();
-                    }, delay, TimeUnit.SECONDS);
-                }
+                connectLogger(channelFuture);
             });
         } catch (Exception e) {
-            logger.error("客户端() 连接异常 - 远程主机: {}:{}", getClientComponent().name(), this.getHost(), this.getPort(), e);
+            logger.error("客户端({}) 连接异常 - 远程主机: {}:{}", getClientComponent().name(), this.getHost(), this.getPort(), e);
+        }
+    }
+
+    protected void connectLogger( ChannelFuture future) {
+        if (future.isSuccess()) {
+            logger.info("客户端({}) 连接服务器成功 - 远程主机 {}:{}"
+                    , getClientComponent().name(), this.getHost(), this.getPort());
+            IotNettyClient.this.successCallback(future);
+        } else {
+            Throwable cause = future.cause();
+            logger.error("客户端({}) 连接服务器失败, 60秒后重新连接 - 远程主机 {}:{}"
+                    , getClientComponent().name(), this.getHost(), this.getPort(), cause);
+
+            future.channel().eventLoop().schedule(()->{
+                logger.error("客户端({}) 客户端再次尝试重连 - 主机 {}:{}"
+                        , getClientComponent().name(), this.getHost(), this.getPort());
+                doConnect();
+            }, delay, TimeUnit.SECONDS);
         }
     }
 

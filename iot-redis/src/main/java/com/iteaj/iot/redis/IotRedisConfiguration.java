@@ -5,14 +5,9 @@ import com.iteaj.iot.redis.consumer.ListConsumer;
 import com.iteaj.iot.redis.consumer.ListConsumerOpera;
 import com.iteaj.iot.redis.consumer.RedisConsumerOpera;
 import com.iteaj.iot.redis.consumer.RedisConsumerOperaManager;
-import com.iteaj.iot.redis.producer.RedisProducer;
-import com.iteaj.iot.redis.proxy.ProtocolHandleProxy;
+import com.iteaj.iot.redis.proxy.ProtocolHandleProxyBeanPostProcessor;
 import org.springframework.beans.BeansException;
-import org.springframework.beans.factory.InitializingBean;
-import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
-import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.boot.autoconfigure.AutoConfigureBefore;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
@@ -22,7 +17,6 @@ import org.springframework.boot.autoconfigure.data.redis.RedisProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
-import org.springframework.context.EnvironmentAware;
 import org.springframework.context.annotation.Bean;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -33,15 +27,10 @@ import java.util.List;
 
 @EnableConfigurationProperties(IotRedisProperties.class)
 @AutoConfigureBefore(name = "org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration")
-public class IotRedisConfiguration implements BeanPostProcessor, BeanFactoryPostProcessor, ApplicationContextAware {
+public class IotRedisConfiguration implements BeanFactoryPostProcessor, ApplicationContextAware {
 
     private Boolean producer;
-    private ProtocolHandleProxy handleProxy;
     private ApplicationContext applicationContext;
-
-    public IotRedisConfiguration() {
-        handleProxy = new ProtocolHandleProxy();
-    }
 
     @Bean(name = "redisTemplate")
     public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory factory) {
@@ -91,27 +80,9 @@ public class IotRedisConfiguration implements BeanPostProcessor, BeanFactoryPost
         return new ListConsumerOpera(consumers);
     }
 
-    /**
-     *
-     * @see com.iteaj.network.ProtocolHandle
-     * @see RedisProducer 对所有的RedisProducer进行代理
-     * @param bean
-     * @param beanName
-     * @return
-     * @throws BeansException
-     */
-    @Override
-    public Object postProcessAfterInitialization(Object bean, String beanName) throws BeansException {
-        if(producer && bean instanceof RedisProducer) {
-            return handleProxy.createProxy((RedisProducer) bean);
-        }
-
-        return bean;
-    }
-
     @Override
     public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) throws BeansException {
-        beanFactory.addBeanPostProcessor(this);
+        beanFactory.addBeanPostProcessor(new ProtocolHandleProxyBeanPostProcessor(this.producer));
     }
 
     @Override
