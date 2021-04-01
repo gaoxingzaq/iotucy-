@@ -65,6 +65,8 @@ public class AppClientServerHandle implements DeviceRequestHandle<AppClientServe
                         timeout = head.getTimeout();
                     }
 
+                } else { // 无需等待设备返回, 直接返回应用客户端成功
+                    protocol.setExecStatus(ExecStatus.成功);
                 }
 
                 abstractProtocol.timeout(timeout).request();
