@@ -7,7 +7,7 @@
 4. [如何接入redis](https://gitee.com/iteaj/iot/wikis/%E5%A6%82%E4%BD%95%E6%8E%A5%E5%85%A5redis?sort_id=3663722)
 5. [应用客户端(Netty)和设备管理端(Netty)如何交互](https://gitee.com/iteaj/iot/wikis/%E5%BA%94%E7%94%A8%E5%AE%A2%E6%88%B7%E7%AB%AF%E5%92%8C%E6%9C%8D%E5%8A%A1%E7%AB%AF%E4%BA%A4%E4%BA%92?sort_id=3663788)
 6. [端与端之间的同步和异步调用](https://gitee.com/iteaj/iot/wikis/%E5%90%8C%E6%AD%A5%E5%92%8C%E5%BC%82%E6%AD%A5%E8%B0%83%E7%94%A8?sort_id=3666218)
-#### 下一步进度
+#### 下一步计划
 1. 完善测试模块的编写(并发测试)
 2. 重构对外api接口, 减低使用难度
 #### 使用教程
@@ -15,11 +15,11 @@
 创建一个springboot应用, 在maven文件里面引入服务端jar, 默认会开启一个用于和应用客户端进行交互的端口(8088)
 
 ```
-    <dependency>
-        <version>xxxx</version>
-        <groupId>com.iteaj</groupId>
-        <artifactId>iot-server</artifactId>
-    </dependency>
+<dependency>
+    <version>xxxx</version>
+    <groupId>com.iteaj</groupId>
+    <artifactId>iot-server</artifactId>
+</dependency>
 ```
 可以在appliation.properties文件里面自定义端口
 
@@ -31,11 +31,11 @@ iot.server.app.port=8090
 创建一个springboot应用，在maven文件里面引入客户端jar
 
 ```
-    <dependency>
-        <version>xxxx</version>
-        <groupId>com.iteaj</groupId>
-        <artifactId>iot-client</artifactId>
-    </dependency>
+<dependency>
+    <version>xxxx</version>
+    <groupId>com.iteaj</groupId>
+    <artifactId>iot-client</artifactId>
+</dependency>
 ```
 然后再application.properties文件里面配置服务端启用的端口
 
