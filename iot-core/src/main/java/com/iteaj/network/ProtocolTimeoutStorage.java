@@ -46,8 +46,8 @@ public class ProtocolTimeoutStorage extends ConcurrentStorageManager<String, Pro
         }
 
         if(logger.isTraceEnabled()) {
-            logger.trace("协议超时管理({}) 协议存储 - MessageId: {} - 超时: {} - 描述: {}"
-                    , this.desc, key, timeout, protocol.protocolType());
+            logger.trace("协议超时管理({}) 协议存储({}s) - MessageId: {} - 设备编号: {} - 协议类型: {}"
+                    , this.desc, timeout, key, protocol.getEquipCode(), protocol.protocolType());
         }
         return super.add(key, new ProtocolWrap(System.currentTimeMillis(), timeout, protocol));
     }
