@@ -70,13 +70,14 @@ public class DevicePipelineManager extends ConcurrentStorageManager<String, Chan
         ChannelPipeline entries = get(equipCode);
         Protocol protocol = (Protocol) msg;
         if(null == entries) {
-            logger.warn("设备在线管理({}) 无此设备或设备断线 设备编号: {} - 协议: {} - 协议说明: {}"
-                    , this.size(), equipCode, protocol.protocolType(), protocol.desc());
+            logger.warn("设备在线管理({}) 无此设备或设备断线 - 设备编号: {} - 协议: {}"
+                    , this.size(), equipCode, protocol.protocolType());
 
             return null;
         } else if(!entries.channel().isRegistered()) { // 设备已经取消注册, 删除设备
             remove(equipCode);
-            logger.debug("-> 此设备已经断线(失活): {} - {}", equipCode, msg);
+            logger.warn("设备在线管理({}) 设备断线 - 设备编号: {} - 协议: {}"
+                    , this.size(), equipCode, protocol.protocolType());
             return null;
         }
 
