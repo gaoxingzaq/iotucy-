@@ -79,10 +79,6 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
 
     private static Logger logger = LoggerFactory.getLogger(IotServeBootstrap.class);
 
-    public IotServeBootstrap() {
-        System.out.println("kdf");
-    }
-
     @Override
     public void afterPropertiesSet() throws Exception {
         IotServeBootstrap.COMPONENT_FACTORY = BEAN_FACTORY.getBean(ServerComponentFactory.class);

@@ -108,7 +108,7 @@ public abstract class AbstractProtocolTimeoutManager implements InitializingBean
 
                 String equipCode = protocolRemoveHandle(protocol.getProtocol());
                 logger.warn(REMOVE_DESC, protocolTimeoutStorage.getDesc(), protocol.getTimeout()
-                        , equipCode, next.getKey(), protocol.protocolType());
+                        , next.getKey(), equipCode, protocol.protocolType());
             }
         }
 

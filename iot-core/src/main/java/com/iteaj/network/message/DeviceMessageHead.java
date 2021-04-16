@@ -29,6 +29,10 @@ public class DeviceMessageHead implements Message.MessageHead {
         return (T) this.tradeType;
     }
 
+    public void setTradeType(Object tradeType) {
+        this.tradeType = tradeType;
+    }
+
     /**
      * 消息认证id
      * @return

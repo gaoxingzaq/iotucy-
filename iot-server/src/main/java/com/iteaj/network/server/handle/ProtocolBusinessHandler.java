@@ -112,9 +112,9 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
         InetSocketAddress address = (InetSocketAddress)ctx.channel().localAddress();
         final ServerComponent serverComponent = componentFactory.getByPort(address.getPort());
 
-        logger.error("协议异常({}) - 设备编号: {} - 处理方式：已发送异常事件[{}], 创建监听器[{}]用于监听异常事件"
-                , serverComponent.name(), equipCode, ExceptionEvent.class.getSimpleName()
-                , ExceptionEventListener.class.getSimpleName(), cause);
+        logger.error("协议异常({}) - 设备编号: {} - 错误信息: {} - 处理方式：已发送异常事件[{}], 创建监听器[{}]用于监听异常事件"
+                , serverComponent.name(), equipCode, cause.getMessage(),
+                ExceptionEvent.class.getSimpleName(), ExceptionEventListener.class.getSimpleName());
 
         IotServeBootstrap.publishApplicationEvent(new ExceptionEvent(cause, equipCode));
     }

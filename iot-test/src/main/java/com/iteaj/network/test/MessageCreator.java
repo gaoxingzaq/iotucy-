@@ -9,7 +9,7 @@ import com.iteaj.network.test.server.line.LineMessage;
 public class MessageCreator {
 
     /**
-     * 基于换行符的报文生产
+     * 构建请求客户端的报文
      * @param deviceSn
      * @return
      */
@@ -17,10 +17,24 @@ public class MessageCreator {
 
         return null;
     }
+
+    /**
+     * 构建响应客户端的报文
+     * @param deviceSn
+     * @param type
+     * @param request
+     * @return
+     */
     public static LineMessage lineBuild(String deviceSn, ProtocolType type, LineMessage request) {
 
         return null;
     }
+
+    /**
+     * 构建客户端请求或者客户端响应的报文
+     * @param message
+     * @return
+     */
     public static LineMessage lineBuild(byte[] message) {
 
         return null;

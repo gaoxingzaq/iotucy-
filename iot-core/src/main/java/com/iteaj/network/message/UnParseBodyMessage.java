@@ -29,6 +29,13 @@ public abstract class UnParseBodyMessage extends AbstractMessage {
         this.messageBody = body;
     }
 
+    /**
+     * 用于将byte[]解析成报文头和报文体
+     * @see #messageHead
+     * @see #messageBody
+     * @return
+     * @throws IOException
+     */
     public abstract UnParseBodyMessage build() throws IOException;
 
     @Override

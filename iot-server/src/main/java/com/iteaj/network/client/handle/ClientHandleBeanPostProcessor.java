@@ -6,6 +6,8 @@ import com.iteaj.network.client.ClientRelation;
 import com.iteaj.network.client.ParamResolver;
 import com.iteaj.network.client.app.AppClientMessage;
 import com.iteaj.network.client.app.AppJsonMessageBody;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.BeanInitializationException;
 import org.springframework.beans.factory.config.BeanPostProcessor;
@@ -20,6 +22,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class ClientHandleBeanPostProcessor implements BeanPostProcessor, ClientHandleFactory {
 
+    private Logger logger = LoggerFactory.getLogger(getClass());
     private final Map<String, MethodMeta> clientMapping = new ConcurrentHashMap();
     private final Map<Class<? extends ParamResolver>, ParamResolver> resolverMap = new HashMap<>();
 

@@ -16,4 +16,5 @@ public class IotTestAutoConfiguration {
     public LineBasedFrameDecoderComponent lineBasedFrameDecoderComponentTest() {
         return new LineBasedFrameDecoderComponent(properties.getLine());
     }
+
 }

@@ -90,4 +90,14 @@ public class AppClientMessageHead implements Message.MessageHead {
         return this;
     }
 
+    @Override
+    public String toString() {
+        return "AppClientMessageHead{" +
+                "timeout=" + timeout +
+                ", waiting=" + waiting +
+                ", equipCode='" + equipCode + '\'' +
+                ", messageId='" + messageId + '\'' +
+                ", tradeType=" + tradeType +
+                '}';
+    }
 }

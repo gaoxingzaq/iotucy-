@@ -24,9 +24,9 @@ import java.util.List;
 public abstract class DeviceTcpDecoderComponent<M extends UnParseBodyMessage> extends DeviceServerComponent
         implements IotDeviceServer, DeviceProtocolFactory<M>, DeviceMessageDecoder<M, ByteBuf> {
 
-    private ProtocolFactoryComponentWrapper delegation;
     private DeviceProperties deviceProperties;
     private DeviceServerWrapper deviceServerWrapper;
+    private ProtocolFactoryComponentWrapper delegation;
 
     public DeviceTcpDecoderComponent(DeviceProperties deviceProperties) {
         this.deviceProperties = deviceProperties;

@@ -30,6 +30,11 @@ public class AppClientServerHandle implements DeviceRequestHandle<AppClientServe
 
         try {
             AppClientMessageHead head = serverMessage.getHead();
+            if(logger.isDebugEnabled()) {
+                logger.debug("应用客户端处理 操作设备 - 设备编号: {} - messageId: {} - 操作类型: {}"
+                        , head.getEquipCode(), head.getMessageId(), head.getTradeType());
+            }
+
             ClientHandleFactory handleFactory = this.handleFactory.getIfAvailable();
 
             /**

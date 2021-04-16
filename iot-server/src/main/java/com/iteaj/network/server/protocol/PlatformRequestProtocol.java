@@ -81,7 +81,8 @@ public abstract class PlatformRequestProtocol<M extends AbstractMessage> extends
      * 用来标识报文唯一
      * @return
      */
-    protected abstract String doGetMessageId();
+    @Deprecated
+    protected String doGetMessageId() {return null;}
 
     /**
      * 构建请求报文

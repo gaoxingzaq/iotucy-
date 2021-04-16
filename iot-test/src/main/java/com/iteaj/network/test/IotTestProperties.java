@@ -12,7 +12,7 @@ public class IotTestProperties {
     private boolean client;
 
     /**
-     * 启用测试服务端
+     * 启用服务端测试
      */
     private boolean server;
 

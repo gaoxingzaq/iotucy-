@@ -20,8 +20,6 @@ public class LineBasedFrameDecoderComponent extends LineBasedFrameDecoderCompone
     @Override
     public AbstractProtocol getProtocol(LineMessage message) {
         Message.MessageHead head = message.getHead();
-        LineProtocolType tradeType = head.getTradeType();
-
 
         return null;
     }
