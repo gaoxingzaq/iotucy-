@@ -5,13 +5,13 @@ import com.iteaj.network.CoreConst;
 import com.iteaj.network.IotServeBootstrap;
 import com.iteaj.network.Message;
 import com.iteaj.network.business.BusinessFactory;
-import com.iteaj.network.client.AppClientServerProtocol;
+import com.iteaj.network.client.AppServerProtocol;
 import com.iteaj.network.event.ExceptionEvent;
 import com.iteaj.network.event.ExceptionEventListener;
 import com.iteaj.network.message.UnParseBodyMessage;
-import com.iteaj.network.server.DeviceServerComponent;
 import com.iteaj.network.server.ServerComponent;
 import com.iteaj.network.server.ServerComponentFactory;
+import com.iteaj.network.server.protocol.ClientInitiativeProtocol;
 import com.iteaj.network.server.protocol.DeviceRequestProtocol;
 import com.iteaj.network.server.protocol.NoneDealProtocol;
 import com.iteaj.network.server.protocol.PlatformRequestProtocol;
@@ -19,8 +19,6 @@ import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
-import io.netty.util.Attribute;
-import io.netty.util.AttributeKey;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -80,27 +78,38 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
 
             AbstractProtocol exec = abstractProtocol.exec(businessFactory);
 
+            if(exec instanceof ClientInitiativeProtocol) {
+                writeProtocol(ctx, exec);
+                return;
+            }
+
             /**
              * 如果报文是设备主动发起请求的报文, 如果执行业务之后有返回响应报文, 则需要写出响应报文到客户端
              */
-            if(exec instanceof DeviceRequestProtocol && exec.responseMessage() != null){
-                final Message.MessageHead responseHead = exec.responseMessage().getHead();
-
-                String desc = exec instanceof AppClientServerProtocol ? "平台响应应用客户端" : "平台响应设备客户端";
-
-                ctx.writeAndFlush(exec).addListener((ChannelFutureListener) future -> {
-                    String msg1 = future.isSuccess() ? "成功" : "失败";
-                    if(logger.isDebugEnabled()) {
-                        logger.debug("{}({}) HASH: {} - 协议类型: {} - 设备编号: {} - 响应报文: {}", desc, msg1, hashCode()
-                                , responseHead.getTradeType(), responseHead.getEquipCode(), exec.responseMessage());
-                    }
-                });
+            if(exec instanceof DeviceRequestProtocol){
+                writeProtocol(ctx, exec);
+                return;
             }
+
         } else {
             Message.MessageHead head = msg.getHead();
             logger.warn("描述：找不到指定协议 - 协议类型：{} - 设备编号：{} - messageId: {}"
                     , head.getTradeType(), head.getEquipCode(), head.getMessageId());
         }
+    }
+
+    private void writeProtocol(ChannelHandlerContext ctx, AbstractProtocol exec) {
+        final Message.MessageHead responseHead = exec.responseMessage().getHead();
+
+        String desc = exec instanceof AppServerProtocol ? "平台响应应用客户端" : "平台响应设备客户端";
+
+        ctx.writeAndFlush(exec).addListener((ChannelFutureListener) future -> {
+            String msg1 = future.isSuccess() ? "成功" : "失败";
+            if (logger.isDebugEnabled()) {
+                logger.debug("{}({}) HASH: {} - 协议类型: {} - 设备编号: {} - 响应报文: {}", desc, msg1, hashCode()
+                        , responseHead.getTradeType(), responseHead.getEquipCode(), exec.responseMessage());
+            }
+        });
     }
 
 

@@ -2,7 +2,7 @@ package com.iteaj.network;
 
 import com.iteaj.network.business.BusinessFactory;
 import com.iteaj.network.client.AppServerComponent;
-import com.iteaj.network.client.AppClientServerHandle;
+import com.iteaj.network.client.AppServerHandle;
 import com.iteaj.network.client.ClientHandleFactory;
 import com.iteaj.network.client.handle.ClientHandleBeanPostProcessor;
 import com.iteaj.network.server.*;
@@ -280,8 +280,8 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
 
     @Bean
     @ConditionalOnBean(AppServerComponent.class)
-    public AppClientServerHandle appClientServerHandle(ObjectProvider<ClientHandleFactory> handleFactories) {
-        return new AppClientServerHandle(handleFactories);
+    public AppServerHandle appClientServerHandle(ObjectProvider<ClientHandleFactory> handleFactories) {
+        return new AppServerHandle(handleFactories);
     }
 
     @Bean

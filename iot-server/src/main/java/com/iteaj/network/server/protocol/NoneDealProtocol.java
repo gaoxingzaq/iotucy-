@@ -24,11 +24,6 @@ public class NoneDealProtocol extends PlatformRequestProtocol<AbstractMessage> {
     }
 
     @Override
-    protected String doGetMessageId() {
-        return null;
-    }
-
-    @Override
     protected AbstractMessage doBuildRequestMessage() throws IOException {
         return null;
     }

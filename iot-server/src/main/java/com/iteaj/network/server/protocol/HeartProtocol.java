@@ -12,7 +12,7 @@ import org.slf4j.LoggerFactory;
  * @author iteaj
  * @since 1.0
  */
-public class HeartProtocol extends DeviceRequestProtocol<AbstractMessage> {
+public class HeartProtocol extends ClientInitiativeProtocol<AbstractMessage> {
 
     private static Logger logger = LoggerFactory.getLogger(HeartProtocol.class);
 
@@ -35,7 +35,7 @@ public class HeartProtocol extends DeviceRequestProtocol<AbstractMessage> {
     }
 
     @Override
-    protected void resolverRequestMessage(AbstractMessage requestMessage) {
+    protected void doBuildRequestMessage(AbstractMessage requestMessage) {
         if(logger.isTraceEnabled()) {
             Message.MessageHead head = requestMessage.getHead();
             logger.trace("心跳报文 设备编号：{} - 报文类型：{}"

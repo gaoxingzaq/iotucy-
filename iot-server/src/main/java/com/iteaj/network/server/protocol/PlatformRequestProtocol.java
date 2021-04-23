@@ -2,8 +2,6 @@ package com.iteaj.network.server.protocol;
 
 import com.iteaj.network.*;
 import com.iteaj.network.business.BusinessFactory;
-import com.iteaj.network.client.AppClientServerHandle;
-import com.iteaj.network.client.AppClientServerProtocol;
 import com.iteaj.network.client.ClientRelation;
 import com.iteaj.network.client.ClientRelationEntity;
 import com.iteaj.network.client.app.AppClientMessage;
@@ -27,7 +25,10 @@ import java.util.concurrent.TimeUnit;
  * Create Date By 2017-09-12
  * @author iteaj
  * @since 1.7
+ *
+ * @see ServerInitiativeProtocol 替换成此类
  */
+@Deprecated
 public abstract class PlatformRequestProtocol<M extends AbstractMessage> extends AbstractServerProtocol<M> implements ClientRelation<PlatformRequestProtocol> {
 
     // 默认超时时间15秒
@@ -133,18 +134,6 @@ public abstract class PlatformRequestProtocol<M extends AbstractMessage> extends
         return getDownLatch() != null;
     }
 
-    @Override
-    protected Executor getExecutor() {
-        if(asyncExecutor != null)
-            return asyncExecutor;
-
-        if(IotServeBootstrap.BEAN_FACTORY.containsBean("applicationTaskExecutor")) {
-            return asyncExecutor = IotServeBootstrap.BEAN_FACTORY.getBean(ThreadPoolTaskExecutor.class);
-        } else {
-            return super.getExecutor();
-        }
-    }
-
     /**
      * 用来做为将请求报文和响应报文进行关联的key
      * 默认用报文头的{@link com.iteaj.network.Message.MessageHead#getMessageId()}作为key
@@ -241,33 +230,14 @@ public abstract class PlatformRequestProtocol<M extends AbstractMessage> extends
     @Override
     public AbstractProtocol exec(ProtocolHandle business) {
         try {
-            if(this.isAsyncExec()) { // 需要异步执行
-                if(business != null) {
-                    this.getExecutor().execute(() -> {
-                        Object respObject = business.business(this);
+            Object respObject = null;
+            if(business != null) {
+                respObject = business.business(this);
+            }
 
-                        // 验证是否需要响应报文给应用程序客户端
-                        if(isClientStart()) {
-                            this.appClientHandle(respObject);
-                        }
-                    });
-                } else {
-                    // 验证是否需要响应报文给应用程序客户端
-                    if(isClientStart()) {
-                        this.appClientHandle(null);
-                    }
-                }
-
-            } else {
-                Object respObject = null;
-                if(business != null) {
-                    respObject = business.business(this);
-                }
-
-                // 验证是否需要响应报文给应用程序客户端
-                if(isClientStart()) {
-                    this.appClientHandle(respObject);
-                }
+            // 验证是否需要响应报文给应用程序客户端
+            if(isClientStart()) {
+                this.appClientHandle(respObject);
             }
         } catch (Exception exception) {
             logger.error("执行业务异常： {}", exception.getMessage(), exception);
@@ -338,6 +308,10 @@ public abstract class PlatformRequestProtocol<M extends AbstractMessage> extends
         }
     }
 
+    /**
+     * @see com.iteaj.network.server.codec.DeviceProtocolEncoder
+     * @return
+     */
     @Override
     public boolean isRelation() {
         return getTimeout()>0 && relationKey() != null;
@@ -371,7 +345,7 @@ public abstract class PlatformRequestProtocol<M extends AbstractMessage> extends
      */
     public PlatformRequestProtocol timeout(long timeout) {
         if(timeout < 0) {
-            throw new ProtocolException("超时时间必须大于 0(s), 如果等于0将不会做同步和异步的等待处理");
+            throw new ProtocolException("超时时间必须大于 0(s)");
         }
 
         this.timeout = timeout;

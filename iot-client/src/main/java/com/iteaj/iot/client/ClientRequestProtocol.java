@@ -53,33 +53,14 @@ public abstract class ClientRequestProtocol<C extends ClientMessage> extends Abs
     @Override
     public AbstractProtocol exec(ProtocolHandle business) {
         try {
-            if(this.isAsyncExec()) { // 需要异步执行
-                if(business != null) {
-                    this.getExecutor().execute(() -> {
-                        Object respObject = business.business(this);
+            Object respObject = null;
+            if(business != null) {
+                respObject = business.business(this);
+            }
 
-                        // 验证是否需要响应报文给应用程序客户端
-                        if(isClientStart()) {
-                            this.appClientHandle(respObject);
-                        }
-                    });
-                } else {
-                    // 验证是否需要响应报文给应用程序客户端
-                    if(isClientStart()) {
-                        this.appClientHandle(null);
-                    }
-                }
-
-            } else {
-                Object respObject = null;
-                if(business != null) {
-                    respObject = business.business(this);
-                }
-
-                // 验证是否需要响应报文给应用程序客户端
-                if(isClientStart()) {
-                    this.appClientHandle(respObject);
-                }
+            // 验证是否需要响应报文给应用程序客户端
+            if(isClientStart()) {
+                this.appClientHandle(respObject);
             }
         } catch (Exception exception) {
             logger.error("执行业务异常： {}", exception.getMessage(), exception);
@@ -224,10 +205,6 @@ public abstract class ClientRequestProtocol<C extends ClientMessage> extends Abs
         this.timeout = timeout;
     }
 
-    protected Executor getExecutor() {
-        return IotClientBootstrap.taskExecutor;
-    }
-
     @Override
     public final AbstractProtocol buildResponseMessage() {
         try {
@@ -236,14 +213,7 @@ public abstract class ClientRequestProtocol<C extends ClientMessage> extends Abs
                 doBuildResponseMessage(responseMessage());
             }
 
-            if(isAsyncExec()) { // 异步执行业务
-                getExecutor().execute(()->{
-                    exec(IotClientBootstrap.businessFactory);
-                });
-            } else { // 同步执行业务
-                exec(IotClientBootstrap.businessFactory);
-            }
-
+            exec(IotClientBootstrap.businessFactory);
         } finally {
             if(isSyncRequest()) { // 如果是同步请求必须释放锁
                 this.releaseLock();

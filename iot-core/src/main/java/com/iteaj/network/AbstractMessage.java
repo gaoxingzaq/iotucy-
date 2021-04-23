@@ -1,10 +1,13 @@
 package com.iteaj.network;
 
 import com.iteaj.network.message.VoidMessageBody;
+import com.iteaj.network.utils.ByteUtil;
 import io.netty.buffer.ByteBuf;
 import io.netty.util.ReferenceCountUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.Arrays;
 
 /**
  * <p>报文</p>
@@ -56,5 +59,10 @@ public abstract class AbstractMessage implements Message {
 
     public void setMessage(byte[] message) {
         this.message = message;
+    }
+
+    @Override
+    public String toString() {
+        return message != null ? ByteUtil.bytesToHex(message) : "null";
     }
 }

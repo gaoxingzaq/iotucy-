@@ -112,4 +112,8 @@ public class AppClientUtil {
         appClientMessage.setType(RequestType.REQ);
         return appClientMessage;
     }
+
+    public static AppClientMessage<AppClientResponseBody> buildServerResponseMessage(AppClientMessage requestMessage, AppClientResponseBody responseBody) {
+        return null;
+    }
 }

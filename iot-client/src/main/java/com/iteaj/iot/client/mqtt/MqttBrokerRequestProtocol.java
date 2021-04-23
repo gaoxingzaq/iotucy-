@@ -19,10 +19,6 @@ public abstract class MqttBrokerRequestProtocol extends ServerRequestClientProto
         super(requestMessage, null);
     }
 
-    protected Executor getExecutor() {
-        return IotClientBootstrap.taskExecutor;
-    }
-
     /**
      * 此方法将响应对应的报文给设备
      */
@@ -40,23 +36,9 @@ public abstract class MqttBrokerRequestProtocol extends ServerRequestClientProto
         // 构建完请求报文之后
         doBuildRequestMessage((MqttClientMessage) requestMessage);
 
-        if(isAsyncExec()) { // 异步执行业务
-            getExecutor().execute(() -> {
-                try {
-                    /**
-                     * @see #publish() 如果需要响应报文, 则需要在业务方法里面手动调用次方法发布此次请求的响应
-                     * 调用协议对应的业务
-                     */
-                    this.exec(IotClientBootstrap.businessFactory);
-                } catch (Exception e) {
-                    logger.error("业务执行异常: {}", e.getMessage(), e);
-                }
-            });
-        } else {
-            this.exec(IotClientBootstrap.businessFactory); // 同步执行业务
+        this.exec(IotClientBootstrap.businessFactory); // 同步执行业务
 
-            this.publish(); // 处理完业务发布响应报文
-        }
+        this.publish(); // 处理完业务发布响应报文
 
         return this;
     }
@@ -78,16 +60,6 @@ public abstract class MqttBrokerRequestProtocol extends ServerRequestClientProto
     protected abstract IotNettyClient getNettyClient();
 
     protected abstract MessageData doBuildResponseMessage();
-
-    @Override
-    public boolean isRelation() {
-        return false;
-    }
-
-    @Override
-    public Object relationKey() {
-        return null;
-    }
 
     @Override
     public String desc() {

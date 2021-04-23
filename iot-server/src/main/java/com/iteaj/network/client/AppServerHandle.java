@@ -2,30 +2,27 @@ package com.iteaj.network.client;
 
 import com.iteaj.network.client.app.AppClientMessage;
 import com.iteaj.network.client.app.AppClientMessageHead;
-import com.iteaj.network.client.app.AppClientType;
 import com.iteaj.network.consts.ExecStatus;
-import com.iteaj.network.server.protocol.PlatformRequestProtocol;
-import com.iteaj.network.server.service.DeviceRequestHandle;
+import com.iteaj.network.server.service.ClientRequestHandle;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.ObjectProvider;
 
 /**
  * 对应的协议：
- * @see AppClientServerProtocol
+ * @see AppServerProtocol
  */
-public class AppClientServerHandle implements DeviceRequestHandle<AppClientServerProtocol>, InitializingBean {
+public class AppServerHandle implements ClientRequestHandle<AppServerProtocol> {
 
     private ObjectProvider<ClientHandleFactory> handleFactory;
-    private Logger logger = LoggerFactory.getLogger(AppClientServerHandle.class);
+    private Logger logger = LoggerFactory.getLogger(AppServerHandle.class);
 
-    public AppClientServerHandle(ObjectProvider<ClientHandleFactory> handleFactory) {
+    public AppServerHandle(ObjectProvider<ClientHandleFactory> handleFactory) {
         this.handleFactory = handleFactory;
     }
 
     @Override
-    public Object business(AppClientServerProtocol protocol) {
+    public Object business(AppServerProtocol protocol) {
         AppClientMessage serverMessage = protocol.requestMessage();
 
         try {
@@ -40,7 +37,7 @@ public class AppClientServerHandle implements DeviceRequestHandle<AppClientServe
             /**
              * 如果处理完后:
              * 1. 如果返回了需要调用设备的协议, 先调用协议请求设备, 等待设备响应或在响应客户端
-             * @see PlatformRequestProtocol#appClientHandle(Object) 等待设备响应后, 会主动在给客户端调用请求, 响应请求信息
+             * @see com.iteaj.network.server.protocol.ServerInitiativeProtocol#appClientHandle(Object) 等待设备响应后, 会主动在给客户端调用请求, 响应请求信息
              *
              * 2. 如果返回 null, 则直接响应客户端
              */
@@ -61,7 +58,7 @@ public class AppClientServerHandle implements DeviceRequestHandle<AppClientServe
                             head.getTradeType(), head.getEquipCode(), head.getMessageId());
 
                     /**
-                     * @see PlatformRequestProtocol#appClientHandle(Object)
+                     * @see com.iteaj.network.server.protocol.ServerInitiativeProtocol#appClientHandle(Object)
                      */
                     abstractProtocol.setClientEntity(entity);
 
@@ -89,13 +86,4 @@ public class AppClientServerHandle implements DeviceRequestHandle<AppClientServe
         return null;
     }
 
-    @Override
-    public AppClientType protocolType() {
-        return AppClientType.App_Client_Server;
-    }
-
-    @Override
-    public void afterPropertiesSet() throws Exception {
-
-    }
 }

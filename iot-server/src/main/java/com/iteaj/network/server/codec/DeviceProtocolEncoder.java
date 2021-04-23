@@ -1,10 +1,15 @@
 package com.iteaj.network.server.codec;
 
 import com.iteaj.network.*;
+import com.iteaj.network.client.AppClientSync;
+import com.iteaj.network.event.ExceptionEvent;
+import com.iteaj.network.server.AbstractServerProtocol;
 import com.iteaj.network.server.DeviceServerComponent;
 import com.iteaj.network.server.ServerComponentFactory;
+import com.iteaj.network.server.protocol.ClientInitiativeProtocol;
 import com.iteaj.network.server.protocol.DeviceRequestProtocol;
 import com.iteaj.network.server.protocol.PlatformRequestProtocol;
+import com.iteaj.network.server.protocol.ServerInitiativeProtocol;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
@@ -19,7 +24,7 @@ import java.util.List;
  * @since 1.7
  */
 @ChannelHandler.Sharable
-public class DeviceProtocolEncoder extends MessageToMessageEncoder<AbstractProtocol> {
+public class DeviceProtocolEncoder extends MessageToMessageEncoder<AbstractServerProtocol> {
 
     /**
      * 存储消息id和协议的映射关系
@@ -33,24 +38,26 @@ public class DeviceProtocolEncoder extends MessageToMessageEncoder<AbstractProto
     }
 
     @Override
-    protected void encode(ChannelHandlerContext ctx, AbstractProtocol protocol, List<Object> out) throws Exception {
+    protected void encode(ChannelHandlerContext ctx, AbstractServerProtocol protocol, List<Object> out) throws Exception {
 
         try {
             //平台主动请求的则写出请求报文
-            if(protocol instanceof PlatformRequestProtocol) {
-                AbstractMessage requestMessage = (AbstractMessage)protocol.requestMessage();
+            if(protocol instanceof AppClientSync) {
+                AbstractMessage requestMessage = protocol.requestMessage();
 
                 //如果需要保存映射关系,用relationKey作为关联映射
-                if(protocol.isRelation() && requestMessage != null){
+                if(((AppClientSync<?>) protocol).isRelation() && requestMessage != null){
+                    final long timeout = ((AppClientSync<?>) protocol).getTimeout();
+
                     DeviceServerComponent serverComponent = (DeviceServerComponent) componentFactory.getByClass(requestMessage.getClass());
-                    serverComponent.protocolTimeoutStorage().add((String)protocol.relationKey()
-                            , protocol, ((PlatformRequestProtocol) protocol).getTimeout());
+                    serverComponent.protocolTimeoutStorage().add((String) ((AppClientSync<?>) protocol).relationKey(), protocol, timeout);
                 }
 
                 out.add(Unpooled.wrappedBuffer(requestMessage.getMessage()));
 
                 //如果是设备请求的则写出响应报文
-            } else if(protocol instanceof DeviceRequestProtocol){
+            } else if(protocol instanceof ClientInitiativeProtocol ||
+                    protocol instanceof DeviceRequestProtocol) {
 
                 Message message = protocol.responseMessage();
                 out.add(Unpooled.wrappedBuffer(message.getMessage()));
@@ -60,9 +67,8 @@ public class DeviceProtocolEncoder extends MessageToMessageEncoder<AbstractProto
             }
         } catch (Exception exception) {
             exception.printStackTrace();
-            throw exception;
+            IotServeBootstrap.publishApplicationEvent(new ExceptionEvent(exception, protocol.getEquipCode()));
         }
 
     }
-
 }

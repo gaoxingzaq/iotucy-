@@ -8,25 +8,25 @@ import com.iteaj.network.client.app.AppClientResponseBody;
 import com.iteaj.network.client.app.AppClientType;
 import com.iteaj.network.client.app.AppClientUtil;
 import com.iteaj.network.consts.ExecStatus;
-import com.iteaj.network.server.protocol.DeviceRequestProtocol;
+import com.iteaj.network.server.protocol.ClientInitiativeProtocol;
 
 /**
  * 用来接收应用程序客户端请求
  * 对应的业务：
- * @see AppClientServerHandle
+ * @see AppServerHandle
  */
-public class AppClientServerProtocol extends DeviceRequestProtocol<AppClientMessage> {
+public class AppServerProtocol extends ClientInitiativeProtocol<AppClientMessage> {
 
     private String msg = null;
     private Exception failEx;
-    public AppClientServerProtocol(AppClientMessage requestMessage) {
+    public AppServerProtocol(AppClientMessage requestMessage) {
         super(requestMessage);
     }
 
     @Override
     public AbstractProtocol exec(ProtocolHandle business) {
         if(business == null) {
-            throw new ProtocolException("对象: " + AppClientServerHandle.class.getSimpleName()+"没有注入SpringBeanFactory");
+            throw new ProtocolException("对象: " + AppServerHandle.class.getSimpleName()+"没有注入SpringBeanFactory");
         } else {
             business.business(this);
         }
@@ -51,7 +51,7 @@ public class AppClientServerProtocol extends DeviceRequestProtocol<AppClientMess
             return null;
         } else {
             /**
-             * @see AppClientServerHandle#doBusiness(AppClientServerProtocol)
+             * @see AppServerHandle#doBusiness(AppServerProtocol)
              */
             AppClientResponseBody responseBody;
             if(getExecStatus() == ExecStatus.成功) {
@@ -73,7 +73,7 @@ public class AppClientServerProtocol extends DeviceRequestProtocol<AppClientMess
     }
 
     @Override
-    protected void resolverRequestMessage(AppClientMessage requestMessage) {
+    protected void doBuildRequestMessage(AppClientMessage requestMessage) {
 
     }
 
@@ -86,7 +86,7 @@ public class AppClientServerProtocol extends DeviceRequestProtocol<AppClientMess
         return failEx;
     }
 
-    public AppClientServerProtocol setFailEx(Exception failEx) {
+    public AppServerProtocol setFailEx(Exception failEx) {
         this.failEx = failEx;
         return this;
     }
@@ -95,7 +95,7 @@ public class AppClientServerProtocol extends DeviceRequestProtocol<AppClientMess
         return msg;
     }
 
-    public AppClientServerProtocol setMsg(String msg) {
+    public AppServerProtocol setMsg(String msg) {
         this.msg = msg;
         return this;
     }

@@ -34,12 +34,12 @@ public abstract class AbstractLoopProtocol extends PlatformRequestProtocol<Local
     }
 
     @Override
-    public Message requestMessage() {
+    public LocalLoopMessage requestMessage() {
         return loopMessage;
     }
 
     @Override
-    public Message responseMessage() {
+    public LocalLoopMessage responseMessage() {
         return loopMessage;
     }
 
