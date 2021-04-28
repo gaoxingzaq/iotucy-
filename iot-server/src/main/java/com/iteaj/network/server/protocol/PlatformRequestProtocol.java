@@ -13,11 +13,9 @@ import com.iteaj.network.server.manager.DevicePipelineManager;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelFutureListener;
 import org.apache.commons.lang3.ArrayUtils;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 import java.io.IOException;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -174,7 +172,7 @@ public abstract class PlatformRequestProtocol<M extends AbstractMessage> extends
             //向设备写出协议信息
             ChannelFuture channelFuture = deviceManager.writeAndFlush(getEquipCode(), this);
             if(null == channelFuture){
-                setExecStatus(ExecStatus.断线);
+                setExecStatus(ExecStatus.offline);
                 exec(this.getFreeProtocolHandle());
             } else {
                 if(logger.isDebugEnabled()){
@@ -193,7 +191,7 @@ public abstract class PlatformRequestProtocol<M extends AbstractMessage> extends
             if(isSyncRequest()) {
                 boolean await = getDownLatch().await(getTimeout(), TimeUnit.SECONDS);
                 if(!await) {
-                    setExecStatus(ExecStatus.超时);
+                    setExecStatus(ExecStatus.timeout);
                     exec(IotServeBootstrap.getBusinessFactory());
                 }
             }
@@ -283,11 +281,11 @@ public abstract class PlatformRequestProtocol<M extends AbstractMessage> extends
             } else {
                 ExecStatus execStatus = getExecStatus();
                 String reason = execStatus.desc;
-                if(execStatus != ExecStatus.成功) {
+                if(execStatus != ExecStatus.success) {
                     String equipCode = getEquipCode();
-                    if(execStatus == ExecStatus.断线) {
+                    if(execStatus == ExecStatus.offline) {
                         reason = "设备["+ equipCode +"]不在线";
-                    } else if(execStatus == ExecStatus.超时) {
+                    } else if(execStatus == ExecStatus.timeout) {
                         reason = "请求设备超时["+equipCode+"]";
                     }
                 }

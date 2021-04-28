@@ -8,7 +8,6 @@ import com.iteaj.network.client.app.AppClientResponseBody;
 import com.iteaj.network.client.app.AppClientUtil;
 import com.iteaj.network.consts.ExecStatus;
 import io.netty.channel.ChannelFuture;
-import org.springframework.core.GenericTypeResolver;
 
 import java.nio.channels.ClosedChannelException;
 import java.util.Optional;
@@ -154,7 +153,7 @@ public abstract class ClientRequestProtocol<C extends ClientMessage> extends Abs
                 boolean await = getDownLatch().await(getTimeout(), TimeUnit.SECONDS);// 如果发送成功等待报文响应
 
                 if(!await) {
-                    setExecStatus(ExecStatus.超时);
+                    setExecStatus(ExecStatus.timeout);
                 }
 
                 return (T) this;
@@ -209,7 +208,7 @@ public abstract class ClientRequestProtocol<C extends ClientMessage> extends Abs
     public final AbstractProtocol buildResponseMessage() {
         try {
             // 超时的报文不需要构建, 直接执行业务
-            if(this.getExecStatus() != ExecStatus.超时) {
+            if(this.getExecStatus() != ExecStatus.timeout) {
                 doBuildResponseMessage(responseMessage());
             }
 

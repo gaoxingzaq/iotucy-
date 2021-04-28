@@ -30,7 +30,7 @@ public class AppClientResponseBody implements AppClientMessageBody {
     }
 
     public static AppClientResponseBody success(String reason) {
-        return new AppClientResponseBody(reason, ExecStatus.成功);
+        return new AppClientResponseBody(reason, ExecStatus.success);
     }
 
     public static AppClientResponseBody success() {

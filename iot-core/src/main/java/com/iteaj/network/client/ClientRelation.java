@@ -1,6 +1,7 @@
 package com.iteaj.network.client;
 
 import com.iteaj.network.ProtocolException;
+import com.iteaj.network.server.AbstractServerProtocol;
 
 /**
  * 用来处理应用程序客户端和服务端之间的关联关系
@@ -29,4 +30,13 @@ public interface ClientRelation<T extends ClientRelation> extends AppClientSync<
 
     void setClientEntity(ClientRelationEntity entity);
 
+    @Override
+    default AbstractServerProtocol appInitiativeProtocol() {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    default AppClientSync setAppInitiativeProtocol(AbstractServerProtocol protocol) {
+        throw new UnsupportedOperationException();
+    }
 }

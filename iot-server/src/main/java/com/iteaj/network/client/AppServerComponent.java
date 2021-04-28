@@ -40,7 +40,7 @@ public class AppServerComponent extends LengthFieldBasedFrameDecoderComponentAda
                 return requestProtocol;
             } catch (Exception e) {
                 ClientInitiativeProtocol requestMessage = new AppServerProtocol(message).setFailEx(e).buildRequestMessage();
-                requestMessage.setExecStatus(ExecStatus.失败); // 设置执行状态未失败, 将直接响应失败状态给客户端
+                requestMessage.setExecStatus(ExecStatus.fail); // 设置执行状态未失败, 将直接响应失败状态给客户端
 
                 // 构建响应报文
                 return requestMessage;

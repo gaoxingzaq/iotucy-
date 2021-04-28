@@ -8,8 +8,6 @@ import org.springframework.util.CollectionUtils;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.Executor;
-import java.util.concurrent.Executors;
 
 /**
  * Create Date By 2017-09-12
@@ -32,7 +30,7 @@ public abstract class AbstractProtocol<M extends AbstractMessage> implements Pro
     private CountDownLatch downLatch; //同步锁字段
 
     /** 协议回调状态 */
-    private ExecStatus execStatus = ExecStatus.成功;
+    private ExecStatus execStatus = ExecStatus.success;
     public static Logger logger = LoggerFactory.getLogger(AbstractProtocol.class);
 
     public AbstractProtocol() {

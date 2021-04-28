@@ -68,18 +68,18 @@ public class AppServerHandle implements ClientRequestHandle<AppServerProtocol> {
                     }
 
                 } else { // 无需等待设备返回, 直接返回应用客户端成功
-                    protocol.setExecStatus(ExecStatus.成功);
+                    protocol.setExecStatus(ExecStatus.success);
                 }
 
                 abstractProtocol.timeout(timeout).request();
             } else {
                 // 没有返回任何协议, 则直接响应客户端成功
-                protocol.setExecStatus(ExecStatus.成功);
+                protocol.setExecStatus(ExecStatus.success);
             }
 
         } catch (Exception e) { // 直接响应客户端失败, 以及异常信息
             protocol.setFailEx(e);
-            protocol.setExecStatus(ExecStatus.失败);
+            protocol.setExecStatus(ExecStatus.fail);
             logger.error("处理应用程序客户端请求失败", e);
         }
 

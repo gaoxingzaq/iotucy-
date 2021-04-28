@@ -11,10 +11,7 @@ import com.iteaj.network.event.ExceptionEventListener;
 import com.iteaj.network.message.UnParseBodyMessage;
 import com.iteaj.network.server.ServerComponent;
 import com.iteaj.network.server.ServerComponentFactory;
-import com.iteaj.network.server.protocol.ClientInitiativeProtocol;
-import com.iteaj.network.server.protocol.DeviceRequestProtocol;
-import com.iteaj.network.server.protocol.NoneDealProtocol;
-import com.iteaj.network.server.protocol.PlatformRequestProtocol;
+import com.iteaj.network.server.protocol.*;
 import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
@@ -62,17 +59,17 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
          *  2. 执行协议动作
          */
         AbstractProtocol abstractProtocol = serverComponent.protocolFactory().getProtocol(msg);
-        if(abstractProtocol instanceof NoneDealProtocol) {
-            return;
-        }
-
         if(null != abstractProtocol){
+            // 服务端主动请求客户端后 客户端的响应报文
+            if(abstractProtocol instanceof ServerInitiativeProtocol) {
+                abstractProtocol.setResponseMessage(msg).buildResponseMessage();
 
-            /**
-             * 如果采用同步的方案则不执行业务,业务的控制交由调用以下方法的线程：
-             * @see PlatformRequestProtocol#sync(long)
-             */
-            if(abstractProtocol.isSyncRequest()) {
+                // 客户端主动向服务端发起的协议
+            } else if(abstractProtocol instanceof ClientInitiativeProtocol) {
+                abstractProtocol.buildRequestMessage();
+
+                // 此协议不需要处理
+            } else if(abstractProtocol instanceof NoneDealProtocol) {
                 return;
             }
 

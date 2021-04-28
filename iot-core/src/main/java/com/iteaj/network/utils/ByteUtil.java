@@ -1,6 +1,7 @@
 package com.iteaj.network.utils;
 
 
+import io.netty.buffer.ByteBuf;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 
@@ -11,7 +12,11 @@ import java.util.Arrays;
 public class ByteUtil {
 	private static final String TAG = "RZZ.ByteUtil";
 
-
+	public static byte[] readableBytes(ByteBuf byteBuf) {
+		final byte[] bytes = new byte[byteBuf.readableBytes()];
+		byteBuf.readBytes(bytes);
+		return bytes;
+	}
 
 	/*
 	 * 把16进制字符串转换成字节数组

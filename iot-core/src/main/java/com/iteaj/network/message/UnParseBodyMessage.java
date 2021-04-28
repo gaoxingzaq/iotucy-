@@ -24,6 +24,11 @@ public abstract class UnParseBodyMessage extends AbstractMessage {
         super(byteBuf);
     }
 
+    public UnParseBodyMessage(MessageHead head) {
+        this.messageHead = head;
+        this.messageBody = VOID_MESSAGE_BODY;
+    }
+
     public UnParseBodyMessage(MessageHead head, MessageBody body) {
         this.messageHead = head;
         this.messageBody = body;

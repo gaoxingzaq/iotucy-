@@ -7,7 +7,7 @@ public abstract class ClientProtocolService<T extends ClientRequestProtocol> imp
 
     @Override
     public Object business(T protocol) {
-        if(protocol.getExecStatus() == ExecStatus.成功) {
+        if(protocol.getExecStatus() == ExecStatus.success) {
             return doSuccess(protocol);
         } else {
             return doFail(protocol, protocol.getExecStatus());

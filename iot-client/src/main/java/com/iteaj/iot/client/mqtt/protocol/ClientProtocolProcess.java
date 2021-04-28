@@ -7,7 +7,7 @@ import com.iteaj.iot.client.mqtt.common.MessageData;
 import com.iteaj.iot.client.mqtt.common.MessageStatus;
 import com.iteaj.iot.client.mqtt.common.NettyLog;
 import com.iteaj.iot.client.mqtt.common.exception.LoginException;
-import com.iteaj.network.utils.ByteBufUtil;
+import com.iteaj.network.utils.ByteUtil;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.Channel;
 import io.netty.handler.codec.mqtt.*;
@@ -80,7 +80,7 @@ public class ClientProtocolProcess {
 		producerProcess.delMessage(messageId);
 	}
 
-	
+
 	/**
 	 * B- P(Qos2)
 	 * @param channel
@@ -123,7 +123,7 @@ public class ClientProtocolProcess {
 		this.consumerProcess.delMesage(messageId);
 	}
 
-	
+
 	/**
 	 * B - S(Qos0, Qos1, Qos2)
 	 * @param channel
@@ -136,7 +136,8 @@ public class ClientProtocolProcess {
 		String topciName = mqttPublishVariableHeader.topicName();
 		MqttQoS qosLevel = mqttFixedHeader.qosLevel();
 		int messageId = mqttPublishVariableHeader.packetId();
-		byte[] bytes = ByteBufUtil.copyByteBuf(payload);
+
+		byte[] bytes = ByteUtil.readableBytes(payload);
 
 		MessageData recviceMessage = MessageData.builder().topic(topciName).qos(qosLevel.value())
 				.messageId(messageId).payload(bytes)
@@ -163,7 +164,7 @@ public class ClientProtocolProcess {
 				break;
 		}
 	}
-	
+
 	/**
 	 * B - P
 	 * @param channel

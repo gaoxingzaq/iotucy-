@@ -9,7 +9,6 @@ import com.iteaj.network.consts.ExecStatus;
 
 import java.util.List;
 import java.util.concurrent.Executor;
-import java.util.concurrent.ExecutorService;
 
 /**
  * 用来管理{@link ClientRequestProtocol#relationKey()}和{@link ClientRequestProtocol}的映射关系
@@ -28,7 +27,7 @@ public class ClientProtocolTimeoutManager extends AbstractProtocolTimeoutManager
     protected String protocolRemoveHandle(Protocol protocol) {
         try {
             if(protocol instanceof ClientRequestProtocol) {
-                ((AbstractProtocol<?>) protocol).setExecStatus(ExecStatus.超时);
+                ((AbstractProtocol<?>) protocol).setExecStatus(ExecStatus.timeout);
                 ((ClientRequestProtocol) protocol).buildResponseMessage();
 
                 if(protocol instanceof AppClientProtocol) {

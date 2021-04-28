@@ -54,7 +54,7 @@ public class AppServerProtocol extends ClientInitiativeProtocol<AppClientMessage
              * @see AppServerHandle#doBusiness(AppServerProtocol)
              */
             AppClientResponseBody responseBody;
-            if(getExecStatus() == ExecStatus.成功) {
+            if(getExecStatus() == ExecStatus.success) {
                 this.msg = this.msg == null ? "success" : this.msg;
             } else if(getFailEx() != null){
                 Throwable cause = getFailEx().getCause();

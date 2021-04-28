@@ -73,7 +73,7 @@ public abstract class ServerInitiativeProtocol<M extends AbstractMessage> extend
     }
 
     /**
-     * 构建请求报文
+     * 构建服务端要请求客户端的报文
      * @return
      */
     protected abstract M doBuildRequestMessage() throws IOException;
@@ -81,28 +81,19 @@ public abstract class ServerInitiativeProtocol<M extends AbstractMessage> extend
     /**
      * 对于平台主动向外请求的协议 由于构建响应报文必须等到响应报文的到来<br>
      *     所以此方法不能使用,请使用以下方法
-     * @see #buildResponseMessage(AbstractMessage) 为响应的报文
+     * @see #setResponseMessage(AbstractMessage) 为响应的报文
      * @return
      */
     @Override
     public ServerInitiativeProtocol buildResponseMessage() {
-        if(this.responseMessage == null)
+        if(this.responseMessage() == null)
             throw new ProtocolException("请设置设备端响应的报文");
 
-        return this.buildResponseMessage(this.responseMessage);
-    }
-
-    /**
-     *  通过响应的报文来构建响应协议
-     * @param message
-     * @return
-     */
-    public ServerInitiativeProtocol buildResponseMessage(M message) throws ProtocolException{
         try {
-            this.responseMessage = resolverResponseMessage(message);
+            doBuildResponseMessage(responseMessage());
 
-            if(logger.isDebugEnabled() && this.responseMessage != null) {
-                Message.MessageHead head = this.responseMessage.getHead();
+            if(logger.isDebugEnabled() && this.responseMessage() != null) {
+                Message.MessageHead head = this.responseMessage().getHead();
                 String messageId = head != null ? head.getMessageId() : null;
                 logger.debug("服务端主动协议 收到客户端响应 HASH: {} - 设备编号: {} - 协议类型: {} - messageId: {} - 响应报文: {}"
                         , hashCode(), getEquipCode(), protocolType().getType(), messageId, this.responseMessage());
@@ -114,7 +105,11 @@ public abstract class ServerInitiativeProtocol<M extends AbstractMessage> extend
         return this;
     }
 
-    protected abstract M resolverResponseMessage(M message);
+    /**
+     * 解析客户端响应给服务端的报文
+     * @param message
+     */
+    protected abstract void doBuildResponseMessage(M message);
 
     @Override
     public boolean isSyncRequest() {
@@ -143,7 +138,6 @@ public abstract class ServerInitiativeProtocol<M extends AbstractMessage> extend
      */
     public ServerInitiativeProtocol request() throws ProtocolException {
         try {
-
             this.buildRequestMessage();
 
             //构建完请求协议必须验证请求数据是否存在
@@ -161,8 +155,8 @@ public abstract class ServerInitiativeProtocol<M extends AbstractMessage> extend
             //向设备写出协议信息
             ChannelFuture channelFuture = deviceManager.writeAndFlush(getEquipCode(), this);
             if(null == channelFuture){
-                setExecStatus(ExecStatus.断线);
-                exec(this.getFreeProtocolHandle());
+                setExecStatus(ExecStatus.offline);
+                exec(IotServeBootstrap.getBusinessFactory());
             } else {
                 if(logger.isDebugEnabled()){
                     channelFuture.addListener((ChannelFutureListener) future -> {
@@ -180,7 +174,7 @@ public abstract class ServerInitiativeProtocol<M extends AbstractMessage> extend
             if(isSyncRequest()) {
                 boolean await = getDownLatch().await(getTimeout(), TimeUnit.SECONDS);
                 if(!await) {
-                    setExecStatus(ExecStatus.超时);
+                    setExecStatus(ExecStatus.timeout);
                     exec(IotServeBootstrap.getBusinessFactory());
                 }
 
@@ -191,7 +185,7 @@ public abstract class ServerInitiativeProtocol<M extends AbstractMessage> extend
         } catch (InterruptedException e) {
             throw new ProtocolException("执行中断", e);
         } catch (Exception e) {
-            logger.error("平台请求客户端异常 HASH: {} - 设备编号: {} - 协议类型: {}", hashCode(), getEquipCode(), protocolType(), e);
+            logger.error("服务端主动协议 请求客户端异常 HASH: {} - 设备编号: {} - 协议类型: {}", hashCode(), getEquipCode(), protocolType(), e);
             if(e instanceof ProtocolException) {
                 throw e;
             } else {
@@ -212,11 +206,11 @@ public abstract class ServerInitiativeProtocol<M extends AbstractMessage> extend
     }
 
     @Override
-    public AbstractProtocol exec(ProtocolHandle business) {
+    public AbstractProtocol exec(ProtocolHandle handle) {
         try {
             Object respObject = null;
-            if(business != null) {
-                respObject = business.business(this);
+            if(handle != null) {
+                respObject = handle.business(this);
             }
 
             // 验证是否需要响应报文给应用程序客户端
@@ -228,6 +222,7 @@ public abstract class ServerInitiativeProtocol<M extends AbstractMessage> extend
         } finally {
 
             //如果是同步调用必须释放锁
+            // todo 释放锁的动作是在执行业务之前还是之后
             releaseLock();
 
             return null;
@@ -266,12 +261,12 @@ public abstract class ServerInitiativeProtocol<M extends AbstractMessage> extend
             } else {
                 ExecStatus execStatus = getExecStatus();
                 String reason = execStatus.desc;
-                if(execStatus != ExecStatus.成功) {
+                if(execStatus != ExecStatus.success) {
                     String equipCode = getEquipCode();
-                    if(execStatus == ExecStatus.断线) {
-                        reason = "设备["+ equipCode +"]不在线";
-                    } else if(execStatus == ExecStatus.超时) {
-                        reason = "请求设备超时["+equipCode+"]";
+                    if(execStatus == ExecStatus.offline) {
+                        reason = "device["+ equipCode +"] is offline";
+                    } else if(execStatus == ExecStatus.timeout) {
+                        reason = "timeout for device["+equipCode+"]";
                     }
                 }
 

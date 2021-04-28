@@ -6,7 +6,6 @@ import com.iteaj.network.server.protocol.PlatformRequestProtocol;
 
 import java.util.List;
 import java.util.concurrent.Executor;
-import java.util.concurrent.ExecutorService;
 
 /**
  * <p>用来管理{@link PlatformRequestProtocol#relationKey()}与{@link Protocol}的映射关系</p>
@@ -30,7 +29,7 @@ public class ServerTimeoutProtocolManager extends AbstractProtocolTimeoutManager
             if(protocol instanceof PlatformRequestProtocol){
                 PlatformRequestProtocol requestProtocol = ((PlatformRequestProtocol)protocol);
 
-                requestProtocol.setExecStatus(ExecStatus.超时);
+                requestProtocol.setExecStatus(ExecStatus.timeout);
 
                 //设置状态到超时,并执行业务
                 requestProtocol.exec(IotServeBootstrap.BUSINESS_FACTORY);
@@ -40,7 +39,7 @@ public class ServerTimeoutProtocolManager extends AbstractProtocolTimeoutManager
         } finally {
             // 释放锁
             if(protocol instanceof AbstractProtocol) {
-                ((AbstractProtocol<?>) protocol).setExecStatus(ExecStatus.超时);
+                ((AbstractProtocol<?>) protocol).setExecStatus(ExecStatus.timeout);
                 ((AbstractProtocol) protocol).releaseLock();
             }
         }
