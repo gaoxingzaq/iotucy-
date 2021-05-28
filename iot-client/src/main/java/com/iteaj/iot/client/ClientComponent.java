@@ -8,9 +8,22 @@ import org.springframework.beans.factory.InitializingBean;
 
 public abstract class ClientComponent implements FrameworkComponent, InitializingBean {
 
+    /**
+     * 短线重连时间(秒)
+     * 如果值<=0, 则不进行重连
+     * @see com.iteaj.iot.client.handle.ClientProtocolHandle
+     */
+    private long reconnectTime = 60;
+
     private IotNettyClient nettyClient;
     private ProtocolFactory protocolFactory;
     private ProtocolTimeoutStorage timeoutStorage;
+
+    public ClientComponent() { }
+
+    public ClientComponent(long reconnectTime) {
+        this.reconnectTime = reconnectTime;
+    }
 
     public IotNettyClient nettyClient() {
         if(nettyClient != null)
@@ -50,6 +63,14 @@ public abstract class ClientComponent implements FrameworkComponent, Initializin
 
     @Override
     public abstract Class<? extends ClientMessage> messageClass();
+
+    /**
+     * 短线重连时间间隔(秒)
+     * @return
+     */
+    public long getReconnectTime() {
+        return reconnectTime;
+    }
 
     @Override
     public void afterPropertiesSet() throws Exception {

@@ -127,11 +127,6 @@ public abstract class PlatformRequestProtocol<M extends AbstractMessage> extends
 
     protected abstract M resolverResponseMessage(M message);
 
-    @Override
-    public boolean isSyncRequest() {
-        return getDownLatch() != null;
-    }
-
     /**
      * 用来做为将请求报文和响应报文进行关联的key
      * 默认用报文头的{@link com.iteaj.network.Message.MessageHead#getMessageId()}作为key

@@ -1,6 +1,5 @@
 package com.iteaj.network.client;
 
-import com.iteaj.network.ProtocolException;
 import com.iteaj.network.server.AbstractServerProtocol;
 
 /**

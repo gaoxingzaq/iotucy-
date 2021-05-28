@@ -5,7 +5,8 @@ import com.iteaj.network.business.BusinessFactory;
 import com.iteaj.network.server.AbstractServerProtocol;
 
 /**
- * 用来声明此协议是由服务端接收客户端主动发起的请求
+ * @see AbstractServerProtocol 首先此协议是一个服务端协议
+ * 其次此协议是由客户端主动请求服务端的协议
  * @param <M>
  */
 public abstract class ClientInitiativeProtocol<M extends AbstractMessage> extends AbstractServerProtocol<M> {
@@ -54,7 +55,7 @@ public abstract class ClientInitiativeProtocol<M extends AbstractMessage> extend
             responseMessage = null;
         }
 
-        //对于设备主动发起的请求,必须包含请求报文
+        //对于客户端主动发起的请求,必须包含请求报文
         if(null == requestMessage()) {
             throw new IllegalStateException("不存在请求报文："+ requestMessage());
         }
@@ -62,7 +63,7 @@ public abstract class ClientInitiativeProtocol<M extends AbstractMessage> extend
         //创建响应报文
         responseMessage = doBuildResponseMessage();
 
-        // 如果没有返回响应报文, 则无需响应给客户端
+        // 注意：如果没有返回响应报文, 则无需响应给客户端
         return responseMessage != null ? this : null;
     }
 
@@ -80,7 +81,7 @@ public abstract class ClientInitiativeProtocol<M extends AbstractMessage> extend
         doBuildRequestMessage(this.requestMessage());
 
         Message.MessageHead messageHead = this.requestMessage().getHead();
-        if(logger.isDebugEnabled()) {
+        if(logger.isDebugEnabled() && messageHead != null) {
             logger.debug("客户端主动协议 构建请求报文 - 设备编号: {} - 协议类型: {} - 报文: {}"
                     , protocolType(), getEquipCode(), messageHead.toString(), this.requestMessage());
         }

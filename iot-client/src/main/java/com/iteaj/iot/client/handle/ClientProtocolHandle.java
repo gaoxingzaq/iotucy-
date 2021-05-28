@@ -29,37 +29,33 @@ public class ClientProtocolHandle extends SimpleChannelInboundHandler<ClientMess
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, ClientMessage msg) throws Exception {
         String messageId = msg.getMessageId();
-        if(!StringUtils.hasText(messageId)) {
-            logger.warn("messageId不存在({}) 报文: {}", clientComponent.name(), msg);
-            return;
-        }
 
+        String componentName = clientComponent.name();
         final ProtocolFactory protocolFactory = clientComponent.protocolFactory();
         if(protocolFactory == null) {
-            logger.error("协议工厂不存在 组件名称: {} - 组件类型: {}", clientComponent.name()
-                    , clientComponent.getClass().getSimpleName());
+            logger.error("客户端协议处理({}) 协议工厂不存在 - 设备编号: {} - 报文: {}", componentName, msg.getDeviceSn(), msg);
             return;
         }
 
         Protocol protocol = protocolFactory.getProtocol(msg);
         if(protocol == null) {
-            logger.warn("找不到协议({}) messageId: {} - 设备编号: {} - 报文: {}", clientComponent.name(),messageId, msg.getDeviceSn(), msg);
+            logger.warn("客户端协议处理({}) 找不到协议(messageId={}) - 设备编号: {} - 报文: {}", componentName, messageId, msg.getDeviceSn(), msg);
             return;
         }
 
         if(protocol instanceof ClientRequestProtocol) {
-            ((ClientRequestProtocol<ClientMessage>) protocol)
-                    .setResponseMessage(msg).buildResponseMessage();
+            ((ClientRequestProtocol<ClientMessage>) protocol).buildResponseMessage(msg);
         } else {
-            logger.error("错误的协议({}) 协议类型: {} - 说明: [{}]必须是[{}]的子类", clientComponent.name()
+            logger.error("客户端协议处理({}) 错误的协议 协议类型: {} - 说明: [{}]必须是[{}]的子类", componentName
                     , protocol.protocolType(), protocol.getClass().getSimpleName(), AbstractClientProtocol.class.getSimpleName());
         }
     }
 
     @Override
     public void channelInactive(ChannelHandlerContext ctx) throws Exception {
-        ctx.channel().eventLoop().schedule(()->{
-            clientComponent.nettyClient().doConnect();
-        }, 30, TimeUnit.SECONDS);
+        if(clientComponent.getReconnectTime() > 0) {
+            ctx.channel().eventLoop().schedule(()-> clientComponent.nettyClient().doConnect()
+                    , clientComponent.getReconnectTime(), TimeUnit.SECONDS);
+        }
     }
 }

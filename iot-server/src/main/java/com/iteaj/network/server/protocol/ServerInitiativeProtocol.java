@@ -19,7 +19,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 用来声明此协议是有服务端主动向客户端发起的
+ * 用来声明此协议是由服务端主动向客户端发起的
  * @param <M>
  */
 public abstract class ServerInitiativeProtocol<M extends AbstractMessage> extends
@@ -110,11 +110,6 @@ public abstract class ServerInitiativeProtocol<M extends AbstractMessage> extend
      * @param message
      */
     protected abstract void doBuildResponseMessage(M message);
-
-    @Override
-    public boolean isSyncRequest() {
-        return getDownLatch() != null;
-    }
 
     /**
      * 用来做为将请求报文和响应报文进行关联的key

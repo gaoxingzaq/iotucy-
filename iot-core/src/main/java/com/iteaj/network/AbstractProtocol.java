@@ -18,16 +18,16 @@ public abstract class AbstractProtocol<M extends AbstractMessage> implements Pro
 
     private String equipCode;
 
-    /** 请求设备的报文 */
+    /** 请求报文(客户端请求平台或者是平台请求客户端) */
     protected M requestMessage;
 
-    /** 设备响应平台的报文 */
+    /** 响应报文(客户端响应平台或者平台响应客户端) */
     protected M responseMessage;
 
     /** 自定义参数 */
     private Map<String, Object> param;
 
-    private CountDownLatch downLatch; //同步锁字段
+    private CountDownLatch downLatch; //同步锁
 
     /** 协议回调状态 */
     private ExecStatus execStatus = ExecStatus.success;

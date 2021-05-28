@@ -222,6 +222,11 @@ public abstract class ClientRequestProtocol<C extends ClientMessage> extends Abs
         return this;
     }
 
+    public final AbstractProtocol buildResponseMessage(AbstractMessage responseMessage) {
+        this.responseMessage = requestMessage;
+        return this.buildResponseMessage();
+    }
+
     @Override
     public boolean isClientStart() {
         return this.clientStart;
