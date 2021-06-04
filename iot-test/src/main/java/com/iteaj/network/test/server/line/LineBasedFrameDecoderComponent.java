@@ -1,9 +1,12 @@
 package com.iteaj.network.test.server.line;
 
 import com.iteaj.network.AbstractProtocol;
-import com.iteaj.network.Message;
 import com.iteaj.network.config.DeviceProperties;
 import com.iteaj.network.server.component.LineBasedFrameDecoderComponentAdapter;
+import com.iteaj.network.server.protocol.HeartProtocol;
+import com.iteaj.network.test.TestProtocolType;
+import com.iteaj.network.test.message.TMessageHead;
+import com.iteaj.network.test.server.line.protocol.LineDeviceRequestProtocol;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 
@@ -19,14 +22,24 @@ public class LineBasedFrameDecoderComponent extends LineBasedFrameDecoderCompone
 
     @Override
     public AbstractProtocol getProtocol(LineMessage message) {
-        Message.MessageHead head = message.getHead();
+        TMessageHead head = message.getHead();
+        // 心跳报文
+        if(head.getTradeType() == TestProtocolType.Heart) {
+            return HeartProtocol.getInstance(message);
 
-        return null;
+            // 客户端相应平台的请求
+        } else  if(head.getTradeType() == TestProtocolType.PIReq) {
+            return remove(head.getMessageId());
+
+            // 客户端主动请求的协议
+        } else {
+            return new LineDeviceRequestProtocol(message);
+        }
     }
 
     @Override
     public String desc() {
-        return "测试基于换行符实现的解码器组件[LineBasedFrameDecoder]";
+        return "基于换行符实现的解码器组件测试[LineBasedFrameDecoder]";
     }
 
     @Override
@@ -35,7 +48,7 @@ public class LineBasedFrameDecoderComponent extends LineBasedFrameDecoderCompone
     }
 
     @Override
-    public LineMessage decode(ChannelHandlerContext ctx, ByteBuf in) throws Exception {
+    public LineMessage decode(ChannelHandlerContext ctx, ByteBuf in) {
         final int readableBytes = in.readableBytes();
         byte[] message = new byte[readableBytes];
 

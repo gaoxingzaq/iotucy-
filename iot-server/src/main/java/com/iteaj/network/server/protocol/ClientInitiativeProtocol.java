@@ -68,7 +68,7 @@ public abstract class ClientInitiativeProtocol<M extends AbstractMessage> extend
     }
 
     /**
-     * 构建响应给客户端的报文
+     * 构建响应客户端请求的报文
      * @return 响应报文  如果返回值为空 则不响应给客户端
      */
     protected abstract M doBuildResponseMessage();
@@ -89,6 +89,10 @@ public abstract class ClientInitiativeProtocol<M extends AbstractMessage> extend
         return this;
     }
 
+    /**
+     * 解析构建客户端请求平台的报文
+     * @param requestMessage
+     */
     protected abstract void doBuildRequestMessage(M requestMessage);
 
     @Override

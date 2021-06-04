@@ -32,8 +32,9 @@ public class IotRedisConfiguration implements BeanFactoryPostProcessor, Applicat
     private Boolean producer;
     private ApplicationContext applicationContext;
 
-    @Bean(name = "redisTemplate")
-    public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory factory) {
+    @Bean(name = "iotRedisTemplate")
+    @ConditionalOnMissingBean(name = "iotRedisTemplate")
+    public RedisTemplate<String, Object> iotRedisTemplate(RedisConnectionFactory factory) {
         // 创建RedisTemplate<String, Object>对象
         RedisTemplate<String, Object> template = new RedisTemplate<>();
 
@@ -42,12 +43,7 @@ public class IotRedisConfiguration implements BeanFactoryPostProcessor, Applicat
 
         // FastJsonRedisSerializer
         FastJsonRedisSerializer<Object> fastJsonRedisSerializer = new FastJsonRedisSerializer<>(Object.class);
-//        ObjectMapper om = new ObjectMapper();
-        // 指定要序列化的域，field,get和set,以及修饰符范围，ANY是都有包括private和public
-//        om.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.ANY);
-        // 指定序列化输入的类型，类必须是非final修饰的，final修饰的类，比如String,Integer等会报异常
-//        om.enableDefaultTyping(ObjectMapper.DefaultTyping.NON_FINAL);
-//        jacksonSeial.setObjectMapper(om);
+
         StringRedisSerializer stringSerial = new StringRedisSerializer();
 
         // redis key 序列化方式使用stringSerial

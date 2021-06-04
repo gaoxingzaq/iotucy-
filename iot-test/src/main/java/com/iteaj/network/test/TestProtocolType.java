@@ -3,7 +3,13 @@ package com.iteaj.network.test;
 import com.iteaj.network.ProtocolType;
 
 public enum TestProtocolType implements ProtocolType {
-    LineClientReq("LineBaseFrameDecoderClientReq"), LinePlatformReq("");
+    // server initiative request
+    PIReq("平台主动请求"),
+
+    // client initiative request
+    CIReq("客户端主动请求"),
+
+    Heart("心跳");
 
     private String desc;
 
@@ -18,6 +24,6 @@ public enum TestProtocolType implements ProtocolType {
 
     @Override
     public String getDesc() {
-        return null;
+        return this.desc;
     }
 }

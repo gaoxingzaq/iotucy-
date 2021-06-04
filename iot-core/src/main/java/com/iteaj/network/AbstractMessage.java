@@ -33,6 +33,7 @@ public abstract class AbstractMessage implements Message {
         this.message = message;
     }
 
+    @Deprecated
     public AbstractMessage(ByteBuf byteBuf) {
         try {
             if(null == byteBuf)

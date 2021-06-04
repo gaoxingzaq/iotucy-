@@ -20,6 +20,7 @@ public abstract class UnParseBodyMessage extends AbstractMessage {
         super(message);
     }
 
+    @Deprecated
     public UnParseBodyMessage(ByteBuf byteBuf) {
         super(byteBuf);
     }
