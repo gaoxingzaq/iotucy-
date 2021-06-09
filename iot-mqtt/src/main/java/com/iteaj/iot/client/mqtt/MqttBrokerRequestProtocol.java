@@ -6,9 +6,6 @@ import com.iteaj.iot.client.ServerRequestClientProtocol;
 import com.iteaj.iot.client.mqtt.common.MessageData;
 import com.iteaj.iot.client.mqtt.protocol.ClientProtocolUtil;
 import com.iteaj.network.ProtocolException;
-import com.iteaj.network.message.MqttClientMessage;
-
-import java.util.concurrent.Executor;
 
 /**
  * 设备主动发布的mqtt的协议, 由mqtt broker推送给客户端的协议

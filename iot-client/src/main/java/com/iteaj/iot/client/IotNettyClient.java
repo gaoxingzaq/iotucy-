@@ -2,12 +2,9 @@ package com.iteaj.iot.client;
 
 import com.iteaj.iot.client.codec.ClientRequestEncoder;
 import com.iteaj.iot.client.handle.ClientProtocolHandle;
-import com.iteaj.iot.client.mqtt.common.NettyLog;
-import com.iteaj.iot.client.mqtt.protocol.ClientProtocolUtil;
 import com.iteaj.network.ProtocolException;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.*;
-import io.netty.channel.nio.AbstractNioChannel;
 import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.SocketChannel;
 import io.netty.channel.socket.nio.NioSocketChannel;

@@ -8,6 +8,7 @@ import com.iteaj.network.Message;
  * @author iteaj
  * @since 1.7
  */
+@Deprecated
 public class DeviceMessageBody implements Message.MessageBody {
 
     private byte[] message;

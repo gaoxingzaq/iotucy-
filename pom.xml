@@ -45,6 +45,7 @@
         <module>iot-server</module>
         <module>iot-redis</module>
         <module>iot-test</module>
+        <module>iot-mqtt</module>
     </modules>
 
     <properties>

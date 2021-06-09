@@ -1,4 +1,4 @@
-package com.iteaj.network.message;
+package com.iteaj.iot.client.mqtt;
 
 import com.iteaj.network.client.ClientMessage;
 

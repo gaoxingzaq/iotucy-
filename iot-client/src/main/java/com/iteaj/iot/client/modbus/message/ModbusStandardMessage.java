@@ -67,12 +67,4 @@ public class ModbusStandardMessage extends ClientMessage {
     public ModbusStandardPdu getBody() {
         return this.pdu;
     }
-
-    @Override
-    public String toString() {
-        return "ModbusMessage{" +
-                "header=" + header +
-                ", pdu=" + pdu +
-                '}';
-    }
 }

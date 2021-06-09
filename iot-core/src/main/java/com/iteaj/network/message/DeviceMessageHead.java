@@ -9,6 +9,7 @@ import com.iteaj.network.Message;
  * @author iteaj
  * @since 1.7
  */
+@Deprecated
 public class DeviceMessageHead implements Message.MessageHead {
 
     private byte[] message; //报文头数据

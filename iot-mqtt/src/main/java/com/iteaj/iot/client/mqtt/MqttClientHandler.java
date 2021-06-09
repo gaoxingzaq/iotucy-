@@ -1,4 +1,4 @@
-package com.iteaj.iot.client.handle;
+package com.iteaj.iot.client.mqtt;
 
 import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.mqtt.protocol.ClientProtocolProcess;

@@ -21,7 +21,7 @@ public abstract class AbstractMessage implements Message {
     protected byte[] message;
     protected static final byte[] emptyMessage = new byte[]{};
     /**空报文体*/
-    public static final VoidMessageBody VOID_MESSAGE_BODY = new VoidMessageBody();
+    public static final VoidMessageBody VOID_MESSAGE_BODY = VoidMessageBody.getInstance();
     /** 日志 */
     protected Logger logger = LoggerFactory.getLogger(getClass());
 

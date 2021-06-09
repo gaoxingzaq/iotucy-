@@ -23,7 +23,7 @@ public class LineMessage extends UnParseBodyMessage {
         if(message != null) { // 客户端请求或者响应平台
             return MessageCreator.lineBuild(message);
         } else if(getHead() != null && getBody() != null) { // 平台请求或者响应客户端
-            final int length = getHead().getHeadLength() + messageBody.getBodyLength();
+            final int length = getHead().getHeadLength() + messageBody.getLength();
             this.message = new byte[length];
             ByteUtil.addBytes(message, getHead().getHeadMessage(), 0);
             ByteUtil.addBytes(message, getBody().getBodyMessage(), getHead().getHeadLength());
