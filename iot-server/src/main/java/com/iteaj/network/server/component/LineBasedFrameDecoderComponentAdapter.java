@@ -45,7 +45,7 @@ public abstract class LineBasedFrameDecoderComponentAdapter<M extends UnParseBod
             final Object decode = super.decode(ctx, buffer);
             if(decode instanceof ByteBuf) {
                 try {
-                    final M proxy = LineBasedFrameDecoderComponentAdapter.this.proxy(ctx, buffer);
+                    final M proxy = LineBasedFrameDecoderComponentAdapter.this.proxy(ctx, (ByteBuf) decode);
                     return proxy != null ? proxy : decode;
                 } catch (Exception e) {
                     ctx.fireExceptionCaught(e);

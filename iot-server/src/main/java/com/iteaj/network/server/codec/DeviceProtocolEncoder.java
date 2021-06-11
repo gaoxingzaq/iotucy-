@@ -10,10 +10,13 @@ import com.iteaj.network.server.protocol.ClientInitiativeProtocol;
 import com.iteaj.network.server.protocol.DeviceRequestProtocol;
 import com.iteaj.network.server.protocol.PlatformRequestProtocol;
 import com.iteaj.network.server.protocol.ServerInitiativeProtocol;
+import com.iteaj.network.utils.ByteUtil;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.MessageToMessageEncoder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
@@ -32,6 +35,7 @@ public class DeviceProtocolEncoder extends MessageToMessageEncoder<AbstractServe
      *
      */
     private ServerComponentFactory componentFactory;
+    private Logger logger = LoggerFactory.getLogger(DeviceProtocolEncoder.class);
 
     public DeviceProtocolEncoder(ServerComponentFactory componentFactory) {
         this.componentFactory = componentFactory;
@@ -53,13 +57,25 @@ public class DeviceProtocolEncoder extends MessageToMessageEncoder<AbstractServe
                     serverComponent.protocolTimeoutStorage().add((String) ((AppClientSync<?>) protocol).relationKey(), protocol, timeout);
                 }
 
-                out.add(Unpooled.wrappedBuffer(requestMessage.getMessage()));
+                AbstractMessage message = requestMessage.build();
+                if(logger.isDebugEnabled()) {
+                    Message.MessageHead head = message.getHead();
+                    logger.debug("报文编码 平台请求客户端 设备编号：{} - messageId: {} - 报文hex: {}"
+                            , head.getEquipCode(), head.getMessageId(), ByteUtil.bytesToHex(message.getMessage()));
+                }
+
+                out.add(Unpooled.wrappedBuffer(message.getMessage()));
 
                 //如果是设备请求的则写出响应报文
             } else if(protocol instanceof ClientInitiativeProtocol ||
                     protocol instanceof DeviceRequestProtocol) {
 
-                Message message = protocol.responseMessage();
+                Message message = protocol.responseMessage().build();
+                if(logger.isDebugEnabled()) {
+                    Message.MessageHead head = message.getHead();
+                    logger.debug("报文编码 平台响应客户端 设备编号：{} - 报文hex: {}"
+                            , head.getEquipCode(), ByteUtil.bytesToHex(message.getMessage()));
+                }
                 out.add(Unpooled.wrappedBuffer(message.getMessage()));
             } else if(protocol instanceof CommonWriteProtocol){
                 Message message = protocol.responseMessage();

@@ -18,6 +18,12 @@ public abstract class AbstractDeviceServer implements IotDeviceServer {
 
     private int port;
     private DeviceProperties config;
+
+    /**
+     * @see #AbstractDeviceServer(DeviceProperties)
+     * @param port
+     */
+    @Deprecated
     public AbstractDeviceServer(int port) {
         this(new DeviceProperties(port));
     }
@@ -35,15 +41,6 @@ public abstract class AbstractDeviceServer implements IotDeviceServer {
     @Override
     public DeviceProperties config() {
         return this.config;
-    }
-
-    /**
-     * 按照开启的端口进行匹配
-     * @param ch
-     * @return
-     */
-    public boolean isMatcher(SocketChannel ch, int port) {
-        return port == port();
     }
 
     @Override

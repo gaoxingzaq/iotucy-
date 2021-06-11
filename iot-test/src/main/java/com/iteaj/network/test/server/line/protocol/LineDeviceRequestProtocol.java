@@ -1,32 +1,30 @@
 package com.iteaj.network.test.server.line.protocol;
 
-import cn.hutool.json.JSONUtil;
+import com.iteaj.network.server.component.LineBasedFrameDecoderComponentAdapter;
 import com.iteaj.network.server.protocol.ClientInitiativeProtocol;
 import com.iteaj.network.test.MessageCreator;
-import com.iteaj.network.test.MessageEntity;
 import com.iteaj.network.test.TestProtocolType;
-import com.iteaj.network.test.server.line.LineMessage;
+import com.iteaj.network.test.server.line.LineTestMessage;
 
 /**
- * 设备请求平台的测试协议
+ * 测试{@link LineBasedFrameDecoderComponentAdapter}组件
+ * 属于客户端主动请求服务端请求协议
+ * @see TestProtocolType#CIReq
  */
-public class LineDeviceRequestProtocol extends ClientInitiativeProtocol<LineMessage> {
+public class LineDeviceRequestProtocol extends ClientInitiativeProtocol<LineTestMessage> {
 
-    private MessageEntity content;
-
-    public LineDeviceRequestProtocol(LineMessage requestMessage) {
+    public LineDeviceRequestProtocol(LineTestMessage requestMessage) {
         super(requestMessage);
     }
 
     @Override
-    protected LineMessage doBuildResponseMessage() {
+    protected LineTestMessage doBuildResponseMessage() {
         return MessageCreator.lineBuild(getEquipCode(), TestProtocolType.CIReq, requestMessage());
     }
 
     @Override
-    protected void doBuildRequestMessage(LineMessage requestMessage) {
+    protected void doBuildRequestMessage(LineTestMessage requestMessage) {
         byte[] message = requestMessage.getMessage();
-        this.content = JSONUtil.toBean(new String(message), MessageEntity.class);
     }
 
 

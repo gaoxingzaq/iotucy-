@@ -1,9 +1,6 @@
 package com.iteaj.network.server.handle;
 
-import com.iteaj.network.AbstractProtocol;
-import com.iteaj.network.CoreConst;
-import com.iteaj.network.IotServeBootstrap;
-import com.iteaj.network.Message;
+import com.iteaj.network.*;
 import com.iteaj.network.business.BusinessFactory;
 import com.iteaj.network.client.AppServerProtocol;
 import com.iteaj.network.event.ExceptionEvent;
@@ -58,40 +55,47 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
          *  1. 获取此次请求指定的协议, 通过协议工厂
          *  2. 执行协议动作
          */
-        AbstractProtocol abstractProtocol = serverComponent.protocolFactory().getProtocol(msg);
-        if(null != abstractProtocol){
-            // 服务端主动请求客户端后 客户端的响应报文
-            if(abstractProtocol instanceof ServerInitiativeProtocol) {
-                abstractProtocol.setResponseMessage(msg).buildResponseMessage();
+        Message.MessageHead head = msg.getHead();
+        try {
+            AbstractProtocol abstractProtocol = serverComponent.protocolFactory().getProtocol(msg);
+            if(null != abstractProtocol){
+                // 服务端主动请求客户端 客户端的响应报文
+                if(abstractProtocol instanceof ServerInitiativeProtocol) {
+                    abstractProtocol.setResponseMessage(msg).buildResponseMessage();
 
-                // 客户端主动向服务端发起的协议
-            } else if(abstractProtocol instanceof ClientInitiativeProtocol) {
-                abstractProtocol.buildRequestMessage();
+                    // 客户端主动向服务端发起的请求
+                } else if(abstractProtocol instanceof ClientInitiativeProtocol) {
+                    abstractProtocol.buildRequestMessage();
 
-                // 此协议不需要处理
-            } else if(abstractProtocol instanceof NoneDealProtocol) {
-                return;
+                    // 此协议不需要处理
+                } else if(abstractProtocol instanceof NoneDealProtocol) {
+                    return;
+                }
+
+                AbstractProtocol exec = abstractProtocol.exec(businessFactory);
+
+                if(exec instanceof ClientInitiativeProtocol) {
+                    writeProtocol(ctx, exec);
+                    return;
+                }
+
+                /**
+                 * 如果报文是设备主动发起请求的报文, 如果执行业务之后有返回响应报文, 则需要写出响应报文到客户端
+                 */
+                if(exec instanceof DeviceRequestProtocol){
+                    writeProtocol(ctx, exec);
+                    return;
+                }
+
+            } else {
+                logger.warn("描述：找不到指定协议 - 协议类型：{} - 设备编号：{} - messageId: {}"
+                        , head.getTradeType(), head.getEquipCode(), head.getMessageId());
             }
+        } catch (Exception e) {
+            logger.error("协议业务处理({}) 处理失败 - 设备编号：{} - 协议类型：{}"
+                    , serverComponent.name(), head.getEquipCode(), head.getTradeType());
 
-            AbstractProtocol exec = abstractProtocol.exec(businessFactory);
-
-            if(exec instanceof ClientInitiativeProtocol) {
-                writeProtocol(ctx, exec);
-                return;
-            }
-
-            /**
-             * 如果报文是设备主动发起请求的报文, 如果执行业务之后有返回响应报文, 则需要写出响应报文到客户端
-             */
-            if(exec instanceof DeviceRequestProtocol){
-                writeProtocol(ctx, exec);
-                return;
-            }
-
-        } else {
-            Message.MessageHead head = msg.getHead();
-            logger.warn("描述：找不到指定协议 - 协议类型：{} - 设备编号：{} - messageId: {}"
-                    , head.getTradeType(), head.getEquipCode(), head.getMessageId());
+            ctx.fireExceptionCaught(new ProtocolException("协议业务处理失败", head.getTradeType()));
         }
     }
 

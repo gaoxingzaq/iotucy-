@@ -16,15 +16,13 @@ public class ClientMessage extends UnParseBodyMessage {
         this( null, message);
     }
 
-    @Override
-    public UnParseBodyMessage build() throws IOException {
-        return this;
-    }
-
     public ClientMessage(String deviceSn, byte[] message) {
         super(message);
         this.deviceSn = deviceSn;
     }
+
+    @Override
+    protected void doBuild(byte[] message) { }
 
     public String getDeviceSn() {
         return deviceSn;

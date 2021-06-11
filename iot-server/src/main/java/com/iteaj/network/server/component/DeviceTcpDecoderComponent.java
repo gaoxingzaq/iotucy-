@@ -99,6 +99,7 @@ public abstract class DeviceTcpDecoderComponent<M extends UnParseBodyMessage> ex
 
     protected class DeviceServerWrapper extends AbstractDeviceServer {
 
+        @Deprecated
         public DeviceServerWrapper(int port) {
             super(port);
         }

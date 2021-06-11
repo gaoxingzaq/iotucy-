@@ -66,7 +66,6 @@ public abstract class ServerInitiativeProtocol<M extends AbstractMessage> extend
         try {
             this.requestMessage = this.doBuildRequestMessage();
         } catch (IOException e) {
-            logger.error("构建请求报文异常： {}", e.getMessage(), e);
             throw new ProtocolException("构建请求报文异常", e);
         }
         return this;
@@ -95,7 +94,7 @@ public abstract class ServerInitiativeProtocol<M extends AbstractMessage> extend
             if(logger.isDebugEnabled() && this.responseMessage() != null) {
                 Message.MessageHead head = this.responseMessage().getHead();
                 String messageId = head != null ? head.getMessageId() : null;
-                logger.debug("服务端主动协议 收到客户端响应 HASH: {} - 设备编号: {} - 协议类型: {} - messageId: {} - 响应报文: {}"
+                logger.debug("服务端主动协议 客户端响应平台 HASH: {} - 设备编号: {} - 协议类型: {} - messageId: {} - 响应报文: {}"
                         , hashCode(), getEquipCode(), protocolType().getType(), messageId, this.responseMessage());
             }
         } catch (Exception e) {
@@ -180,7 +179,7 @@ public abstract class ServerInitiativeProtocol<M extends AbstractMessage> extend
         } catch (InterruptedException e) {
             throw new ProtocolException("执行中断", e);
         } catch (Exception e) {
-            logger.error("服务端主动协议 请求客户端异常 HASH: {} - 设备编号: {} - 协议类型: {}", hashCode(), getEquipCode(), protocolType(), e);
+            logger.error("平台请求客户端 请求异常 HASH: {} - 设备编号: {} - 协议类型: {}", hashCode(), getEquipCode(), protocolType(), e);
             if(e instanceof ProtocolException) {
                 throw e;
             } else {
@@ -212,8 +211,6 @@ public abstract class ServerInitiativeProtocol<M extends AbstractMessage> extend
             if(isClientStart()) {
                 this.appClientHandle(respObject);
             }
-        } catch (Exception exception) {
-            logger.error("执行业务异常： {}", exception.getMessage(), exception);
         } finally {
 
             //如果是同步调用必须释放锁
@@ -281,7 +278,7 @@ public abstract class ServerInitiativeProtocol<M extends AbstractMessage> extend
             channelFuture.addListener(future -> {
                 String msg = future.isSuccess() ? "成功" : "失败";
                 if(logger.isDebugEnabled()) {
-                    logger.debug("平台响应应用客户端({}) HASH: {} - 客户设备: {} - 操作设备: {} - 操作协议: {}", msg
+                    logger.debug("平台响应应用客户端({}) HASH: {} - 客户端编号: {} - 操作编号: {} - 操作协议: {}", msg
                             , hashCode(), appServerProtocol.getEquipCode(), deviceSn, tradeType);
                 }
             });

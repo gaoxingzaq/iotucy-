@@ -1,7 +1,7 @@
 package com.iteaj.network.test;
 
 import com.iteaj.network.ProtocolType;
-import com.iteaj.network.test.server.line.LineMessage;
+import com.iteaj.network.test.server.line.LineTestMessage;
 
 /**
  * 报文创造器
@@ -13,7 +13,7 @@ public class MessageCreator {
      * @param deviceSn
      * @return
      */
-    public static LineMessage lineBuild(String deviceSn, ProtocolType type) {
+    public static LineTestMessage lineBuild(String deviceSn, ProtocolType type) {
 
         return null;
     }
@@ -25,7 +25,7 @@ public class MessageCreator {
      * @param request
      * @return
      */
-    public static LineMessage lineBuild(String deviceSn, ProtocolType type, LineMessage request) {
+    public static LineTestMessage lineBuild(String deviceSn, ProtocolType type, LineTestMessage request) {
 
         return null;
     }
@@ -35,7 +35,7 @@ public class MessageCreator {
      * @param message
      * @return
      */
-    public static LineMessage lineBuild(byte[] message) {
+    public static LineTestMessage lineBuild(byte[] message) {
 
         return null;
     }

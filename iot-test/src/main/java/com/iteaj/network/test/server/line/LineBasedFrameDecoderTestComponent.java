@@ -14,24 +14,24 @@ import io.netty.channel.ChannelHandlerContext;
  * 测试基于换行符的解码器组件
  * @see com.iteaj.network.server.component.LineBasedFrameDecoderComponentAdapter
  */
-public class LineBasedFrameDecoderComponent extends LineBasedFrameDecoderComponentAdapter<LineMessage> {
+public class LineBasedFrameDecoderTestComponent extends LineBasedFrameDecoderComponentAdapter<LineTestMessage> {
 
-    public LineBasedFrameDecoderComponent(DeviceProperties deviceProperties) {
+    public LineBasedFrameDecoderTestComponent(DeviceProperties deviceProperties) {
         super(deviceProperties, 1024);
     }
 
     @Override
-    public AbstractProtocol getProtocol(LineMessage message) {
+    public AbstractProtocol getProtocol(LineTestMessage message) {
         TMessageHead head = message.getHead();
         // 心跳报文
         if(head.getTradeType() == TestProtocolType.Heart) {
             return HeartProtocol.getInstance(message);
 
-            // 客户端相应平台的请求
+            // 此请求属于客户端响应平台
         } else  if(head.getTradeType() == TestProtocolType.PIReq) {
             return remove(head.getMessageId());
 
-            // 客户端主动请求的协议
+            // 客户端主动请求平台的协议
         } else {
             return new LineDeviceRequestProtocol(message);
         }
@@ -48,11 +48,11 @@ public class LineBasedFrameDecoderComponent extends LineBasedFrameDecoderCompone
     }
 
     @Override
-    public LineMessage decode(ChannelHandlerContext ctx, ByteBuf in) {
+    public LineTestMessage decode(ChannelHandlerContext ctx, ByteBuf in) {
         final int readableBytes = in.readableBytes();
         byte[] message = new byte[readableBytes];
 
         in.readBytes(message);
-        return new LineMessage(message);
+        return new LineTestMessage(message);
     }
 }

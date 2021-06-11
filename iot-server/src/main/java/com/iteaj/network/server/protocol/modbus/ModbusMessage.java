@@ -16,7 +16,7 @@ public class ModbusMessage extends UnParseBodyMessage {
     }
 
     @Override
-    public UnParseBodyMessage build() throws IOException {
-        return null;
+    protected void doBuild(byte[] message) {
+
     }
 }
