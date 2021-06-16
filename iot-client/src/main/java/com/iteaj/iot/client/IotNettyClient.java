@@ -148,11 +148,15 @@ public abstract class IotNettyClient implements IotClient{
         return bootstrap;
     }
 
+    protected void setBootstrap(Bootstrap bootstrap) {
+        this.bootstrap = bootstrap;
+    }
+
     public Channel getChannel() {
         return channel;
     }
 
-    public void setChannel(Channel channel) {
+    protected void setChannel(Channel channel) {
         this.channel = channel;
     }
 
