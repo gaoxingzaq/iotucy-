@@ -2,6 +2,7 @@ package com.iteaj.network.server.protocol;
 
 import com.iteaj.network.*;
 import com.iteaj.network.business.BusinessFactory;
+import com.iteaj.network.client.AppClientSync;
 import com.iteaj.network.client.ClientRelation;
 import com.iteaj.network.client.ClientRelationEntity;
 import com.iteaj.network.client.app.AppClientMessage;
@@ -24,7 +25,7 @@ import java.util.concurrent.TimeUnit;
  * @author iteaj
  * @since 1.7
  *
- * @see ServerInitiativeProtocol 替换成此类
+ * @see ServerInitiativeProtocol
  */
 @Deprecated
 public abstract class PlatformRequestProtocol<M extends AbstractMessage> extends AbstractServerProtocol<M> implements ClientRelation<PlatformRequestProtocol> {
@@ -304,7 +305,7 @@ public abstract class PlatformRequestProtocol<M extends AbstractMessage> extends
      */
     @Override
     public boolean isRelation() {
-        return getTimeout()>0 && relationKey() != null;
+        return ClientRelation.super.isRelation();
     }
 
     @Override

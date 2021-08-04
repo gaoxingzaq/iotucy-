@@ -108,7 +108,7 @@ public abstract class AbstractMessage implements Message {
     }
 
     /**
-     * 将报文头和报文体的内容合并成{@link #message}报文
+     * 将报文头和报文体的内容合并成二进制{@link #message}报文
      * @param head
      * @param body
      */
@@ -123,7 +123,8 @@ public abstract class AbstractMessage implements Message {
     }
 
     /**
-     * @see #message 解析成{@link #messageHead} 和 {@link #messageBody}
+     * 解析出message里面的报文头对象
+     * @see #message {@link #messageHead}
      * @param message
      */
     protected abstract MessageHead doBuild(byte[] message);

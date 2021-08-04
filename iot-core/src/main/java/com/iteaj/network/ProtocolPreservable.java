@@ -1,10 +1,22 @@
 package com.iteaj.network;
 
 /**
- * 声明是一个可保存的协议
+ * 声明是一个可保存的协议, 主要用于协议的同步和异步调用
  * @see ProtocolTimeoutStorage
  */
 public interface ProtocolPreservable {
+    /**
+     * 指定超时时间
+     * @param timeout
+     * @return
+     */
+    Object timeout(long timeout);
+
+    /**
+     * 获取超时时间
+     * @return
+     */
+    long getTimeout();
 
     /**
      * 是否需要将请求的协议报文和响应的协议报文进行关联
@@ -13,7 +25,9 @@ public interface ProtocolPreservable {
      * @see #relationKey() 作为两者进行关联的key
      * @return
      */
-    boolean isRelation();
+    default boolean isRelation() {
+        return getTimeout() > 0 && relationKey() != null;
+    }
 
     /**
      * 用来做为将请求报文和响应报文进行关联的key

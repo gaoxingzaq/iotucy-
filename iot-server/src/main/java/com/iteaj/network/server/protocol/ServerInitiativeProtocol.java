@@ -277,7 +277,7 @@ public abstract class ServerInitiativeProtocol<M extends AbstractMessage> extend
      */
     @Override
     public boolean isRelation() {
-        return getTimeout()>0 && relationKey() != null;
+        return AppClientSync.super.isRelation();
     }
 
     @Override

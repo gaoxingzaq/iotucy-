@@ -11,19 +11,6 @@ import com.iteaj.network.server.AbstractServerProtocol;
 public interface AppClientSync<T extends AppClientSync> extends ProtocolPreservable {
 
     /**
-     * 指定超时时间
-     * @param timeout
-     * @return
-     */
-    T timeout(long timeout);
-
-    /**
-     * 获取超时时间
-     * @return
-     */
-    long getTimeout();
-
-    /**
      * 发起请求
      * @return T
      * @throws ProtocolException

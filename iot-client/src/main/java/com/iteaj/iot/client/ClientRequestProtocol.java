@@ -7,17 +7,17 @@ import com.iteaj.network.client.app.AppClientMessage;
 import com.iteaj.network.client.app.AppClientResponseBody;
 import com.iteaj.network.client.app.AppClientUtil;
 import com.iteaj.network.consts.ExecStatus;
+import com.iteaj.network.server.AbstractServerProtocol;
 import io.netty.channel.ChannelFuture;
+import org.springframework.lang.Nullable;
 
 import java.nio.channels.ClosedChannelException;
 import java.util.Optional;
 import java.util.concurrent.*;
 
-public abstract class ClientRequestProtocol<C extends ClientMessage> extends AbstractClientProtocol<C> implements ClientRelation<ClientRequestProtocol> {
+public abstract class ClientRequestProtocol<C extends ClientMessage> extends AbstractClientProtocol<C> implements ProtocolPreservable {
 
     private long timeout = 10; // 超时时间, 默认10秒
-    private boolean clientStart;
-    private ClientRelationEntity clientEntity;
     private FreeProtocolHandle freeProtocolHandle; // 自定义协议处理器
     private ClientProtocolHandle defaultProtocolHandle; // 默认协议处理器
 
@@ -44,14 +44,8 @@ public abstract class ClientRequestProtocol<C extends ClientMessage> extends Abs
     @Override
     public AbstractProtocol exec(ProtocolHandle business) {
         try {
-            Object respObject = null;
             if(business != null) {
-                respObject = business.business(this);
-            }
-
-            // 验证是否需要响应报文给应用程序客户端
-            if(isClientStart()) {
-                this.appClientHandle(respObject);
+                business.business(this);
             }
         } catch (Exception exception) {
             logger.error("执行业务异常： {}", exception.getMessage(), exception);
@@ -61,45 +55,6 @@ public abstract class ClientRequestProtocol<C extends ClientMessage> extends Abs
             releaseLock();
 
             return null;
-        }
-    }
-
-    /**
-     * @see #clientStart true 说明此次请求是由应用程序客户端发起的调用
-     * @see ClientRelation#getClientEntity() 返回的值不为空, 说明需要响应调用的应用客户端
-     * @param clientResp
-     */
-    protected void appClientHandle(Object clientResp) {
-        ClientRelationEntity clientEntity = this.getClientEntity();
-
-        if(clientEntity != null) {
-            AppClientResponseBody responseBody;
-            if(clientResp instanceof AppClientResponseBody) {
-                responseBody = (AppClientResponseBody) clientResp;
-            } else {
-                responseBody = new AppClientResponseBody(getExecStatus().desc, getExecStatus());
-            }
-
-            AppClientMessage<AppClientResponseBody> serverResponseMessage = AppClientUtil.buildServerResponseMessage(clientEntity, responseBody);
-            AbstractProtocol abstractProtocol = new CommonWriteProtocol(serverResponseMessage);
-            ChannelFuture channelFuture = IotClientBootstrap.deviceManager.writeAndFlush(clientEntity.getEquipCode(), abstractProtocol);
-            channelFuture.addListener(future -> {
-                String msg = future.isSuccess() ? "成功" : "失败";
-                if(logger.isDebugEnabled()) {
-                    logger.debug("平台响应应用客户端({}) HASH: {} - 客户设备: {} - 操作设备: {} - 操作协议: {}", msg
-                            , hashCode(), clientEntity.getEquipCode(), null, clientEntity.getTradeType());
-                }
-            });
-        } else {
-            /**
-             * 此次调用是否由应用程序客户端发起的
-             * @see AppClientServerProtocol
-             * @see com.iteaj.network.client.AppClientServerService#doBusiness(AppClientServerProtocol)
-             * @see ClientRelation#isClientStart()
-             */
-            if(logger.isDebugEnabled()) {
-                logger.debug("应用客户端协议处理 无需响应客户端 - 协议类型: {} - 说明: 此协议由应用程序客户端发起的请求调用", getClass().getSimpleName());
-            }
         }
     }
 
@@ -186,7 +141,6 @@ public abstract class ClientRequestProtocol<C extends ClientMessage> extends Abs
         return (T) this.request();
     }
 
-    @Override
     public ClientRequestProtocol request() throws ProtocolException {
         return this.sendRequest();
     }
@@ -220,26 +174,6 @@ public abstract class ClientRequestProtocol<C extends ClientMessage> extends Abs
     public final AbstractProtocol buildResponseMessage(AbstractMessage responseMessage) {
         this.responseMessage = requestMessage;
         return this.buildResponseMessage();
-    }
-
-    @Override
-    public boolean isClientStart() {
-        return this.clientStart;
-    }
-
-    public ClientRequestProtocol<C> setClientStart(boolean clientStart) {
-        this.clientStart = clientStart;
-        return this;
-    }
-
-    @Override
-    public ClientRelationEntity getClientEntity() {
-        return this.clientEntity;
-    }
-
-    @Override
-    public void setClientEntity(ClientRelationEntity entity) {
-        this.clientEntity = entity;
     }
 
     /**
@@ -302,11 +236,6 @@ public abstract class ClientRequestProtocol<C extends ClientMessage> extends Abs
     protected String getMessageId() {
         ClientMessage message = requestMessage();
         return message.getMessageId();
-    }
-
-    @Override
-    public boolean isRelation() {
-        return getTimeout() > 0 && relationKey() != null;
     }
 
     /**

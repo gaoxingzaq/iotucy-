@@ -10,4 +10,5 @@ public interface IotClient {
 
     ClientComponent getClientComponent();
 
+    ChannelFuture writeAndFlush(ClientRequestProtocol clientRequestProtocol);
 }

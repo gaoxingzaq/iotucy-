@@ -1,5 +1,6 @@
 package com.iteaj.network.client;
 
+import com.iteaj.network.Protocol;
 import com.iteaj.network.server.AbstractServerProtocol;
 
 /**
@@ -15,6 +16,9 @@ public interface ClientRelation<T extends ClientRelation> extends AppClientSync<
      * @return
      */
     T sync(long timeout);
+
+    @Override
+    T timeout(long timeout);
 
     /**
      * 用来声明此次请求是否需要加入超时管理器

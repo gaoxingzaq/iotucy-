@@ -15,7 +15,7 @@ import java.net.ConnectException;
 import java.net.NoRouteToHostException;
 import java.util.concurrent.TimeUnit;
 
-public abstract class IotNettyClient implements IotClient{
+public abstract class IotNettyClient implements IotClient {
 
     private long delay = 60;
     private Channel channel;
