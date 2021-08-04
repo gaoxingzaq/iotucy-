@@ -59,20 +59,4 @@ public class DeviceMessageHead implements Message.MessageHead {
         this.equipCode = equipCode;
         return this;
     }
-
-    /**
-     * 校验码 以上所有BYTE的校验和
-     * @return
-     */
-
-
-    @Override
-    public int getHeadLength() {
-        return message.length;
-    }
-
-    @Override
-    public byte[] getHeadMessage() {
-        return message;
-    }
 }

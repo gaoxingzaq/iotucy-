@@ -9,7 +9,7 @@ import com.iteaj.network.server.AbstractServerProtocol;
 public class CommonWriteProtocol extends AbstractServerProtocol<AbstractMessage> {
 
     public CommonWriteProtocol(AbstractMessage writeMessage) {
-        super(writeMessage, writeMessage);
+        this.requestMessage = this.responseMessage = writeMessage;
     }
 
     @Override

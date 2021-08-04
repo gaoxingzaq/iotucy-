@@ -95,7 +95,7 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
             logger.error("协议业务处理({}) 处理失败 - 设备编号：{} - 协议类型：{}"
                     , serverComponent.name(), head.getEquipCode(), head.getTradeType());
 
-            ctx.fireExceptionCaught(new ProtocolException("协议业务处理失败", head.getTradeType()));
+            this.exceptionCaught(ctx, new ProtocolException("协议业务处理失败", head.getTradeType()));
         }
     }
 

@@ -19,8 +19,9 @@ public class AppServerProtocol extends ClientInitiativeProtocol<AppClientMessage
 
     private String msg = null;
     private Exception failEx;
+
     public AppServerProtocol(AppClientMessage requestMessage) {
-        super(requestMessage);
+        this.requestMessage = requestMessage;
     }
 
     @Override

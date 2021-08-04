@@ -19,24 +19,25 @@ public class ModbusStandardMessage extends ClientMessage {
     private ModbusStandardPdu pdu;
     private ModbusStandardHeader header;
 
-    protected ModbusStandardMessage(String deviceSn, byte[] message) {
-        super(deviceSn, message);
-    }
-
     protected ModbusStandardMessage(byte[] message) {
         super(message);
     }
 
+    @Override
+    protected MessageHead doBuild(byte[] message) {
+        return null;
+    }
+
     public static ModbusStandardMessage buildRequestMessage(ModbusStandardHeader header, ModbusStandardPdu pdu) {
         // 计算总报文长度, 报文头7个字节
-        byte[] message = new byte[7 + pdu.getBodyLength()];
+        byte[] message = new byte[7 + pdu.getLength()];
 
         // 将报文头和报文实体合并成完整的报文
-        ByteUtil.addBytes(message, header.getHeadMessage(), 0);
-        ByteUtil.addBytes(message, pdu.getBodyMessage(), 7);
+        ByteUtil.addBytes(message, header.getMessage(), 0);
+        ByteUtil.addBytes(message, pdu.getMessage(), 7);
 
         // 创建报文对象
-        ModbusStandardMessage modbusStandardMessage = new ModbusStandardMessage(header.getEquipCode(), message);
+        ModbusStandardMessage modbusStandardMessage = new ModbusStandardMessage( message);
 
         modbusStandardMessage.header = header;
         modbusStandardMessage.pdu = pdu;
@@ -46,7 +47,7 @@ public class ModbusStandardMessage extends ClientMessage {
     public static ModbusStandardMessage buildResponseMessage(byte[] message) {
         ModbusStandardHeader modbusStandardHeader = ModbusStandardHeader.buildResponseHeader(ByteUtil.subBytes(message, 0, 7));
         ModbusStandardPdu modbusStandardPdu = ModbusStandardPdu.buildResponsePdu(ByteUtil.subBytes(message, 7));
-        ModbusStandardMessage modbusStandardMessage = new ModbusStandardMessage(modbusStandardHeader.getEquipCode(), message);
+        ModbusStandardMessage modbusStandardMessage = new ModbusStandardMessage(message);
 
         modbusStandardMessage.pdu = modbusStandardPdu;
         modbusStandardMessage.header = modbusStandardHeader;

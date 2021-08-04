@@ -1,59 +1,43 @@
 package com.iteaj.network.client;
 
+import com.iteaj.network.Message;
 import com.iteaj.network.message.UnParseBodyMessage;
 import com.iteaj.network.utils.ByteUtil;
 
-import java.io.IOException;
+import java.util.Arrays;
 import java.util.UUID;
 
-public class ClientMessage extends UnParseBodyMessage {
-
-    // 要操作的设备的设备编号
-    private String deviceSn;
-    private String messageId;
+public abstract class ClientMessage extends UnParseBodyMessage {
 
     public ClientMessage(byte[] message) {
-        this( null, message);
-    }
-
-    public ClientMessage(String deviceSn, byte[] message) {
         super(message);
-        this.deviceSn = deviceSn;
     }
 
+    public ClientMessage(MessageHead head) {
+        super(head);
+    }
+
+    public ClientMessage(MessageHead head, MessageBody body) {
+        super(head, body);
+    }
+
+    /**
+     * 解析出message到指定的报文头对象
+     * @see #message {@link #messageHead} 和 {@link #messageBody}
+     * @param message
+     */
     @Override
-    protected void doBuild(byte[] message) { }
-
-    public String getDeviceSn() {
-        return deviceSn;
-    }
-
-    public void setDeviceSn(String deviceSn) {
-        this.deviceSn = deviceSn;
-    }
+    protected abstract MessageHead doBuild(byte[] message);
 
     public String getMessageId() {
-        if(messageId != null) return messageId;
-
-        synchronized (ClientMessage.class) {
-            if(messageId != null) return messageId;
-
-            return this.messageId = UUID.randomUUID().toString();
-        }
-    }
-
-    @Override
-    public int length() {
-        return 0;
+        MessageHead head = getHead();
+        return head != null ? head.getMessageId() : null;
     }
 
     @Override
     public String toString() {
         return "ClientMessage{" +
-                "deviceSn='" + deviceSn + '\'' +
-                ", messageId='" + messageId + '\'' +
-                ", messageHead=" + messageHead +
-                ", message=" + ByteUtil.bytesToHex(getMessage() != null ? getMessage() : emptyMessage) +
+                "message=" + ByteUtil.bytesToHex(message) +
                 '}';
     }
 }

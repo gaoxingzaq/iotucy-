@@ -36,9 +36,6 @@ public abstract class PlatformRequestProtocol<M extends AbstractMessage> extends
     private ClientRelationEntity clientEntity;
     private FreeProtocolHandle freeProtocolHandle;
     private static final Object messageIdLocK = new Object();
-    public PlatformRequestProtocol(String equipCode) {
-        super(equipCode);
-    }
 
     @Override
     public AbstractProtocol exec(BusinessFactory factory) {

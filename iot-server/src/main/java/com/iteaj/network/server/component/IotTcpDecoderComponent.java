@@ -13,22 +13,20 @@ import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.channel.ChannelPipeline;
 import org.springframework.core.GenericTypeResolver;
 
-import java.util.List;
-
 /**
  * create time: 2021/2/20
  *
  * @author iteaj
  * @since 1.0
  */
-public abstract class DeviceTcpDecoderComponent<M extends UnParseBodyMessage> extends DeviceServerComponent
-        implements IotDeviceServer, DeviceProtocolFactory<M>, DeviceMessageDecoder<M, ByteBuf> {
+public abstract class IotTcpDecoderComponent<M extends UnParseBodyMessage> extends DeviceServerComponent
+        implements IotDeviceServer, IotProtocolFactory<M>, DeviceMessageDecoder<M, ByteBuf> {
 
     private DeviceProperties deviceProperties;
     private DeviceServerWrapper deviceServerWrapper;
     private ProtocolFactoryComponentWrapper delegation;
 
-    public DeviceTcpDecoderComponent(DeviceProperties deviceProperties) {
+    public IotTcpDecoderComponent(DeviceProperties deviceProperties) {
         this.deviceProperties = deviceProperties;
         this.deviceServerWrapper = new DeviceServerWrapper(deviceProperties);
         this.delegation = new ProtocolFactoryComponentWrapper(this);
@@ -53,7 +51,7 @@ public abstract class DeviceTcpDecoderComponent<M extends UnParseBodyMessage> ex
     }
 
     @Override
-    protected DeviceProtocolFactory createProtocolFactory() {
+    protected IotProtocolFactory createProtocolFactory() {
         return this.delegation;
     }
 
@@ -68,7 +66,7 @@ public abstract class DeviceTcpDecoderComponent<M extends UnParseBodyMessage> ex
     @Override
     public Class<M> messageClass() {
         Class<?> aClass = GenericTypeResolver.resolveTypeArgument(getClass()
-                , DeviceTcpDecoderComponent.class);
+                , IotTcpDecoderComponent.class);
         return (Class<M>) aClass;
     }
 
@@ -110,17 +108,17 @@ public abstract class DeviceTcpDecoderComponent<M extends UnParseBodyMessage> ex
 
         @Override
         public ChannelInboundHandlerAdapter getMessageDecoder() {
-            return DeviceTcpDecoderComponent.this.getMessageDecoder();
+            return IotTcpDecoderComponent.this.getMessageDecoder();
         }
 
         @Override
         public String name() {
-            return DeviceTcpDecoderComponent.this.name();
+            return IotTcpDecoderComponent.this.name();
         }
 
         @Override
         public String desc() {
-            return DeviceTcpDecoderComponent.this.desc();
+            return IotTcpDecoderComponent.this.desc();
         }
     }
 

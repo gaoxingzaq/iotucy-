@@ -1,6 +1,7 @@
 package com.iteaj.iot.client;
 
 import com.iteaj.network.FrameworkComponent;
+import com.iteaj.network.IotProtocolFactory;
 import com.iteaj.network.ProtocolFactory;
 import com.iteaj.network.ProtocolTimeoutStorage;
 import com.iteaj.network.client.ClientMessage;
@@ -16,7 +17,7 @@ public abstract class ClientComponent implements FrameworkComponent, Initializin
     private long reconnectTime = 60;
 
     private IotNettyClient nettyClient;
-    private ProtocolFactory protocolFactory;
+    private IotProtocolFactory protocolFactory;
     private ProtocolTimeoutStorage timeoutStorage;
 
     public ClientComponent() { }
@@ -35,19 +36,19 @@ public abstract class ClientComponent implements FrameworkComponent, Initializin
     protected abstract IotNettyClient createNettyClient();
 
     @Override
-    public ProtocolFactory protocolFactory() {
+    public IotProtocolFactory protocolFactory() {
         if(null != protocolFactory)
             return protocolFactory;
 
         this.protocolFactory = createProtocolFactory();
-        if(this.protocolFactory.getDelegation() == null) {
-            this.protocolFactory.setDelegation(protocolTimeoutStorage());
+        if(this.protocolFactory instanceof ProtocolFactory) {
+            ((ProtocolFactory<?>) this.protocolFactory).setDelegation(protocolTimeoutStorage());
         }
 
         return this.protocolFactory;
     }
 
-    protected abstract ProtocolFactory createProtocolFactory();
+    protected abstract IotProtocolFactory createProtocolFactory();
 
     @Override
     public ProtocolTimeoutStorage protocolTimeoutStorage() {

@@ -66,7 +66,16 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
     }
 
     public static <T extends IotNettyClient> T getClient(Class<? extends ClientMessage> clazz) {
-        return (T) clientComponentFactory.getByClass(clazz).nettyClient();
+        ClientComponent clientComponent = clientComponentFactory.getByClass(clazz);
+        /**
+         * 通过报文类型{@link ClientMessage}获取唯一对应的组件{@link ClientComponent#messageClass()}
+         * 且必须注册到spring容器
+         */
+        if(clientComponent == null) {
+            throw new IllegalArgumentException("Spring容器未注册客户端组件["+ClientComponent.class.getSimpleName()+"] 报文类型[" + clazz.getSimpleName()+"]");
+        }
+
+        return (T) clientComponent.nettyClient();
     }
 
     public static <T> T getBean(Class<T> requiredClass) {

@@ -22,7 +22,7 @@ import java.util.List;
 
 /**
  * Create Date By 2017-09-08
- *
+ *  平台协议编码器, 线程安全
  * @author iteaj
  * @since 1.7
  */
@@ -32,7 +32,6 @@ public class DeviceProtocolEncoder extends MessageToMessageEncoder<AbstractServe
     /**
      * 存储消息id和协议的映射关系
      * @see Protocol 协议
-     *
      */
     private ServerComponentFactory componentFactory;
     private Logger logger = LoggerFactory.getLogger(DeviceProtocolEncoder.class);
@@ -50,7 +49,7 @@ public class DeviceProtocolEncoder extends MessageToMessageEncoder<AbstractServe
                 AbstractMessage requestMessage = protocol.requestMessage();
 
                 //如果需要保存映射关系,用relationKey作为关联映射
-                if(((AppClientSync<?>) protocol).isRelation() && requestMessage != null){
+                if(((AppClientSync<?>) protocol).isRelation()){
                     final long timeout = ((AppClientSync<?>) protocol).getTimeout();
 
                     DeviceServerComponent serverComponent = (DeviceServerComponent) componentFactory.getByClass(requestMessage.getClass());
@@ -60,8 +59,8 @@ public class DeviceProtocolEncoder extends MessageToMessageEncoder<AbstractServe
                 AbstractMessage message = requestMessage.build();
                 if(logger.isDebugEnabled()) {
                     Message.MessageHead head = message.getHead();
-                    logger.debug("报文编码 平台请求客户端 设备编号：{} - messageId: {} - 报文hex: {}"
-                            , head.getEquipCode(), head.getMessageId(), ByteUtil.bytesToHex(message.getMessage()));
+                    logger.debug("报文编码 平台请求客户端 设备编号：{} - messageId: {} - 报文HEX: {}"
+                            , head.getEquipCode(), head.getMessageId(), message);
                 }
 
                 out.add(Unpooled.wrappedBuffer(message.getMessage()));
@@ -73,8 +72,8 @@ public class DeviceProtocolEncoder extends MessageToMessageEncoder<AbstractServe
                 Message message = protocol.responseMessage().build();
                 if(logger.isDebugEnabled()) {
                     Message.MessageHead head = message.getHead();
-                    logger.debug("报文编码 平台响应客户端 设备编号：{} - 报文hex: {}"
-                            , head.getEquipCode(), ByteUtil.bytesToHex(message.getMessage()));
+                    logger.debug("报文编码 平台响应客户端 设备编号：{} - messageId: {}, 报文HEX: {}"
+                            , head.getEquipCode(), head.getMessageId(), message);
                 }
                 out.add(Unpooled.wrappedBuffer(message.getMessage()));
             } else if(protocol instanceof CommonWriteProtocol){
@@ -82,7 +81,8 @@ public class DeviceProtocolEncoder extends MessageToMessageEncoder<AbstractServe
                 out.add(Unpooled.wrappedBuffer(message.getMessage()));
             }
         } catch (Exception exception) {
-            exception.printStackTrace();
+            logger.error("报文编码 编码异常({}) - 设备编号：{} - 协议类型：{} - 已发送异常事件[ExceptionEvent]", exception.getCause()
+                    , protocol.getEquipCode(), protocol.protocolType(), exception);
             IotServeBootstrap.publishApplicationEvent(new ExceptionEvent(exception, protocol.getEquipCode()));
         }
 

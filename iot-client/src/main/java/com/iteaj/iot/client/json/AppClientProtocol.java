@@ -21,7 +21,7 @@ public class AppClientProtocol extends ClientRequestProtocol<AppClientMessage> {
     }
 
     @Override
-    public AppClientProtocol buildRequestMessage() {
+    protected AppClientMessage doBuildRequestMessage() {
         if(getTimeout() > 0) { // 如果设置超时时间
             AppClientMessageHead head = this.requestMessage.getHead();
             head.setTimeout(this.getTimeout());
@@ -33,7 +33,7 @@ public class AppClientProtocol extends ClientRequestProtocol<AppClientMessage> {
             logger.debug("应用客户端协议构建报文 - 报文: {}", toJSONString);
         }
 
-        return this;
+        return this.requestMessage;
     }
 
     public static AppClientProtocol buildRequestProtocol(AppClientMessage message) {

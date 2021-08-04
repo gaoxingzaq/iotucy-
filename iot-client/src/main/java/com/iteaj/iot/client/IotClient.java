@@ -1,5 +1,7 @@
 package com.iteaj.iot.client;
 
+import io.netty.channel.ChannelFuture;
+
 public interface IotClient {
 
     int getPort();

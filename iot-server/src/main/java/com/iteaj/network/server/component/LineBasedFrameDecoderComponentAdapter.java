@@ -12,7 +12,7 @@ import io.netty.handler.codec.LineBasedFrameDecoder;
  * @see LineBasedFrameDecoder
  * @see DeviceServerComponent
  */
-public abstract class LineBasedFrameDecoderComponentAdapter<M extends UnParseBodyMessage> extends DeviceTcpDecoderComponent<M>{
+public abstract class LineBasedFrameDecoderComponentAdapter<M extends UnParseBodyMessage> extends IotTcpDecoderComponent<M> {
 
     private int maxLength;
     private boolean failFast;

@@ -46,6 +46,7 @@
         <module>iot-redis</module>
         <module>iot-test</module>
         <module>iot-mqtt</module>
+<!--        <module>iot-plc</module>-->
     </modules>
 
     <properties>
@@ -93,7 +94,11 @@
             <artifactId>hutool-all</artifactId>
             <version>${hutool.version}</version>
         </dependency>
-
+        <dependency>
+            <groupId>cn.hutool</groupId>
+            <version>${hutool.version}</version>
+            <artifactId>hutool-captcha</artifactId>
+        </dependency>
         <dependency>
             <groupId>io.netty</groupId>
             <artifactId>netty-all</artifactId>

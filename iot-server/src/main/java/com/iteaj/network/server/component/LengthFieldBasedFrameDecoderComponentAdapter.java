@@ -17,7 +17,7 @@ import java.util.List;
  * @author iteaj
  * @since 1.0
  */
-public abstract class LengthFieldBasedFrameDecoderComponentAdapter<M extends UnParseBodyMessage> extends DeviceTcpDecoderComponent<M> {
+public abstract class LengthFieldBasedFrameDecoderComponentAdapter<M extends UnParseBodyMessage> extends IotTcpDecoderComponent<M> {
 
     private final ByteOrder byteOrder;
     private final int maxFrameLength;

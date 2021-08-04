@@ -10,7 +10,7 @@ import org.springframework.beans.factory.InitializingBean;
 public abstract class ServerComponent implements FrameworkComponent, InitializingBean {
 
     private IotDeviceServer iotDeviceServer;
-    private DeviceProtocolFactory protocolFactory;
+    private IotProtocolFactory protocolFactory;
     private ProtocolTimeoutStorage protocolTimeoutManager;
 
 
@@ -40,7 +40,7 @@ public abstract class ServerComponent implements FrameworkComponent, Initializin
      * 创建协议工厂
      * @return
      */
-    public final DeviceProtocolFactory protocolFactory() {
+    public final IotProtocolFactory protocolFactory() {
         if(this.protocolFactory != null) {
             return this.protocolFactory;
         }
@@ -60,7 +60,7 @@ public abstract class ServerComponent implements FrameworkComponent, Initializin
         return this.protocolFactory;
     }
 
-    protected abstract DeviceProtocolFactory createProtocolFactory();
+    protected abstract IotProtocolFactory createProtocolFactory();
 
     /**
      * 设备服务端使用的报文类

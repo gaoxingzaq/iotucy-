@@ -11,10 +11,6 @@ import com.iteaj.network.server.AbstractServerProtocol;
  */
 public abstract class ClientInitiativeProtocol<M extends AbstractMessage> extends AbstractServerProtocol<M> {
 
-    public ClientInitiativeProtocol(M requestMessage) {
-        super(requestMessage, null);
-    }
-
     @Override
     public AbstractProtocol exec(BusinessFactory factory) {
         return this.exec(factory.getProtocolHandle(getClass()));
@@ -102,15 +98,5 @@ public abstract class ClientInitiativeProtocol<M extends AbstractMessage> extend
 
     @Override
     public abstract ProtocolType protocolType();
-
-    @Override
-    public String getEquipCode() {
-        final String equipCode = super.getEquipCode();
-        if(equipCode != null) {
-            return equipCode;
-        }
-
-        return requestMessage().getHead().getEquipCode();
-    }
 
 }

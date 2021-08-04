@@ -6,8 +6,6 @@ import java.util.Map;
 
 public abstract class TestMessage extends UnParseBodyMessage {
 
-    private Map<String, Object> content;
-
     public TestMessage(byte[] message) {
         super(message);
     }
@@ -18,14 +16,6 @@ public abstract class TestMessage extends UnParseBodyMessage {
 
     public TestMessage(TMessageHead head, TMessageBody body) {
         super(head, body);
-    }
-
-    public Map<String, Object> getContent() {
-        return content;
-    }
-
-    public void setContent(Map<String, Object> content) {
-        this.content = content;
     }
 
     @Override

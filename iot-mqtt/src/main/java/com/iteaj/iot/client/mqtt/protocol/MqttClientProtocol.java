@@ -47,11 +47,11 @@ public abstract class MqttClientProtocol extends ClientRequestProtocol {
 
     @Override
     public MqttClientProtocol buildRequestMessage() {
-        this.messageData = this.doBuildRequestMessage();
+//        this.messageData = this.doBuildRequestMessage();
         return this;
     }
 
-    public abstract MessageData doBuildRequestMessage();
+//    public abstract MessageData doBuildRequestMessage();
 
     @Override
     protected abstract String getMessageId();

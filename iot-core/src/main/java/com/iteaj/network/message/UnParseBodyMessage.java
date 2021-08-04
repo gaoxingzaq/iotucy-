@@ -7,15 +7,13 @@ import org.springframework.lang.NonNull;
 
 import java.io.IOException;
 
+/**
+ * 未解析报文体
+ */
 public abstract class UnParseBodyMessage extends AbstractMessage {
 
     public UnParseBodyMessage(byte[] message) {
         super(message);
-    }
-
-    @Deprecated
-    public UnParseBodyMessage(ByteBuf byteBuf) {
-        super(byteBuf);
     }
 
     public UnParseBodyMessage(@NonNull MessageHead head) {
@@ -24,8 +22,6 @@ public abstract class UnParseBodyMessage extends AbstractMessage {
 
     public UnParseBodyMessage(@NonNull MessageHead head, @NonNull MessageBody body) {
         super(head, body);
-        this.messageHead = head;
-        this.messageBody = body;
     }
 
     @Override

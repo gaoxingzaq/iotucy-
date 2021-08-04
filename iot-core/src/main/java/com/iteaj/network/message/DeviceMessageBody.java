@@ -17,14 +17,4 @@ public class DeviceMessageBody implements Message.MessageBody {
         this.message = message;
     }
 
-    @Override
-    public int getBodyLength() {
-        return message.length;
-    }
-
-    @Override
-    public byte[] getBodyMessage() {
-        return message;
-    }
-
 }

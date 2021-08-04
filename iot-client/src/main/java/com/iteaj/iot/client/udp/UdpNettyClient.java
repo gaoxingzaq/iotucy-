@@ -5,6 +5,7 @@ import com.iteaj.iot.client.ClientRequestProtocol;
 import com.iteaj.iot.client.IotNettyClient;
 import com.iteaj.network.ProtocolException;
 import com.iteaj.network.client.ClientMessage;
+import com.iteaj.network.message.UnParseBodyMessage;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
@@ -16,6 +17,7 @@ import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.DatagramPacket;
 import io.netty.channel.socket.nio.NioDatagramChannel;
 
+import java.io.IOException;
 import java.net.InetSocketAddress;
 
 public abstract class UdpNettyClient extends IotNettyClient {
@@ -72,11 +74,15 @@ public abstract class UdpNettyClient extends IotNettyClient {
     public ChannelFuture writeAndFlush(ClientRequestProtocol clientRequestProtocol) {
         // 写入Udp报文 DatagramPacket
         if(clientRequestProtocol instanceof UdpRequestProtocol) {
-            final ClientMessage clientMessage = clientRequestProtocol.requestMessage();
+            try {
+                UnParseBodyMessage clientMessage = clientRequestProtocol.requestMessage().build();
 
-            final ByteBuf byteBuf = Unpooled.wrappedBuffer(clientMessage.getMessage());
-            final DatagramPacket packet = new DatagramPacket(byteBuf, new InetSocketAddress(getHost(), getPort()));
-            ((UdpRequestProtocol) clientRequestProtocol).setPacket(packet);
+                final ByteBuf byteBuf = Unpooled.wrappedBuffer(clientMessage.getMessage());
+                final DatagramPacket packet = new DatagramPacket(byteBuf, new InetSocketAddress(getHost(), getPort()));
+                ((UdpRequestProtocol) clientRequestProtocol).setPacket(packet);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
         } else {
             throw new ProtocolException("Udp客户端只支持写出协议类型["+UdpRequestProtocol.class.getSimpleName()+"]");
         }

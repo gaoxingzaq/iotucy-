@@ -16,8 +16,6 @@ import java.util.concurrent.CountDownLatch;
  */
 public abstract class AbstractProtocol<M extends AbstractMessage> implements Protocol, BusinessAction {
 
-    private String equipCode;
-
     /** 请求报文(客户端请求平台或者是平台请求客户端) */
     protected M requestMessage;
 
@@ -33,18 +31,7 @@ public abstract class AbstractProtocol<M extends AbstractMessage> implements Pro
     private ExecStatus execStatus = ExecStatus.success;
     public static Logger logger = LoggerFactory.getLogger(AbstractProtocol.class);
 
-    public AbstractProtocol() {
-
-    }
-
-    public AbstractProtocol(String equipCode) {
-        this.equipCode = equipCode;
-    }
-
-    public AbstractProtocol(M requestMessage, M responseMessage) {
-        this.requestMessage = requestMessage;
-        this.responseMessage = responseMessage;
-    }
+    public AbstractProtocol() { }
 
     @Override
     public M requestMessage() {
@@ -70,11 +57,13 @@ public abstract class AbstractProtocol<M extends AbstractMessage> implements Pro
 
     @Override
     public String getEquipCode() {
-        return equipCode;
-    }
+        if(requestMessage().getHead() != null) {
+            return requestMessage().getHead().getEquipCode();
+        } else if(responseMessage().getHead() != null) {
+            return responseMessage().getHead().getEquipCode();
+        }
 
-    public void setEquipCode(String equipCode) {
-        this.equipCode = equipCode;
+        return null;
     }
 
     @Override

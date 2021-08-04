@@ -18,10 +18,6 @@ import com.iteaj.network.server.AbstractServerProtocol;
 @Deprecated
 public abstract class DeviceRequestProtocol<M extends AbstractMessage> extends AbstractServerProtocol<M> {
 
-    public DeviceRequestProtocol(M requestMessage) {
-        super(requestMessage, null);
-    }
-
     @Override
     public AbstractProtocol exec(BusinessFactory factory) {
         return this.exec(factory.getProtocolHandle(getClass()));
@@ -93,17 +89,6 @@ public abstract class DeviceRequestProtocol<M extends AbstractMessage> extends A
          * 2. 无返回: 将不响应设备
          */
         return buildResponseMessage();
-    }
-
-    @Override
-    public String getEquipCode() {
-        String equipCode = super.getEquipCode();
-        if(equipCode == null && requestMessage() != null
-                && requestMessage.getHead() != null) {
-            equipCode = requestMessage().getHead().getEquipCode();
-        }
-
-        return equipCode;
     }
 
     @Override

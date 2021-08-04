@@ -19,7 +19,7 @@ public class IotTestProperties {
     /**
      * 基于换行符解码组件测试
      */
-    private TestConfig line = new TestConfig(15800);
+    private TestConfig line;
 
     /**
      * 服务端主机地址

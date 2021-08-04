@@ -21,14 +21,6 @@ public abstract class ClientRequestProtocol<C extends ClientMessage> extends Abs
     private FreeProtocolHandle freeProtocolHandle; // 自定义协议处理器
     private ClientProtocolHandle defaultProtocolHandle; // 默认协议处理器
 
-    public ClientRequestProtocol() {
-        super(null);
-    }
-
-    public ClientRequestProtocol(String equipCode) {
-        super(equipCode);
-    }
-
     @Override
     public C requestMessage() {
         return (C) super.requestMessage();
@@ -112,7 +104,21 @@ public abstract class ClientRequestProtocol<C extends ClientMessage> extends Abs
     }
 
     @Override
-    public abstract ClientRequestProtocol buildRequestMessage();
+    public ClientRequestProtocol buildRequestMessage() {
+        this.requestMessage = doBuildRequestMessage();
+
+        if(this.requestMessage == null) {
+            throw new ProtocolException("构建请求报文失败");
+        }
+
+        if(this.requestMessage.getHead() == null) {
+            throw new ProtocolException("没有设置报文头[MessageHeader]");
+        }
+
+        return this;
+    }
+
+    protected abstract C doBuildRequestMessage();
 
     /**
      * 平台主动向外发起请求
@@ -120,18 +126,11 @@ public abstract class ClientRequestProtocol<C extends ClientMessage> extends Abs
      */
     protected <T extends ClientRequestProtocol> T sendRequest() throws ProtocolException {
         try {
-
-            ClientRequestProtocol requestProtocol = buildRequestMessage();
-            if(requestProtocol == null) {
-                throw new ProtocolException("构建协议失败");
-            }
-
-            if(requestProtocol.requestMessage() == null) {
-                throw new ProtocolException("构建请求报文失败");
-            }
+            // 构建报文
+            buildRequestMessage();
 
             IotNettyClient client = getIotNettyClient();
-            ChannelFuture request = client.writeAndFlush(requestProtocol);
+            ChannelFuture request = client.writeAndFlush(this);
 
             if(request != null) {
                 if(getTimeout() > 0) {
@@ -145,10 +144,6 @@ public abstract class ClientRequestProtocol<C extends ClientMessage> extends Abs
              * 是同步请求
              */
             if(isSyncRequest()) {
-                // 同步请求必须验证超时时间
-                if(getTimeout() <=0) {
-                    throw new ProtocolException("同步请求必须设置的超时时间必须大于0(s)");
-                }
 
                 boolean await = getDownLatch().await(getTimeout(), TimeUnit.SECONDS);// 如果发送成功等待报文响应
 
@@ -176,11 +171,11 @@ public abstract class ClientRequestProtocol<C extends ClientMessage> extends Abs
 
     /**
      * 平台主动发起请求
-     * @param service 需要处理的业务
+     * @param handle 需要处理的业务
      * @return 只有在同步的时候{@link #sync(long)}会返回对象, 如果是异步返回 Null
      */
-    public <T extends ClientRequestProtocol> T request(FreeProtocolHandle<T> service) throws ProtocolException{
-        this.freeProtocolHandle = service;
+    public <T extends ClientRequestProtocol> T request(FreeProtocolHandle<T> handle) throws ProtocolException{
+        this.freeProtocolHandle = handle;
         if(this.getFreeProtocolHandle() == null) {
             throw new ProtocolException("协议业务对象不能为Null");
         }
@@ -205,10 +200,10 @@ public abstract class ClientRequestProtocol<C extends ClientMessage> extends Abs
     }
 
     @Override
-    public final AbstractProtocol buildResponseMessage() {
+    public final AbstractClientProtocol<C> buildResponseMessage() {
         try {
-            // 超时的报文不需要构建, 直接执行业务
-            if(this.getExecStatus() != ExecStatus.timeout) {
+            // 只对成功的报文进行报文构建
+            if(this.getExecStatus() == ExecStatus.success) {
                 doBuildResponseMessage(responseMessage());
             }
 
@@ -250,7 +245,7 @@ public abstract class ClientRequestProtocol<C extends ClientMessage> extends Abs
     /**
      * @param message 可能会为空
      */
-    public abstract void doBuildResponseMessage(C message);
+    public abstract void doBuildResponseMessage(@Nullable C message);
 
     protected IotNettyClient getIotNettyClient() {
         return IotClientBootstrap.getClient(requestMessage.getClass());

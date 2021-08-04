@@ -95,16 +95,6 @@ public class ModbusStandardHeader implements Message.MessageHead{
     }
 
     @Override
-    public int getHeadLength() {
-        return messageHeader.length;
-    }
-
-    @Override
-    public byte[] getHeadMessage() {
-        return messageHeader;
-    }
-
-    @Override
     public String toString() {
         return "ModbusStandardHeader{" +
                 "unitId=" + unitId +

@@ -14,7 +14,7 @@ public interface FrameworkComponent {
      * 设备相关协议的协议工厂
      * @return
      */
-    DeviceProtocolFactory protocolFactory();
+    IotProtocolFactory protocolFactory();
 
     /**
      * 用来处理同步和异步协议的存储

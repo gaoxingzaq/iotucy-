@@ -23,17 +23,29 @@ import java.net.ProtocolException;
  */
 public abstract class AbstractMessage implements Message {
 
-    /**报文数据*/
+    /**
+     * 二进制报文
+     * -------   -------
+     * header  +  body
+     * -------   -------
+     */
     protected byte[] message;
+
+    /**
+     * @see #VOID_MESSAGE_BODY 空报文体
+     */
     @NonNull
     protected MessageBody messageBody;
+
+    /**
+     * 报文头必须存在
+     */
     @NonNull
     protected MessageHead messageHead;
 
-    protected static final byte[] emptyMessage = new byte[]{};
-
     /** 日志 */
     protected Logger logger = LoggerFactory.getLogger(getClass());
+
     /**空报文体*/
     public static final VoidMessageBody VOID_MESSAGE_BODY = VoidMessageBody.getInstance();
 
@@ -69,39 +81,30 @@ public abstract class AbstractMessage implements Message {
         this.messageHead = messageHead;
     }
 
-    @Deprecated
-    public AbstractMessage(ByteBuf byteBuf) {
-        try {
-            if(null == byteBuf)
-                throw new IllegalArgumentException("参数不能为空");
-
-            byteBuf.retain();
-            this.message = new byte[byteBuf.readableBytes()];
-            byteBuf.readBytes(message);
-        } finally {
-            // 释放内存缓冲
-            ReferenceCountUtil.release(byteBuf);
-        }
-    }
     /**
      * 用于将{@link #message} 解析成报文头和报文体
      * @see #messageHead 解析的报文头必须不为空, 需要包含 type、messageId等
      * @see #messageBody 可空
+     * {@code DeviceProtocolEncoder} {@code ClientRequestEncoder}
      * @return 解析后的报文 or this
      * @throws IOException
      */
     public AbstractMessage build() throws IOException {
+        // 如果{@code message}不为空默认是客户端请求的报文, 将二进制报文转成实体报文
         if(this.message != null) {
-            doBuild(this.message);
+            this.messageHead = doBuild(this.message);
             return this;
         }
 
+        // 如果实体报文头和报文体存在默认将报文头和报文体的实体报文合并到二进制报文
+        // 如果不需要{@like MessageBody} 请设置{@code AbstractMessage#VOID_MESSAGE_BODY}
         if(this.getHead() != null && this.getBody() != null) {
-            doBuild(this.getHead(), this.getBody());
+            this.message = doBuild(this.getHead(), this.getBody());
             return this;
         }
 
-        throw new ProtocolException("错误的报文[message == null]");
+        // 其他情况声明异常
+        throw new ProtocolException("错误的报文格式[message == null or head == null or body == null]");
     }
 
     /**
@@ -109,19 +112,21 @@ public abstract class AbstractMessage implements Message {
      * @param head
      * @param body
      */
-    protected void doBuild(MessageHead head, MessageBody body) {
+    protected byte[] doBuild(MessageHead head, MessageBody body) {
         // 创建报文对象
         int length = head.getLength() + body.getLength();
-        this.message = new byte[length];
-        ByteUtil.addBytes(this.message, head.getMessage(), 0);
-        ByteUtil.addBytes(this.message, body.getMessage(), head.getLength());
+        byte[] message = new byte[length];
+        ByteUtil.addBytes(message, head.getMessage(), 0);
+        ByteUtil.addBytes(message, body.getMessage(), head.getLength());
+
+        return message;
     }
 
     /**
      * @see #message 解析成{@link #messageHead} 和 {@link #messageBody}
      * @param message
      */
-    protected abstract void doBuild(byte[] message);
+    protected abstract MessageHead doBuild(byte[] message);
 
     @Override
     public int length() {
@@ -132,7 +137,6 @@ public abstract class AbstractMessage implements Message {
     public byte[] getMessage() {
         return message;
     }
-
 
     @Override
     public MessageHead getHead() {

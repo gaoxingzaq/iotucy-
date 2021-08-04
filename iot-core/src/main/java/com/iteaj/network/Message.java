@@ -56,26 +56,8 @@ public interface Message {
          */
         <T> T getTradeType();
 
-        /**
-         * 获取报文头长度
-         * @return
-         */
-        @Deprecated
-        default int getHeadLength() {
-            return getHeadMessage().length;
-        }
-
         default int getLength() {
             return getMessage().length;
-        }
-
-        /**
-         * 报文头数据
-         * @return
-         */
-        @Deprecated
-        default byte[] getHeadMessage() {
-            return getMessage();
         }
 
         default byte[] getMessage() {
@@ -87,26 +69,9 @@ public interface Message {
      * 报文体
      */
     interface MessageBody {
-        /**
-         * 获取报文体长度
-         * @return
-         */
-        @Deprecated
-        default int getBodyLength() {
-            return getBodyMessage().length;
-        }
 
         default int getLength() {
             return getMessage().length;
-        }
-
-        /**
-         * 报文体数据
-         * @return
-         */
-        @Deprecated
-        default byte[] getBodyMessage() {
-            return getMessage();
         }
 
         default byte[] getMessage() {

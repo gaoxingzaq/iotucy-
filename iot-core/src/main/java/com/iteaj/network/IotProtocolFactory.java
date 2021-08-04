@@ -6,7 +6,7 @@ package com.iteaj.network;
  * @author iteaj
  * @since 1.0
  */
-public interface DeviceProtocolFactory<T extends AbstractMessage> extends StorageManager<String, Protocol>{
+public interface IotProtocolFactory<T extends AbstractMessage> extends StorageManager<String, Protocol>{
 
     /**
      * 获取协议主要在两种情况下会调用此方法 <br />

@@ -17,7 +17,7 @@ public class HeartProtocol extends ClientInitiativeProtocol<AbstractMessage> {
     private static Logger logger = LoggerFactory.getLogger(HeartProtocol.class);
 
     protected HeartProtocol(AbstractMessage requestMessage) {
-        super(requestMessage);
+        this.requestMessage = requestMessage;
     }
 
     public static HeartProtocol getInstance(AbstractMessage requestMessage) {

@@ -10,6 +10,11 @@ public class MqttClientMessage extends ClientMessage {
         super(null, message);
     }
 
+    @Override
+    protected MessageHead doBuild(byte[] message) {
+        return null;
+    }
+
     public MqttClientMessage(byte[] message, String topic) {
         super(null, message);
         this.topic = topic;

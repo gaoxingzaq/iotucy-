@@ -2,6 +2,7 @@ package com.iteaj.iot.client.handle;
 
 import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.ClientRequestProtocol;
+import com.iteaj.network.IotProtocolFactory;
 import com.iteaj.network.Protocol;
 import com.iteaj.network.ProtocolFactory;
 import com.iteaj.network.client.AbstractClientProtocol;
@@ -28,18 +29,18 @@ public class ClientProtocolHandle extends SimpleChannelInboundHandler<ClientMess
 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, ClientMessage msg) throws Exception {
-        String messageId = msg.getMessageId();
-
         String componentName = clientComponent.name();
-        final ProtocolFactory protocolFactory = clientComponent.protocolFactory();
+        String deviceSn = msg.getHead().getEquipCode();
+        final IotProtocolFactory protocolFactory = clientComponent.protocolFactory();
         if(protocolFactory == null) {
-            logger.error("客户端协议处理({}) 协议工厂不存在 - 设备编号: {} - 报文: {}", componentName, msg.getDeviceSn(), msg);
+            logger.error("客户端协议处理({}) 协议工厂不存在 - 设备编号: {} - 报文: {}", componentName, deviceSn, msg);
             return;
         }
 
         Protocol protocol = protocolFactory.getProtocol(msg);
         if(protocol == null) {
-            logger.warn("客户端协议处理({}) 找不到协议(messageId={}) - 设备编号: {} - 报文: {}", componentName, messageId, msg.getDeviceSn(), msg);
+            String messageId = msg.getMessageId();
+            logger.warn("客户端协议处理({}) 找不到协议(messageId={}) - 设备编号: {} - 报文: {}", componentName, messageId, deviceSn, msg);
             return;
         }
 

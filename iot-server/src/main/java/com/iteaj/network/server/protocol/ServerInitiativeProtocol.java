@@ -31,20 +31,6 @@ public abstract class ServerInitiativeProtocol<M extends AbstractMessage> extend
     private AppServerProtocol serverProtocol;
     private FreeProtocolHandle freeProtocolHandle;
 
-    public ServerInitiativeProtocol(String equipCode) {
-        super(equipCode);
-    }
-
-    @Override
-    public String getEquipCode() {
-        final String equipCode = super.getEquipCode();
-        if(equipCode != null) {
-            return equipCode;
-        }
-
-        return requestMessage().getHead().getEquipCode();
-    }
-
     @Override
     public AbstractProtocol exec(BusinessFactory factory) {
         // 先使用自定义处理器
@@ -135,7 +121,7 @@ public abstract class ServerInitiativeProtocol<M extends AbstractMessage> extend
             this.buildRequestMessage();
 
             //构建完请求协议必须验证请求数据是否存在
-            if(null == requestMessage() || ArrayUtils.isEmpty(requestMessage().getMessage())) {
+            if(null == requestMessage()) {
                 throw new IllegalStateException("不存在请求报文");
             }
 

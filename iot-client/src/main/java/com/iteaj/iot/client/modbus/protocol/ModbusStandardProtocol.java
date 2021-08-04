@@ -13,7 +13,7 @@ public abstract class ModbusStandardProtocol extends ClientRequestProtocol<Modbu
     @Override
     public ModbusStandardProtocol buildRequestMessage() {
         ModbusStandardPdu pdu = ModbusStandardPdu.buildRequestPdu(getCode(), getStartAddr(), getReadNum(), getData());
-        ModbusStandardHeader modbusStandardHeader = ModbusStandardHeader.buildRequestHeader(getUnitId(), (short) pdu.getBodyLength());
+        ModbusStandardHeader modbusStandardHeader = ModbusStandardHeader.buildRequestHeader(getUnitId(), (short) pdu.getLength());
 
         this.requestMessage = ModbusStandardMessage.buildRequestMessage(modbusStandardHeader, pdu);
 

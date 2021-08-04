@@ -18,8 +18,7 @@ public abstract class AbstractLoopProtocol extends PlatformRequestProtocol<Local
 
     private LocalLoopMessage loopMessage;
 
-    public AbstractLoopProtocol(String equipCode, LocalLoopMessage loopMessage) {
-        super(equipCode);
+    public AbstractLoopProtocol(LocalLoopMessage loopMessage) {
         this.loopMessage = loopMessage;
     }
 

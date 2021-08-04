@@ -13,7 +13,7 @@ import com.iteaj.network.ProtocolException;
 public abstract class MqttBrokerRequestProtocol extends ServerRequestClientProtocol {
 
     public MqttBrokerRequestProtocol(MqttClientMessage requestMessage) {
-        super(requestMessage, null);
+        this.requestMessage = requestMessage;
     }
 
     /**

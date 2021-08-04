@@ -4,6 +4,7 @@ import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.ClientRequestProtocol;
 import com.iteaj.iot.client.udp.UdpRequestProtocol;
 import com.iteaj.network.ProtocolException;
+import com.iteaj.network.message.UnParseBodyMessage;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.MessageToMessageEncoder;
@@ -32,7 +33,9 @@ public class ClientRequestEncoder extends MessageToMessageEncoder<ClientRequestP
         if(protocol instanceof UdpRequestProtocol) {
             out.add(((UdpRequestProtocol) protocol).getPacket());
         } else {
-            out.add(Unpooled.wrappedBuffer(protocol.requestMessage().getMessage()));
+            // 构建实体报文到二进制报文
+            UnParseBodyMessage message = protocol.requestMessage().build();
+            out.add(Unpooled.wrappedBuffer(message.getMessage()));
         }
     }
 }

@@ -2,7 +2,7 @@ package com.iteaj.network.server.component;
 
 import com.iteaj.network.AbstractMessage;
 import com.iteaj.network.AbstractProtocol;
-import com.iteaj.network.DeviceProtocolFactory;
+import com.iteaj.network.IotProtocolFactory;
 import com.iteaj.network.Protocol;
 import com.iteaj.network.codec.DeviceMessageDecoder;
 import com.iteaj.network.config.DeviceProperties;
@@ -19,7 +19,7 @@ import org.springframework.core.GenericTypeResolver;
  * @param <M>
  */
 public abstract class DatagramPacketDecoderComponentAdapter<M extends UnParseBodyMessage> extends DeviceUdpServerComponent
-        implements IotDeviceServer, DeviceProtocolFactory<M>, DeviceMessageDecoder<M, DatagramPacket> {
+        implements IotDeviceServer, IotProtocolFactory<M>, DeviceMessageDecoder<M, DatagramPacket> {
 
     private DeviceProperties config;
     private UdpServerWrapper udpServerWrapper;
@@ -86,7 +86,7 @@ public abstract class DatagramPacketDecoderComponentAdapter<M extends UnParseBod
     }
 
     @Override
-    protected DeviceProtocolFactory createProtocolFactory() {
+    protected IotProtocolFactory createProtocolFactory() {
         return this.delegation;
     }
 

@@ -14,6 +14,7 @@ import io.netty.bootstrap.AbstractBootstrap;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.*;
+import io.netty.channel.epoll.EpollChannelOption;
 import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.SocketChannel;
 import io.netty.channel.socket.nio.NioDatagramChannel;
@@ -56,8 +57,6 @@ import java.util.stream.Collectors;
 public class IotServeBootstrap implements InitializingBean,DisposableBean
         , BeanFactoryAware, ApplicationListener<ContextRefreshedEvent> {
 
-    private boolean ssl; //是否开启ssl证书
-
     @Autowired
     private IotServerProperties properties;
     public static BeanFactory BEAN_FACTORY; //spring bean factory
@@ -92,13 +91,14 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
         logger.info("Spring容器启动完成, 正在开启Netty服务...");
         IotServeBootstrap.applicationContext = event.getApplicationContext();
 
-        IotServeBootstrap.BUSINESS_FACTORY = IotServeBootstrap.applicationContext.getBean(ServerProtocolHandleFactory.class);
-        if(null == BUSINESS_FACTORY) {
-            throw new IllegalArgumentException("找不到业务工厂：" + ServerProtocolHandleFactory.class.getName());
-        }
-
         try {
+            IotServeBootstrap.BUSINESS_FACTORY = IotServeBootstrap.applicationContext.getBean(ServerProtocolHandleFactory.class);
+            if(null == BUSINESS_FACTORY) {
+                throw new IllegalArgumentException("找不到业务工厂：" + ServerProtocolHandleFactory.class.getName());
+            }
+
             doBind(applicationContext);
+
         } catch (Exception exception) {
 
             // 异常关闭应用上下文
@@ -113,15 +113,6 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
      */
     protected IotServeBootstrap initNettyServer() {
         try {
-            //验证tcp协议是否开启ssl
-            final SslContext sslCtx;
-            if (ssl) {
-                SelfSignedCertificate ssc = new SelfSignedCertificate();
-                sslCtx = SslContextBuilder.forServer(ssc.certificate(), ssc.privateKey()).build();
-            } else {
-                sslCtx = null;
-            }
-
             // Netty框架配置
             bossGroup = new NioEventLoopGroup(properties.getBossThreadNum(), new DefaultThreadFactory("IotSelector"));
             workerGroup = new NioEventLoopGroup(properties.getWorkerThreadNum(), new DefaultThreadFactory("IotWorker"));
@@ -129,13 +120,9 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
             // 初始化tcp服务
             final List<DeviceServerComponent> serverComponents = COMPONENT_FACTORY.getServerComponents();
             if(!CollectionUtils.isEmpty(serverComponents)) {
-                initTcpServe(sslCtx);
+                initTcpServe();
             }
 
-        } catch (CertificateException e) {
-            logger.error("Nio服务端Ssl证书异常：", e);
-        } catch (SSLException e) {
-            logger.error("Nio服务端Ssl异常：", e);
         } catch (Exception e) {
             logger.error("Nio服务端启动类未知异常：", e);
         }
@@ -143,7 +130,7 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
         return this;
     }
 
-    protected void initTcpServe(SslContext sslCtx) {
+    protected void initTcpServe() {
         tcpBootstrap = new ServerBootstrap().group(bossGroup, workerGroup)
                 .channel(NioServerSocketChannel.class)
                 .option(ChannelOption.SO_BACKLOG, 128)
@@ -153,9 +140,6 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
                     @Override
                     public void initChannel(SocketChannel ch) throws Exception {
                         ChannelPipeline p = ch.pipeline();
-                        if (sslCtx != null) {
-                            p.addLast(sslCtx.newHandler(ch.alloc()));
-                        }
 
                         int port = ch.localAddress().getPort();
                         IotServeBootstrap.this.doSocketChannelInitializer(ch, p, port);
@@ -196,13 +180,12 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
     }
 
     private AbstractBootstrap getUdpBootstrap(DeviceUdpServerComponent component) {
-        return new Bootstrap().group(workerGroup)
-                .channel(NioDatagramChannel.class)
+        return new Bootstrap().group(workerGroup).channel(NioDatagramChannel.class)
                 // 设置读缓冲区为2M
                 .option(ChannelOption.SO_RCVBUF, 1024 * 1024)
                 // 设置写缓冲区为1M
                 .option(ChannelOption.SO_SNDBUF, 1024 * 1024)
-//                .option(EpollChannelOption.SO_REUSEPORT, true)
+                .option(EpollChannelOption.SO_REUSEPORT, true)
                 .option(ChannelOption.SO_BROADCAST, true)
                 .handler(new ChannelInitializer<NioDatagramChannel>() {
                     @Override
@@ -307,32 +290,6 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
         return new ServerTimeoutProtocolManager(storages);
     }
 
-    /**
-     * 关闭所有端口
-     * @param context
-     */
-    public void close(ApplicationContext context){
-        try {
-            if(bossGroup != null)
-                bossGroup.shutdownGracefully();
-            if(workerGroup != null)
-                workerGroup.shutdownGracefully();
-
-            //关闭应用上下文
-            if(context instanceof ConfigurableApplicationContext){
-                logger.warn("正在尝试关闭 Spring ApplicationContext");
-                ((ConfigurableApplicationContext) context).close();
-                logger.warn("Spring ApplicationContext成功关闭");
-            }
-        } catch (Exception e) {
-            logger.error("关闭应用时错误", e);
-        }
-    }
-
-    public void setSsl(boolean ssl) {
-        this.ssl = ssl;
-    }
-
     @Override
     public void setBeanFactory(BeanFactory beanFactory) throws BeansException {
         IotServeBootstrap.BEAN_FACTORY = beanFactory;
@@ -344,9 +301,14 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
 
     @Override
     public void destroy() throws Exception {
-        if(bossGroup != null)
-            bossGroup.shutdownGracefully();
-        if(workerGroup != null)
-            workerGroup.shutdownGracefully();
+        try {
+            if(bossGroup != null)
+                bossGroup.shutdownGracefully();
+            if(workerGroup != null)
+                workerGroup.shutdownGracefully();
+
+        } catch (Exception e) {
+            logger.error("关闭应用时错误", e);
+        }
     }
 }
