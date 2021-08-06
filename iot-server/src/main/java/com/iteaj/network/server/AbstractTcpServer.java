@@ -1,34 +1,28 @@
 package com.iteaj.network.server;
 
 import com.iteaj.network.ProtocolException;
-import com.iteaj.network.config.DeviceProperties;
-import io.netty.bootstrap.AbstractBootstrap;
-import io.netty.bootstrap.ServerBootstrap;
-import io.netty.channel.ChannelFuture;
+import com.iteaj.network.config.ConnectProperties;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.channel.ChannelPipeline;
-import io.netty.channel.socket.SocketChannel;
 import io.netty.handler.timeout.IdleStateHandler;
-import org.springframework.context.ApplicationContext;
-import org.springframework.context.ConfigurableApplicationContext;
 
 import java.util.concurrent.TimeUnit;
 
-public abstract class AbstractDeviceServer implements IotDeviceServer {
+public abstract class AbstractTcpServer implements IotSocketServer {
 
     private int port;
-    private DeviceProperties config;
+    private ConnectProperties config;
 
     /**
-     * @see #AbstractDeviceServer(DeviceProperties)
+     * @see #AbstractTcpServer(ConnectProperties)
      * @param port
      */
     @Deprecated
-    public AbstractDeviceServer(int port) {
-        this(new DeviceProperties(port));
+    public AbstractTcpServer(int port) {
+        this(new ConnectProperties(port));
     }
 
-    public AbstractDeviceServer(DeviceProperties serverConfig) {
+    public AbstractTcpServer(ConnectProperties serverConfig) {
         this.config = serverConfig;
         this.port = serverConfig.getPort();
     }
@@ -39,7 +33,7 @@ public abstract class AbstractDeviceServer implements IotDeviceServer {
     }
 
     @Override
-    public DeviceProperties config() {
+    public ConnectProperties config() {
         return this.config;
     }
 

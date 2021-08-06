@@ -93,7 +93,7 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
             }
         } catch (Exception e) {
             logger.error("协议业务处理({}) 处理失败 - 设备编号：{} - 协议类型：{}"
-                    , serverComponent.name(), head.getEquipCode(), head.getTradeType());
+                    , serverComponent.getName(), head.getEquipCode(), head.getTradeType());
 
             this.exceptionCaught(ctx, new ProtocolException("协议业务处理失败", head.getTradeType()));
         }
@@ -123,7 +123,7 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
         final ServerComponent serverComponent = componentFactory.getByPort(address.getPort());
 
         logger.error("协议异常({}) - 设备编号: {} - 错误信息: {} - 处理方式：已发送异常事件[{}], 创建监听器[{}]用于监听异常事件"
-                , serverComponent.name(), equipCode, cause.getMessage(),
+                , serverComponent.getName(), equipCode, cause.getMessage(),
                 ExceptionEvent.class.getSimpleName(), ExceptionEventListener.class.getSimpleName());
 
         IotServeBootstrap.publishApplicationEvent(new ExceptionEvent(cause, equipCode));

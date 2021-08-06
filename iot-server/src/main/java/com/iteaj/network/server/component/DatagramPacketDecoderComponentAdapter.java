@@ -1,15 +1,12 @@
 package com.iteaj.network.server.component;
 
-import com.iteaj.network.AbstractMessage;
-import com.iteaj.network.AbstractProtocol;
-import com.iteaj.network.IotProtocolFactory;
-import com.iteaj.network.Protocol;
+import com.iteaj.network.*;
 import com.iteaj.network.codec.DeviceMessageDecoder;
-import com.iteaj.network.config.DeviceProperties;
+import com.iteaj.network.config.ConnectProperties;
 import com.iteaj.network.message.UnParseBodyMessage;
 import com.iteaj.network.server.AbstractUdpServer;
 import com.iteaj.network.server.DeviceUdpServerComponent;
-import com.iteaj.network.server.IotDeviceServer;
+import com.iteaj.network.server.IotSocketServer;
 import io.netty.channel.*;
 import io.netty.channel.socket.DatagramPacket;
 import org.springframework.core.GenericTypeResolver;
@@ -19,26 +16,26 @@ import org.springframework.core.GenericTypeResolver;
  * @param <M>
  */
 public abstract class DatagramPacketDecoderComponentAdapter<M extends UnParseBodyMessage> extends DeviceUdpServerComponent
-        implements IotDeviceServer, IotProtocolFactory<M>, DeviceMessageDecoder<M, DatagramPacket> {
+        implements IotSocketServer, IotProtocolFactory<M>, DeviceMessageDecoder<M, DatagramPacket> {
 
-    private DeviceProperties config;
+    private ConnectProperties config;
     private UdpServerWrapper udpServerWrapper;
-    private ProtocolFactoryComponentWrapper delegation;
+    private ProtocolFactoryDelegation delegation;
     private DatagramPacketSimpleHandle datagramPacketSimpleHandle;
 
     public DatagramPacketDecoderComponentAdapter(int port) {
-        this(new DeviceProperties(port));
+        this(new ConnectProperties(port));
     }
 
-    public DatagramPacketDecoderComponentAdapter(DeviceProperties config) {
+    public DatagramPacketDecoderComponentAdapter(ConnectProperties config) {
         this.config = config;
         this.udpServerWrapper = new UdpServerWrapper(config);
         this.datagramPacketSimpleHandle = new DatagramPacketSimpleHandle();
-        this.delegation = new ProtocolFactoryComponentWrapper(this);
+        this.delegation = new ProtocolFactoryDelegation(this);
     }
 
     @Override
-    public abstract String name();
+    public abstract String getName();
 
     @Override
     public AbstractProtocol get(String key) {
@@ -71,7 +68,7 @@ public abstract class DatagramPacketDecoderComponentAdapter<M extends UnParseBod
     }
 
     @Override
-    public DeviceProperties config() {
+    public ConnectProperties config() {
         return this.config;
     }
 
@@ -81,7 +78,7 @@ public abstract class DatagramPacketDecoderComponentAdapter<M extends UnParseBod
     }
 
     @Override
-    protected IotDeviceServer createDeviceServer() {
+    protected IotSocketServer createDeviceServer() {
         return this.udpServerWrapper;
     }
 
@@ -111,18 +108,8 @@ public abstract class DatagramPacketDecoderComponentAdapter<M extends UnParseBod
             super(port);
         }
 
-        public UdpServerWrapper(DeviceProperties config) {
+        public UdpServerWrapper(ConnectProperties config) {
             super(config);
-        }
-
-        @Override
-        public String name() {
-            return DatagramPacketDecoderComponentAdapter.this.name();
-        }
-
-        @Override
-        public String desc() {
-            return DatagramPacketDecoderComponentAdapter.this.desc();
         }
 
         @Override

@@ -1,6 +1,6 @@
 package com.iteaj.network.test;
 
-import com.iteaj.network.config.DeviceProperties;
+import com.iteaj.network.config.ConnectProperties;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @ConfigurationProperties(prefix = "iot.test")
@@ -58,7 +58,7 @@ public class IotTestProperties {
         this.serverHost = serverHost;
     }
 
-    public static class TestConfig extends DeviceProperties {
+    public static class TestConfig extends ConnectProperties {
 
         public TestConfig() { }
 

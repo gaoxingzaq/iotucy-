@@ -16,4 +16,6 @@ public interface IotProtocolFactory<T extends AbstractMessage> extends StorageMa
      * @return
      */
     AbstractProtocol getProtocol(T message);
+
+    Protocol add(String key, Protocol protocol, long timeout);
 }

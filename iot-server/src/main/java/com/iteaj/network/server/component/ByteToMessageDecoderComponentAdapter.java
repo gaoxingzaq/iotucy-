@@ -1,6 +1,6 @@
 package com.iteaj.network.server.component;
 
-import com.iteaj.network.config.DeviceProperties;
+import com.iteaj.network.config.ConnectProperties;
 import com.iteaj.network.message.UnParseBodyMessage;
 import com.iteaj.network.server.DeviceServerComponent;
 import io.netty.buffer.ByteBuf;
@@ -16,11 +16,11 @@ import java.util.List;
  * @author iteaj
  * @since 1.0
  */
-public abstract class ByteToMessageDecoderComponentAdapter<M extends UnParseBodyMessage> extends IotTcpDecoderComponent<M> {
+public abstract class ByteToMessageDecoderComponentAdapter<M extends UnParseBodyMessage> extends TcpDecoderComponent<M> {
 
 
-    public ByteToMessageDecoderComponentAdapter(DeviceProperties deviceProperties) {
-        super(deviceProperties);
+    public ByteToMessageDecoderComponentAdapter(ConnectProperties connectProperties) {
+        super(connectProperties);
     }
 
     @Override

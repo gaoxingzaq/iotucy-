@@ -1,18 +1,18 @@
 package com.iteaj.network.server.component;
 
-import com.iteaj.network.codec.SimpleChannelDecoderWrapper;
-import com.iteaj.network.config.DeviceProperties;
+import com.iteaj.network.codec.adapter.SimpleChannelDecoderAdapter;
+import com.iteaj.network.config.ConnectProperties;
 import com.iteaj.network.message.UnParseBodyMessage;
 
-public abstract class SimpleChannelDecoderComponent<M extends UnParseBodyMessage> extends IotTcpDecoderComponent<M> {
+public abstract class SimpleChannelDecoderComponent<M extends UnParseBodyMessage> extends TcpDecoderComponent<M> {
 
-    public SimpleChannelDecoderComponent(DeviceProperties deviceProperties) {
-        super(deviceProperties);
+    public SimpleChannelDecoderComponent(ConnectProperties connectProperties) {
+        super(connectProperties);
     }
 
     @Override
-    public SimpleChannelDecoderWrapper getMessageDecoder() {
-        return new SimpleChannelDecoderWrapper(this);
+    public SimpleChannelDecoderAdapter getMessageDecoder() {
+        return new SimpleChannelDecoderAdapter(this);
     }
 
 }

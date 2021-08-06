@@ -4,7 +4,7 @@ import com.iteaj.network.AbstractProtocol;
 import com.iteaj.network.client.app.AppClientMessage;
 import com.iteaj.network.client.app.AppClientType;
 import com.iteaj.network.client.app.AppClientUtil;
-import com.iteaj.network.config.DeviceProperties;
+import com.iteaj.network.config.ConnectProperties;
 import com.iteaj.network.consts.ExecStatus;
 import com.iteaj.network.server.component.LengthFieldBasedFrameDecoderComponentAdapter;
 import com.iteaj.network.server.protocol.ClientInitiativeProtocol;
@@ -16,12 +16,12 @@ import java.net.InetSocketAddress;
 
 public class AppServerComponent extends LengthFieldBasedFrameDecoderComponentAdapter<AppClientMessage> {
 
-    public AppServerComponent(DeviceProperties deviceProperties) {
-        super(deviceProperties, 1024 * 2048, 0, 4, 0, 4);
+    public AppServerComponent(ConnectProperties connectProperties) {
+        super(connectProperties, 1024 * 2048, 0, 4, 0, 4);
     }
 
     @Override
-    public String name() {
+    public String getName() {
         return "应用客户端(Netty)";
     }
 
@@ -49,7 +49,7 @@ public class AppServerComponent extends LengthFieldBasedFrameDecoderComponentAda
     }
 
     @Override
-    public String desc() {
+    public String getDesc() {
         return "用于监听应用客户端连接请求";
     }
 

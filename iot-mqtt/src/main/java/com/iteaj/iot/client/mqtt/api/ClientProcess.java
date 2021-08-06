@@ -1,6 +1,6 @@
 package com.iteaj.iot.client.mqtt.api;
 
-import com.iteaj.iot.client.IotNettyClient;
+import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.mqtt.common.NettyUtil;
 import com.iteaj.iot.client.mqtt.common.api.GlobalUniqueId;
 import com.iteaj.iot.client.mqtt.common.api.GlobalUniqueIdImpl;
@@ -16,10 +16,10 @@ import io.netty.channel.Channel;
  **/
 
 public class ClientProcess implements GlobalUniqueIdSet {
-	private IotNettyClient client;
+	private TcpSocketClient client;
 	private GlobalUniqueId globalUniqueId;
 
-	public ClientProcess(IotNettyClient client) {
+	public ClientProcess(TcpSocketClient client) {
 		globalUniqueId = new GlobalUniqueIdImpl();
 		this.client = client;
 	}

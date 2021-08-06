@@ -7,10 +7,6 @@ import com.iteaj.network.client.app.AppClientMessage;
 
 public class AppClientFactory extends ProtocolFactory<AppClientMessage> {
 
-    public AppClientFactory(ProtocolTimeoutStorage delegation) {
-        super(delegation);
-    }
-
     @Override
     public AbstractProtocol getProtocol(AppClientMessage message) {
         String messageId = message.getMessageId();

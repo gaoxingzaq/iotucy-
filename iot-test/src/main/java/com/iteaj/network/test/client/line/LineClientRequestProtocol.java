@@ -1,14 +1,13 @@
 package com.iteaj.network.test.client.line;
 
-import com.iteaj.iot.client.ClientRequestProtocol;
+import com.iteaj.iot.client.TcpRequestProtocol;
 import com.iteaj.network.test.TestProtocolType;
-import com.iteaj.network.test.message.TMessageHead;
 import com.iteaj.network.test.message.line.LineMessageBody;
 import com.iteaj.network.test.message.line.LineMessageHead;
 
 import java.util.UUID;
 
-public class LineClientRequestProtocol extends ClientRequestProtocol<LineClientMessage> {
+public class LineClientRequestProtocol extends TcpRequestProtocol<LineClientMessage> {
 
     @Override
     protected LineClientMessage doBuildRequestMessage() {

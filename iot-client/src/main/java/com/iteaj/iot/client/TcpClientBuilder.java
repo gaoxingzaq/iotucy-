@@ -1,0 +1,258 @@
+package com.iteaj.iot.client;
+
+import com.iteaj.network.IotProtocolFactory;
+import com.iteaj.network.client.ClientMessage;
+import com.iteaj.network.codec.IotMessageDecoder;
+import com.iteaj.network.codec.adapter.ByteToMessageDecoderAdapter;
+import com.iteaj.network.codec.adapter.DelimiterBasedFrameMessageDecoderAdapter;
+import com.iteaj.network.codec.adapter.LengthFieldBasedFrameMessageDecoderAdapter;
+import com.iteaj.network.codec.adapter.LineBasedFrameMessageDecoderAdapter;
+import com.iteaj.network.config.ConnectProperties;
+import io.netty.buffer.ByteBuf;
+import org.springframework.core.GenericTypeResolver;
+import org.springframework.lang.NonNull;
+import org.springframework.lang.Nullable;
+
+import java.nio.ByteOrder;
+
+public class TcpClientBuilder {
+
+    /**
+     * 使用换行符解码器
+     * @see io.netty.handler.codec.LineBasedFrameDecoder
+     * @see LineBasedFrameMessageDecoderAdapter
+     * @return
+     */
+    public static LineBasedFrameDecoderBuilder useLineBasedFrameDecoder() {
+        return new LineBasedFrameDecoderBuilder();
+    }
+
+    /**
+     * 使用长度字段解码
+     * @see LengthFieldBasedFrameMessageDecoderAdapter
+     * @see io.netty.handler.codec.LengthFieldBasedFrameDecoder
+     * @return
+     */
+    public static LengthFieldBasedFrameDecoderBuilder useLengthFieldBasedFrameDecoder() {
+        return new LengthFieldBasedFrameDecoderBuilder();
+    }
+
+    /**
+     * 自定义分隔符解码
+     * @see DelimiterBasedFrameMessageDecoderAdapter
+     * @see io.netty.handler.codec.DelimiterBasedFrameDecoder
+     * @return
+     */
+    public static DelimiterBasedFrameDecoderBuilder useDelimiterBasedFrameDecoder() {
+        return new DelimiterBasedFrameDecoderBuilder();
+    }
+
+    /**
+     * 使用自定义格式解码
+     * @see ByteToMessageDecoderAdapter
+     * @see io.netty.handler.codec.ByteToMessageDecoder
+     * @return
+     */
+    public static ByteToMessageDecoderBuilder useByteToMessageDecoder() {
+        return new ByteToMessageDecoderBuilder();
+    }
+
+    protected TcpClientComponent build(CommonConfig build) {
+        TcpClientBuilder builder = build.builder;
+        IotMessageDecoder messageDecoder = null;
+        if(builder instanceof LineBasedFrameDecoderBuilder) {
+            LineBasedFrameDecoderBuilder config = (LineBasedFrameDecoderBuilder) builder;
+
+            messageDecoder = new LineBasedFrameMessageDecoderAdapter(config.maxLength, config.stripDelimiter, config.failFast);
+        } else if(builder instanceof LengthFieldBasedFrameDecoderBuilder) {
+            LengthFieldBasedFrameDecoderBuilder config = (LengthFieldBasedFrameDecoderBuilder) builder;
+
+            messageDecoder = new LengthFieldBasedFrameMessageDecoderAdapter(config.byteOrder, config.maxFrameLength
+                    ,config.lengthFieldOffset,config.lengthFieldLength, config.lengthAdjustment, config.initialBytesToStrip, config.failFast);
+        } else if(builder instanceof DelimiterBasedFrameDecoderBuilder) {
+            DelimiterBasedFrameDecoderBuilder config = (DelimiterBasedFrameDecoderBuilder) builder;
+
+            messageDecoder = new DelimiterBasedFrameMessageDecoderAdapter(config.maxFrameLength, config.stripDelimiter, config.failFast, config.delimiters);
+        } else if(builder instanceof ByteToMessageDecoderBuilder) {
+            ByteToMessageDecoderBuilder config = (ByteToMessageDecoderBuilder) builder;
+
+            messageDecoder = config.decoderAdapter;
+        }
+
+        return new DefaultClientComponent(messageDecoder, build.config, build.factory, build.messageClass).setName(build.name);
+    }
+
+    public static class ByteToMessageDecoderBuilder extends TcpClientBuilder {
+
+        private ByteToMessageDecoderAdapter decoderAdapter;
+
+        /**
+         * 自定义解码器
+         * @param decoder
+         * @return
+         */
+        public CommonConfig customizeDecode(ByteToMessageDecoderAdapter decoder) {
+            this.decoderAdapter = decoder;
+            return new CommonConfig(this);
+        }
+    }
+
+    public static class DelimiterBasedFrameDecoderBuilder extends TcpClientBuilder{
+        private ByteBuf[] delimiters;
+        private int maxFrameLength;
+        private boolean failFast = true;
+        private boolean stripDelimiter = true;
+
+        public DelimiterBasedFrameDecoderBuilder delimiters(ByteBuf[] delimiters) {
+            this.delimiters = delimiters;
+            return this;
+        }
+
+        public DelimiterBasedFrameDecoderBuilder maxFrameLength(int maxFrameLength) {
+            this.maxFrameLength = maxFrameLength;
+            return this;
+        }
+
+        public DelimiterBasedFrameDecoderBuilder failFast(boolean failFast) {
+            this.failFast = failFast;
+            return this;
+        }
+
+        public DelimiterBasedFrameDecoderBuilder stripDelimiter(boolean stripDelimiter) {
+            this.stripDelimiter = stripDelimiter;
+            return this;
+        }
+
+        public CommonConfig then() {
+            return new CommonConfig(this);
+        }
+    }
+
+    public static class LengthFieldBasedFrameDecoderBuilder extends TcpClientBuilder {
+        private ByteOrder byteOrder = ByteOrder.BIG_ENDIAN;
+        private int maxFrameLength;
+        private int lengthFieldOffset;
+        private int lengthFieldLength;
+        private int lengthAdjustment = 0;
+        private int initialBytesToStrip = 0;
+        private boolean failFast;
+
+        public LengthFieldBasedFrameDecoderBuilder byteOrder(ByteOrder byteOrder) {
+            this.byteOrder = byteOrder;
+            return this;
+        }
+
+        public LengthFieldBasedFrameDecoderBuilder maxFrameLength(int maxFrameLength) {
+            this.maxFrameLength = maxFrameLength;
+            return this;
+        }
+
+        public LengthFieldBasedFrameDecoderBuilder lengthFieldOffset(int lengthFieldOffset) {
+            this.lengthFieldOffset = lengthFieldOffset;
+            return this;
+        }
+
+        public LengthFieldBasedFrameDecoderBuilder lengthFieldLength(int lengthFieldLength) {
+            this.lengthFieldLength = lengthFieldLength;
+            return this;
+        }
+
+        public LengthFieldBasedFrameDecoderBuilder lengthAdjustment(int lengthAdjustment) {
+            this.lengthAdjustment = lengthAdjustment;
+            return this;
+        }
+
+        public LengthFieldBasedFrameDecoderBuilder initialBytesToStrip(int initialBytesToStrip) {
+            this.initialBytesToStrip = initialBytesToStrip;
+            return this;
+        }
+
+        public LengthFieldBasedFrameDecoderBuilder failFast(boolean failFast) {
+            this.failFast = failFast;
+            return this;
+        }
+
+        public CommonConfig then() {
+            return new CommonConfig(this);
+        }
+    }
+
+    public static class LineBasedFrameDecoderBuilder extends TcpClientBuilder{
+
+        private int maxLength;
+        /** Whether or not to throw an exception as soon as we exceed maxLength. */
+        private boolean failFast = false;
+        private boolean stripDelimiter = true;
+
+        public LineBasedFrameDecoderBuilder maxLength(int maxLength) {
+            this.maxLength = maxLength;
+            return this;
+        }
+
+        public LineBasedFrameDecoderBuilder failFast(boolean failFast) {
+            this.failFast = failFast;
+            return this;
+        }
+
+        public LineBasedFrameDecoderBuilder stripDelimiter(boolean stripDelimiter) {
+            this.stripDelimiter = stripDelimiter;
+            return this;
+        }
+
+        public CommonConfig then() {
+            return new CommonConfig(this);
+        }
+    }
+
+    public static class CommonConfig {
+
+        private String name;
+        private ConnectProperties config;
+        private IotProtocolFactory factory;
+        private Class<? extends ClientMessage> messageClass;
+
+        private TcpClientBuilder builder;
+
+        public CommonConfig(TcpClientBuilder builder) {
+            this.builder = builder;
+        }
+
+        /**
+         * 组件说明  比如：断路器设备服务
+         * @param name
+         * @return
+         */
+        public CommonConfig profile(@Nullable String name) {
+            this.name = name;
+            return this;
+        }
+
+        public CommonConfig connect(ConnectProperties config) {
+            this.config = config;
+            return this;
+        }
+
+        public CommonConfig connect(String host, int port) {
+            this.config = new ConnectProperties(host, port);
+            return this;
+        }
+
+        public CommonConfig useMessage(@NonNull Class<? extends ClientMessage> messageClass) {
+            this.messageClass = messageClass;
+            return this;
+        }
+
+        public CommonConfig useFactory(IotProtocolFactory factory) {
+            this.factory = factory;
+            if(messageClass == null) {
+                Class<?> aClass = GenericTypeResolver.resolveTypeArgument(factory.getClass(), IotProtocolFactory.class);
+                this.messageClass = (Class<? extends ClientMessage>) aClass;
+            }
+            return this;
+        }
+
+        public TcpClientComponent build() {
+            return builder.build(this);
+        }
+    }
+}

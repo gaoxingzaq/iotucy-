@@ -3,15 +3,19 @@ package com.iteaj.iot.client;
 import com.iteaj.iot.client.http.HttpManager;
 import com.iteaj.iot.client.http.okhttp.OkHttpManager;
 import com.iteaj.iot.client.json.AppClientComponent;
+import com.iteaj.iot.client.udp.UdpClientComponent;
+import com.iteaj.iot.client.udp.UdpSocketClient;
 import com.iteaj.network.DeviceManager;
+import com.iteaj.network.IotProtocolFactory;
+import com.iteaj.network.ProtocolFactory;
 import com.iteaj.network.ProtocolTimeoutStorage;
 import com.iteaj.network.business.BusinessFactory;
 import com.iteaj.network.client.ClientMessage;
 import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.util.concurrent.DefaultThreadFactory;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -21,7 +25,6 @@ import org.springframework.context.ApplicationEvent;
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.event.ContextRefreshedEvent;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.util.CollectionUtils;
 
 import java.util.List;
@@ -39,7 +42,7 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
     public static HttpManager httpManager;
     public static DeviceManager deviceManager;
     public static NioEventLoopGroup clientGroup;
-    public static ThreadPoolTaskExecutor taskExecutor;
+//    public static ThreadPoolTaskExecutor taskExecutor;
 
     @Override
     public void onApplicationEvent(ContextRefreshedEvent contextRefreshedEvent) {
@@ -50,22 +53,31 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
             IotClientBootstrap.deviceManager = applicationContext.getBean(DeviceManager.class);
         }
 
-        clientComponentFactory.getComponents().forEach(item -> item.nettyClient().doConnect());
+        // 连接所有的客户端
+        clientComponentFactory.getComponents().forEach(item -> item.getClient().connect());
     }
 
     @Override
     public void afterPropertiesSet() throws Exception {
         httpManager = applicationContext.getBean(HttpManager.class);
-        taskExecutor = applicationContext.getBean(ThreadPoolTaskExecutor.class);
+//        taskExecutor = applicationContext.getBean(ThreadPoolTaskExecutor.class);
         clientComponentFactory = applicationContext.getBean(ClientComponentFactory.class);
 
+        // 初始化所有客户端
         if(!CollectionUtils.isEmpty(clientComponentFactory.getComponents())) {
-            clientGroup = new NioEventLoopGroup(properties.getThreadNum());
-            clientComponentFactory.getComponents().forEach(item -> item.nettyClient().init(clientGroup));
+            clientGroup = new NioEventLoopGroup(properties.getThreadNum(), new DefaultThreadFactory("ClientWorker"));
+            clientComponentFactory.getComponents().forEach(item -> {
+                IotClient client = item.getClient();
+                if(client instanceof TcpSocketClient || item instanceof UdpSocketClient) {
+                    item.init(clientGroup);
+                } else {
+                    item.init();
+                }
+            });
         }
     }
 
-    public static <T extends IotNettyClient> T getClient(Class<? extends ClientMessage> clazz) {
+    public static <T extends TcpSocketClient> T getClient(Class<? extends ClientMessage> clazz) {
         ClientComponent clientComponent = clientComponentFactory.getByClass(clazz);
         /**
          * 通过报文类型{@link ClientMessage}获取唯一对应的组件{@link ClientComponent#messageClass()}
@@ -75,7 +87,7 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
             throw new IllegalArgumentException("Spring容器未注册客户端组件["+ClientComponent.class.getSimpleName()+"] 报文类型[" + clazz.getSimpleName()+"]");
         }
 
-        return (T) clientComponent.nettyClient();
+        return (T) clientComponent.getClient();
     }
 
     public static <T> T getBean(Class<T> requiredClass) {
@@ -96,8 +108,8 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
         return clientComponentFactory;
     }
 
-    public static ProtocolTimeoutStorage getTimeoutStorage(Class<? extends ClientMessage> clazz) {
-        return clientComponentFactory.getByClass(clazz).protocolTimeoutStorage();
+    public static IotProtocolFactory getProtocolFactory(Class<? extends ClientMessage> clazz) {
+        return clientComponentFactory.getByClass(clazz).protocolFactory();
     }
 
     /**
@@ -116,7 +128,9 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
     @Bean
     public ClientProtocolTimeoutManager clientProtocolTimeoutManager(ClientComponentFactory factory) {
         List<ProtocolTimeoutStorage> timeoutStorages = factory.getComponents().stream()
-                .map(item -> item.protocolTimeoutStorage()).collect(Collectors.toList());
+                .filter(item -> item.protocolFactory() instanceof ProtocolFactory)
+                .map(item -> ((ProtocolFactory<?>) item.protocolFactory()).getDelegation())
+                .collect(Collectors.toList());
 
         return new ClientProtocolTimeoutManager(timeoutStorages);
     }

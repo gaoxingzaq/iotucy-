@@ -126,8 +126,8 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
 
             if(logger.isDebugEnabled()) {
                 ServerComponent serverComponent = componentFactory.getByClass(msg.getClass());
-                logger.debug("设备上线({}) - 设备编号: {} - 服务描述: {}", serverComponent.name()
-                        , equipCode, serverComponent.deviceServer().desc());
+                logger.debug("设备上线({}) - 设备编号: {} - 服务描述: {}", serverComponent.getName()
+                        , equipCode, serverComponent.getDesc());
             }
         } else { //设备已经存在,判断是否是同一台设备
 
@@ -171,14 +171,14 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
                     IotServeBootstrap.publishApplicationEvent(new DeviceEvent((String) equipCode, DeviceEventType.设备断线));
 
                     logger.warn("设备断线({}) - 设备编号: {} - 客户端地址: {} - 状态：{} - 说明: 移除从设备管理里面"
-                            , serverComponent.name(), equipCode, remoteAddress.getHostName()+":"+remoteAddress.getPort()
+                            , serverComponent.getName(), equipCode, remoteAddress.getHostName()+":"+remoteAddress.getPort()
                             , remove != null ? "移除成功" : "移除失败");
 
                     return;
                 }
             }
 
-            logger.error("设备断线({}) 移除设备失败", serverComponent.name()
+            logger.error("设备断线({}) 移除设备失败", serverComponent.getName()
                     , new ProtocolException("获取不到设备编号[io.netty.util.Attribute.get() == null]" +
                             ", 请确认是否保存设备编号[io.netty.util.Attribute.set()], 具体属性[CoreConst.EQUIP_CODE]"));
         } finally {

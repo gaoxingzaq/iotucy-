@@ -1,6 +1,6 @@
 package com.iteaj.iot.client.mqtt.api.impl;
 
-import com.iteaj.iot.client.IotNettyClient;
+import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.mqtt.api.ClientProcess;
 import com.iteaj.iot.client.mqtt.api.MqttProducer;
 import com.iteaj.iot.client.mqtt.api.MqttProducerProcess;
@@ -21,11 +21,11 @@ public class MqttProducerProcessImpl extends ClientProcess implements MqttProduc
 
 	private CacheList<MessageData> msgListCache;
 
-	public MqttProducerProcessImpl(IotNettyClient client) {
+	public MqttProducerProcessImpl(TcpSocketClient client) {
 		this(client, new CacheListLocalMemory<>());
 	}
 
-	public MqttProducerProcessImpl(IotNettyClient client, CacheList<MessageData> msgListCache) {
+	public MqttProducerProcessImpl(TcpSocketClient client, CacheList<MessageData> msgListCache) {
 		super(client);
 		this.msgListCache = msgListCache;
 	}

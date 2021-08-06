@@ -20,9 +20,6 @@ import io.netty.channel.socket.SocketChannel;
 import io.netty.channel.socket.nio.NioDatagramChannel;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 import io.netty.handler.logging.LoggingHandler;
-import io.netty.handler.ssl.SslContext;
-import io.netty.handler.ssl.SslContextBuilder;
-import io.netty.handler.ssl.util.SelfSignedCertificate;
 import io.netty.util.concurrent.DefaultThreadFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,8 +38,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.util.CollectionUtils;
 
-import javax.net.ssl.SSLException;
-import java.security.cert.CertificateException;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -115,7 +110,7 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
         try {
             // Netty框架配置
             bossGroup = new NioEventLoopGroup(properties.getBossThreadNum(), new DefaultThreadFactory("IotSelector"));
-            workerGroup = new NioEventLoopGroup(properties.getWorkerThreadNum(), new DefaultThreadFactory("IotWorker"));
+            workerGroup = new NioEventLoopGroup(properties.getWorkerThreadNum(), new DefaultThreadFactory("ServerWorker"));
 
             // 初始化tcp服务
             final List<DeviceServerComponent> serverComponents = COMPONENT_FACTORY.getServerComponents();
@@ -150,12 +145,12 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
     protected void doSocketChannelInitializer(SocketChannel ch, ChannelPipeline p, int port) {
         ServerComponent serverComponent = COMPONENT_FACTORY.getByPort(port);
         if(serverComponent instanceof DeviceServerComponent) {
-            IotDeviceServer iotDeviceServer = serverComponent.deviceServer();
-            if(iotDeviceServer instanceof BeanFactoryAware) {
-                ((BeanFactoryAware) iotDeviceServer).setBeanFactory(BEAN_FACTORY);
+            IotSocketServer iotSocketServer = serverComponent.deviceServer();
+            if(iotSocketServer instanceof BeanFactoryAware) {
+                ((BeanFactoryAware) iotSocketServer).setBeanFactory(BEAN_FACTORY);
             }
 
-            iotDeviceServer.initChannelPipeline(p);
+            serverComponent.init(p, ch);
 
             // 新增事件管理处理
             if(p.get("idleState") != null) { // 如果有启用超时处理

@@ -1,7 +1,7 @@
 package com.iteaj.iot.client.mqtt;
 
 import com.iteaj.iot.client.ClientComponent;
-import com.iteaj.iot.client.IotNettyClient;
+import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.mqtt.api.MqttConsumerListener;
 import com.iteaj.iot.client.mqtt.api.MqttConsumerProcess;
 import com.iteaj.iot.client.mqtt.api.MqttProducerProcess;
@@ -12,9 +12,11 @@ import com.iteaj.iot.client.mqtt.common.NettyUtil;
 import com.iteaj.iot.client.mqtt.common.exception.LoginException;
 import com.iteaj.iot.client.mqtt.protocol.ClientProtocolProcess;
 import com.iteaj.iot.client.mqtt.protocol.ClientProtocolUtil;
+import com.iteaj.network.config.ConnectProperties;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelInboundHandler;
+import io.netty.channel.ChannelOutboundHandlerAdapter;
 import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.handler.codec.mqtt.MqttDecoder;
 import io.netty.handler.codec.mqtt.MqttEncoder;
@@ -24,10 +26,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
-public abstract class IotMqttClientAbstract extends IotNettyClient implements ClientProcess {
-
-    private int port;
-    private String host;
+public abstract class IotMqttClientAbstract extends TcpSocketClient implements ClientProcess {
 
     protected MqttConnectOptions info;
     protected MqttProducerProcess producerProcess;
@@ -36,9 +35,7 @@ public abstract class IotMqttClientAbstract extends IotNettyClient implements Cl
     private Logger logger = LoggerFactory.getLogger(this.getClass());
 
     public IotMqttClientAbstract(int port, String host, List<MqttConsumerListener> listenerList, ClientComponent clientComponent) {
-        super(clientComponent);
-        this.port = port;
-        this.host = host;
+        super(clientComponent, new ConnectProperties(host, port));
         this.listenerList = listenerList;
     }
 
@@ -83,16 +80,21 @@ public abstract class IotMqttClientAbstract extends IotNettyClient implements Cl
     protected void doInitChannel(Channel ch) {
         ClientProtocolProcess proObj = new ClientProtocolProcess(this, consumerProcess, producerProcess);
 
-        ch.pipeline().addFirst("decoder", new MqttDecoder());
-        ch.pipeline().addFirst("encoder", MqttEncoder.INSTANCE);
         ch.pipeline().addFirst(new IdleStateHandler(30, 60, 120));
 
         ch.pipeline().addLast("mqttHandler", new MqttClientHandler(proObj, getClientComponent()));
     }
 
+
+
     @Override
-    protected ChannelInboundHandler initClientRequestDecoder() {
-        return null;
+    protected ChannelInboundHandler getClientProtocolDecoder() {
+        return new MqttDecoder();
+    }
+
+    @Override
+    protected ChannelOutboundHandlerAdapter getClientProtocolEncoder() {
+        return MqttEncoder.INSTANCE;
     }
 
     @Override
@@ -123,16 +125,6 @@ public abstract class IotMqttClientAbstract extends IotNettyClient implements Cl
             logger.warn("Mqtt客户端({}) 发布断开连接");
             getChannel().writeAndFlush(ClientProtocolUtil.disConnectMessage());
         }
-    }
-
-    @Override
-    public int getPort() {
-        return port;
-    }
-
-    @Override
-    public String getHost() {
-        return host;
     }
 
 }

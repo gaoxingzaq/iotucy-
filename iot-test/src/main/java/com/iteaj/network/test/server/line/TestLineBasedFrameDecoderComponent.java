@@ -1,7 +1,7 @@
 package com.iteaj.network.test.server.line;
 
 import com.iteaj.network.AbstractProtocol;
-import com.iteaj.network.config.DeviceProperties;
+import com.iteaj.network.config.ConnectProperties;
 import com.iteaj.network.server.component.LineBasedFrameDecoderComponentAdapter;
 import com.iteaj.network.server.protocol.HeartProtocol;
 import com.iteaj.network.test.TestProtocolType;
@@ -17,8 +17,8 @@ import io.netty.channel.ChannelHandlerContext;
  */
 public class TestLineBasedFrameDecoderComponent extends LineBasedFrameDecoderComponentAdapter<LineMessage> {
 
-    public TestLineBasedFrameDecoderComponent(DeviceProperties deviceProperties) {
-        super(deviceProperties, 1024);
+    public TestLineBasedFrameDecoderComponent(ConnectProperties connectProperties) {
+        super(connectProperties, 1024);
     }
 
     @Override
@@ -39,12 +39,12 @@ public class TestLineBasedFrameDecoderComponent extends LineBasedFrameDecoderCom
     }
 
     @Override
-    public String desc() {
+    public String getDesc() {
         return "基于换行符实现的解码器组件测试[LineBasedFrameDecoder]";
     }
 
     @Override
-    public String name() {
+    public String getName() {
         return "换行符解码组件";
     }
 

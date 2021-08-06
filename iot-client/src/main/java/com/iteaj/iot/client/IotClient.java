@@ -1,14 +1,14 @@
 package com.iteaj.iot.client;
 
-import io.netty.channel.ChannelFuture;
-
-public interface IotClient {
+public interface IotClient<T> {
 
     int getPort();
 
     String getHost();
 
-    ClientComponent getClientComponent();
+    void init(T arg);
 
-    ChannelFuture writeAndFlush(ClientRequestProtocol clientRequestProtocol);
+    void connect();
+
+    ClientComponent getClientComponent();
 }

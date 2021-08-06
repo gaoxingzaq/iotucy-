@@ -8,20 +8,25 @@ public interface FrameworkComponent {
      * 组件功能名称
      * @return
      */
-    String name();
+    String getName();
+
+    /**
+     * 设备服务说明
+     * @return
+     */
+    String getDesc();
+
+    /**
+     * 初始化组件
+     * @param args
+     */
+    void init(Object ...args);
 
     /**
      * 设备相关协议的协议工厂
      * @return
      */
     IotProtocolFactory protocolFactory();
-
-    /**
-     * 用来处理同步和异步协议的存储
-     * @see AbstractProtocolTimeoutManager
-     * @return
-     */
-    ProtocolTimeoutStorage protocolTimeoutStorage();
 
     /**
      * 对应设备的报文Class对象

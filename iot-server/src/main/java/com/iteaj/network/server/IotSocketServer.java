@@ -1,12 +1,10 @@
 package com.iteaj.network.server;
 
-import com.iteaj.network.config.DeviceProperties;
+import com.iteaj.network.config.ConnectProperties;
 import io.netty.bootstrap.AbstractBootstrap;
-import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.channel.ChannelPipeline;
-import io.netty.channel.socket.SocketChannel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
@@ -14,21 +12,9 @@ import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.util.StringUtils;
 
 /**
- * 设备服务端, 一款设备一般对应一个服务端口, 支持多设备接入
+ * 服务端套接字
  */
-public interface IotDeviceServer {
-
-    /**
-     * 服务端名称
-     * @return
-     */
-    String name();
-
-    /**
-     * 设备服务说明
-     * @return
-     */
-    String desc();
+public interface IotSocketServer {
 
     /**
      * 监听的端口
@@ -40,11 +26,11 @@ public interface IotDeviceServer {
 
     /**
      * 服务端配置
-     * @see DeviceProperties#getPort()
-     * @see DeviceProperties#getHost()
+     * @see ConnectProperties#getPort()
+     * @see ConnectProperties#getHost()
      * @return
      */
-    DeviceProperties config();
+    ConnectProperties config();
 
     /**
      * 开启监听端口并且绑定
@@ -61,11 +47,11 @@ public interface IotDeviceServer {
         // 绑定此设备要开启的端口
         bind.addListener(future -> {
             if(future.isSuccess()) {
-                LOGGER.info("监听端口成功: {} - 设备: {} - 对应组件:{} - 说明: {}"
-                        , this.port(), name(), this.getClass().getSimpleName(), desc());
+                LOGGER.info("监听端口成功: {} - 设备: {}"
+                        , this.port(), this.getClass().getSimpleName());
             } else {
-                LOGGER.error("开启端口失败: {} - 设备: {} - 对应组件:{} - 说明: {} - 失败原因: {}", this.port(), name()
-                        , this.getClass().getSimpleName(), desc(), future.cause().getMessage(), future.cause());
+                LOGGER.error("开启端口失败: {} - 设备: {} - 失败原因: {}", this.port()
+                        , this.getClass().getSimpleName(), future.cause().getMessage(), future.cause());
 
                 Throwable cause = future.cause();
                 if(context instanceof ConfigurableApplicationContext) {
@@ -90,5 +76,5 @@ public interface IotDeviceServer {
      */
     ChannelInboundHandlerAdapter getMessageDecoder();
 
-    Logger LOGGER = LoggerFactory.getLogger(IotDeviceServer.class);
+    Logger LOGGER = LoggerFactory.getLogger(IotSocketServer.class);
 }

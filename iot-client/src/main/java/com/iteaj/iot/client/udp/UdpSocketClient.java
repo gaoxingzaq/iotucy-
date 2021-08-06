@@ -1,53 +1,33 @@
 package com.iteaj.iot.client.udp;
 
-import com.iteaj.iot.client.ClientComponent;
-import com.iteaj.iot.client.ClientRequestProtocol;
-import com.iteaj.iot.client.IotNettyClient;
+import com.iteaj.iot.client.TcpRequestProtocol;
+import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.network.ProtocolException;
-import com.iteaj.network.client.ClientMessage;
 import com.iteaj.network.message.UnParseBodyMessage;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
-import io.netty.channel.ChannelFuture;
-import io.netty.channel.ChannelHandler;
-import io.netty.channel.ChannelInitializer;
-import io.netty.channel.ChannelOption;
-import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.*;
 import io.netty.channel.socket.DatagramPacket;
 import io.netty.channel.socket.nio.NioDatagramChannel;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
 
-public abstract class UdpNettyClient extends IotNettyClient {
+public abstract class UdpSocketClient extends TcpSocketClient {
 
-    public UdpNettyClient(UdpClientComponent clientComponent) {
-        super(clientComponent);
+    public UdpSocketClient(UdpClientComponent clientComponent) {
+        super(clientComponent, null);
     }
 
     @Override
-    public void init(NioEventLoopGroup clientGroup) {
-        super.init(clientGroup);
+    protected void doInitOptions(Bootstrap bootstrap) {
+        bootstrap.option(ChannelOption.SO_BROADCAST, true);
     }
 
     @Override
-    protected Bootstrap doInit(Bootstrap bootstrap) {
-        bootstrap.channel(NioDatagramChannel.class)
-                .option(ChannelOption.SO_BROADCAST, true);
-        return bootstrap;
-    }
-
-    @Override
-    protected ChannelHandler channelHandler() {
-        return new ChannelInitializer<NioDatagramChannel>() {
-
-            @Override
-            protected void initChannel(NioDatagramChannel ch) throws Exception {
-                setChannel(ch);
-                UdpNettyClient.this.doInitChannel(ch);
-            }
-        };
+    protected Class<? extends Channel> channel() {
+        return NioDatagramChannel.class;
     }
 
     @Override
@@ -63,7 +43,7 @@ public abstract class UdpNettyClient extends IotNettyClient {
     }
 
     @Override
-    protected abstract DatagramPacketToMessageDecoder initClientRequestDecoder();
+    protected abstract DatagramPacketToMessageDecoder getClientProtocolDecoder();
 
     /**
      * 写出的报文必须是 UdpRequestProtocol 协议类型
@@ -71,7 +51,7 @@ public abstract class UdpNettyClient extends IotNettyClient {
      * @return
      */
     @Override
-    public ChannelFuture writeAndFlush(ClientRequestProtocol clientRequestProtocol) {
+    public ChannelFuture writeAndFlush(TcpRequestProtocol clientRequestProtocol) {
         // 写入Udp报文 DatagramPacket
         if(clientRequestProtocol instanceof UdpRequestProtocol) {
             try {

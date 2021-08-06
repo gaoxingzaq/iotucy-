@@ -33,6 +33,11 @@ public abstract class ProtocolFactory<T extends AbstractMessage> implements IotP
     }
 
     @Override
+    public AbstractProtocol add(String key, Protocol protocol, long timeout) {
+        return (AbstractProtocol) delegation.add(key, protocol, timeout);
+    }
+
+    @Override
     public AbstractProtocol remove(String key) {
         if(key == null) return null;
 

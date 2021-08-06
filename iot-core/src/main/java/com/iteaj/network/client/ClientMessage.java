@@ -1,11 +1,7 @@
 package com.iteaj.network.client;
 
-import com.iteaj.network.Message;
 import com.iteaj.network.message.UnParseBodyMessage;
 import com.iteaj.network.utils.ByteUtil;
-
-import java.util.Arrays;
-import java.util.UUID;
 
 public abstract class ClientMessage extends UnParseBodyMessage {
 

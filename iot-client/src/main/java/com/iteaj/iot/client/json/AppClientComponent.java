@@ -1,32 +1,37 @@
 package com.iteaj.iot.client.json;
 
-import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.ClientProperties;
-import com.iteaj.iot.client.IotNettyClient;
+import com.iteaj.iot.client.TcpClientComponent;
+import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.network.ProtocolFactory;
 import com.iteaj.network.client.ClientMessage;
 import com.iteaj.network.client.app.AppClientMessage;
 import org.springframework.beans.factory.annotation.Autowired;
 
-public class AppClientComponent extends ClientComponent {
+public class AppClientComponent extends TcpClientComponent {
 
     @Autowired
     private ClientProperties properties;
 
     @Override
-    protected IotNettyClient createNettyClient() {
+    protected TcpSocketClient createClient() {
         ClientProperties.AppClient app = properties.getApp();
         return new IotAppClient(app.getHost(), app.getPort(), this);
     }
 
     @Override
     protected ProtocolFactory createProtocolFactory() {
-        return new AppClientFactory(protocolTimeoutStorage());
+        return new AppClientFactory();
     }
 
     @Override
-    public String name() {
-        return "应用程序客户端";
+    public String getName() {
+        return "应用Tcp客户端";
+    }
+
+    @Override
+    public String getDesc() {
+        return "应用Tcp客户端 -> Tcp服务端 -> 设备等第三方客户端";
     }
 
     @Override

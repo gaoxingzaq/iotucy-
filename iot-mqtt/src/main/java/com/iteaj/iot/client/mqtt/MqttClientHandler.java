@@ -2,7 +2,6 @@ package com.iteaj.iot.client.mqtt;
 
 import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.mqtt.protocol.ClientProtocolProcess;
-import com.iteaj.iot.client.mqtt.common.NettyLog;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.handler.codec.mqtt.*;
@@ -35,7 +34,7 @@ public class MqttClientHandler extends SimpleChannelInboundHandler<Object> {
 
 		MqttMessage msg = (MqttMessage) msgx;
 		if(logger.isDebugEnabled()) {
-			logger.debug("Mqtt客户端({})收到报文 - Mqtt类型: {} - 报文: {}", this.clientComponent.name(), msg.fixedHeader().messageType(), msg);
+			logger.debug("Mqtt客户端({})收到报文 - Mqtt类型: {} - 报文: {}", this.clientComponent.getName(), msg.fixedHeader().messageType(), msg);
 		}
 
 		MqttFixedHeader mqttFixedHeader = msg.fixedHeader();
@@ -81,7 +80,7 @@ public class MqttClientHandler extends SimpleChannelInboundHandler<Object> {
 				MqttMessage pingreqMessage = new MqttMessage(pingreqFixedHeader);
 
 				if(logger.isDebugEnabled()) {
-					logger.debug("Mqtt客户端({}) 发送心跳请求", this.clientComponent.name());
+					logger.debug("Mqtt客户端({}) 发送心跳请求", this.clientComponent.getName());
 				}
 
 				ctx.writeAndFlush(pingreqMessage);
@@ -100,7 +99,7 @@ public class MqttClientHandler extends SimpleChannelInboundHandler<Object> {
 	public void channelInactive(ChannelHandlerContext ctx) throws Exception {
 		ctx.channel().eventLoop().schedule(() -> {
 			ctx.channel().close();
-			clientComponent.nettyClient().doConnect();
+//			clientComponent.getClient().doConnect();
 		}, 10, TimeUnit.SECONDS);
 	}
 }

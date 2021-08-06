@@ -1,8 +1,8 @@
 package com.iteaj.iot.client.mqtt.protocol;
 
-import com.iteaj.iot.client.ClientRequestProtocol;
+import com.iteaj.iot.client.TcpRequestProtocol;
 import com.iteaj.iot.client.IotClientBootstrap;
-import com.iteaj.iot.client.IotNettyClient;
+import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.mqtt.common.MessageData;
 import com.iteaj.network.AbstractProtocol;
 import com.iteaj.network.ProtocolException;
@@ -10,7 +10,7 @@ import com.iteaj.network.client.ClientMessage;
 import io.netty.channel.ChannelFuture;
 import io.netty.handler.codec.mqtt.MqttPublishMessage;
 
-public abstract class MqttClientProtocol extends ClientRequestProtocol {
+public abstract class MqttClientProtocol extends TcpRequestProtocol {
 
     private String topicName;
     private MessageData messageData;
@@ -20,7 +20,6 @@ public abstract class MqttClientProtocol extends ClientRequestProtocol {
     }
 
     public MqttClientProtocol(String equipCode, String topicName) {
-        super(equipCode);
         this.topicName = topicName;
     }
 
@@ -29,7 +28,7 @@ public abstract class MqttClientProtocol extends ClientRequestProtocol {
         AbstractProtocol abstractProtocol = buildRequestMessage();
         if(abstractProtocol == null) throw new ProtocolException("构建协议失败");
 
-        IotNettyClient client = getIotNettyClient();
+        TcpSocketClient client = getIotNettyClient();
         MqttPublishMessage mqttPublishMessage = ClientProtocolUtil.publishMessage(this.messageData);
         ChannelFuture channelFuture = client.getChannel().writeAndFlush(mqttPublishMessage);
 
@@ -38,7 +37,7 @@ public abstract class MqttClientProtocol extends ClientRequestProtocol {
         }
 
         if(channelFuture != null && isRelation()) {
-            IotClientBootstrap.getTimeoutStorage((Class<? extends ClientMessage>) requestMessage.getClass())
+            IotClientBootstrap.getProtocolFactory((Class<? extends ClientMessage>) requestMessage.getClass())
                     .add(relationKey(), this, getTimeout());
         }
 

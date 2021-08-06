@@ -31,8 +31,8 @@ public abstract class ModbusMultiServerClient extends IotModbusClient{
             if(iotModbusClient != null) return iotModbusClient;
 
             iotModbusClient = getInstance();
-            iotModbusClient.setHost(host);
-            iotModbusClient.setPort(port);
+//            iotModbusClient.setHost(host);
+//            iotModbusClient.setPort(port);
 
             iotModbusClient.init(IotClientBootstrap.clientGroup);
             iotModbusClient.doConnect(10);

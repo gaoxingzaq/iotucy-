@@ -1,6 +1,6 @@
 package com.iteaj.network.config;
 
-public class DeviceProperties {
+public class ConnectProperties {
 
     /**
      * 主机
@@ -15,30 +15,34 @@ public class DeviceProperties {
     /**
      * 没读和没写多长时间判断失活
      */
-    private long allIdleTime = 90;
+    private long allIdleTime;
 
     /**
      * 多久没读判断失活的时间
      */
-    private long readerIdleTime = 0;
+    private long readerIdleTime;
 
     /**
      * 多久没写判断失活的时间
      */
-    private long writerIdleTime = 0;
+    private long writerIdleTime;
 
-    public DeviceProperties() { }
+    public ConnectProperties() { }
 
-    public DeviceProperties(Integer port) {
-        this.port = port;
+    public ConnectProperties(Integer port) {
+        this("127.0.0.1", port);
     }
 
-    public DeviceProperties(String host, Integer port) {
+    public ConnectProperties(String host, Integer port) {
+        this(host, port, 60, 0, 0);
+    }
+
+    public ConnectProperties(Integer port, long allIdleTime, long readerIdleTime, long writerIdleTime) {
+        this("127.0.0.1", port, allIdleTime, readerIdleTime, writerIdleTime);
+    }
+
+    public ConnectProperties(String host, Integer port, long allIdleTime, long readerIdleTime, long writerIdleTime) {
         this.host = host;
-        this.port = port;
-    }
-
-    public DeviceProperties(Integer port, long allIdleTime, long readerIdleTime, long writerIdleTime) {
         this.port = port;
         this.allIdleTime = allIdleTime;
         this.readerIdleTime = readerIdleTime;
