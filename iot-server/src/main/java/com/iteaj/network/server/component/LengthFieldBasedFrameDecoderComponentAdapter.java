@@ -1,6 +1,6 @@
 package com.iteaj.network.server.component;
 
-import com.iteaj.network.config.DeviceProperties;
+import com.iteaj.network.config.ConnectProperties;
 import com.iteaj.network.message.UnParseBodyMessage;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
@@ -17,7 +17,7 @@ import java.util.List;
  * @author iteaj
  * @since 1.0
  */
-public abstract class LengthFieldBasedFrameDecoderComponentAdapter<M extends UnParseBodyMessage> extends DeviceTcpDecoderComponent<M> {
+public abstract class LengthFieldBasedFrameDecoderComponentAdapter<M extends UnParseBodyMessage> extends TcpDecoderComponent<M> {
 
     private final ByteOrder byteOrder;
     private final int maxFrameLength;
@@ -27,20 +27,20 @@ public abstract class LengthFieldBasedFrameDecoderComponentAdapter<M extends UnP
     private final int initialBytesToStrip;
     private final boolean failFast;
 
-    public LengthFieldBasedFrameDecoderComponentAdapter(DeviceProperties deviceProperties, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength) {
-        this(deviceProperties, maxFrameLength, lengthFieldOffset, lengthFieldLength, 0, 0);
+    public LengthFieldBasedFrameDecoderComponentAdapter(ConnectProperties connectProperties, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength) {
+        this(connectProperties, maxFrameLength, lengthFieldOffset, lengthFieldLength, 0, 0);
     }
 
-    public LengthFieldBasedFrameDecoderComponentAdapter(DeviceProperties deviceProperties, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength, int lengthAdjustment, int initialBytesToStrip) {
-        this(deviceProperties, maxFrameLength, lengthFieldOffset, lengthFieldLength, lengthAdjustment, initialBytesToStrip, true);
+    public LengthFieldBasedFrameDecoderComponentAdapter(ConnectProperties connectProperties, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength, int lengthAdjustment, int initialBytesToStrip) {
+        this(connectProperties, maxFrameLength, lengthFieldOffset, lengthFieldLength, lengthAdjustment, initialBytesToStrip, true);
     }
 
-    public LengthFieldBasedFrameDecoderComponentAdapter(DeviceProperties deviceProperties, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength, int lengthAdjustment, int initialBytesToStrip, boolean failFast) {
-        this(deviceProperties, ByteOrder.BIG_ENDIAN, maxFrameLength, lengthFieldOffset, lengthFieldLength, lengthAdjustment, initialBytesToStrip, failFast);
+    public LengthFieldBasedFrameDecoderComponentAdapter(ConnectProperties connectProperties, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength, int lengthAdjustment, int initialBytesToStrip, boolean failFast) {
+        this(connectProperties, ByteOrder.BIG_ENDIAN, maxFrameLength, lengthFieldOffset, lengthFieldLength, lengthAdjustment, initialBytesToStrip, failFast);
     }/**/
 
-    public LengthFieldBasedFrameDecoderComponentAdapter(DeviceProperties deviceProperties, ByteOrder byteOrder, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength, int lengthAdjustment, int initialBytesToStrip, boolean failFast) {
-        super(deviceProperties);
+    public LengthFieldBasedFrameDecoderComponentAdapter(ConnectProperties connectProperties, ByteOrder byteOrder, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength, int lengthAdjustment, int initialBytesToStrip, boolean failFast) {
+        super(connectProperties);
         this.failFast = failFast;
         this.byteOrder = byteOrder;
         this.maxFrameLength = maxFrameLength;

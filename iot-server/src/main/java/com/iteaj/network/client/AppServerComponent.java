@@ -4,12 +4,11 @@ import com.iteaj.network.AbstractProtocol;
 import com.iteaj.network.client.app.AppClientMessage;
 import com.iteaj.network.client.app.AppClientType;
 import com.iteaj.network.client.app.AppClientUtil;
-import com.iteaj.network.config.DeviceProperties;
+import com.iteaj.network.config.ConnectProperties;
 import com.iteaj.network.consts.ExecStatus;
 import com.iteaj.network.server.component.LengthFieldBasedFrameDecoderComponentAdapter;
-import com.iteaj.network.server.protocol.DeviceRequestProtocol;
+import com.iteaj.network.server.protocol.ClientInitiativeProtocol;
 import com.iteaj.network.server.protocol.HeartProtocol;
-import com.iteaj.network.server.protocol.NoneDealProtocol;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 
@@ -17,12 +16,12 @@ import java.net.InetSocketAddress;
 
 public class AppServerComponent extends LengthFieldBasedFrameDecoderComponentAdapter<AppClientMessage> {
 
-    public AppServerComponent(DeviceProperties deviceProperties) {
-        super(deviceProperties, 1024 * 2048, 0, 4, 0, 4);
+    public AppServerComponent(ConnectProperties connectProperties) {
+        super(connectProperties, 1024 * 2048, 0, 4, 0, 4);
     }
 
     @Override
-    public String name() {
+    public String getName() {
         return "应用客户端(Netty)";
     }
 
@@ -32,16 +31,16 @@ public class AppServerComponent extends LengthFieldBasedFrameDecoderComponentAda
             return HeartProtocol.getInstance(message).buildRequestMessage();
         } else {
             try {
-                DeviceRequestProtocol requestProtocol = new AppClientServerProtocol(message).buildRequestMessage();
+                ClientInitiativeProtocol requestProtocol = new AppServerProtocol(message).buildRequestMessage();
                 /**
                  * 此处设置执行状态为 null, 为了判断是否需要直接响应客户端还是等待拿到设备报文之后在响应客户端
-                 * @see AppClientServerProtocol#doBuildResponseMessage()
+                 * @see AppServerProtocol#doBuildResponseMessage()
                  */
                 requestProtocol.setExecStatus(null);
                 return requestProtocol;
             } catch (Exception e) {
-                DeviceRequestProtocol requestMessage = new AppClientServerProtocol(message).setFailEx(e).buildRequestMessage();
-                requestMessage.setExecStatus(ExecStatus.失败); // 设置执行状态未失败, 将直接响应失败状态给客户端
+                ClientInitiativeProtocol requestMessage = new AppServerProtocol(message).setFailEx(e).buildRequestMessage();
+                requestMessage.setExecStatus(ExecStatus.fail); // 设置执行状态未失败, 将直接响应失败状态给客户端
 
                 // 构建响应报文
                 return requestMessage;
@@ -50,7 +49,7 @@ public class AppServerComponent extends LengthFieldBasedFrameDecoderComponentAda
     }
 
     @Override
-    public String desc() {
+    public String getDesc() {
         return "用于监听应用客户端连接请求";
     }
 

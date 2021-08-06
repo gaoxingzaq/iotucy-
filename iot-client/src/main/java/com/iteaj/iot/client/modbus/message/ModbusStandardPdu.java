@@ -39,15 +39,15 @@ public class ModbusStandardPdu implements Message.MessageBody {
         if(modbusStandardPdu.isRead()) {
             // 报文体由五个字节的固定长度 + 数据域的长度
             modbusStandardPdu.setMessageBody(new byte[5 + data.length]);
-            ByteUtil.addBytes(modbusStandardPdu.getBodyMessage(), new byte[]{code}, 0);
-            ByteUtil.addBytes(modbusStandardPdu.getBodyMessage(), ByteUtil.shortToBytes(start), 1);
-            ByteUtil.addBytes(modbusStandardPdu.getBodyMessage(), ByteUtil.shortToBytes(ex), 3);
-            ByteUtil.addBytes(modbusStandardPdu.getBodyMessage(), data, 5);
+            ByteUtil.addBytes(modbusStandardPdu.getMessage(), new byte[]{code}, 0);
+            ByteUtil.addBytes(modbusStandardPdu.getMessage(), ByteUtil.shortToBytes(start), 1);
+            ByteUtil.addBytes(modbusStandardPdu.getMessage(), ByteUtil.shortToBytes(ex), 3);
+            ByteUtil.addBytes(modbusStandardPdu.getMessage(), data, 5);
         } else {
             modbusStandardPdu.setMessageBody(new byte[3 + data.length]);
-            ByteUtil.addBytes(modbusStandardPdu.getBodyMessage(), new byte[]{code}, 0);
-            ByteUtil.addBytes(modbusStandardPdu.getBodyMessage(), ByteUtil.shortToBytes(start), 1);
-            ByteUtil.addBytes(modbusStandardPdu.getBodyMessage(), data, 3);
+            ByteUtil.addBytes(modbusStandardPdu.getMessage(), new byte[]{code}, 0);
+            ByteUtil.addBytes(modbusStandardPdu.getMessage(), ByteUtil.shortToBytes(start), 1);
+            ByteUtil.addBytes(modbusStandardPdu.getMessage(), data, 3);
         }
 
         return modbusStandardPdu;
@@ -88,16 +88,6 @@ public class ModbusStandardPdu implements Message.MessageBody {
 
     public void setEx(short ex) {
         this.ex = ex;
-    }
-
-    @Override
-    public int getBodyLength() {
-        return this.messageBody.length;
-    }
-
-    @Override
-    public byte[] getBodyMessage() {
-        return messageBody;
     }
 
     public byte[] getMessageBody() {

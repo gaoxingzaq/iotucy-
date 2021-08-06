@@ -1,5 +1,6 @@
 package com.iteaj.network.server.protocol.modbus;
 
+import com.iteaj.network.message.DefaultMessageHead;
 import com.iteaj.network.message.UnParseBodyMessage;
 import io.netty.buffer.ByteBuf;
 
@@ -11,12 +12,8 @@ public class ModbusMessage extends UnParseBodyMessage {
         super(message);
     }
 
-    public ModbusMessage(ByteBuf byteBuf) {
-        super(byteBuf);
-    }
-
     @Override
-    public UnParseBodyMessage build() throws IOException {
+    protected DefaultMessageHead doBuild(byte[] message) {
         return null;
     }
 }

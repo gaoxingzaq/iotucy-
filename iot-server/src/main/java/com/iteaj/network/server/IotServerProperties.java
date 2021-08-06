@@ -1,6 +1,6 @@
 package com.iteaj.network.server;
 
-import com.iteaj.network.config.DeviceProperties;
+import com.iteaj.network.config.ConnectProperties;
 import io.netty.handler.logging.LogLevel;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
@@ -62,7 +62,7 @@ public class IotServerProperties {
         return this;
     }
 
-    public static class AppProperties extends DeviceProperties {
+    public static class AppProperties extends ConnectProperties {
 
         /**
          * 是否启用客户端端口监听

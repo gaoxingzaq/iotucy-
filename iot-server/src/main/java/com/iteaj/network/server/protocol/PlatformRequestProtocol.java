@@ -2,8 +2,7 @@ package com.iteaj.network.server.protocol;
 
 import com.iteaj.network.*;
 import com.iteaj.network.business.BusinessFactory;
-import com.iteaj.network.client.AppClientServerHandle;
-import com.iteaj.network.client.AppClientServerProtocol;
+import com.iteaj.network.client.AppClientSync;
 import com.iteaj.network.client.ClientRelation;
 import com.iteaj.network.client.ClientRelationEntity;
 import com.iteaj.network.client.app.AppClientMessage;
@@ -15,11 +14,9 @@ import com.iteaj.network.server.manager.DevicePipelineManager;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelFutureListener;
 import org.apache.commons.lang3.ArrayUtils;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 import java.io.IOException;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -27,7 +24,10 @@ import java.util.concurrent.TimeUnit;
  * Create Date By 2017-09-12
  * @author iteaj
  * @since 1.7
+ *
+ * @see ServerInitiativeProtocol
  */
+@Deprecated
 public abstract class PlatformRequestProtocol<M extends AbstractMessage> extends AbstractServerProtocol<M> implements ClientRelation<PlatformRequestProtocol> {
 
     // 默认超时时间15秒
@@ -37,9 +37,6 @@ public abstract class PlatformRequestProtocol<M extends AbstractMessage> extends
     private ClientRelationEntity clientEntity;
     private FreeProtocolHandle freeProtocolHandle;
     private static final Object messageIdLocK = new Object();
-    public PlatformRequestProtocol(String equipCode) {
-        super(equipCode);
-    }
 
     @Override
     public AbstractProtocol exec(BusinessFactory factory) {
@@ -81,7 +78,8 @@ public abstract class PlatformRequestProtocol<M extends AbstractMessage> extends
      * 用来标识报文唯一
      * @return
      */
-    protected abstract String doGetMessageId();
+    @Deprecated
+    protected String doGetMessageId() {return null;}
 
     /**
      * 构建请求报文
@@ -127,23 +125,6 @@ public abstract class PlatformRequestProtocol<M extends AbstractMessage> extends
 
     protected abstract M resolverResponseMessage(M message);
 
-    @Override
-    public boolean isSyncRequest() {
-        return getDownLatch() != null;
-    }
-
-    @Override
-    protected Executor getExecutor() {
-        if(asyncExecutor != null)
-            return asyncExecutor;
-
-        if(IotServeBootstrap.BEAN_FACTORY.containsBean("applicationTaskExecutor")) {
-            return asyncExecutor = IotServeBootstrap.BEAN_FACTORY.getBean(ThreadPoolTaskExecutor.class);
-        } else {
-            return super.getExecutor();
-        }
-    }
-
     /**
      * 用来做为将请求报文和响应报文进行关联的key
      * 默认用报文头的{@link com.iteaj.network.Message.MessageHead#getMessageId()}作为key
@@ -184,7 +165,7 @@ public abstract class PlatformRequestProtocol<M extends AbstractMessage> extends
             //向设备写出协议信息
             ChannelFuture channelFuture = deviceManager.writeAndFlush(getEquipCode(), this);
             if(null == channelFuture){
-                setExecStatus(ExecStatus.断线);
+                setExecStatus(ExecStatus.offline);
                 exec(this.getFreeProtocolHandle());
             } else {
                 if(logger.isDebugEnabled()){
@@ -203,7 +184,7 @@ public abstract class PlatformRequestProtocol<M extends AbstractMessage> extends
             if(isSyncRequest()) {
                 boolean await = getDownLatch().await(getTimeout(), TimeUnit.SECONDS);
                 if(!await) {
-                    setExecStatus(ExecStatus.超时);
+                    setExecStatus(ExecStatus.timeout);
                     exec(IotServeBootstrap.getBusinessFactory());
                 }
             }
@@ -240,33 +221,14 @@ public abstract class PlatformRequestProtocol<M extends AbstractMessage> extends
     @Override
     public AbstractProtocol exec(ProtocolHandle business) {
         try {
-            if(this.isAsyncExec()) { // 需要异步执行
-                if(business != null) {
-                    this.getExecutor().execute(() -> {
-                        Object respObject = business.business(this);
+            Object respObject = null;
+            if(business != null) {
+                respObject = business.business(this);
+            }
 
-                        // 验证是否需要响应报文给应用程序客户端
-                        if(isClientStart()) {
-                            this.appClientHandle(respObject);
-                        }
-                    });
-                } else {
-                    // 验证是否需要响应报文给应用程序客户端
-                    if(isClientStart()) {
-                        this.appClientHandle(null);
-                    }
-                }
-
-            } else {
-                Object respObject = null;
-                if(business != null) {
-                    respObject = business.business(this);
-                }
-
-                // 验证是否需要响应报文给应用程序客户端
-                if(isClientStart()) {
-                    this.appClientHandle(respObject);
-                }
+            // 验证是否需要响应报文给应用程序客户端
+            if(isClientStart()) {
+                this.appClientHandle(respObject);
             }
         } catch (Exception exception) {
             logger.error("执行业务异常： {}", exception.getMessage(), exception);
@@ -312,11 +274,11 @@ public abstract class PlatformRequestProtocol<M extends AbstractMessage> extends
             } else {
                 ExecStatus execStatus = getExecStatus();
                 String reason = execStatus.desc;
-                if(execStatus != ExecStatus.成功) {
+                if(execStatus != ExecStatus.success) {
                     String equipCode = getEquipCode();
-                    if(execStatus == ExecStatus.断线) {
+                    if(execStatus == ExecStatus.offline) {
                         reason = "设备["+ equipCode +"]不在线";
-                    } else if(execStatus == ExecStatus.超时) {
+                    } else if(execStatus == ExecStatus.timeout) {
                         reason = "请求设备超时["+equipCode+"]";
                     }
                 }
@@ -337,9 +299,13 @@ public abstract class PlatformRequestProtocol<M extends AbstractMessage> extends
         }
     }
 
+    /**
+     * @see com.iteaj.network.server.codec.DeviceProtocolEncoder
+     * @return
+     */
     @Override
     public boolean isRelation() {
-        return getTimeout()>0 && relationKey() != null;
+        return ClientRelation.super.isRelation();
     }
 
     @Override
@@ -370,7 +336,7 @@ public abstract class PlatformRequestProtocol<M extends AbstractMessage> extends
      */
     public PlatformRequestProtocol timeout(long timeout) {
         if(timeout < 0) {
-            throw new ProtocolException("超时时间必须大于 0(s), 如果等于0将不会做同步和异步的等待处理");
+            throw new ProtocolException("超时时间必须大于 0(s)");
         }
 
         this.timeout = timeout;

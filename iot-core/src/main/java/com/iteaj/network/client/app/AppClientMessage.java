@@ -1,6 +1,5 @@
 package com.iteaj.network.client.app;
 
-import com.alibaba.fastjson.JSONObject;
 import com.iteaj.network.ProtocolException;
 import com.iteaj.network.client.ClientMessage;
 import org.springframework.util.StringUtils;
@@ -12,6 +11,8 @@ import java.beans.Transient;
  */
 public class AppClientMessage<T extends AppClientMessageBody> extends ClientMessage {
 
+    // 要操作的设备的设备编号
+    private String deviceSn;
     private RequestType type;
     private AppClientType clientType;
 
@@ -95,6 +96,11 @@ public class AppClientMessage<T extends AppClientMessageBody> extends ClientMess
     }
 
     @Override
+    protected MessageHead doBuild(byte[] message) {
+        return null;
+    }
+
+    @Override
     public String getMessageId() {
         AppClientMessageHead head = getHead();
         if(null == head) {
@@ -102,6 +108,14 @@ public class AppClientMessage<T extends AppClientMessageBody> extends ClientMess
         }
 
         return head.getMessageId();
+    }
+
+    public String getDeviceSn() {
+        return deviceSn;
+    }
+
+    public void setDeviceSn(String deviceSn) {
+        this.deviceSn = deviceSn;
     }
 
     @Override

@@ -18,5 +18,8 @@ public interface ProtocolHandle<T extends Protocol> {
      * 注册此协议业务对应的协议类型
      * @return
      */
-    Object protocolType();
+    @Deprecated
+    default Object protocolType() {
+        return null;
+    }
 }

@@ -9,6 +9,7 @@ import com.iteaj.network.Message;
  * @author iteaj
  * @since 1.7
  */
+@Deprecated
 public class DeviceMessageHead implements Message.MessageHead {
 
     private byte[] message; //报文头数据
@@ -27,6 +28,10 @@ public class DeviceMessageHead implements Message.MessageHead {
     @Override
     public <T> T getTradeType() {
         return (T) this.tradeType;
+    }
+
+    public void setTradeType(Object tradeType) {
+        this.tradeType = tradeType;
     }
 
     /**
@@ -53,21 +58,5 @@ public class DeviceMessageHead implements Message.MessageHead {
     public DeviceMessageHead setEquipCode(String equipCode) {
         this.equipCode = equipCode;
         return this;
-    }
-
-    /**
-     * 校验码 以上所有BYTE的校验和
-     * @return
-     */
-
-
-    @Override
-    public int getHeadLength() {
-        return message.length;
-    }
-
-    @Override
-    public byte[] getHeadMessage() {
-        return message;
     }
 }

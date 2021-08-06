@@ -1,22 +1,26 @@
 #### iot物联网框架
 基于netty, spring boot, redis等开源项目开发来的物联网框架, 支持udp, tcp底层协议和http, mqtt, modbus等上层协议. 支持对设备同步和异步的调用操作. 主要向开发人员开放了一套统一、简洁的用于操作设备的Api接口. 该框架只提供和设备对接部分（通过spring的bean注入解耦特性实现业务和协议实现分离）, 使用此框架的客户必须遵循此框架设计的Api规范;接入一台设备只需创建两三个对象(协议的实现不算在内).并提供丰富的日志输出用于支持调试以及详细的代码注释
 #### 说明文档
-1. [协议之平台请求协议(PlatformRequestProtocol)](https://gitee.com/iteaj/iot/wikis/%E5%B9%B3%E5%8F%B0%E8%AF%B7%E6%B1%82%E5%8D%8F%E8%AE%AE?sort_id=3663625)
-2. [协议之设备请求协议(DeviceRequestProtocol)](https://gitee.com/iteaj/iot/wikis/%E8%AE%BE%E5%A4%87%E8%AF%B7%E6%B1%82%E5%8D%8F%E8%AE%AE?sort_id=3663689)
-3. [如何对接设备](https://gitee.com/iteaj/iot/wikis/%E5%A6%82%E4%BD%95%E5%AF%B9%E6%8E%A5%E8%AE%BE%E5%A4%87?sort_id=3599714)
-4. [如何接入redis](https://gitee.com/iteaj/iot/wikis/%E5%A6%82%E4%BD%95%E6%8E%A5%E5%85%A5redis?sort_id=3663722)
-5. [应用客户端(Netty)和设备管理端(Netty)如何交互](https://gitee.com/iteaj/iot/wikis/%E5%BA%94%E7%94%A8%E5%AE%A2%E6%88%B7%E7%AB%AF%E5%92%8C%E6%9C%8D%E5%8A%A1%E7%AB%AF%E4%BA%A4%E4%BA%92?sort_id=3663788)
-6. [端与端之间的同步和异步调用](https://gitee.com/iteaj/iot/wikis/%E5%90%8C%E6%AD%A5%E5%92%8C%E5%BC%82%E6%AD%A5%E8%B0%83%E7%94%A8?sort_id=3666218)
-#### 使用教程
-###### 1. 如何创建一个设备管理应用
+1. [如何实现业务(ProtocolHandle)](https://gitee.com/iteaj/iot/wikis/%E5%A6%82%E4%BD%95%E5%AE%9E%E7%8E%B0%E5%8D%8F%E8%AE%AE%E4%B8%9A%E5%8A%A1?sort_id=3902233)
+2. [协议之平台请求协议(PlatformRequestProtocol)](https://gitee.com/iteaj/iot/wikis/%E5%B9%B3%E5%8F%B0%E8%AF%B7%E6%B1%82%E5%8D%8F%E8%AE%AE?sort_id=3663625)
+3. [协议之设备请求协议(DeviceRequestProtocol)](https://gitee.com/iteaj/iot/wikis/%E8%AE%BE%E5%A4%87%E8%AF%B7%E6%B1%82%E5%8D%8F%E8%AE%AE?sort_id=3663689)
+4. [如何对接设备](https://gitee.com/iteaj/iot/wikis/%E5%A6%82%E4%BD%95%E5%AF%B9%E6%8E%A5%E8%AE%BE%E5%A4%87?sort_id=3599714)
+5. [如何接入redis](https://gitee.com/iteaj/iot/wikis/%E5%A6%82%E4%BD%95%E6%8E%A5%E5%85%A5redis?sort_id=3663722)
+6. [应用客户端(Netty)和设备管理端(Netty)如何交互](https://gitee.com/iteaj/iot/wikis/%E5%BA%94%E7%94%A8%E5%AE%A2%E6%88%B7%E7%AB%AF%E5%92%8C%E6%9C%8D%E5%8A%A1%E7%AB%AF%E4%BA%A4%E4%BA%92?sort_id=3663788)
+7. [端与端之间的同步和异步调用](https://gitee.com/iteaj/iot/wikis/%E5%90%8C%E6%AD%A5%E5%92%8C%E5%BC%82%E6%AD%A5%E8%B0%83%E7%94%A8?sort_id=3666218)
+#### 下一步计划
+1. 完善测试模块的编写(并发测试)
+2. 重构对外api接口, 减低使用难度
+#### 使用教程([教程仓库](https://gitee.com/iteaj/iot-demo))
+###### 1. 如何创建一个设备管理应用（生产版本：1.1.4）
 创建一个springboot应用, 在maven文件里面引入服务端jar, 默认会开启一个用于和应用客户端进行交互的端口(8088)
 
 ```
-    <dependency>
-        <version>xxxx</version>
-        <groupId>com.iteaj</groupId>
-        <artifactId>iot-server</artifactId>
-    </dependency>
+<dependency>
+    <version>1.1.4</version>
+    <groupId>com.iteaj</groupId>
+    <artifactId>iot-server</artifactId>
+</dependency>
 ```
 可以在appliation.properties文件里面自定义端口
 
@@ -28,11 +32,11 @@ iot.server.app.port=8090
 创建一个springboot应用，在maven文件里面引入客户端jar
 
 ```
-    <dependency>
-        <version>xxxx</version>
-        <groupId>com.iteaj</groupId>
-        <artifactId>iot-client</artifactId>
-    </dependency>
+<dependency>
+    <version>1.1.4</version>
+    <groupId>com.iteaj</groupId>
+    <artifactId>iot-client</artifactId>
+</dependency>
 ```
 然后再application.properties文件里面配置服务端启用的端口
 

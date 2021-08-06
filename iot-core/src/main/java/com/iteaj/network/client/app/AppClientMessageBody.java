@@ -16,13 +16,13 @@ public interface AppClientMessageBody extends Message.MessageBody {
 
     @Override
     @Transient
-    default int getBodyLength() {
-        return 0;
+    default int getLength() {
+        return Message.MessageBody.super.getLength();
     }
 
     @Override
     @Transient
-    default byte[] getBodyMessage() {
-        return new byte[0];
+    default byte[] getMessage() {
+        return Message.MessageBody.super.getMessage();
     }
 }

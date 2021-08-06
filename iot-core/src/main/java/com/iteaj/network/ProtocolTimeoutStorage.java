@@ -1,6 +1,8 @@
 package com.iteaj.network;
 
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * 协议超时存储, 用来存储请求客户端的协议, 等客户端响应时移除
@@ -9,6 +11,8 @@ public class ProtocolTimeoutStorage extends ConcurrentStorageManager<String, Pro
 
     // 超时管理描述
     private String desc;
+    private static Logger logger = LoggerFactory.getLogger(ProtocolTimeoutStorage.class);
+
     public ProtocolTimeoutStorage(String desc) {
         super();
         this.desc = desc;
@@ -41,6 +45,10 @@ public class ProtocolTimeoutStorage extends ConcurrentStorageManager<String, Pro
             throw new IllegalStateException("设备端: " + getDesc() + " 协议关联标识重复: " + key);
         }
 
+        if(logger.isTraceEnabled()) {
+            logger.trace("协议超时管理({}) 协议存储({}s) - MessageId: {} - 设备编号: {} - 协议类型: {}"
+                    , this.desc, timeout, key, protocol.getEquipCode(), protocol.protocolType());
+        }
         return super.add(key, new ProtocolWrap(System.currentTimeMillis(), timeout, protocol));
     }
 

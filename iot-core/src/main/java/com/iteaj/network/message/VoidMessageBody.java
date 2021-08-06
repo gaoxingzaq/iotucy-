@@ -6,17 +6,11 @@ package com.iteaj.network.message;
  * @author iteaj
  * @since 1.7
  */
-public class VoidMessageBody extends DeviceMessageBody {
+public class VoidMessageBody extends DefaultMessageBody {
 
     private static VoidMessageBody instance = new VoidMessageBody();
 
-    public VoidMessageBody() {
-        this(new byte[0]);
-    }
-
-    public VoidMessageBody(byte[] message) {
-        super(message);
-    }
+    protected VoidMessageBody() { }
 
     public static VoidMessageBody getInstance() {
         return instance;

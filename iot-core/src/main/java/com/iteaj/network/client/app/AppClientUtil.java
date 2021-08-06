@@ -69,7 +69,7 @@ public class AppClientUtil {
 
             JSONObject body = jsonMessage.getJSONObject("body");
             appClientMessage.setBody(new AppClientResponseBody(body
-                    .getString("reason"), ExecStatus.getInstance(body.getString("status"))));
+                    .getString("reason"), ExecStatus.valueOf(body.getString("status"))));
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -111,5 +111,9 @@ public class AppClientUtil {
         appClientMessage.setHead(appClientMessageHead);
         appClientMessage.setType(RequestType.REQ);
         return appClientMessage;
+    }
+
+    public static AppClientMessage<AppClientResponseBody> buildServerResponseMessage(AppClientMessage requestMessage, AppClientResponseBody responseBody) {
+        return null;
     }
 }

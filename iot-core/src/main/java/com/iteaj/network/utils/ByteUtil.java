@@ -1,6 +1,7 @@
 package com.iteaj.network.utils;
 
 
+import io.netty.buffer.ByteBuf;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 
@@ -8,10 +9,15 @@ import java.io.*;
 import java.nio.charset.Charset;
 import java.util.Arrays;
 
+/**
+ * @author iteaj
+ */
 public class ByteUtil {
-	private static final String TAG = "RZZ.ByteUtil";
-
-
+	public static byte[] readableBytes(ByteBuf byteBuf) {
+		final byte[] bytes = new byte[byteBuf.readableBytes()];
+		byteBuf.readBytes(bytes);
+		return bytes;
+	}
 
 	/*
 	 * 把16进制字符串转换成字节数组
@@ -199,7 +205,7 @@ public class ByteUtil {
 	}
 
 	/**
-	 * byte数组中取int数值，本方法适用于(低位在前，高位在后)的顺序，和和intToBytes（）配套使用
+	 * byte数组中取int数值，本方法适用于(低位在前，高位在后)的顺序，和intToBytes配套使用
 	 *
 	 * @param src
 	 *            byte数组
@@ -215,7 +221,7 @@ public class ByteUtil {
 	}
 
 	/**
-	 * byte数组中取int数值，本方法适用于(低位在前，高位在后)的顺序，和和intToBytes（）配套使用
+	 * byte数组中取int数值，本方法适用于(低位在前，高位在后)的顺序，和intToBytes配套使用
 	 *
 	 * @param src
 	 *            byte数组
@@ -400,8 +406,7 @@ public class ByteUtil {
 	 *            开始下标
 	 * @return
 	 */
-	public static byte[] addBytes(byte[] sourceBytes, byte[] targetBytes,
-			int beginIndex) {
+	public static byte[] addBytes(byte[] sourceBytes, byte[] targetBytes, int beginIndex) {
 		if (targetBytes == null) {
 			return sourceBytes;
 		}
@@ -431,84 +436,6 @@ public class ByteUtil {
 		return s.toUpperCase();
 	}
 
-
-	public static byte[] File2byte(String filePath)
-	{
-		byte[] buffer = null;
-		try
-		{
-			File file = new File(filePath);
-			FileInputStream fis = new FileInputStream(file);
-			ByteArrayOutputStream bos = new ByteArrayOutputStream();
-			byte[] b = new byte[1024];
-			int n;
-			while ((n = fis.read(b)) != -1)
-			{
-				bos.write(b, 0, n);
-			}
-			fis.close();
-			bos.close();
-			buffer = bos.toByteArray();
-		}
-		catch (FileNotFoundException e)
-		{
-			e.printStackTrace();
-		}
-		catch (IOException e)
-		{
-			e.printStackTrace();
-		}
-		return buffer;
-	}
-
-	public static void byte2File(byte[] buf, String filePath, String fileName)
-	{
-		BufferedOutputStream bos = null;
-		FileOutputStream fos = null;
-		File file = null;
-		try
-		{
-			File dir = new File(filePath);
-			if (!dir.exists() && dir.isDirectory())
-			{
-				dir.mkdirs();
-			}
-			file = new File(filePath + File.separator + fileName);
-			fos = new FileOutputStream(file);
-			bos = new BufferedOutputStream(fos);
-			bos.write(buf);
-		}
-		catch (Exception e)
-		{
-			e.printStackTrace();
-		}
-		finally
-		{
-			if (bos != null)
-			{
-				try
-				{
-					bos.close();
-				}
-				catch (IOException e)
-				{
-					e.printStackTrace();
-				}
-			}
-			if (fos != null)
-			{
-				try
-				{
-					fos.close();
-				}
-				catch (IOException e)
-				{
-					e.printStackTrace();
-				}
-			}
-		}
-	}
-
 	/**
 	 * 低位在前, 高位在后
 	 * @param message
@@ -521,7 +448,7 @@ public class ByteUtil {
 	}
 
 	/**
-	 * 高位在前, 地位在后
+	 * 高位在前, 低位在后
 	 * @param message
 	 * @param offset
 	 * @return
@@ -532,9 +459,8 @@ public class ByteUtil {
 	}
 
 	/**
-	 *
-	 * @param value
-	 *            要转换的int值
+	 *	低位在前 高位在后
+	 * @param value 要转换的short值
 	 * @return byte数组
 	 */
 	public static byte[] shortToBytes(short value) {
@@ -545,9 +471,8 @@ public class ByteUtil {
 	}
 
 	/**
-	 *
-	 * @param value
-	 *            要转换的int值
+	 *	高位在前 低位在后
+	 * @param value 要转换的short值
 	 * @return byte数组
 	 */
 	public static byte[] shortToBytesOfNegate(short value) {
@@ -556,17 +481,5 @@ public class ByteUtil {
 		src[1] = (byte) ((value >> 8) & 0xFF);
 		return src;
 	}
-
-	/*public static void main(String[] args) {
-		System.out.println(intToBytes(2000));
-		if("2".equals("2\u0020".trim())){
-			System.out.println(22222222);
-		}
-		System.out.println("ddd\u0020\u0020\u0020\u0020\u0020\u0020\u0020\u0020".trim());
-		byte[] bytes1 = intToBytes(2000);
-		byte[] bytes2 = intToBytes(2000);
-		System.out.println(bytesToInt(bytes1, 0));
-		System.out.println(bytesToInt(bytes2, 0));
-	}*/
 
 }

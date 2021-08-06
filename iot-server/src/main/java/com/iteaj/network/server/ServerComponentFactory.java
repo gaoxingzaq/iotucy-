@@ -1,12 +1,8 @@
 package com.iteaj.network.server;
 
 import com.iteaj.network.AbstractMessage;
-import com.iteaj.network.FrameworkComponent;
-import com.iteaj.network.ProtocolException;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.*;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -49,7 +45,7 @@ public class ServerComponentFactory implements InitializingBean, BeanFactoryAwar
         final ObjectProvider<ServerComponent> beanProvider = this.beanFactory.getBeanProvider(ServerComponent.class);
 
         beanProvider.stream().forEach(component -> {
-            IotDeviceServer deviceServer = component.deviceServer();
+            IotSocketServer deviceServer = component.deviceServer();
             if(null == deviceServer) {
                 throw new IllegalArgumentException("未指定设备服务对象: DeviceServerComponent.deviceServer()");
             }
@@ -64,16 +60,16 @@ public class ServerComponentFactory implements InitializingBean, BeanFactoryAwar
 
             int port = deviceServer.port();
             if(port <= 0 || port > 65535)
-                throw new BeanInitializationException("服务端组件: " + deviceServer.name() + "使用错误的端口: " + port);
+                throw new BeanInitializationException("服务端组件: " + component.getName() + "使用错误的端口: " + port);
 
             // 已经有组件使用此端口, 抛出异常
             final ServerComponent serverComponent = componentMap.get(port);
             if(serverComponent != null) {
-                throw new BeanInitializationException(serverComponent.deviceServer().name()
-                        + "和" + deviceServer.name() + "使用同一个端口: " + deviceServer.port());
+                throw new BeanInitializationException(serverComponent.getName()
+                        + "和" + component.getName() + "使用同一个端口: " + deviceServer.port());
             }
 
-            // 每种设备组件的报文类型不能为空, 且不能和其他的设备组件的报文类型不能同一类型
+            // 每种设备组件的报文类型不能为空, 且不能和其他的设备组件的报文
             Class<? extends AbstractMessage> messageClass = component.messageClass();
             if(messageClass == null) {
                 throw new BeanInitializationException("请指定组件的报文类型<M>："

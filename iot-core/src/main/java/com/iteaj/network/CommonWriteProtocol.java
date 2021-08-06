@@ -1,14 +1,15 @@
 package com.iteaj.network;
 
 import com.iteaj.network.business.BusinessFactory;
+import com.iteaj.network.server.AbstractServerProtocol;
 
 /**
  * 通用写协议
  */
-public class CommonWriteProtocol extends AbstractProtocol<AbstractMessage> {
+public class CommonWriteProtocol extends AbstractServerProtocol<AbstractMessage> {
 
     public CommonWriteProtocol(AbstractMessage writeMessage) {
-        super(writeMessage, writeMessage);
+        this.requestMessage = this.responseMessage = writeMessage;
     }
 
     @Override
@@ -22,17 +23,12 @@ public class CommonWriteProtocol extends AbstractProtocol<AbstractMessage> {
     }
 
     @Override
-    public boolean isRelation() {
-        throw new UnsupportedOperationException("不支持操作");
-    }
-
-    @Override
-    public Object relationKey() {
-        throw new UnsupportedOperationException("不支持操作");
-    }
-
-    @Override
     public AbstractProtocol exec(BusinessFactory factory) {
+        throw new UnsupportedOperationException("不支持操作");
+    }
+
+    @Override
+    public AbstractProtocol exec(ProtocolHandle business) {
         throw new UnsupportedOperationException("不支持操作");
     }
 

@@ -10,7 +10,7 @@ import org.slf4j.LoggerFactory;
  * @author iteaj
  * @since 1.7
  */
-public abstract class ProtocolFactory<T extends AbstractMessage> implements DeviceProtocolFactory<T>{
+public abstract class ProtocolFactory<T extends AbstractMessage> implements IotProtocolFactory<T> {
 
     /*报文管理器*/
     private ProtocolTimeoutStorage delegation;
@@ -30,6 +30,11 @@ public abstract class ProtocolFactory<T extends AbstractMessage> implements Devi
     @Override
     public AbstractProtocol add(String key, Protocol val) {
         return (AbstractProtocol) delegation.add(key, val);
+    }
+
+    @Override
+    public AbstractProtocol add(String key, Protocol protocol, long timeout) {
+        return (AbstractProtocol) delegation.add(key, protocol, timeout);
     }
 
     @Override

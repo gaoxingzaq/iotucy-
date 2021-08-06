@@ -5,8 +5,4 @@ package com.iteaj.network;
  */
 public interface FreeProtocolHandle<T extends Protocol> extends ProtocolHandle<T> {
 
-    @Override
-    default ProtocolType protocolType() {
-        return null;
-    }
 }

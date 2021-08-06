@@ -8,8 +8,6 @@ import org.springframework.util.CollectionUtils;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.Executor;
-import java.util.concurrent.Executors;
 
 /**
  * Create Date By 2017-09-12
@@ -18,50 +16,30 @@ import java.util.concurrent.Executors;
  */
 public abstract class AbstractProtocol<M extends AbstractMessage> implements Protocol, BusinessAction {
 
-    /** 设备编号 */
-    private String equipCode;
-
-    /** 请求设备的报文 */
+    /** 请求报文(客户端请求平台或者是平台请求客户端) */
     protected M requestMessage;
 
-    /** 设备响应平台的报文 */
+    /** 响应报文(客户端响应平台或者平台响应客户端) */
     protected M responseMessage;
 
     /** 自定义参数 */
     private Map<String, Object> param;
 
-    private CountDownLatch downLatch; //同步锁字段
-
-    /*异步固定线程数量*/
-    private static int ASYNC_THREAD_NUM = 2;
-
-    /*业务异步执行器*/
-    protected static Executor asyncExecutor;
+    private CountDownLatch downLatch; //同步锁
 
     /** 协议回调状态 */
-    private ExecStatus execStatus = ExecStatus.成功;
+    private ExecStatus execStatus = ExecStatus.success;
     public static Logger logger = LoggerFactory.getLogger(AbstractProtocol.class);
 
-    public AbstractProtocol() {
-
-    }
-
-    public AbstractProtocol(String equipCode) {
-        this.equipCode = equipCode;
-    }
-
-    public AbstractProtocol(M requestMessage, M responseMessage) {
-        this.requestMessage = requestMessage;
-        this.responseMessage = responseMessage;
-    }
+    public AbstractProtocol() { }
 
     @Override
-    public Message requestMessage() {
+    public M requestMessage() {
         return requestMessage;
     }
 
     @Override
-    public Message responseMessage() {
+    public M responseMessage() {
         return responseMessage;
     }
 
@@ -78,28 +56,15 @@ public abstract class AbstractProtocol<M extends AbstractMessage> implements Pro
     public abstract AbstractProtocol buildResponseMessage();
 
     @Override
-    public AbstractProtocol exec(ProtocolHandle business) {
-        if(business == null) return this;
+    public String getEquipCode() {
+        if(requestMessage().getHead() != null) {
+            return requestMessage().getHead().getEquipCode();
+        } else if(responseMessage().getHead() != null) {
+            return responseMessage().getHead().getEquipCode();
+        }
 
-        business.business(this);
-
-        return this;
+        return null;
     }
-
-    /**
-     * 是否需要将请求的协议报文和响应的协议报文进行关联
-     * 由于平台主动发起请求的报文,有时需要得到对方的响应,在做出判断
-     * ,所以此协议的报文需要保存起来并且与响应的报文进行匹配(通过消息id)
-     * @see #relationKey() 作为两者进行关联的key
-     * @return
-     */
-    public abstract boolean isRelation();
-
-    /**
-     * 用来做为将请求报文和响应报文进行关联的key
-     * @return
-     */
-    public abstract Object relationKey();
 
     @Override
     public String desc() {
@@ -138,36 +103,6 @@ public abstract class AbstractProtocol<M extends AbstractMessage> implements Pro
         return getDownLatch() != null;
     }
 
-    /**
-     * 是否异步执行业务
-     * @return false
-     */
-    protected boolean isAsyncExec() {
-        return false;
-    }
-
-    /**
-     *
-     * @return
-     */
-    protected Executor getExecutor() {
-        if(asyncExecutor != null) return asyncExecutor;
-
-        synchronized (AbstractProtocol.class) {
-            if(asyncExecutor != null) return asyncExecutor;
-
-            return asyncExecutor = Executors.newFixedThreadPool(ASYNC_THREAD_NUM);
-        }
-    }
-
-    public String getEquipCode() {
-        return equipCode;
-    }
-
-    public void setEquipCode(String equipCode) {
-        this.equipCode = equipCode;
-    }
-
     public ExecStatus getExecStatus() {
         return execStatus;
     }
@@ -197,9 +132,5 @@ public abstract class AbstractProtocol<M extends AbstractMessage> implements Pro
     public <T extends AbstractProtocol> T setResponseMessage(M responseMessage) {
         this.responseMessage = responseMessage;
         return (T) this;
-    }
-
-    public static int getAsyncThreadNum() {
-        return ASYNC_THREAD_NUM;
     }
 }

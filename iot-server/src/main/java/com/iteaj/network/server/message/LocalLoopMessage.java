@@ -2,6 +2,7 @@ package com.iteaj.network.server.message;
 
 import com.iteaj.network.AbstractMessage;
 import com.iteaj.network.Message;
+import com.iteaj.network.message.DefaultMessageHead;
 import com.iteaj.network.protocol.CommonProtocolType;
 
 /**
@@ -18,8 +19,14 @@ public class LocalLoopMessage extends AbstractMessage {
     private CommonProtocolType type; //本地回环协议类型
 
     public LocalLoopMessage(CommonProtocolType type, Object param) {
+        super(EMPTY);
         this.param = param;
         this.type = type;
+    }
+
+    @Override
+    protected DefaultMessageHead doBuild(byte[] message) {
+        return null;
     }
 
     @Override
@@ -65,16 +72,6 @@ public class LocalLoopMessage extends AbstractMessage {
             return LocalLoopMessage.this.type;
         }
 
-        @Override
-        public int getHeadLength() {
-            return 0;
-        }
-
-        @Override
-        public byte[] getHeadMessage() {
-            return null;
-        }
-
         public CommonProtocolType getType() {
             return type;
         }
@@ -82,14 +79,5 @@ public class LocalLoopMessage extends AbstractMessage {
 
     public class LocalLoopBody implements Message.MessageBody {
 
-        @Override
-        public int getBodyLength() {
-            return 0;
-        }
-
-        @Override
-        public byte[] getBodyMessage() {
-            return null;
-        }
     }
 }

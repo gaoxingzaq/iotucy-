@@ -27,7 +27,7 @@ public abstract class PlatformRequestService<T extends PlatformRequestProtocol> 
         ExecStatus execStatus = protocol.getExecStatus();
 
         try {
-            if(execStatus == ExecStatus.成功) {
+            if(execStatus == ExecStatus.success) {
                 return success(protocol);
             } else {
                 return failed(protocol,  execStatus);

@@ -1,11 +1,14 @@
 package com.iteaj.iot.client;
 
-public interface IotClient {
+public interface IotClient<T> {
 
     int getPort();
 
     String getHost();
 
-    ClientComponent getClientComponent();
+    void init(T arg);
 
+    void connect();
+
+    ClientComponent getClientComponent();
 }

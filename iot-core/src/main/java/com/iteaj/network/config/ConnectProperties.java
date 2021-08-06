@@ -1,0 +1,91 @@
+package com.iteaj.network.config;
+
+public class ConnectProperties {
+
+    /**
+     * 主机
+     */
+    private String host;
+
+    /**
+     * 端口
+     */
+    private Integer port;
+
+    /**
+     * 没读和没写多长时间判断失活
+     */
+    private long allIdleTime;
+
+    /**
+     * 多久没读判断失活的时间
+     */
+    private long readerIdleTime;
+
+    /**
+     * 多久没写判断失活的时间
+     */
+    private long writerIdleTime;
+
+    public ConnectProperties() { }
+
+    public ConnectProperties(Integer port) {
+        this("127.0.0.1", port);
+    }
+
+    public ConnectProperties(String host, Integer port) {
+        this(host, port, 60, 0, 0);
+    }
+
+    public ConnectProperties(Integer port, long allIdleTime, long readerIdleTime, long writerIdleTime) {
+        this("127.0.0.1", port, allIdleTime, readerIdleTime, writerIdleTime);
+    }
+
+    public ConnectProperties(String host, Integer port, long allIdleTime, long readerIdleTime, long writerIdleTime) {
+        this.host = host;
+        this.port = port;
+        this.allIdleTime = allIdleTime;
+        this.readerIdleTime = readerIdleTime;
+        this.writerIdleTime = writerIdleTime;
+    }
+
+    public Integer getPort() {
+        return port;
+    }
+
+    public void setPort(Integer port) {
+        this.port = port;
+    }
+
+    public String getHost() {
+        return host;
+    }
+
+    public void setHost(String host) {
+        this.host = host;
+    }
+
+    public long getAllIdleTime() {
+        return allIdleTime;
+    }
+
+    public void setAllIdleTime(long allIdleTime) {
+        this.allIdleTime = allIdleTime;
+    }
+
+    public long getReaderIdleTime() {
+        return readerIdleTime;
+    }
+
+    public void setReaderIdleTime(long readerIdleTime) {
+        this.readerIdleTime = readerIdleTime;
+    }
+
+    public long getWriterIdleTime() {
+        return writerIdleTime;
+    }
+
+    public void setWriterIdleTime(long writerIdleTime) {
+        this.writerIdleTime = writerIdleTime;
+    }
+}

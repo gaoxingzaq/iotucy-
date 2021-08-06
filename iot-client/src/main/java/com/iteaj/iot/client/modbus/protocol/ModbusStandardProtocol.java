@@ -1,6 +1,6 @@
 package com.iteaj.iot.client.modbus.protocol;
 
-import com.iteaj.iot.client.ClientRequestProtocol;
+import com.iteaj.iot.client.TcpRequestProtocol;
 import com.iteaj.iot.client.modbus.message.ModbusStandardHeader;
 import com.iteaj.iot.client.modbus.message.ModbusStandardMessage;
 import com.iteaj.iot.client.modbus.message.ModbusStandardPdu;
@@ -8,12 +8,12 @@ import com.iteaj.iot.client.modbus.message.ModbusStandardPdu;
 /**
  * 标准的modbus协议
  */
-public abstract class ModbusStandardProtocol extends ClientRequestProtocol<ModbusStandardMessage> {
+public abstract class ModbusStandardProtocol extends TcpRequestProtocol<ModbusStandardMessage> {
 
     @Override
     public ModbusStandardProtocol buildRequestMessage() {
         ModbusStandardPdu pdu = ModbusStandardPdu.buildRequestPdu(getCode(), getStartAddr(), getReadNum(), getData());
-        ModbusStandardHeader modbusStandardHeader = ModbusStandardHeader.buildRequestHeader(getUnitId(), (short) pdu.getBodyLength());
+        ModbusStandardHeader modbusStandardHeader = ModbusStandardHeader.buildRequestHeader(getUnitId(), (short) pdu.getLength());
 
         this.requestMessage = ModbusStandardMessage.buildRequestMessage(modbusStandardHeader, pdu);
 

@@ -9,38 +9,32 @@ import org.springframework.beans.factory.InitializingBean;
  */
 public abstract class ServerComponent implements FrameworkComponent, InitializingBean {
 
-    private IotDeviceServer iotDeviceServer;
-    private DeviceProtocolFactory protocolFactory;
+    private IotSocketServer iotSocketServer;
+    private IotProtocolFactory protocolFactory;
     private ProtocolTimeoutStorage protocolTimeoutManager;
-
-
-    @Override
-    public String name() {
-        return deviceServer().name();
-    }
 
     /**
      * 创建设备服务端
      * @return
      */
-    public final IotDeviceServer deviceServer() {
-        if(this.iotDeviceServer != null)
-            return this.iotDeviceServer;
+    public final IotSocketServer deviceServer() {
+        if(this.iotSocketServer != null)
+            return this.iotSocketServer;
 
-        this.iotDeviceServer = createDeviceServer();
-        if(this.iotDeviceServer == null)
-            throw new IllegalStateException("未指定设备服务端对象: " + IotDeviceServer.class.getName() + "在设备组件对象中: " + getClass().getSimpleName());
+        this.iotSocketServer = createDeviceServer();
+        if(this.iotSocketServer == null)
+            throw new IllegalStateException("未指定设备服务端对象: " + IotSocketServer.class.getName() + "在设备组件对象中: " + getClass().getSimpleName());
 
-        return iotDeviceServer;
+        return iotSocketServer;
     }
 
-    protected abstract IotDeviceServer createDeviceServer();
+    protected abstract IotSocketServer createDeviceServer();
 
     /**
      * 创建协议工厂
      * @return
      */
-    public final DeviceProtocolFactory protocolFactory() {
+    public final IotProtocolFactory protocolFactory() {
         if(this.protocolFactory != null) {
             return this.protocolFactory;
         }
@@ -60,7 +54,7 @@ public abstract class ServerComponent implements FrameworkComponent, Initializin
         return this.protocolFactory;
     }
 
-    protected abstract DeviceProtocolFactory createProtocolFactory();
+    protected abstract IotProtocolFactory createProtocolFactory();
 
     /**
      * 设备服务端使用的报文类
@@ -82,9 +76,7 @@ public abstract class ServerComponent implements FrameworkComponent, Initializin
      * @return
      */
     protected ProtocolTimeoutStorage doCreateProtocolTimeoutStorage() {
-        IotDeviceServer iotDeviceServer = this.deviceServer();
-
-        return new ProtocolTimeoutStorage(iotDeviceServer.name());
+        return new ProtocolTimeoutStorage(getName());
     }
 
     @Override

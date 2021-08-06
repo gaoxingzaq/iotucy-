@@ -12,12 +12,11 @@ import com.iteaj.network.server.AbstractServerProtocol;
  * Create Date By 2017-09-12
  * @author iteaj
  * @since 1.7
+ *
+ * @see ClientInitiativeProtocol 请使用此类
  */
+@Deprecated
 public abstract class DeviceRequestProtocol<M extends AbstractMessage> extends AbstractServerProtocol<M> {
-
-    public DeviceRequestProtocol(M requestMessage) {
-        super(requestMessage, null);
-    }
 
     @Override
     public AbstractProtocol exec(BusinessFactory factory) {
@@ -69,24 +68,6 @@ public abstract class DeviceRequestProtocol<M extends AbstractMessage> extends A
     protected abstract void resolverRequestMessage(M requestMessage);
 
     /**
-     * 设备主动请求的协议无需存储对应关系
-     * @return
-     */
-    @Override
-    public boolean isRelation() {
-        return false;
-    }
-
-    /**
-     * @see #isRelation() 由于无需存储对应关系所以无需key
-     * @return
-     */
-    @Override
-    public Object relationKey() {
-        return null;
-    }
-
-    /**
      * 执行设备请求业务
      * @param business 协议业务
      */
@@ -94,7 +75,7 @@ public abstract class DeviceRequestProtocol<M extends AbstractMessage> extends A
     public AbstractProtocol exec(ProtocolHandle business) {
         //执行业务
         if(null != business) {
-            super.exec(business);
+            business.business(this);
         } else {
             if(logger.isWarnEnabled()) {
                 logger.debug("未指定业务类型 协议类型: {} - 协议描述: {} - 说明: 此协议将无业务处理"

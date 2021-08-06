@@ -1,15 +1,26 @@
 package com.iteaj.network.client;
 
-import com.iteaj.network.AbstractMessage;
 import com.iteaj.network.AbstractProtocol;
 
-public abstract class AbstractClientProtocol<M extends AbstractMessage> extends AbstractProtocol<M> {
+/**
+ * 用来声明此协议是客户端协议
+ * @param <M>
+ */
+public abstract class AbstractClientProtocol<M extends ClientMessage> extends AbstractProtocol<M> {
 
-    public AbstractClientProtocol(String equipCode) {
-        super(equipCode);
+    @Override
+    public M requestMessage() {
+        return super.requestMessage();
     }
 
-    public AbstractClientProtocol(M requestMessage, M responseMessage) {
-        super(requestMessage, responseMessage);
+    @Override
+    public M responseMessage() {
+        return super.responseMessage();
     }
+
+    @Override
+    public abstract AbstractClientProtocol buildRequestMessage();
+
+    @Override
+    public abstract AbstractClientProtocol buildResponseMessage();
 }

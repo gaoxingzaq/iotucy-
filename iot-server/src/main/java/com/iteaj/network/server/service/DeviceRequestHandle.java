@@ -17,10 +17,4 @@ public interface DeviceRequestHandle<T extends DeviceRequestProtocol> extends Se
 
     @Override
     Object business(T protocol);
-
-    @Override
-    @Deprecated
-    default ProtocolType protocolType() {
-        return null;
-    }
 }

@@ -11,21 +11,17 @@ import java.io.IOException;
 public class NoneDealProtocol extends PlatformRequestProtocol<AbstractMessage> {
 
     private static NoneDealProtocol instance;
-    protected NoneDealProtocol(String equipCode) {
-        super(equipCode);
+
+    protected NoneDealProtocol(AbstractMessage message) {
+        this.requestMessage = message;
     }
 
-    public static NoneDealProtocol getInstance(String equipCode) {
+    public static NoneDealProtocol getInstance(AbstractMessage message) {
         if(instance != null) return instance;
 
-        instance = new NoneDealProtocol(equipCode);
+        instance = new NoneDealProtocol(message);
 
         return instance;
-    }
-
-    @Override
-    protected String doGetMessageId() {
-        return null;
     }
 
     @Override

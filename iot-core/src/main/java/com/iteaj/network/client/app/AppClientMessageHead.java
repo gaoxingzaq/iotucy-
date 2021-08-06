@@ -51,14 +51,9 @@ public class AppClientMessageHead implements Message.MessageHead {
     }
 
     @Override
-    public int getHeadLength() {
-        return 0;
-    }
-
-    @Override
     @Transient
-    public byte[] getHeadMessage() {
-        return new byte[0];
+    public byte[] getMessage() {
+        return Message.MessageHead.super.getMessage();
     }
 
     public void setEquipCode(String equipCode) {
@@ -90,4 +85,14 @@ public class AppClientMessageHead implements Message.MessageHead {
         return this;
     }
 
+    @Override
+    public String toString() {
+        return "AppClientMessageHead{" +
+                "timeout=" + timeout +
+                ", waiting=" + waiting +
+                ", equipCode='" + equipCode + '\'' +
+                ", messageId='" + messageId + '\'' +
+                ", tradeType=" + tradeType +
+                '}';
+    }
 }

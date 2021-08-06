@@ -1,16 +1,17 @@
 package com.iteaj.iot.client.codec;
 
 import com.iteaj.iot.client.ClientComponent;
-import com.iteaj.iot.client.ClientRequestProtocol;
+import com.iteaj.iot.client.TcpRequestProtocol;
 import com.iteaj.iot.client.udp.UdpRequestProtocol;
 import com.iteaj.network.ProtocolException;
+import com.iteaj.network.message.UnParseBodyMessage;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.MessageToMessageEncoder;
 
 import java.util.List;
 
-public class ClientRequestEncoder extends MessageToMessageEncoder<ClientRequestProtocol> {
+public class ClientRequestEncoder extends MessageToMessageEncoder<TcpRequestProtocol> {
 
     private ClientComponent clientComponent;
 
@@ -19,20 +20,22 @@ public class ClientRequestEncoder extends MessageToMessageEncoder<ClientRequestP
     }
 
     @Override
-    protected void encode(ChannelHandlerContext ctx, ClientRequestProtocol protocol, List<Object> out) throws Exception {
+    protected void encode(ChannelHandlerContext ctx, TcpRequestProtocol protocol, List<Object> out) throws Exception {
         if(protocol.isRelation()) {
             if(protocol.relationKey() == null) {
-                throw new ProtocolException("不存在关联Key, relationKey()无返回值");
+                throw new ProtocolException("不存在关联Key");
             }
 
-            clientComponent.protocolTimeoutStorage().add(protocol.relationKey(), protocol, protocol.getTimeout());
+            clientComponent.protocolFactory().add(protocol.relationKey(), protocol, protocol.getTimeout());
         }
 
         // Udp协议直接写出
         if(protocol instanceof UdpRequestProtocol) {
             out.add(((UdpRequestProtocol) protocol).getPacket());
         } else {
-            out.add(Unpooled.wrappedBuffer(protocol.requestMessage().getMessage()));
+            // 构建实体报文到二进制报文
+            UnParseBodyMessage message = protocol.requestMessage().build();
+            out.add(Unpooled.wrappedBuffer(message.getMessage()));
         }
     }
 }

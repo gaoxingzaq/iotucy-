@@ -7,6 +7,8 @@ package com.iteaj.network;
  */
 public interface Message {
 
+    byte[] EMPTY = new byte[]{};
+
     /**
      * 返回报文长度
      * @return
@@ -54,33 +56,26 @@ public interface Message {
          */
         <T> T getTradeType();
 
-        /**
-         * 获取报文头长度
-         * @return
-         */
-        int getHeadLength();
+        default int getLength() {
+            return getMessage().length;
+        }
 
-        /**
-         * 报文头数据
-         * @return
-         */
-        byte[] getHeadMessage();
+        default byte[] getMessage() {
+            return EMPTY;
+        }
     }
 
     /**
      * 报文体
      */
     interface MessageBody {
-        /**
-         * 获取报文体长度
-         * @return
-         */
-        int getBodyLength();
 
-        /**
-         * 报文体数据
-         * @return
-         */
-        byte[] getBodyMessage();
+        default int getLength() {
+            return getMessage().length;
+        }
+
+        default byte[] getMessage() {
+            return EMPTY;
+        }
     }
 }
