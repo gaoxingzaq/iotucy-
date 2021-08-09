@@ -1,6 +1,5 @@
 package com.iteaj.network.client;
 
-import com.iteaj.network.proxy.AppClientMessage;
 import com.iteaj.network.client.handle.MethodMeta;
 
 /**
@@ -15,5 +14,5 @@ public interface ClientHandleFactory {
 
     ParamResolver getResolver(Class<? extends ParamResolver> resolver);
 
-    ClientRelation getRelation(AppClientMessage message);
+    ClientProxySync getRelation(ProxyServerMessage message);
 }

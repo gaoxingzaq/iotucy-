@@ -14,5 +14,5 @@ public interface ParamResolver {
 
     String getTradeType(AppClientMessage message);
 
-    Object resolver(String name, Class type, AppClientMessage message);
+    Object resolver(String name, Class type, ProxyServerMessage message);
 }

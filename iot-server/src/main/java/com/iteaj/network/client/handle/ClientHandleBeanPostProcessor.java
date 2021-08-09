@@ -2,9 +2,9 @@ package com.iteaj.network.client.handle;
 
 import com.alibaba.fastjson.JSON;
 import com.iteaj.network.client.ClientHandleFactory;
-import com.iteaj.network.client.ClientRelation;
+import com.iteaj.network.client.ClientProxySync;
 import com.iteaj.network.client.ParamResolver;
-import com.iteaj.network.proxy.AppClientMessage;
+import com.iteaj.network.client.ProxyServerMessage;
 import com.iteaj.network.proxy.AppJsonMessageBody;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -81,7 +81,7 @@ public class ClientHandleBeanPostProcessor implements BeanPostProcessor, ClientH
     }
 
     @Override
-    public ClientRelation getRelation(AppClientMessage message) {
+    public ClientProxySync getRelation(ProxyServerMessage message) {
         String tradeType = message.getHead().getTradeType();
         MethodMeta handle = this.getHandle(tradeType);
         if(handle == null) {
@@ -109,8 +109,8 @@ public class ClientHandleBeanPostProcessor implements BeanPostProcessor, ClientH
         }
 
         Object o = ReflectionUtils.invokeMethod(handle.getMethod(), handle.getTarget(), values);
-        if(o instanceof ClientRelation) {
-            return (ClientRelation) o;
+        if(o instanceof ClientProxySync) {
+            return (ClientProxySync) o;
         }
 
         return null;

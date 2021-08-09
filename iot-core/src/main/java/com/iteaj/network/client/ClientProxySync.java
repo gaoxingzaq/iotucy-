@@ -5,10 +5,10 @@ import com.iteaj.network.ProtocolPreservable;
 import com.iteaj.network.server.AbstractServerProtocol;
 
 /**
- * 用来声明可以处理应用客户端和设备之间的同步调用
+ * 用来代理应用客户端去调用设备或其他客户端
  * @param <T>
  */
-public interface AppClientSync<T extends AppClientSync> extends ProtocolPreservable {
+public interface ClientProxySync<T extends ClientProxySync> extends ProtocolPreservable {
 
     /**
      * 发起请求
@@ -31,5 +31,5 @@ public interface AppClientSync<T extends AppClientSync> extends ProtocolPreserva
      */
     AbstractServerProtocol appInitiativeProtocol();
 
-    AppClientSync setAppInitiativeProtocol(AbstractServerProtocol protocol);
+    ClientProxySync setAppInitiativeProtocol(AbstractServerProtocol protocol);
 }

@@ -1,8 +1,7 @@
 package com.iteaj.network.client;
 
-import com.iteaj.network.proxy.AppClientMessage;
-import com.iteaj.network.proxy.AppClientMessageHead;
 import com.iteaj.network.consts.ExecStatus;
+import com.iteaj.network.proxy.AppClientMessageHead;
 import com.iteaj.network.server.service.ClientRequestHandle;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,10 +22,10 @@ public class AppServerHandle implements ClientRequestHandle<AppServerProtocol> {
 
     @Override
     public Object handle(AppServerProtocol protocol) {
-        AppClientMessage serverMessage = protocol.requestMessage();
+        ProxyServerMessage serverMessage = protocol.requestMessage();
 
         try {
-            AppClientMessageHead head = serverMessage.getHead();
+            AppClientMessageHead head = (AppClientMessageHead) serverMessage.getHead();
             if(logger.isDebugEnabled()) {
                 logger.debug("应用客户端处理 操作设备 - 设备编号: {} - messageId: {} - 操作类型: {}"
                         , head.getEquipCode(), head.getMessageId(), head.getTradeType());
@@ -41,7 +40,7 @@ public class AppServerHandle implements ClientRequestHandle<AppServerProtocol> {
              *
              * 2. 如果返回 null, 则直接响应客户端
              */
-            ClientRelation abstractProtocol = handleFactory.getRelation(serverMessage);
+            ClientProxySync abstractProtocol = handleFactory.getRelation(serverMessage);
             if(abstractProtocol != null) {
                 // 用来标记此协议是否是由客户端请求发起的
                 abstractProtocol.setClientStart(true);
@@ -60,7 +59,7 @@ public class AppServerHandle implements ClientRequestHandle<AppServerProtocol> {
                     /**
                      * @see com.iteaj.network.server.protocol.ServerInitiativeProtocol#appClientHandle(Object)
                      */
-                    abstractProtocol.setClientEntity(entity);
+                    abstractProtocol.setAppInitiativeProtocol(protocol);
 
                     // 如果客户端请求的超时时间大于协议默认的超时时间, 使用客户端的时间
                     if(head.getTimeout() > timeout) {
@@ -70,8 +69,8 @@ public class AppServerHandle implements ClientRequestHandle<AppServerProtocol> {
                 } else { // 无需等待设备返回, 直接返回应用客户端成功
                     protocol.setExecStatus(ExecStatus.success);
                 }
-
-                abstractProtocol.timeout(timeout).request();
+                abstractProtocol.timeout(timeout);
+                abstractProtocol.request();
             } else {
                 // 没有返回任何协议, 则直接响应客户端成功
                 protocol.setExecStatus(ExecStatus.success);

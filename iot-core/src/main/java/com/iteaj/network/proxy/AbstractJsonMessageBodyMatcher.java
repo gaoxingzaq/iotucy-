@@ -2,7 +2,7 @@ package com.iteaj.network.proxy;
 
 import com.alibaba.fastjson.JSONObject;
 import com.iteaj.network.ProtocolException;
-import com.iteaj.network.client.ClientRelation;
+import com.iteaj.network.client.ClientProxyRelation;
 
 /**
  * 用于处理报文体是Json格式
@@ -31,5 +31,5 @@ public abstract class AbstractJsonMessageBodyMatcher implements AppClientTypeMat
     }
 
     @Override
-    public abstract ClientRelation handle(AppClientMessage<AppJsonMessageBody> message);
+    public abstract ClientProxyRelation handle(AppClientMessage<AppJsonMessageBody> message);
 }

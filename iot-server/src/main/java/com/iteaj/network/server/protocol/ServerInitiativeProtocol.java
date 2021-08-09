@@ -2,8 +2,9 @@ package com.iteaj.network.server.protocol;
 
 import com.iteaj.network.*;
 import com.iteaj.network.business.BusinessFactory;
-import com.iteaj.network.client.AppClientSync;
+import com.iteaj.network.client.ClientProxySync;
 import com.iteaj.network.client.AppServerProtocol;
+import com.iteaj.network.client.ProxyServerMessage;
 import com.iteaj.network.proxy.AppClientMessage;
 import com.iteaj.network.proxy.AppClientResponseBody;
 import com.iteaj.network.proxy.AppClientUtil;
@@ -23,7 +24,7 @@ import java.util.concurrent.TimeUnit;
  * @param <M>
  */
 public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
-        AbstractServerProtocol<M> implements AppClientSync<ServerInitiativeProtocol> {
+        AbstractServerProtocol<M> implements ClientProxySync<ServerInitiativeProtocol> {
 
     // 默认超时时间10秒
     private long timeout = 10;
@@ -218,7 +219,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
 
     /**
      * @see #clientStart true 说明此次请求是由应用程序客户端发起的调用
-     * @see AppClientSync#appInitiativeProtocol() () 返回的值不为空, 说明需要响应调用的应用客户端
+     * @see ClientProxySync#appInitiativeProtocol() () 返回的值不为空, 说明需要响应调用的应用客户端
      * @param clientResp
      */
     protected void appClientHandle(Object clientResp) {
@@ -251,14 +252,15 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
                 responseBody = new AppClientResponseBody(reason, execStatus);
             }
 
-            final AppClientMessage requestMessage = appServerProtocol.requestMessage();
+            final ProxyServerMessage requestMessage = appServerProtocol.requestMessage();
             final String deviceSn = requestMessage.getDeviceSn();
             final Object tradeType = requestMessage.getHead().getTradeType();
 
-            AppClientMessage<AppClientResponseBody> serverResponseMessage = AppClientUtil
-                    .buildServerResponseMessage(requestMessage, responseBody);
-
-            appServerProtocol.setResponseMessage(serverResponseMessage);
+            // todo 待处理
+//            AppClientMessage<AppClientResponseBody> serverResponseMessage = AppClientUtil
+//                    .buildServerResponseMessage(requestMessage, responseBody);
+//
+//            appServerProtocol.setResponseMessage(serverResponseMessage);
             ChannelFuture channelFuture = DevicePipelineManager.getInstance()
                     .writeAndFlush(appServerProtocol.getEquipCode(), appServerProtocol);
             channelFuture.addListener(future -> {
@@ -277,7 +279,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
      */
     @Override
     public boolean isRelation() {
-        return AppClientSync.super.isRelation();
+        return ClientProxySync.super.isRelation();
     }
 
     @Override

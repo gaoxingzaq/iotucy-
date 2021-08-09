@@ -1,16 +1,13 @@
 package com.iteaj.network.server.codec;
 
 import com.iteaj.network.*;
-import com.iteaj.network.client.AppClientSync;
+import com.iteaj.network.client.ClientProxySync;
 import com.iteaj.network.event.ExceptionEvent;
 import com.iteaj.network.server.AbstractServerProtocol;
 import com.iteaj.network.server.DeviceServerComponent;
 import com.iteaj.network.server.ServerComponentFactory;
 import com.iteaj.network.server.protocol.ClientInitiativeProtocol;
 import com.iteaj.network.server.protocol.DeviceRequestProtocol;
-import com.iteaj.network.server.protocol.PlatformRequestProtocol;
-import com.iteaj.network.server.protocol.ServerInitiativeProtocol;
-import com.iteaj.network.utils.ByteUtil;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
@@ -45,15 +42,15 @@ public class DeviceProtocolEncoder extends MessageToMessageEncoder<AbstractServe
 
         try {
             //平台主动请求的则写出请求报文
-            if(protocol instanceof AppClientSync) {
+            if(protocol instanceof ClientProxySync) {
                 AbstractMessage requestMessage = protocol.requestMessage();
 
                 //如果需要保存映射关系,用relationKey作为关联映射
-                if(((AppClientSync<?>) protocol).isRelation()){
-                    final long timeout = ((AppClientSync<?>) protocol).getTimeout();
+                if(((ClientProxySync<?>) protocol).isRelation()){
+                    final long timeout = ((ClientProxySync<?>) protocol).getTimeout();
 
                     DeviceServerComponent serverComponent = (DeviceServerComponent) componentFactory.getByClass(requestMessage.getClass());
-                    serverComponent.protocolTimeoutStorage().add((String) ((AppClientSync<?>) protocol).relationKey(), protocol, timeout);
+                    serverComponent.protocolTimeoutStorage().add((String) ((ClientProxySync<?>) protocol).relationKey(), protocol, timeout);
                 }
 
                 AbstractMessage message = requestMessage.build();

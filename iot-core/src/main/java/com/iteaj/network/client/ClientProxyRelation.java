@@ -1,6 +1,5 @@
 package com.iteaj.network.client;
 
-import com.iteaj.network.Protocol;
 import com.iteaj.network.server.AbstractServerProtocol;
 
 /**
@@ -8,7 +7,7 @@ import com.iteaj.network.server.AbstractServerProtocol;
  * 应用客户端发起 -> 请求设备服务端 -> 请求设备 -> 设备响应 -> 响应客户端
  */
 @Deprecated
-public interface ClientRelation<T extends ClientRelation> extends AppClientSync<T> {
+public interface ClientProxyRelation<T extends ClientProxyRelation> extends ClientProxySync<T> {
 
     /**
      * 同步执行
@@ -39,7 +38,7 @@ public interface ClientRelation<T extends ClientRelation> extends AppClientSync<
     }
 
     @Override
-    default AppClientSync setAppInitiativeProtocol(AbstractServerProtocol protocol) {
+    default ClientProxySync setAppInitiativeProtocol(AbstractServerProtocol protocol) {
         throw new UnsupportedOperationException();
     }
 }

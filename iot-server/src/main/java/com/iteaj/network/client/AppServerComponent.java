@@ -14,7 +14,7 @@ import io.netty.channel.ChannelHandlerContext;
 
 import java.net.InetSocketAddress;
 
-public class AppServerComponent extends LengthFieldBasedFrameDecoderComponentAdapter<AppClientMessage> {
+public class AppServerComponent extends LengthFieldBasedFrameDecoderComponentAdapter<ProxyServerMessage> {
 
     public AppServerComponent(ConnectProperties connectProperties) {
         super(connectProperties, 1024 * 2048, 0, 4, 0, 4);
@@ -26,8 +26,8 @@ public class AppServerComponent extends LengthFieldBasedFrameDecoderComponentAda
     }
 
     @Override
-    public AbstractProtocol getProtocol(AppClientMessage message) {
-        if(message.getClientType() == AppClientType.App_Client_Heart) {
+    public AbstractProtocol getProtocol(ProxyServerMessage message) {
+        if(message.getType() == AppClientType.App_Client_Heart) {
             return HeartProtocol.getInstance(message).buildRequestMessage();
         } else {
             try {
@@ -54,14 +54,14 @@ public class AppServerComponent extends LengthFieldBasedFrameDecoderComponentAda
     }
 
     @Override
-    public AppClientMessage decode(ChannelHandlerContext ctx, ByteBuf in) throws Exception {
+    public ProxyServerMessage decode(ChannelHandlerContext ctx, ByteBuf in) throws Exception {
         InetSocketAddress socketAddress = (InetSocketAddress)ctx.channel().remoteAddress();
         String equipCode = socketAddress.getHostName()+":"+socketAddress.getPort();
 
         byte[] message = new byte[in.readableBytes()];
         in.readBytes(message);
 
-        return AppClientUtil.buildClientRequestMessage(message, equipCode);
+        return new ProxyServerMessage(message);
     }
 
 

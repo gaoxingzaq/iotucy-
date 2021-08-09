@@ -2,6 +2,7 @@ package com.iteaj.network.client.handle;
 
 import com.alibaba.fastjson.util.TypeUtils;
 import com.iteaj.network.client.ParamResolver;
+import com.iteaj.network.client.ProxyServerMessage;
 import com.iteaj.network.proxy.AppClientMessage;
 import com.iteaj.network.proxy.AppJsonMessageBody;
 
@@ -35,7 +36,7 @@ public class JsonResolver implements ParamResolver {
      * @return
      */
     @Override
-    public Object resolver(String name, Class type, AppClientMessage message) {
+    public Object resolver(String name, Class type, ProxyServerMessage message) {
         if(type == String.class && DEVICE_SN.equals(name)) {
             return message.getDeviceSn();
         }

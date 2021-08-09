@@ -2,7 +2,7 @@ package com.iteaj.network.server.protocol;
 
 import com.iteaj.network.*;
 import com.iteaj.network.business.BusinessFactory;
-import com.iteaj.network.client.ClientRelation;
+import com.iteaj.network.client.ClientProxyRelation;
 import com.iteaj.network.client.ClientRelationEntity;
 import com.iteaj.network.proxy.AppClientMessage;
 import com.iteaj.network.proxy.AppClientResponseBody;
@@ -28,7 +28,7 @@ import java.util.concurrent.TimeUnit;
  * @see ServerInitiativeProtocol
  */
 @Deprecated
-public abstract class PlatformRequestProtocol<M extends ServerMessage> extends AbstractServerProtocol<M> implements ClientRelation<PlatformRequestProtocol> {
+public abstract class PlatformRequestProtocol<M extends ServerMessage> extends AbstractServerProtocol<M> implements ClientProxyRelation<PlatformRequestProtocol> {
 
     // 默认超时时间15秒
     private long timeout = 15;
@@ -253,7 +253,7 @@ public abstract class PlatformRequestProtocol<M extends ServerMessage> extends A
 
     /**
      * @see #clientStart true 说明此次请求是由应用程序客户端发起的调用
-     * @see ClientRelation#getClientEntity() 返回的值不为空, 说明需要响应调用的应用客户端
+     * @see ClientProxyRelation#getClientEntity() 返回的值不为空, 说明需要响应调用的应用客户端
      * @param clientResp
      */
     protected void appClientHandle(Object clientResp) {
@@ -308,7 +308,7 @@ public abstract class PlatformRequestProtocol<M extends ServerMessage> extends A
      */
     @Override
     public boolean isRelation() {
-        return ClientRelation.super.isRelation();
+        return ClientProxyRelation.super.isRelation();
     }
 
     @Override
@@ -328,7 +328,7 @@ public abstract class PlatformRequestProtocol<M extends ServerMessage> extends A
         return freeProtocolHandle;
     }
 
-    public ClientRelation setFreeProtocolHandle(FreeProtocolHandle requestService) {
+    public ClientProxyRelation setFreeProtocolHandle(FreeProtocolHandle requestService) {
         this.freeProtocolHandle = requestService;
         return this;
     }

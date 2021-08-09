@@ -1,8 +1,8 @@
 package com.iteaj.network.server.protocol;
 
-import com.iteaj.network.AbstractMessage;
 import com.iteaj.network.Message;
 import com.iteaj.network.protocol.CommonProtocolType;
+import com.iteaj.network.server.ServerMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -12,15 +12,15 @@ import org.slf4j.LoggerFactory;
  * @author iteaj
  * @since 1.0
  */
-public class HeartProtocol extends ClientInitiativeProtocol<AbstractMessage> {
+public class HeartProtocol extends ClientInitiativeProtocol<ServerMessage> {
 
     private static Logger logger = LoggerFactory.getLogger(HeartProtocol.class);
 
-    protected HeartProtocol(AbstractMessage requestMessage) {
+    protected HeartProtocol(ServerMessage requestMessage) {
         this.requestMessage = requestMessage;
     }
 
-    public static HeartProtocol getInstance(AbstractMessage requestMessage) {
+    public static HeartProtocol getInstance(ServerMessage requestMessage) {
         return new HeartProtocol(requestMessage);
     }
 
@@ -30,12 +30,12 @@ public class HeartProtocol extends ClientInitiativeProtocol<AbstractMessage> {
     }
 
     @Override
-    protected AbstractMessage doBuildResponseMessage() {
+    protected ServerMessage doBuildResponseMessage() {
         return null;
     }
 
     @Override
-    protected void doBuildRequestMessage(AbstractMessage requestMessage) {
+    protected void doBuildRequestMessage(ServerMessage requestMessage) {
         if(logger.isTraceEnabled()) {
             Message.MessageHead head = requestMessage.getHead();
             logger.trace("心跳报文 设备编号：{} - 报文类型：{}"
