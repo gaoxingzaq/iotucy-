@@ -27,8 +27,12 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
     // 默认超时时间10秒
     private long timeout = 10;
     private boolean clientStart;
+
+    private CountDownLatch downLatch; //同步锁
     private AppServerProtocol serverProtocol;
     private FreeProtocolHandle freeProtocolHandle;
+    /** 协议回调状态 */
+    private ExecStatus execStatus = ExecStatus.success;
 
     @Override
     public AbstractProtocol exec(BusinessFactory factory) {
@@ -314,4 +318,34 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
 
     @Override
     public abstract ProtocolType protocolType();
+
+    public ExecStatus getExecStatus() {
+        return execStatus;
+    }
+
+    public void setExecStatus(ExecStatus execStatus) {
+        this.execStatus = execStatus;
+    }
+
+    /**
+     * 是否进行同步请求处理,默认否
+     * @return
+     */
+    public boolean isSyncRequest(){
+        return getDownLatch() != null;
+    }
+
+    public void releaseLock() {
+        if(isSyncRequest()) {
+            getDownLatch().countDown();
+        }
+    }
+
+    protected CountDownLatch getDownLatch() {
+        return downLatch;
+    }
+
+    protected void setDownLatch(CountDownLatch downLatch) {
+        this.downLatch = downLatch;
+    }
 }

@@ -3,6 +3,9 @@ package com.iteaj.iot.client.handle;
 import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.client.SocketClient;
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
+import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
+import com.iteaj.network.AbstractProtocol;
+import com.iteaj.network.BusinessAction;
 import com.iteaj.network.IotProtocolFactory;
 import com.iteaj.network.Protocol;
 import com.iteaj.network.client.AbstractClientProtocol;
@@ -15,12 +18,15 @@ import io.netty.channel.SimpleChannelInboundHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class ClientProtocolHandler extends SimpleChannelInboundHandler<ClientMessage> {
+/**
+ * 客户端业务处理器
+ */
+public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMessage> {
 
     private ClientComponent clientComponent;
-    private Logger logger = LoggerFactory.getLogger(ClientProtocolHandler.class);
+    private Logger logger = LoggerFactory.getLogger(ClientServiceHandler.class);
 
-    public ClientProtocolHandler(ClientComponent clientComponent) {
+    public ClientServiceHandler(ClientComponent clientComponent) {
         this.clientComponent = clientComponent;
         if(this.clientComponent == null) {
             throw new IllegalArgumentException("ClientProtocolHandle必填参数[ClientComponent]");
@@ -47,12 +53,27 @@ public class ClientProtocolHandler extends SimpleChannelInboundHandler<ClientMes
                 return;
             }
 
+            // 构建报文
             if(protocol instanceof ClientInitiativeProtocol) {
-                ((ClientInitiativeProtocol<ClientMessage>) protocol).buildResponseMessage(msg);
+                ((ClientInitiativeProtocol) protocol).buildResponseMessage(msg);
+            } else if(protocol instanceof ServerInitiativeProtocol) {
+                ((ServerInitiativeProtocol) protocol).buildRequestMessage();
             } else {
                 logger.error("客户端协议处理({}) 错误协议 协议类型: {} - 说明: [{}]必须是[{}]的子类", componentName
                         , protocol.protocolType(), protocol.getClass().getSimpleName(), AbstractClientProtocol.class.getSimpleName());
             }
+
+            // 需要执行业务
+            if(protocol instanceof BusinessAction) {
+                final AbstractProtocol response = ((BusinessAction)
+                        protocol).exec(IotClientBootstrap.businessFactory);
+
+                // 响应给服务端
+                if(response != null) {
+                    ctx.channel().writeAndFlush(response);
+                }
+            }
+
         } catch (Exception e) {
             this.exceptionCaught(ctx, e);
         }

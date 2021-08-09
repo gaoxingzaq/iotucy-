@@ -3,8 +3,6 @@ package com.iteaj.iot.client.protocol;
 import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.client.SocketClient;
 import com.iteaj.iot.client.TcpSocketClient;
-import com.iteaj.network.AbstractProtocol;
-import com.iteaj.network.ProtocolHandle;
 import com.iteaj.network.client.ClientMessage;
 import com.iteaj.network.client.ClientProtocol;
 import com.iteaj.network.client.ClientProtocolHandle;
@@ -34,23 +32,6 @@ public abstract class ClientSocketProtocol<C extends ClientMessage> extends Abst
     @Override
     public C responseMessage() {
         return super.responseMessage();
-    }
-
-    @Override
-    public AbstractProtocol exec(ProtocolHandle business) {
-        try {
-            if(business != null) {
-                business.handle(this);
-            }
-        } catch (Exception exception) {
-            logger.error("执行业务异常： {}", exception.getMessage(), exception);
-        } finally {
-
-            //如果是同步调用必须释放锁
-            releaseLock();
-
-            return null;
-        }
     }
 
     /**

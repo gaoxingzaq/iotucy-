@@ -18,7 +18,12 @@ import java.util.concurrent.TimeoutException;
 public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends ClientSocketProtocol<C> implements ProtocolPreservable {
 
     private long timeout = 10; // 超时时间, 默认10秒
-    private FreeProtocolHandle freeProtocolHandle; // 自定义协议处理器
+    private CountDownLatch downLatch; //同步锁
+
+    // 自定义协议处理器
+    private FreeProtocolHandle freeProtocolHandle;
+    /** 协议回调状态 */
+    private ExecStatus execStatus = ExecStatus.success;
 
     @Override
     public AbstractProtocol exec(BusinessFactory factory) {
@@ -28,6 +33,24 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
         }
 
         return this.exec(protocolService);
+    }
+
+
+    @Override
+    public AbstractProtocol exec(ProtocolHandle business) {
+        try {
+            if(business != null) {
+                business.handle(this);
+            }
+        } catch (Exception exception) {
+            logger.error("执行业务异常： {}", exception.getMessage(), exception);
+        } finally {
+            // 释放锁
+            releaseLock();
+
+            // 此处只能返回null
+            return null;
+        }
     }
 
     @Override
@@ -55,7 +78,6 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
                 doBuildResponseMessage(responseMessage());
             }
 
-            exec(IotClientBootstrap.businessFactory);
         } finally {
             if(isSyncRequest()) { // 如果是同步请求必须释放锁
                 this.releaseLock();
@@ -225,6 +247,36 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
     protected boolean isProtocolHandle() {
         return this.getFreeProtocolHandle() != null
                 || this.getDefaultProtocolHandle() != null;
+    }
+
+    public ExecStatus getExecStatus() {
+        return execStatus;
+    }
+
+    public void setExecStatus(ExecStatus execStatus) {
+        this.execStatus = execStatus;
+    }
+
+    /**
+     * 是否进行同步请求处理,默认否
+     * @return
+     */
+    public boolean isSyncRequest(){
+        return getDownLatch() != null;
+    }
+
+    public void releaseLock() {
+        if(isSyncRequest()) {
+            getDownLatch().countDown();
+        }
+    }
+
+    protected CountDownLatch getDownLatch() {
+        return downLatch;
+    }
+
+    protected void setDownLatch(CountDownLatch downLatch) {
+        this.downLatch = downLatch;
     }
 
     @Override

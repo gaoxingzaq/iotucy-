@@ -3,11 +3,10 @@ package com.iteaj.network.server.codec;
 import com.iteaj.network.*;
 import com.iteaj.network.client.ClientProxySync;
 import com.iteaj.network.event.ExceptionEvent;
-import com.iteaj.network.server.ServerSocketProtocol;
 import com.iteaj.network.server.DeviceServerComponent;
 import com.iteaj.network.server.ServerComponentFactory;
+import com.iteaj.network.server.ServerSocketProtocol;
 import com.iteaj.network.server.protocol.ClientInitiativeProtocol;
-import com.iteaj.network.server.protocol.DeviceRequestProtocol;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
@@ -63,8 +62,7 @@ public class DeviceProtocolEncoder extends MessageToMessageEncoder<ServerSocketP
                 out.add(Unpooled.wrappedBuffer(message.getMessage()));
 
                 //如果是设备请求的则写出响应报文
-            } else if(protocol instanceof ClientInitiativeProtocol ||
-                    protocol instanceof DeviceRequestProtocol) {
+            } else if(protocol instanceof ClientInitiativeProtocol) {
 
                 Message message = protocol.responseMessage().build();
                 if(logger.isDebugEnabled()) {

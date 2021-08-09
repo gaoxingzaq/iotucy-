@@ -16,6 +16,7 @@ public class AppServerProtocol extends ClientInitiativeProtocol<ProxyServerMessa
 
     private String msg = null;
     private Exception failEx;
+    private ExecStatus execStatus;
 
     public AppServerProtocol(ProxyServerMessage requestMessage) {
         this.requestMessage = requestMessage;
@@ -95,6 +96,15 @@ public class AppServerProtocol extends ClientInitiativeProtocol<ProxyServerMessa
 
     public AppServerProtocol setMsg(String msg) {
         this.msg = msg;
+        return this;
+    }
+
+    public ExecStatus getExecStatus() {
+        return execStatus;
+    }
+
+    public AppServerProtocol setExecStatus(ExecStatus execStatus) {
+        this.execStatus = execStatus;
         return this;
     }
 }

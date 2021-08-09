@@ -1,7 +1,7 @@
 package com.iteaj.iot.client;
 
 import com.iteaj.iot.client.codec.ClientProtocolEncoder;
-import com.iteaj.iot.client.handle.ClientProtocolHandler;
+import com.iteaj.iot.client.handle.ClientServiceHandler;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.network.ProtocolException;
 import com.iteaj.network.client.ClientComponent;
@@ -59,7 +59,7 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
                         SocketClient.this.doInitChannel(channel);
 
                         // 业务处理器新增到最后
-                        pipeline.addLast(new ClientProtocolHandler(getClientComponent()));
+                        pipeline.addLast(new ClientServiceHandler(getClientComponent()));
                     }
                 });
 

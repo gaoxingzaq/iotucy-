@@ -1,15 +1,13 @@
-package com.iteaj.network.server.protocol;
+package com.iteaj.network.protocol;
 
 import com.iteaj.network.AbstractMessage;
-import com.iteaj.network.protocol.CommonProtocolType;
+import com.iteaj.network.AbstractProtocol;
 import com.iteaj.network.server.ServerMessage;
-
-import java.io.IOException;
 
 /**
  * 此协议将不做任何处理
  */
-public class NoneDealProtocol extends PlatformRequestProtocol<ServerMessage> {
+public class NoneDealProtocol extends AbstractProtocol<AbstractMessage> {
 
     private static NoneDealProtocol instance;
 
@@ -25,18 +23,19 @@ public class NoneDealProtocol extends PlatformRequestProtocol<ServerMessage> {
         return instance;
     }
 
-    @Override
-    protected ServerMessage doBuildRequestMessage() throws IOException {
-        return null;
-    }
-
-    @Override
-    protected ServerMessage resolverResponseMessage(ServerMessage message) {
-        return null;
-    }
 
     @Override
     public CommonProtocolType protocolType() {
         return CommonProtocolType.NoneMap;
+    }
+
+    @Override
+    public AbstractProtocol buildRequestMessage() {
+        throw new UnsupportedOperationException("不支持此操作");
+    }
+
+    @Override
+    public AbstractProtocol buildResponseMessage() {
+        throw new UnsupportedOperationException("不支持此操作");
     }
 }

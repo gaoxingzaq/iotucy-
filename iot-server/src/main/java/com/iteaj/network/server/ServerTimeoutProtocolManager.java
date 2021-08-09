@@ -2,7 +2,6 @@ package com.iteaj.network.server;
 
 import com.iteaj.network.*;
 import com.iteaj.network.consts.ExecStatus;
-import com.iteaj.network.server.protocol.PlatformRequestProtocol;
 import com.iteaj.network.server.protocol.ServerInitiativeProtocol;
 
 import java.util.List;
@@ -32,24 +31,16 @@ public class ServerTimeoutProtocolManager extends AbstractProtocolTimeoutManager
                 ((ServerInitiativeProtocol<?>) protocol).exec(IotServeBootstrap.BUSINESS_FACTORY);
 
                 return protocol.getEquipCode();
-            } else if(protocol instanceof PlatformRequestProtocol){
-                PlatformRequestProtocol requestProtocol = ((PlatformRequestProtocol)protocol);
-
-                requestProtocol.setExecStatus(ExecStatus.timeout);
-
-                //设置状态到超时,并执行业务
-                requestProtocol.exec(IotServeBootstrap.BUSINESS_FACTORY);
-
-                return protocol.getEquipCode();
             }
+
+            return null;
         } finally {
             // 释放锁
-            if(protocol instanceof AbstractProtocol) {
-                ((AbstractProtocol<?>) protocol).setExecStatus(ExecStatus.timeout);
-                ((AbstractProtocol) protocol).releaseLock();
+            if(protocol instanceof ServerInitiativeProtocol) {
+                ((ServerInitiativeProtocol<?>) protocol).setExecStatus(ExecStatus.timeout);
+                ((ServerInitiativeProtocol) protocol).releaseLock();
             }
         }
 
-        return null;
     }
 }

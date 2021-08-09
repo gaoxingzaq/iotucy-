@@ -1,8 +1,6 @@
 package com.iteaj.network.client;
 
 import com.iteaj.network.Protocol;
-import com.iteaj.network.ProtocolPreservable;
-import com.iteaj.network.ProtocolType;
 
 /**
  * create time: 2021/8/8

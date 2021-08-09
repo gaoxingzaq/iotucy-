@@ -2,7 +2,7 @@ package com.iteaj.network.client;
 
 import com.iteaj.network.consts.ExecStatus;
 import com.iteaj.network.proxy.AppClientMessageHead;
-import com.iteaj.network.server.service.ClientRequestHandle;
+import com.iteaj.network.server.ServerProtocolHandle;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -11,7 +11,7 @@ import org.springframework.beans.factory.ObjectProvider;
  * 对应的协议：
  * @see AppServerProtocol
  */
-public class AppServerHandle implements ClientRequestHandle<AppServerProtocol> {
+public class AppServerHandle implements ServerProtocolHandle<AppServerProtocol> {
 
     private ObjectProvider<ClientHandleFactory> handleFactory;
     private Logger logger = LoggerFactory.getLogger(AppServerHandle.class);

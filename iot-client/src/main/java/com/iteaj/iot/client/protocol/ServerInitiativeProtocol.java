@@ -4,7 +4,7 @@ import com.iteaj.network.AbstractProtocol;
 import com.iteaj.network.business.BusinessFactory;
 import com.iteaj.network.client.ClientMessage;
 
-public class ServerInitiativeProtocol<C extends ClientMessage> extends ClientSocketProtocol<C>{
+public abstract class ServerInitiativeProtocol<C extends ClientMessage> extends ClientSocketProtocol<C>{
     @Override
     public AbstractProtocol buildRequestMessage() {
         return null;

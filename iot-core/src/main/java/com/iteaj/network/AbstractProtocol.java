@@ -14,7 +14,7 @@ import java.util.concurrent.CountDownLatch;
  * @author iteaj
  * @since 1.7
  */
-public abstract class AbstractProtocol<M extends AbstractMessage> implements Protocol, BusinessAction {
+public abstract class AbstractProtocol<M extends AbstractMessage> implements Protocol {
 
     /** 请求报文(客户端请求平台或者是平台请求客户端) */
     protected M requestMessage;
@@ -25,10 +25,6 @@ public abstract class AbstractProtocol<M extends AbstractMessage> implements Pro
     /** 自定义参数 */
     private Map<String, Object> param;
 
-    private CountDownLatch downLatch; //同步锁
-
-    /** 协议回调状态 */
-    private ExecStatus execStatus = ExecStatus.success;
     public static Logger logger = LoggerFactory.getLogger(AbstractProtocol.class);
 
     public AbstractProtocol() { }
@@ -93,36 +89,6 @@ public abstract class AbstractProtocol<M extends AbstractMessage> implements Pro
             return null;
 
         return param.get(key);
-    }
-
-    /**
-     * 是否进行同步请求处理,默认否
-     * @return
-     */
-    public boolean isSyncRequest(){
-        return getDownLatch() != null;
-    }
-
-    public ExecStatus getExecStatus() {
-        return execStatus;
-    }
-
-    public void setExecStatus(ExecStatus execStatus) {
-        this.execStatus = execStatus;
-    }
-
-    public void releaseLock() {
-        if(isSyncRequest()) {
-            getDownLatch().countDown();
-        }
-    }
-
-    protected CountDownLatch getDownLatch() {
-        return downLatch;
-    }
-
-    protected void setDownLatch(CountDownLatch downLatch) {
-        this.downLatch = downLatch;
     }
 
     public void setRequestMessage(M requestMessage) {

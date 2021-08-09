@@ -28,7 +28,7 @@ public class ClientProtocolTimeoutManager extends AbstractProtocolTimeoutManager
     protected String protocolRemoveHandle(Protocol protocol) {
         try {
             if(protocol instanceof ClientInitiativeProtocol) {
-                ((AbstractProtocol<?>) protocol).setExecStatus(ExecStatus.timeout);
+                ((ClientInitiativeProtocol<?>) protocol).setExecStatus(ExecStatus.timeout);
                 ((ClientInitiativeProtocol) protocol).buildResponseMessage();
 
                 if(protocol instanceof AppClientProtocol) {
@@ -40,9 +40,10 @@ public class ClientProtocolTimeoutManager extends AbstractProtocolTimeoutManager
 
             return null;
         } finally {
+
             // 释放锁
-            if(protocol instanceof AbstractProtocol) {
-                ((AbstractProtocol) protocol).releaseLock();
+            if(protocol instanceof ClientInitiativeProtocol) {
+                ((ClientInitiativeProtocol) protocol).releaseLock();
             }
         }
     }

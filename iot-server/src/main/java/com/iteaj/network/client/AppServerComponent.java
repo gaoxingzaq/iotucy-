@@ -1,11 +1,9 @@
 package com.iteaj.network.client;
 
 import com.iteaj.network.AbstractProtocol;
-import com.iteaj.network.proxy.AppClientMessage;
-import com.iteaj.network.proxy.AppClientType;
-import com.iteaj.network.proxy.AppClientUtil;
 import com.iteaj.network.config.ConnectProperties;
 import com.iteaj.network.consts.ExecStatus;
+import com.iteaj.network.proxy.AppClientType;
 import com.iteaj.network.server.component.LengthFieldBasedFrameDecoderComponentAdapter;
 import com.iteaj.network.server.protocol.ClientInitiativeProtocol;
 import com.iteaj.network.server.protocol.HeartProtocol;
@@ -28,22 +26,21 @@ public class AppServerComponent extends LengthFieldBasedFrameDecoderComponentAda
     @Override
     public AbstractProtocol getProtocol(ProxyServerMessage message) {
         if(message.getType() == AppClientType.App_Client_Heart) {
-            return HeartProtocol.getInstance(message).buildRequestMessage();
+            return HeartProtocol.getInstance(message);
         } else {
             try {
-                ClientInitiativeProtocol requestProtocol = new AppServerProtocol(message).buildRequestMessage();
+                AppServerProtocol requestProtocol = new AppServerProtocol(message);
+
                 /**
                  * 此处设置执行状态为 null, 为了判断是否需要直接响应客户端还是等待拿到设备报文之后在响应客户端
                  * @see AppServerProtocol#doBuildResponseMessage()
                  */
-                requestProtocol.setExecStatus(null);
-                return requestProtocol;
+                return requestProtocol.setExecStatus(null);
             } catch (Exception e) {
-                ClientInitiativeProtocol requestMessage = new AppServerProtocol(message).setFailEx(e).buildRequestMessage();
-                requestMessage.setExecStatus(ExecStatus.fail); // 设置执行状态未失败, 将直接响应失败状态给客户端
+                AppServerProtocol requestProtocol = new AppServerProtocol(message).setFailEx(e);
 
-                // 构建响应报文
-                return requestMessage;
+                // 设置执行状态未失败, 将直接响应失败状态给客户端
+                return requestProtocol.setExecStatus(ExecStatus.fail);
             }
         }
     }
