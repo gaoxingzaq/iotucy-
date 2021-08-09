@@ -1,8 +1,8 @@
 package com.iteaj.iot.client;
 
 import com.iteaj.iot.client.codec.ClientProtocolEncoder;
-import com.iteaj.iot.client.handle.ClientProtocolHandle;
-import com.iteaj.iot.client.protocol.SocketClientProtocol;
+import com.iteaj.iot.client.handle.ClientProtocolHandler;
+import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.network.ProtocolException;
 import com.iteaj.network.client.ClientComponent;
 import com.iteaj.network.client.IotClient;
@@ -19,8 +19,8 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * client socket
- * @see com.iteaj.iot.client.tcp.TcpSocketClient
- * @see com.iteaj.iot.client.udp.UdpSocketClient
+ * @see TcpSocketClient
+ * @see UdpSocketClient
  */
 public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
 
@@ -59,7 +59,7 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
                         SocketClient.this.doInitChannel(channel);
 
                         // 业务处理器新增到最后
-                        pipeline.addLast(new ClientProtocolHandle(getClientComponent()));
+                        pipeline.addLast(new ClientProtocolHandler(getClientComponent()));
                     }
                 });
 
@@ -169,7 +169,7 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
      * @param clientProtocol
      * @return
      */
-    public ChannelFuture writeAndFlush(SocketClientProtocol clientProtocol) {
+    public ChannelFuture writeAndFlush(ClientSocketProtocol clientProtocol) {
         return this.channel.writeAndFlush(clientProtocol);
     }
 

@@ -2,7 +2,7 @@ package com.iteaj.iot.client.modbus;
 
 import com.iteaj.network.client.ClientComponent;
 import com.iteaj.iot.client.modbus.codec.ModbusClientDecoder;
-import com.iteaj.iot.client.tcp.TcpSocketClient;
+import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.network.config.ConnectProperties;
 import io.netty.channel.ChannelInboundHandler;
 

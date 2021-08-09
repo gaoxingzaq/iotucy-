@@ -2,15 +2,9 @@ package com.iteaj.iot.client.protocol;
 
 import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.client.SocketClient;
-import com.iteaj.iot.client.tcp.TcpClientProtocol;
-import com.iteaj.network.AbstractProtocol;
-import com.iteaj.network.FreeProtocolHandle;
-import com.iteaj.network.ProtocolException;
-import com.iteaj.network.ProtocolHandle;
+import com.iteaj.network.*;
 import com.iteaj.network.business.BusinessFactory;
-import com.iteaj.network.client.AbstractClientProtocol;
 import com.iteaj.network.client.ClientMessage;
-import com.iteaj.network.client.ClientProtocolHandle;
 import com.iteaj.network.consts.ExecStatus;
 import io.netty.channel.ChannelFuture;
 
@@ -21,26 +15,10 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
-/**
- * create time: 2021/8/6
- *
- * @author iteaj
- * @since 1.0
- */
-public abstract class SocketClientProtocol<C extends ClientMessage> extends AbstractClientProtocol<C> {
+public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends ClientSocketProtocol<C> implements ProtocolPreservable {
+
     private long timeout = 10; // 超时时间, 默认10秒
     private FreeProtocolHandle freeProtocolHandle; // 自定义协议处理器
-    private ClientProtocolHandle defaultProtocolHandle; // 默认协议处理器
-
-    @Override
-    public C requestMessage() {
-        return super.requestMessage();
-    }
-
-    @Override
-    public C responseMessage() {
-        return super.responseMessage();
-    }
 
     @Override
     public AbstractProtocol exec(BusinessFactory factory) {
@@ -53,24 +31,7 @@ public abstract class SocketClientProtocol<C extends ClientMessage> extends Abst
     }
 
     @Override
-    public AbstractProtocol exec(ProtocolHandle business) {
-        try {
-            if(business != null) {
-                business.handle(this);
-            }
-        } catch (Exception exception) {
-            logger.error("执行业务异常： {}", exception.getMessage(), exception);
-        } finally {
-
-            //如果是同步调用必须释放锁
-            releaseLock();
-
-            return null;
-        }
-    }
-
-    @Override
-    public SocketClientProtocol buildRequestMessage() {
+    public ClientSocketProtocol buildRequestMessage() {
         this.requestMessage = doBuildRequestMessage();
 
         if(this.requestMessage == null) {
@@ -86,11 +47,39 @@ public abstract class SocketClientProtocol<C extends ClientMessage> extends Abst
 
     protected abstract C doBuildRequestMessage();
 
+    @Override
+    public final ClientSocketProtocol<C> buildResponseMessage() {
+        try {
+            // 只对成功的报文进行报文构建
+            if(this.getExecStatus() == ExecStatus.success) {
+                doBuildResponseMessage(responseMessage());
+            }
+
+            exec(IotClientBootstrap.businessFactory);
+        } finally {
+            if(isSyncRequest()) { // 如果是同步请求必须释放锁
+                this.releaseLock();
+            }
+        }
+
+        return this;
+    }
+
+    public final AbstractProtocol buildResponseMessage(C responseMessage) {
+        this.responseMessage = responseMessage;
+        return this.buildResponseMessage();
+    }
+
+    /**
+     * @param responseMessage
+     */
+    public abstract void doBuildResponseMessage(C responseMessage);
+
     /**
      * 平台主动向外发起请求
      * @return 只有在同步的时候{@link #sync(long)}会返回对象, 如果是异步返回 Null
      */
-    protected <T extends TcpClientProtocol> T sendRequest() throws ProtocolException {
+    protected <T extends ClientInitiativeProtocol> T sendRequest() throws ProtocolException {
         try {
             // 构建报文
             buildRequestMessage();
@@ -140,7 +129,7 @@ public abstract class SocketClientProtocol<C extends ClientMessage> extends Abst
      * @param handle 需要处理的业务
      * @return 只有在同步的时候{@link #sync(long)}会返回对象, 如果是异步返回 Null
      */
-    public <T extends TcpClientProtocol> T request(FreeProtocolHandle<T> handle) throws ProtocolException{
+    public <T extends ClientInitiativeProtocol> T request(FreeProtocolHandle<T> handle) throws ProtocolException{
         this.freeProtocolHandle = handle;
         if(this.getFreeProtocolHandle() == null) {
             throw new ProtocolException("协议业务对象不能为Null");
@@ -152,12 +141,11 @@ public abstract class SocketClientProtocol<C extends ClientMessage> extends Abst
         return (T) this.request();
     }
 
-    public TcpClientProtocol request() throws ProtocolException {
+    public ClientInitiativeProtocol request() throws ProtocolException {
         return this.sendRequest();
     }
 
-    public TcpClientProtocol request(String host, int port) {
-
+    public ClientInitiativeProtocol request(String host, int port) {
         return request();
     }
 
@@ -168,34 +156,6 @@ public abstract class SocketClientProtocol<C extends ClientMessage> extends Abst
 
         this.timeout = timeout;
     }
-
-    @Override
-    public final AbstractClientProtocol<C> buildResponseMessage() {
-        try {
-            // 只对成功的报文进行报文构建
-            if(this.getExecStatus() == ExecStatus.success) {
-                doBuildResponseMessage(responseMessage());
-            }
-
-            exec(IotClientBootstrap.businessFactory);
-        } finally {
-            if(isSyncRequest()) { // 如果是同步请求必须释放锁
-                this.releaseLock();
-            }
-        }
-
-        return this;
-    }
-
-    public final AbstractProtocol buildResponseMessage(C responseMessage) {
-        this.responseMessage = responseMessage;
-        return this.buildResponseMessage();
-    }
-
-    /**
-     * @param responseMessage
-     */
-    public abstract void doBuildResponseMessage(C responseMessage);
 
     /**
      * 返回客户端
@@ -217,7 +177,7 @@ public abstract class SocketClientProtocol<C extends ClientMessage> extends Abst
      * 先和服务端尝试链接, 如果需要的话
      * @return
      */
-    public Optional<SocketClientProtocol> activeIfNeed() {
+    public Optional<ClientSocketProtocol> activeIfNeed() {
         // 如果已经激活, 直接发送数据
         if (!this.isActive()) {
             // 没有激活, 先尝试激活
@@ -236,7 +196,7 @@ public abstract class SocketClientProtocol<C extends ClientMessage> extends Abst
      * @param timeout 同步超时时间
      * @return
      */
-    public SocketClientProtocol<C> sync(long timeout) {
+    public ClientSocketProtocol<C> sync(long timeout) {
         validateTimeout(timeout);
         setDownLatch(new CountDownLatch(1));
         return this;
@@ -248,7 +208,7 @@ public abstract class SocketClientProtocol<C extends ClientMessage> extends Abst
      * @param timeout 超时时间
      * @return
      */
-    public SocketClientProtocol timeout(long timeout) {
+    public ClientSocketProtocol timeout(long timeout) {
         validateTimeout(timeout);
         return this;
     }
@@ -278,14 +238,5 @@ public abstract class SocketClientProtocol<C extends ClientMessage> extends Abst
 
     public FreeProtocolHandle getFreeProtocolHandle() {
         return freeProtocolHandle;
-    }
-
-    public ClientProtocolHandle getDefaultProtocolHandle() {
-        if(defaultProtocolHandle == null) {
-            defaultProtocolHandle = (ClientProtocolHandle) IotClientBootstrap
-                    .businessFactory.getProtocolHandle(getClass());
-        }
-
-        return defaultProtocolHandle;
     }
 }

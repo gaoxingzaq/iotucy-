@@ -3,7 +3,7 @@ package com.iteaj.network.server.codec;
 import com.iteaj.network.*;
 import com.iteaj.network.client.ClientProxySync;
 import com.iteaj.network.event.ExceptionEvent;
-import com.iteaj.network.server.AbstractServerProtocol;
+import com.iteaj.network.server.ServerSocketProtocol;
 import com.iteaj.network.server.DeviceServerComponent;
 import com.iteaj.network.server.ServerComponentFactory;
 import com.iteaj.network.server.protocol.ClientInitiativeProtocol;
@@ -24,7 +24,7 @@ import java.util.List;
  * @since 1.7
  */
 @ChannelHandler.Sharable
-public class DeviceProtocolEncoder extends MessageToMessageEncoder<AbstractServerProtocol> {
+public class DeviceProtocolEncoder extends MessageToMessageEncoder<ServerSocketProtocol> {
 
     /**
      * 存储消息id和协议的映射关系
@@ -38,7 +38,7 @@ public class DeviceProtocolEncoder extends MessageToMessageEncoder<AbstractServe
     }
 
     @Override
-    protected void encode(ChannelHandlerContext ctx, AbstractServerProtocol protocol, List<Object> out) throws Exception {
+    protected void encode(ChannelHandlerContext ctx, ServerSocketProtocol protocol, List<Object> out) throws Exception {
 
         try {
             //平台主动请求的则写出请求报文

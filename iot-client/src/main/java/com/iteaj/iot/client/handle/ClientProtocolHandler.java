@@ -1,7 +1,8 @@
 package com.iteaj.iot.client.handle;
 
-import com.iteaj.iot.client.*;
-import com.iteaj.iot.client.tcp.TcpClientProtocol;
+import com.iteaj.iot.client.IotClientBootstrap;
+import com.iteaj.iot.client.SocketClient;
+import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
 import com.iteaj.network.IotProtocolFactory;
 import com.iteaj.network.Protocol;
 import com.iteaj.network.client.AbstractClientProtocol;
@@ -14,12 +15,12 @@ import io.netty.channel.SimpleChannelInboundHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class ClientProtocolHandle extends SimpleChannelInboundHandler<ClientMessage> {
+public class ClientProtocolHandler extends SimpleChannelInboundHandler<ClientMessage> {
 
     private ClientComponent clientComponent;
-    private Logger logger = LoggerFactory.getLogger(ClientProtocolHandle.class);
+    private Logger logger = LoggerFactory.getLogger(ClientProtocolHandler.class);
 
-    public ClientProtocolHandle(ClientComponent clientComponent) {
+    public ClientProtocolHandler(ClientComponent clientComponent) {
         this.clientComponent = clientComponent;
         if(this.clientComponent == null) {
             throw new IllegalArgumentException("ClientProtocolHandle必填参数[ClientComponent]");
@@ -46,8 +47,8 @@ public class ClientProtocolHandle extends SimpleChannelInboundHandler<ClientMess
                 return;
             }
 
-            if(protocol instanceof TcpClientProtocol) {
-                ((TcpClientProtocol<ClientMessage>) protocol).buildResponseMessage(msg);
+            if(protocol instanceof ClientInitiativeProtocol) {
+                ((ClientInitiativeProtocol<ClientMessage>) protocol).buildResponseMessage(msg);
             } else {
                 logger.error("客户端协议处理({}) 错误协议 协议类型: {} - 说明: [{}]必须是[{}]的子类", componentName
                         , protocol.protocolType(), protocol.getClass().getSimpleName(), AbstractClientProtocol.class.getSimpleName());

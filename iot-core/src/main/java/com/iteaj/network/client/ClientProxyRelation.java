@@ -1,6 +1,6 @@
 package com.iteaj.network.client;
 
-import com.iteaj.network.server.AbstractServerProtocol;
+import com.iteaj.network.server.ServerSocketProtocol;
 
 /**
  * 用来处理应用程序客户端和服务端之间的关联关系
@@ -33,12 +33,12 @@ public interface ClientProxyRelation<T extends ClientProxyRelation> extends Clie
     void setClientEntity(ClientRelationEntity entity);
 
     @Override
-    default AbstractServerProtocol appInitiativeProtocol() {
+    default ServerSocketProtocol appInitiativeProtocol() {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    default ClientProxySync setAppInitiativeProtocol(AbstractServerProtocol protocol) {
+    default ClientProxySync setAppInitiativeProtocol(ServerSocketProtocol protocol) {
         throw new UnsupportedOperationException();
     }
 }

@@ -6,6 +6,6 @@ import com.iteaj.network.protocol.socket.AbstractSocketProtocol;
  * 用来声明此协议是一个服务端协议
  * @param <M>
  */
-public abstract class AbstractServerProtocol<M extends ServerMessage> extends AbstractSocketProtocol<M> {
+public abstract class ServerSocketProtocol<M extends ServerMessage> extends AbstractSocketProtocol<M> {
 
 }

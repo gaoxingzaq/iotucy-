@@ -7,7 +7,7 @@ import com.iteaj.network.ProtocolPreservable;
  * 用来声明此协议是客户端协议
  * @param <M>
  */
-public abstract class AbstractClientProtocol<M extends ClientMessage> extends AbstractProtocol<M> implements ProtocolPreservable, ClientProtocol<M> {
+public abstract class AbstractClientProtocol<M extends ClientMessage> extends AbstractProtocol<M> implements ClientProtocol<M> {
 
     @Override
     public M requestMessage() {

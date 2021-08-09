@@ -2,7 +2,7 @@ package com.iteaj.network.client;
 
 import com.iteaj.network.ProtocolException;
 import com.iteaj.network.ProtocolPreservable;
-import com.iteaj.network.server.AbstractServerProtocol;
+import com.iteaj.network.server.ServerSocketProtocol;
 
 /**
  * 用来代理应用客户端去调用设备或其他客户端
@@ -29,7 +29,7 @@ public interface ClientProxySync<T extends ClientProxySync> extends ProtocolPres
      * 返回应用客户端主动发起的协议
      * @return
      */
-    AbstractServerProtocol appInitiativeProtocol();
+    ServerSocketProtocol appInitiativeProtocol();
 
-    ClientProxySync setAppInitiativeProtocol(AbstractServerProtocol protocol);
+    ClientProxySync setAppInitiativeProtocol(ServerSocketProtocol protocol);
 }

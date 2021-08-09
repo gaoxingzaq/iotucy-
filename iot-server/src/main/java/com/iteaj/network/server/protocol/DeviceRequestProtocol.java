@@ -1,11 +1,10 @@
 package com.iteaj.network.server.protocol;
 
-import com.iteaj.network.AbstractMessage;
 import com.iteaj.network.AbstractProtocol;
 import com.iteaj.network.Message;
 import com.iteaj.network.ProtocolHandle;
 import com.iteaj.network.business.BusinessFactory;
-import com.iteaj.network.server.AbstractServerProtocol;
+import com.iteaj.network.server.ServerSocketProtocol;
 import com.iteaj.network.server.ServerMessage;
 
 /**
@@ -17,7 +16,7 @@ import com.iteaj.network.server.ServerMessage;
  * @see ClientInitiativeProtocol 请使用此类
  */
 @Deprecated
-public abstract class DeviceRequestProtocol<M extends ServerMessage> extends AbstractServerProtocol<M> {
+public abstract class DeviceRequestProtocol<M extends ServerMessage> extends ServerSocketProtocol<M> {
 
     @Override
     public AbstractProtocol exec(BusinessFactory factory) {

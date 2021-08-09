@@ -2,9 +2,10 @@ package com.iteaj.iot.client.http;
 
 import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.network.FreeProtocolHandle;
-import com.iteaj.network.Protocol;
 import com.iteaj.network.ProtocolException;
 import com.iteaj.network.ProtocolHandle;
+import com.iteaj.network.client.ClientProtocol;
+import com.iteaj.network.client.IotClient;
 
 import java.net.ConnectException;
 import java.net.NoRouteToHostException;
@@ -12,7 +13,7 @@ import java.net.SocketTimeoutException;
 import java.util.HashMap;
 import java.util.Map;
 
-public abstract class HttpClientProtocol implements Protocol {
+public abstract class ClientHttpProtocol implements ClientProtocol {
 
     private String url;
 
@@ -50,11 +51,13 @@ public abstract class HttpClientProtocol implements Protocol {
      */
     private Map<String, Object> param;
 
-    public HttpClientProtocol(String url) {
+    private static HttpClient httpClient = new HttpClient();
+
+    public ClientHttpProtocol(String url) {
         this.url = url;
     }
 
-    public HttpClientProtocol(String url, String deviceSn) {
+    public ClientHttpProtocol(String url, String deviceSn) {
         this.url = url;
         this.deviceSn = deviceSn;
     }
@@ -134,13 +137,18 @@ public abstract class HttpClientProtocol implements Protocol {
 
     }
 
+    @Override
+    public IotClient getIotClient() {
+        return httpClient;
+    }
+
     /**
      *
      * @param handle 自定义此协议的处理器
      * @return 当前协议对象
      * @throws ProtocolException
      */
-    public <T extends HttpClientProtocol> T request(FreeProtocolHandle<T> handle) throws ProtocolException {
+    public <T extends ClientHttpProtocol> T request(FreeProtocolHandle<T> handle) throws ProtocolException {
         this.handle = handle;
         if(this.handle == null) {
             throw new ProtocolException("参数必填[FreeProtocolHandle]");
@@ -149,13 +157,13 @@ public abstract class HttpClientProtocol implements Protocol {
         return this.request();
     }
 
-    public <T extends HttpClientProtocol> T sync(long timeout) {
+    public <T extends ClientHttpProtocol> T sync(long timeout) {
         this.sync = true;
         this.timeout = timeout;
         return (T) this;
     }
 
-    public <T extends HttpClientProtocol> T sync() {
+    public <T extends ClientHttpProtocol> T sync() {
         return this.sync(HttpConst.DefaultTimeout);
     }
 
@@ -171,7 +179,7 @@ public abstract class HttpClientProtocol implements Protocol {
         return this.param.get(key);
     }
 
-    public HttpClientProtocol addParam(String key, Object value) {
+    public ClientHttpProtocol addParam(String key, Object value) {
         if(this.param == null) {
             this.param = new HashMap<>();
         }
@@ -180,7 +188,7 @@ public abstract class HttpClientProtocol implements Protocol {
     }
 
     @Override
-    public HttpClientProtocol removeParam(String key) {
+    public ClientHttpProtocol removeParam(String key) {
         if(this.param == null) {
             return this;
         } else {
@@ -200,13 +208,13 @@ public abstract class HttpClientProtocol implements Protocol {
         return "Http客户端请求协议";
     }
 
-    public <T extends HttpClientProtocol> T timeout(long timeout) {
+    public ClientHttpProtocol timeout(long timeout) {
         if(timeout <= 0) {
             throw new ProtocolException("超时时间必须大于0(s)");
         }
         this.timeout = timeout;
 
-        return (T) this;
+        return this;
     }
 
     public Map<String, Object> getParam() {
@@ -254,10 +262,10 @@ public abstract class HttpClientProtocol implements Protocol {
 
         public void responseResolver(HttpResponseMessage message) {
             resolverResponseMessage(message);
-            HttpClientProtocol.this.responseMessage = message;
+            ClientHttpProtocol.this.responseMessage = message;
 
-            if(HttpClientProtocol.this.handle != null) {
-                HttpClientProtocol.this.handle.handle(HttpClientProtocol.this);
+            if(ClientHttpProtocol.this.handle != null) {
+                ClientHttpProtocol.this.handle.handle(ClientHttpProtocol.this);
             }
         }
     }

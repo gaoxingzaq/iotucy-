@@ -1,0 +1,36 @@
+package com.iteaj.iot.client.http;
+
+import com.iteaj.network.client.ClientComponent;
+import com.iteaj.network.client.IotClient;
+
+/**
+ * http客户端
+ * @see okhttp3.OkHttpClient
+ */
+public class HttpClient implements IotClient<Object> {
+
+    @Override
+    public int getPort() {
+        return 0;
+    }
+
+    @Override
+    public String getHost() {
+        return null;
+    }
+
+    @Override
+    public void init(Object arg) {
+
+    }
+
+    @Override
+    public void connect() {
+
+    }
+
+    @Override
+    public ClientComponent getClientComponent() {
+        return null;
+    }
+}

@@ -1,8 +1,7 @@
-package com.iteaj.iot.client.udp;
+package com.iteaj.iot.client;
 
-import com.iteaj.iot.client.protocol.SocketClientProtocol;
-import com.iteaj.iot.client.tcp.TcpClientProtocol;
-import com.iteaj.iot.client.SocketClient;
+import com.iteaj.iot.client.protocol.ClientSocketProtocol;
+import com.iteaj.iot.client.codec.DatagramPacketToMessageDecoder;
 import com.iteaj.network.ProtocolException;
 import com.iteaj.network.message.UnParseBodyMessage;
 import io.netty.bootstrap.Bootstrap;
@@ -52,22 +51,18 @@ public abstract class UdpSocketClient extends SocketClient {
      * @return
      */
     @Override
-    public ChannelFuture writeAndFlush(SocketClientProtocol clientProtocol) {
-        // 写入Udp报文 DatagramPacket
-        if(clientProtocol instanceof UdpRequestProtocol) {
-            try {
-                UnParseBodyMessage clientMessage = clientProtocol.requestMessage().build();
+    public ChannelFuture writeAndFlush(ClientSocketProtocol clientProtocol) {
+        try {
+            // 写入Udp报文 DatagramPacket
+            UnParseBodyMessage clientMessage = clientProtocol.requestMessage().build();
 
-                final ByteBuf byteBuf = Unpooled.wrappedBuffer(clientMessage.getMessage());
-                final DatagramPacket packet = new DatagramPacket(byteBuf, new InetSocketAddress(getHost(), getPort()));
-                ((UdpRequestProtocol) clientProtocol).setPacket(packet);
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-        } else {
-            throw new ProtocolException("Udp客户端只支持写出协议类型["+UdpRequestProtocol.class.getSimpleName()+"]");
+            final ByteBuf byteBuf = Unpooled.wrappedBuffer(clientMessage.getMessage());
+            final DatagramPacket packet = new DatagramPacket(byteBuf, new InetSocketAddress(getHost(), getPort()));
+            clientProtocol.setPacket(packet);
+
+            return super.writeAndFlush(clientProtocol);
+        } catch (IOException e) {
+            throw new ProtocolException("写udp报文异常", e);
         }
-
-        return super.writeAndFlush(clientProtocol);
     }
 }

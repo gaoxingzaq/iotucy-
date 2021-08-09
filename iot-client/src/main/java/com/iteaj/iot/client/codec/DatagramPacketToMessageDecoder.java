@@ -1,4 +1,4 @@
-package com.iteaj.iot.client.udp;
+package com.iteaj.iot.client.codec;
 
 import com.iteaj.network.message.UnParseBodyMessage;
 import io.netty.buffer.ByteBuf;

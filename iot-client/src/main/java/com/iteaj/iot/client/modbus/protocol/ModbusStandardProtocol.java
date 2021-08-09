@@ -1,14 +1,14 @@
 package com.iteaj.iot.client.modbus.protocol;
 
-import com.iteaj.iot.client.tcp.TcpClientProtocol;
 import com.iteaj.iot.client.modbus.message.ModbusStandardHeader;
 import com.iteaj.iot.client.modbus.message.ModbusStandardMessage;
 import com.iteaj.iot.client.modbus.message.ModbusStandardPdu;
+import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
 
 /**
  * 标准的modbus协议
  */
-public abstract class ModbusStandardProtocol extends TcpClientProtocol<ModbusStandardMessage> {
+public abstract class ModbusStandardProtocol extends ClientInitiativeProtocol<ModbusStandardMessage> {
 
     @Override
     public ModbusStandardProtocol buildRequestMessage() {

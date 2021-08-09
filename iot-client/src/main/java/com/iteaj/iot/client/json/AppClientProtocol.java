@@ -1,13 +1,16 @@
 package com.iteaj.iot.client.json;
 
-import com.iteaj.iot.client.tcp.TcpClientProtocol;
-import com.iteaj.network.proxy.*;
+import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
 import com.iteaj.network.protocol.CommonProtocolType;
+import com.iteaj.network.proxy.AppClientMessage;
+import com.iteaj.network.proxy.AppClientMessageHead;
+import com.iteaj.network.proxy.AppClientResponseBody;
+import com.iteaj.network.proxy.AppClientUtil;
 
 /**
  * 应用程序客户端和服务端通信的协议
  */
-public class AppClientProtocol extends TcpClientProtocol<AppClientMessage> {
+public class AppClientProtocol extends ClientInitiativeProtocol<AppClientMessage> {
 
     /**
      * 执行状态说明

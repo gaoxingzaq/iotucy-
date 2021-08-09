@@ -2,7 +2,6 @@ package com.iteaj.network.server;
 
 import com.iteaj.network.Protocol;
 import com.iteaj.network.business.BusinessFactory;
-import com.iteaj.network.server.service.DeviceRequestService;
 
 public class ServerProtocolHandleFactory extends BusinessFactory<ServerProtocolHandle> {
 

@@ -8,7 +8,7 @@ import com.iteaj.network.proxy.AppClientMessage;
 import com.iteaj.network.proxy.AppClientResponseBody;
 import com.iteaj.network.proxy.AppClientUtil;
 import com.iteaj.network.consts.ExecStatus;
-import com.iteaj.network.server.AbstractServerProtocol;
+import com.iteaj.network.server.ServerSocketProtocol;
 import com.iteaj.network.server.ServerMessage;
 import com.iteaj.network.server.manager.DevicePipelineManager;
 import io.netty.channel.ChannelFuture;
@@ -28,7 +28,7 @@ import java.util.concurrent.TimeUnit;
  * @see ServerInitiativeProtocol
  */
 @Deprecated
-public abstract class PlatformRequestProtocol<M extends ServerMessage> extends AbstractServerProtocol<M> implements ClientProxyRelation<PlatformRequestProtocol> {
+public abstract class PlatformRequestProtocol<M extends ServerMessage> extends ServerSocketProtocol<M> implements ClientProxyRelation<PlatformRequestProtocol> {
 
     // 默认超时时间15秒
     private long timeout = 15;

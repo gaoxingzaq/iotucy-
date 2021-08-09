@@ -3,7 +3,6 @@ package com.iteaj.iot.client;
 import com.iteaj.iot.client.http.HttpManager;
 import com.iteaj.iot.client.http.okhttp.OkHttpManager;
 import com.iteaj.iot.client.json.AppClientComponent;
-import com.iteaj.iot.client.udp.UdpSocketClient;
 import com.iteaj.network.DeviceManager;
 import com.iteaj.network.IotProtocolFactory;
 import com.iteaj.network.ProtocolFactory;

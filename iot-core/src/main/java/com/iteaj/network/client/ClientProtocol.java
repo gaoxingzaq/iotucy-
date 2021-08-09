@@ -1,6 +1,7 @@
 package com.iteaj.network.client;
 
 import com.iteaj.network.Protocol;
+import com.iteaj.network.ProtocolPreservable;
 import com.iteaj.network.ProtocolType;
 
 /**

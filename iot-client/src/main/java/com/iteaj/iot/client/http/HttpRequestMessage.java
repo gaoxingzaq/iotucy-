@@ -1,12 +1,11 @@
 package com.iteaj.iot.client.http;
 
-import cn.hutool.http.Method;
-import com.iteaj.network.Message;
+import com.iteaj.network.client.ClientMessage;
 
 import java.util.HashMap;
 import java.util.Map;
 
-public class HttpRequestMessage implements Message {
+public class HttpRequestMessage extends ClientMessage {
 
     private String url;
 
@@ -35,6 +34,7 @@ public class HttpRequestMessage implements Message {
     }
 
     public HttpRequestMessage(String url, HttpMethod method, Map<String, Object> param) {
+        super(new byte[]{0});
         this.url = url;
         this.param = param;
         this.method = method;
@@ -127,5 +127,10 @@ public class HttpRequestMessage implements Message {
     public HttpRequestMessage setTimeout(long timeout) {
         this.timeout = timeout;
         return this;
+    }
+
+    @Override
+    protected MessageHead doBuild(byte[] message) {
+        throw new UnsupportedOperationException("不支持此操作");
     }
 }

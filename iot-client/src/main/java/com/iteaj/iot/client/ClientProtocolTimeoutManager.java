@@ -1,7 +1,7 @@
 package com.iteaj.iot.client;
 
 import com.iteaj.iot.client.json.AppClientProtocol;
-import com.iteaj.iot.client.tcp.TcpClientProtocol;
+import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
 import com.iteaj.network.AbstractProtocol;
 import com.iteaj.network.AbstractProtocolTimeoutManager;
 import com.iteaj.network.Protocol;
@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.concurrent.Executor;
 
 /**
- * 用来管理{@link TcpClientProtocol#relationKey()}和{@link TcpClientProtocol}的映射关系
+ * 用来管理{@link ClientInitiativeProtocol#relationKey()}
  */
 public class ClientProtocolTimeoutManager extends AbstractProtocolTimeoutManager {
 
@@ -27,9 +27,9 @@ public class ClientProtocolTimeoutManager extends AbstractProtocolTimeoutManager
     @Override
     protected String protocolRemoveHandle(Protocol protocol) {
         try {
-            if(protocol instanceof TcpClientProtocol) {
+            if(protocol instanceof ClientInitiativeProtocol) {
                 ((AbstractProtocol<?>) protocol).setExecStatus(ExecStatus.timeout);
-                ((TcpClientProtocol) protocol).buildResponseMessage();
+                ((ClientInitiativeProtocol) protocol).buildResponseMessage();
 
                 if(protocol instanceof AppClientProtocol) {
                     ((AppClientProtocol) protocol).setReason("服务端响应超时("+((AppClientProtocol) protocol).getTimeout()+"s)");

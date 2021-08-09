@@ -1,13 +1,13 @@
 package com.iteaj.network;
 
 import com.iteaj.network.business.BusinessFactory;
-import com.iteaj.network.server.AbstractServerProtocol;
+import com.iteaj.network.server.ServerSocketProtocol;
 import com.iteaj.network.server.ServerMessage;
 
 /**
  * 通用写协议
  */
-public class CommonWriteProtocol extends AbstractServerProtocol<ServerMessage> {
+public class CommonWriteProtocol extends ServerSocketProtocol<ServerMessage> {
 
     public CommonWriteProtocol(ServerMessage writeMessage) {
         this.requestMessage = this.responseMessage = writeMessage;

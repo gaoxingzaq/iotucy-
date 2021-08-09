@@ -1,10 +1,12 @@
 package com.iteaj.iot.client.http;
 
-import com.iteaj.network.Message;
+import com.iteaj.network.client.ClientMessage;
+import com.iteaj.network.message.UnParseBodyMessage;
 
+import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 
-public class HttpResponseMessage implements Message {
+public class HttpResponseMessage extends ClientMessage {
 
     /**
      * 标准http协议状态码
@@ -22,6 +24,7 @@ public class HttpResponseMessage implements Message {
     private String contentType;
 
     public HttpResponseMessage(int code, byte[] message, String contentType) {
+        super(new byte[]{});
         this.code = code;
         this.message = message;
         this.contentType = contentType;
@@ -64,6 +67,16 @@ public class HttpResponseMessage implements Message {
 
     @Override
     public MessageBody getBody() {
+        throw new UnsupportedOperationException("不支持的操作");
+    }
+
+    @Override
+    public UnParseBodyMessage build() throws IOException {
+        throw new UnsupportedOperationException("不支持的操作");
+    }
+
+    @Override
+    protected MessageHead doBuild(byte[] message) {
         throw new UnsupportedOperationException("不支持的操作");
     }
 }

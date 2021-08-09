@@ -61,7 +61,7 @@ public class OkHttpManager implements HttpManager, InitializingBean {
     }
 
     @Override
-    public void get(HttpRequestMessage requestMessage, HttpClientProtocol.HttpProtocolCall handle) {
+    public void get(HttpRequestMessage requestMessage, ClientHttpProtocol.HttpProtocolCall handle) {
         long timeout = requestMessage.getTimeout();
 
         String url = requestMessage.getUrl();
@@ -164,7 +164,7 @@ public class OkHttpManager implements HttpManager, InitializingBean {
     }
 
     @Override
-    public void post(HttpRequestMessage requestMessage, HttpClientProtocol.HttpProtocolCall handle) {
+    public void post(HttpRequestMessage requestMessage, ClientHttpProtocol.HttpProtocolCall handle) {
         long timeout = requestMessage.getTimeout();
 
         String url = requestMessage.getUrl();
@@ -198,7 +198,7 @@ public class OkHttpManager implements HttpManager, InitializingBean {
         }
     }
 
-    protected void httpAsyncCallback(HttpClientProtocol.HttpProtocolCall handle, OkHttpClient okHttpClient, Request.Builder builder) {
+    protected void httpAsyncCallback(ClientHttpProtocol.HttpProtocolCall handle, OkHttpClient okHttpClient, Request.Builder builder) {
         okHttpClient.newCall(builder.build()).enqueue(new Callback() {
             @Override
             public void onFailure(Call call, IOException e) {

@@ -1,4 +1,4 @@
-package com.iteaj.iot.client.tcp;
+package com.iteaj.iot.client;
 
 import com.iteaj.network.client.ClientComponent;
 import com.iteaj.iot.client.SocketClient;

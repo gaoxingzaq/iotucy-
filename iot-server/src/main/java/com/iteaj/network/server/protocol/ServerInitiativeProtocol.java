@@ -5,11 +5,9 @@ import com.iteaj.network.business.BusinessFactory;
 import com.iteaj.network.client.ClientProxySync;
 import com.iteaj.network.client.AppServerProtocol;
 import com.iteaj.network.client.ProxyServerMessage;
-import com.iteaj.network.proxy.AppClientMessage;
 import com.iteaj.network.proxy.AppClientResponseBody;
-import com.iteaj.network.proxy.AppClientUtil;
 import com.iteaj.network.consts.ExecStatus;
-import com.iteaj.network.server.AbstractServerProtocol;
+import com.iteaj.network.server.ServerSocketProtocol;
 import com.iteaj.network.server.ServerMessage;
 import com.iteaj.network.server.manager.DevicePipelineManager;
 import io.netty.channel.ChannelFuture;
@@ -24,7 +22,7 @@ import java.util.concurrent.TimeUnit;
  * @param <M>
  */
 public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
-        AbstractServerProtocol<M> implements ClientProxySync<ServerInitiativeProtocol> {
+        ServerSocketProtocol<M> implements ClientProxySync<ServerInitiativeProtocol> {
 
     // 默认超时时间10秒
     private long timeout = 10;
@@ -288,7 +286,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
     }
 
     @Override
-    public ServerInitiativeProtocol<M> setAppInitiativeProtocol(AbstractServerProtocol protocol) {
+    public ServerInitiativeProtocol<M> setAppInitiativeProtocol(ServerSocketProtocol protocol) {
         this.serverProtocol = (AppServerProtocol) protocol;
         return this;
     }

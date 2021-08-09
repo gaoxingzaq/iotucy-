@@ -1,6 +1,5 @@
 package com.iteaj.iot.client;
 
-import com.iteaj.iot.client.tcp.TcpSocketClient;
 import com.iteaj.network.*;
 import com.iteaj.network.client.ClientComponent;
 import com.iteaj.network.client.ClientMessage;

@@ -1,8 +1,7 @@
 package com.iteaj.iot.client.json;
 
 import com.iteaj.network.client.ClientComponent;
-import com.iteaj.iot.client.tcp.TcpSocketClient;
-import com.iteaj.network.proxy.AppClientUtil;
+import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.network.config.ConnectProperties;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelInboundHandler;
@@ -24,7 +23,7 @@ public class IotAppClient extends TcpSocketClient {
     public void successCallback(ChannelFuture future) {
         // 每隔30秒发送一次心跳
         future.channel().eventLoop().scheduleWithFixedDelay(()->{
-            AppClientProtocol.buildRequestProtocol(AppClientUtil.getHeartMessage(null)).request();
+//            AppClientProtocol.buildRequestProtocol(AppClientUtil.getHeartMessage(null)).request();
         }, 0, 30, TimeUnit.SECONDS);
     }
 }

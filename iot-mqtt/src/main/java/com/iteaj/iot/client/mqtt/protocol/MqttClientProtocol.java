@@ -1,16 +1,16 @@
 package com.iteaj.iot.client.mqtt.protocol;
 
-import com.iteaj.iot.client.tcp.TcpClientProtocol;
 import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.client.SocketClient;
 import com.iteaj.iot.client.mqtt.common.MessageData;
+import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
 import com.iteaj.network.AbstractProtocol;
 import com.iteaj.network.ProtocolException;
 import com.iteaj.network.client.ClientMessage;
 import io.netty.channel.ChannelFuture;
 import io.netty.handler.codec.mqtt.MqttPublishMessage;
 
-public abstract class MqttClientProtocol extends TcpClientProtocol {
+public abstract class MqttClientProtocol extends ClientInitiativeProtocol {
 
     private String topicName;
     private MessageData messageData;
