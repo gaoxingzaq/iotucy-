@@ -3,13 +3,14 @@ package com.iteaj.network.server.protocol;
 import com.iteaj.network.*;
 import com.iteaj.network.business.BusinessFactory;
 import com.iteaj.network.server.AbstractServerProtocol;
+import com.iteaj.network.server.ServerMessage;
 
 /**
  * @see AbstractServerProtocol 首先此协议是一个服务端协议
  * 其次此协议是由客户端主动请求服务端的协议
  * @param <M>
  */
-public abstract class ClientInitiativeProtocol<M extends AbstractMessage> extends AbstractServerProtocol<M> {
+public abstract class ClientInitiativeProtocol<M extends ServerMessage> extends AbstractServerProtocol<M> {
 
     @Override
     public AbstractProtocol exec(BusinessFactory factory) {
@@ -24,7 +25,7 @@ public abstract class ClientInitiativeProtocol<M extends AbstractMessage> extend
     public AbstractProtocol exec(ProtocolHandle business) {
         //执行业务
         if(null != business) {
-            business.business(this);
+            business.handle(this);
         } else {
             if(logger.isDebugEnabled()) {
                 logger.debug("客户端主动请求 没有指定业务处理器 - 协议类型: {} - 协议描述: {} - 说明: 此协议将无业务处理"

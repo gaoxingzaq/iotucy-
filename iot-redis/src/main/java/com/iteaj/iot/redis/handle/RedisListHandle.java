@@ -20,7 +20,7 @@ public interface RedisListHandle<T extends Protocol, V> extends ProtocolHandle<T
     Integer consumer(List<V> vs);
 
     @Override
-    Object business(T protocol);
+    Object handle(T protocol);
 
     @Override
     default ListOperations operation() {

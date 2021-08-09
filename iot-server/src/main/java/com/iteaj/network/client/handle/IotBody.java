@@ -1,6 +1,6 @@
 package com.iteaj.network.client.handle;
 
-import com.iteaj.network.client.app.AppClientMessage;
+import com.iteaj.network.proxy.AppClientMessage;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

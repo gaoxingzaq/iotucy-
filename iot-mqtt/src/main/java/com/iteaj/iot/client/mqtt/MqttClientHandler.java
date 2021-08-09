@@ -1,6 +1,6 @@
 package com.iteaj.iot.client.mqtt;
 
-import com.iteaj.iot.client.ClientComponent;
+import com.iteaj.network.client.ClientComponent;
 import com.iteaj.iot.client.mqtt.protocol.ClientProtocolProcess;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;

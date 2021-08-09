@@ -1,9 +1,9 @@
 package com.iteaj.network.client;
 
 import com.iteaj.network.AbstractProtocol;
-import com.iteaj.network.client.app.AppClientMessage;
-import com.iteaj.network.client.app.AppClientType;
-import com.iteaj.network.client.app.AppClientUtil;
+import com.iteaj.network.proxy.AppClientMessage;
+import com.iteaj.network.proxy.AppClientType;
+import com.iteaj.network.proxy.AppClientUtil;
 import com.iteaj.network.config.ConnectProperties;
 import com.iteaj.network.consts.ExecStatus;
 import com.iteaj.network.server.component.LengthFieldBasedFrameDecoderComponentAdapter;

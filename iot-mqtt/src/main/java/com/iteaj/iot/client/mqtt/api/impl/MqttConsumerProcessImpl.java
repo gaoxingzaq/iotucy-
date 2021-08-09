@@ -1,6 +1,6 @@
 package com.iteaj.iot.client.mqtt.api.impl;
 
-import com.iteaj.iot.client.TcpSocketClient;
+import com.iteaj.iot.client.SocketClient;
 import com.iteaj.iot.client.mqtt.api.ClientProcess;
 import com.iteaj.iot.client.mqtt.api.MqttConsumer;
 import com.iteaj.iot.client.mqtt.api.MqttConsumerListener;
@@ -28,12 +28,12 @@ public class MqttConsumerProcessImpl extends ClientProcess implements MqttConsum
 	private List<MqttConsumerListener> listeners;
 
 	private CacheList<MessageData> msgListCache;
-	
-	public MqttConsumerProcessImpl(TcpSocketClient client) {
+
+	public MqttConsumerProcessImpl(SocketClient client) {
 		this(client, new CacheListLocalMemory<>());
 	}
-	
-	public MqttConsumerProcessImpl(TcpSocketClient client, CacheList<MessageData> msgListCache) {
+
+	public MqttConsumerProcessImpl(SocketClient client, CacheList<MessageData> msgListCache) {
 		super(client);
 		this.msgListCache = msgListCache;
 	}
@@ -61,7 +61,7 @@ public class MqttConsumerProcessImpl extends ClientProcess implements MqttConsum
 				NettyLog.debug("channel is close");
 				return;
 			}
-			
+
 			channel().writeAndFlush(ClientProtocolUtil.subscribeMessage(messageId, info));
 		}
 	}

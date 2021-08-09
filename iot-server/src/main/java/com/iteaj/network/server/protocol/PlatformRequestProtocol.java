@@ -2,14 +2,14 @@ package com.iteaj.network.server.protocol;
 
 import com.iteaj.network.*;
 import com.iteaj.network.business.BusinessFactory;
-import com.iteaj.network.client.AppClientSync;
 import com.iteaj.network.client.ClientRelation;
 import com.iteaj.network.client.ClientRelationEntity;
-import com.iteaj.network.client.app.AppClientMessage;
-import com.iteaj.network.client.app.AppClientResponseBody;
-import com.iteaj.network.client.app.AppClientUtil;
+import com.iteaj.network.proxy.AppClientMessage;
+import com.iteaj.network.proxy.AppClientResponseBody;
+import com.iteaj.network.proxy.AppClientUtil;
 import com.iteaj.network.consts.ExecStatus;
 import com.iteaj.network.server.AbstractServerProtocol;
+import com.iteaj.network.server.ServerMessage;
 import com.iteaj.network.server.manager.DevicePipelineManager;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelFutureListener;
@@ -28,7 +28,7 @@ import java.util.concurrent.TimeUnit;
  * @see ServerInitiativeProtocol
  */
 @Deprecated
-public abstract class PlatformRequestProtocol<M extends AbstractMessage> extends AbstractServerProtocol<M> implements ClientRelation<PlatformRequestProtocol> {
+public abstract class PlatformRequestProtocol<M extends ServerMessage> extends AbstractServerProtocol<M> implements ClientRelation<PlatformRequestProtocol> {
 
     // 默认超时时间15秒
     private long timeout = 15;
@@ -90,7 +90,7 @@ public abstract class PlatformRequestProtocol<M extends AbstractMessage> extends
     /**
      * 对于平台主动向外请求的协议 由于构建响应报文必须等到响应报文的到来<br>
      *     所以此方法不能使用,请使用以下方法
-     * @see #buildResponseMessage(AbstractMessage) 为响应的报文
+     * @see #buildResponseMessage(ServerMessage) 为响应的报文
      * @return
      */
     @Override
@@ -223,7 +223,7 @@ public abstract class PlatformRequestProtocol<M extends AbstractMessage> extends
         try {
             Object respObject = null;
             if(business != null) {
-                respObject = business.business(this);
+                respObject = business.handle(this);
             }
 
             // 验证是否需要响应报文给应用程序客户端
@@ -286,9 +286,12 @@ public abstract class PlatformRequestProtocol<M extends AbstractMessage> extends
                 responseBody = new AppClientResponseBody(reason, execStatus);
             }
 
+            // todo 未改
             AppClientMessage<AppClientResponseBody> serverResponseMessage = AppClientUtil.buildServerResponseMessage(clientEntity, responseBody);
-            AbstractProtocol abstractProtocol = new CommonWriteProtocol(serverResponseMessage);
-            ChannelFuture channelFuture = DevicePipelineManager.getInstance().writeAndFlush(clientEntity.getEquipCode(), abstractProtocol);
+            AbstractProtocol abstractProtocol = new CommonWriteProtocol(null);
+
+            ChannelFuture channelFuture = DevicePipelineManager.getInstance()
+                    .writeAndFlush(clientEntity.getEquipCode(), abstractProtocol);
             channelFuture.addListener(future -> {
                 String msg = future.isSuccess() ? "成功" : "失败";
                 if(logger.isDebugEnabled()) {

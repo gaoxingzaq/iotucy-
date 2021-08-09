@@ -2,8 +2,8 @@ package com.iteaj.network.client.handle;
 
 import com.alibaba.fastjson.util.TypeUtils;
 import com.iteaj.network.client.ParamResolver;
-import com.iteaj.network.client.app.AppClientMessage;
-import com.iteaj.network.client.app.AppJsonMessageBody;
+import com.iteaj.network.proxy.AppClientMessage;
+import com.iteaj.network.proxy.AppJsonMessageBody;
 
 /**
  * create time: 2021/3/4

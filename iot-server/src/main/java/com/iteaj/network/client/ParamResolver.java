@@ -1,6 +1,6 @@
 package com.iteaj.network.client;
 
-import com.iteaj.network.client.app.AppClientMessage;
+import com.iteaj.network.proxy.AppClientMessage;
 
 /**
  * create time: 2021/3/4

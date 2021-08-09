@@ -3,14 +3,15 @@ package com.iteaj.iot.client;
 import com.iteaj.iot.client.http.HttpManager;
 import com.iteaj.iot.client.http.okhttp.OkHttpManager;
 import com.iteaj.iot.client.json.AppClientComponent;
-import com.iteaj.iot.client.udp.UdpClientComponent;
 import com.iteaj.iot.client.udp.UdpSocketClient;
 import com.iteaj.network.DeviceManager;
 import com.iteaj.network.IotProtocolFactory;
 import com.iteaj.network.ProtocolFactory;
 import com.iteaj.network.ProtocolTimeoutStorage;
 import com.iteaj.network.business.BusinessFactory;
+import com.iteaj.network.client.ClientComponent;
 import com.iteaj.network.client.ClientMessage;
+import com.iteaj.network.client.IotClient;
 import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.util.concurrent.DefaultThreadFactory;
 import org.springframework.beans.BeansException;
@@ -68,7 +69,7 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
             clientGroup = new NioEventLoopGroup(properties.getThreadNum(), new DefaultThreadFactory("ClientWorker"));
             clientComponentFactory.getComponents().forEach(item -> {
                 IotClient client = item.getClient();
-                if(client instanceof TcpSocketClient || item instanceof UdpSocketClient) {
+                if(client instanceof SocketClient || item instanceof UdpSocketClient) {
                     item.init(clientGroup);
                 } else {
                     item.init();
@@ -77,7 +78,7 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
         }
     }
 
-    public static <T extends TcpSocketClient> T getClient(Class<? extends ClientMessage> clazz) {
+    public static <T extends SocketClient> T getClient(Class<? extends ClientMessage> clazz) {
         ClientComponent clientComponent = clientComponentFactory.getByClass(clazz);
         /**
          * 通过报文类型{@link ClientMessage}获取唯一对应的组件{@link ClientComponent#messageClass()}

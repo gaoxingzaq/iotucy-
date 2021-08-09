@@ -11,10 +11,10 @@ public interface DeviceEventListener extends ApplicationListener<DeviceEvent> {
         }
 
         switch (event.getEventType()) {
-            case 设备上线:
+            case online:
                 deviceOnlineHandle(event.getSource());
                 break;
-            case 设备断线:
+            case offline:
                 deviceOfflineHandle(event.getSource());
                 break;
 

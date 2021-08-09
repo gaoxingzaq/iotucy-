@@ -1,6 +1,6 @@
 package com.iteaj.iot.client.json;
 
-import com.iteaj.network.client.app.AppClientUtil;
+import com.iteaj.network.proxy.AppClientUtil;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.LengthFieldBasedFrameDecoder;

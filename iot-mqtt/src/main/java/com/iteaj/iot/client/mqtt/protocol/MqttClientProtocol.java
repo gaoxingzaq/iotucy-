@@ -1,8 +1,8 @@
 package com.iteaj.iot.client.mqtt.protocol;
 
-import com.iteaj.iot.client.TcpRequestProtocol;
+import com.iteaj.iot.client.tcp.TcpClientProtocol;
 import com.iteaj.iot.client.IotClientBootstrap;
-import com.iteaj.iot.client.TcpSocketClient;
+import com.iteaj.iot.client.SocketClient;
 import com.iteaj.iot.client.mqtt.common.MessageData;
 import com.iteaj.network.AbstractProtocol;
 import com.iteaj.network.ProtocolException;
@@ -10,7 +10,7 @@ import com.iteaj.network.client.ClientMessage;
 import io.netty.channel.ChannelFuture;
 import io.netty.handler.codec.mqtt.MqttPublishMessage;
 
-public abstract class MqttClientProtocol extends TcpRequestProtocol {
+public abstract class MqttClientProtocol extends TcpClientProtocol {
 
     private String topicName;
     private MessageData messageData;
@@ -28,7 +28,7 @@ public abstract class MqttClientProtocol extends TcpRequestProtocol {
         AbstractProtocol abstractProtocol = buildRequestMessage();
         if(abstractProtocol == null) throw new ProtocolException("构建协议失败");
 
-        TcpSocketClient client = getIotNettyClient();
+        SocketClient client = getIotClient();
         MqttPublishMessage mqttPublishMessage = ClientProtocolUtil.publishMessage(this.messageData);
         ChannelFuture channelFuture = client.getChannel().writeAndFlush(mqttPublishMessage);
 

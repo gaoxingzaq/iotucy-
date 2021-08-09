@@ -1,17 +1,16 @@
 package com.iteaj.iot.client.udp;
 
-import com.iteaj.iot.client.TcpRequestProtocol;
+import com.iteaj.iot.client.protocol.SocketClientProtocol;
 import com.iteaj.network.ProtocolType;
 import com.iteaj.network.client.ClientMessage;
 import io.netty.channel.socket.DatagramPacket;
 
-public abstract class UdpRequestProtocol<M extends ClientMessage> extends TcpRequestProtocol<M> {
+public abstract class UdpRequestProtocol<M extends ClientMessage> extends SocketClientProtocol<M> {
 
     private DatagramPacket packet;
 
-    @Override
-    protected UdpSocketClient getIotNettyClient() {
-        return (UdpSocketClient) super.getIotNettyClient();
+    public UdpSocketClient getIotClient() {
+        return (UdpSocketClient) super.getIotClient();
     }
 
     @Override

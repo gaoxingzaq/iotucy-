@@ -11,7 +11,7 @@ import java.lang.reflect.Method;
 
 public class ProtocolHandleProxy {
 
-    private static String BUSINESS_NAME = "business";
+    private static String BUSINESS_NAME = "handle";
 
     public Object createProxy(RedisProducer target) {
         ProxyFactory proxyFactory = new ProxyFactory();
@@ -41,7 +41,7 @@ public class ProtocolHandleProxy {
                 return method.invoke(invocation.getThis(), invocation.getArguments());
             });
         } catch (Exception e) {
-            throw new ProtocolException("ProtocolHandle.business(protocol) 方法代理失败", e);
+            throw new ProtocolException("ProtocolHandle.handle(protocol) 方法代理失败", e);
         }
 
         proxyFactory.setProxyTargetClass(true);

@@ -2,10 +2,10 @@ package com.iteaj.iot.client.json;
 
 import com.iteaj.iot.client.ClientProperties;
 import com.iteaj.iot.client.TcpClientComponent;
-import com.iteaj.iot.client.TcpSocketClient;
+import com.iteaj.iot.client.SocketClient;
 import com.iteaj.network.ProtocolFactory;
 import com.iteaj.network.client.ClientMessage;
-import com.iteaj.network.client.app.AppClientMessage;
+import com.iteaj.network.proxy.AppClientMessage;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class AppClientComponent extends TcpClientComponent {
@@ -14,7 +14,7 @@ public class AppClientComponent extends TcpClientComponent {
     private ClientProperties properties;
 
     @Override
-    protected TcpSocketClient createClient() {
+    protected SocketClient createClient() {
         ClientProperties.AppClient app = properties.getApp();
         return new IotAppClient(app.getHost(), app.getPort(), this);
     }

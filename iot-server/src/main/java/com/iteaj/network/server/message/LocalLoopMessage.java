@@ -4,6 +4,7 @@ import com.iteaj.network.AbstractMessage;
 import com.iteaj.network.Message;
 import com.iteaj.network.message.DefaultMessageHead;
 import com.iteaj.network.protocol.CommonProtocolType;
+import com.iteaj.network.server.ServerMessage;
 
 /**
  * <p>本地回环报文</p>
@@ -13,7 +14,7 @@ import com.iteaj.network.protocol.CommonProtocolType;
  * @author iteaj
  * @since 1.7
  */
-public class LocalLoopMessage extends AbstractMessage {
+public class LocalLoopMessage extends ServerMessage {
 
     private Object param; //本地回环参数
     private CommonProtocolType type; //本地回环协议类型

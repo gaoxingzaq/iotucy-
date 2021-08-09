@@ -12,7 +12,7 @@ public interface ProtocolHandle<T extends Protocol> {
      * 响应时调用各协议业务执行
      * @param protocol
      */
-    Object business(T protocol);
+    Object handle(T protocol);
 
     /**
      * 注册此协议业务对应的协议类型

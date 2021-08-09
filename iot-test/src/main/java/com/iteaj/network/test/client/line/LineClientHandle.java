@@ -23,7 +23,7 @@ public class LineClientHandle implements InitializingBean, ClientProtocolHandle<
     }
 
     @Override
-    public Object business(LineClientRequestProtocol protocol) {
+    public Object handle(LineClientRequestProtocol protocol) {
         return null;
     }
 }

@@ -6,6 +6,6 @@ package com.iteaj.network.event;
  * @since 1.7
  */
 public enum DeviceEventType {
-    设备断线,
-    设备上线;
+    offline, // 掉线
+    online; // 上线
 }

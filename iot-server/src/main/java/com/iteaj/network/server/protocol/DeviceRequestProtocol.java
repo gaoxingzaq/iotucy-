@@ -6,6 +6,7 @@ import com.iteaj.network.Message;
 import com.iteaj.network.ProtocolHandle;
 import com.iteaj.network.business.BusinessFactory;
 import com.iteaj.network.server.AbstractServerProtocol;
+import com.iteaj.network.server.ServerMessage;
 
 /**
  * <p>设备主动发请求到平台所有协议的基类</p>
@@ -16,7 +17,7 @@ import com.iteaj.network.server.AbstractServerProtocol;
  * @see ClientInitiativeProtocol 请使用此类
  */
 @Deprecated
-public abstract class DeviceRequestProtocol<M extends AbstractMessage> extends AbstractServerProtocol<M> {
+public abstract class DeviceRequestProtocol<M extends ServerMessage> extends AbstractServerProtocol<M> {
 
     @Override
     public AbstractProtocol exec(BusinessFactory factory) {
@@ -75,7 +76,7 @@ public abstract class DeviceRequestProtocol<M extends AbstractMessage> extends A
     public AbstractProtocol exec(ProtocolHandle business) {
         //执行业务
         if(null != business) {
-            business.business(this);
+            business.handle(this);
         } else {
             if(logger.isWarnEnabled()) {
                 logger.debug("未指定业务类型 协议类型: {} - 协议描述: {} - 说明: 此协议将无业务处理"
@@ -93,11 +94,11 @@ public abstract class DeviceRequestProtocol<M extends AbstractMessage> extends A
 
     @Override
     public M requestMessage() {
-        return (M) super.requestMessage();
+        return super.requestMessage();
     }
 
     @Override
     public M responseMessage() {
-        return (M) super.responseMessage();
+        return super.responseMessage();
     }
 }

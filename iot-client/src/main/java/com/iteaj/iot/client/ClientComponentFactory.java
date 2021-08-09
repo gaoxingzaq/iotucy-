@@ -1,5 +1,6 @@
 package com.iteaj.iot.client;
 
+import com.iteaj.network.client.ClientComponent;
 import com.iteaj.network.client.ClientMessage;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.ObjectProvider;

@@ -3,7 +3,9 @@ package com.iteaj.iot.client;
 import com.iteaj.network.IotProtocolFactory;
 import com.iteaj.network.ProtocolFactory;
 import com.iteaj.network.ProtocolTimeoutStorage;
+import com.iteaj.network.client.ClientComponent;
 import com.iteaj.network.client.ClientMessage;
+import com.iteaj.network.client.IotClient;
 import org.springframework.beans.factory.InitializingBean;
 
 public abstract class TcpClientComponent implements ClientComponent, InitializingBean {
@@ -28,7 +30,7 @@ public abstract class TcpClientComponent implements ClientComponent, Initializin
         }
     }
 
-    protected abstract TcpSocketClient createClient();
+    protected abstract SocketClient createClient();
 
     @Override
     public IotProtocolFactory protocolFactory() {

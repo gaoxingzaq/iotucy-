@@ -1,7 +1,7 @@
 package com.iteaj.network.client;
 
-import com.iteaj.network.client.app.AppClientMessage;
-import com.iteaj.network.client.app.AppClientMessageHead;
+import com.iteaj.network.proxy.AppClientMessage;
+import com.iteaj.network.proxy.AppClientMessageHead;
 import com.iteaj.network.consts.ExecStatus;
 import com.iteaj.network.server.service.ClientRequestHandle;
 import org.slf4j.Logger;
@@ -22,7 +22,7 @@ public class AppServerHandle implements ClientRequestHandle<AppServerProtocol> {
     }
 
     @Override
-    public Object business(AppServerProtocol protocol) {
+    public Object handle(AppServerProtocol protocol) {
         AppClientMessage serverMessage = protocol.requestMessage();
 
         try {

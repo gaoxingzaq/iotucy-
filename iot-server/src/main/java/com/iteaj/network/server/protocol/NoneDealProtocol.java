@@ -2,21 +2,22 @@ package com.iteaj.network.server.protocol;
 
 import com.iteaj.network.AbstractMessage;
 import com.iteaj.network.protocol.CommonProtocolType;
+import com.iteaj.network.server.ServerMessage;
 
 import java.io.IOException;
 
 /**
  * 此协议将不做任何处理
  */
-public class NoneDealProtocol extends PlatformRequestProtocol<AbstractMessage> {
+public class NoneDealProtocol extends PlatformRequestProtocol<ServerMessage> {
 
     private static NoneDealProtocol instance;
 
-    protected NoneDealProtocol(AbstractMessage message) {
+    protected NoneDealProtocol(ServerMessage message) {
         this.requestMessage = message;
     }
 
-    public static NoneDealProtocol getInstance(AbstractMessage message) {
+    public static NoneDealProtocol getInstance(ServerMessage message) {
         if(instance != null) return instance;
 
         instance = new NoneDealProtocol(message);
@@ -25,12 +26,12 @@ public class NoneDealProtocol extends PlatformRequestProtocol<AbstractMessage> {
     }
 
     @Override
-    protected AbstractMessage doBuildRequestMessage() throws IOException {
+    protected ServerMessage doBuildRequestMessage() throws IOException {
         return null;
     }
 
     @Override
-    protected AbstractMessage resolverResponseMessage(AbstractMessage message) {
+    protected ServerMessage resolverResponseMessage(ServerMessage message) {
         return null;
     }
 

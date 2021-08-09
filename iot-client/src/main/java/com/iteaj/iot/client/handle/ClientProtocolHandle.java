@@ -1,16 +1,18 @@
 package com.iteaj.iot.client.handle;
 
 import com.iteaj.iot.client.*;
+import com.iteaj.iot.client.tcp.TcpClientProtocol;
 import com.iteaj.network.IotProtocolFactory;
 import com.iteaj.network.Protocol;
 import com.iteaj.network.client.AbstractClientProtocol;
+import com.iteaj.network.client.ClientComponent;
 import com.iteaj.network.client.ClientMessage;
+import com.iteaj.network.client.IotClient;
 import com.iteaj.network.event.ExceptionEvent;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.util.StringUtils;
 
 public class ClientProtocolHandle extends SimpleChannelInboundHandler<ClientMessage> {
 
@@ -44,8 +46,8 @@ public class ClientProtocolHandle extends SimpleChannelInboundHandler<ClientMess
                 return;
             }
 
-            if(protocol instanceof TcpRequestProtocol) {
-                ((TcpRequestProtocol<ClientMessage>) protocol).buildResponseMessage(msg);
+            if(protocol instanceof TcpClientProtocol) {
+                ((TcpClientProtocol<ClientMessage>) protocol).buildResponseMessage(msg);
             } else {
                 logger.error("客户端协议处理({}) 错误协议 协议类型: {} - 说明: [{}]必须是[{}]的子类", componentName
                         , protocol.protocolType(), protocol.getClass().getSimpleName(), AbstractClientProtocol.class.getSimpleName());
@@ -63,8 +65,8 @@ public class ClientProtocolHandle extends SimpleChannelInboundHandler<ClientMess
     @Override
     public void channelInactive(ChannelHandlerContext ctx) throws Exception {
         IotClient client = clientComponent.getClient();
-        if(client instanceof TcpSocketClient) {
-            ((TcpSocketClient) client).reconnection(ctx.channel());
+        if(client instanceof SocketClient) {
+            ((SocketClient) client).reconnection(ctx.channel());
         }
     }
 }

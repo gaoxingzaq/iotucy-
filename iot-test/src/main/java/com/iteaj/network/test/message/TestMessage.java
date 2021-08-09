@@ -1,10 +1,8 @@
 package com.iteaj.network.test.message;
 
-import com.iteaj.network.message.UnParseBodyMessage;
+import com.iteaj.network.server.ServerMessage;
 
-import java.util.Map;
-
-public abstract class TestMessage extends UnParseBodyMessage {
+public abstract class TestMessage extends ServerMessage {
 
     public TestMessage(byte[] message) {
         super(message);

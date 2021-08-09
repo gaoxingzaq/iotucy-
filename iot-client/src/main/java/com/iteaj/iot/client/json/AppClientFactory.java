@@ -2,8 +2,7 @@ package com.iteaj.iot.client.json;
 
 import com.iteaj.network.AbstractProtocol;
 import com.iteaj.network.ProtocolFactory;
-import com.iteaj.network.ProtocolTimeoutStorage;
-import com.iteaj.network.client.app.AppClientMessage;
+import com.iteaj.network.proxy.AppClientMessage;
 
 public class AppClientFactory extends ProtocolFactory<AppClientMessage> {
 

@@ -23,7 +23,7 @@ public abstract class PlatformRequestService<T extends PlatformRequestProtocol> 
     protected static Logger logger = LoggerFactory.getLogger("ProtocolHandle");
 
     @Override
-    public Object business(T protocol) {
+    public Object handle(T protocol) {
         ExecStatus execStatus = protocol.getExecStatus();
 
         try {

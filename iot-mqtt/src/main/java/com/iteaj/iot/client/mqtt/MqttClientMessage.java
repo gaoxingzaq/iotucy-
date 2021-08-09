@@ -7,17 +7,17 @@ public class MqttClientMessage extends ClientMessage {
     private String topic;
 
     public MqttClientMessage(byte[] message) {
-        super(null, message);
+        this(message, null);
+    }
+
+    public MqttClientMessage(byte[] message, String topic) {
+        super( message);
+        this.topic = topic;
     }
 
     @Override
     protected MessageHead doBuild(byte[] message) {
         return null;
-    }
-
-    public MqttClientMessage(byte[] message, String topic) {
-        super(null, message);
-        this.topic = topic;
     }
 
     public String getTopic() {

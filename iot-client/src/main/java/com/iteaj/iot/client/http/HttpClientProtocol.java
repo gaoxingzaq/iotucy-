@@ -5,7 +5,6 @@ import com.iteaj.network.FreeProtocolHandle;
 import com.iteaj.network.Protocol;
 import com.iteaj.network.ProtocolException;
 import com.iteaj.network.ProtocolHandle;
-import com.iteaj.network.client.ClientRelationEntity;
 
 import java.net.ConnectException;
 import java.net.NoRouteToHostException;
@@ -122,7 +121,7 @@ public abstract class HttpClientProtocol implements Protocol {
                 resolverResponseMessage(responseMessage);
 
                 if(handle != null) {
-                    handle.business(this);
+                    handle.handle(this);
                 }
 
                 return (T) this;
@@ -258,7 +257,7 @@ public abstract class HttpClientProtocol implements Protocol {
             HttpClientProtocol.this.responseMessage = message;
 
             if(HttpClientProtocol.this.handle != null) {
-                HttpClientProtocol.this.handle.business(HttpClientProtocol.this);
+                HttpClientProtocol.this.handle.handle(HttpClientProtocol.this);
             }
         }
     }

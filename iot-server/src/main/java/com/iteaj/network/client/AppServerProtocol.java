@@ -3,10 +3,7 @@ package com.iteaj.network.client;
 import com.iteaj.network.AbstractProtocol;
 import com.iteaj.network.ProtocolException;
 import com.iteaj.network.ProtocolHandle;
-import com.iteaj.network.client.app.AppClientMessage;
-import com.iteaj.network.client.app.AppClientResponseBody;
-import com.iteaj.network.client.app.AppClientType;
-import com.iteaj.network.client.app.AppClientUtil;
+import com.iteaj.network.proxy.*;
 import com.iteaj.network.consts.ExecStatus;
 import com.iteaj.network.server.protocol.ClientInitiativeProtocol;
 
@@ -15,12 +12,12 @@ import com.iteaj.network.server.protocol.ClientInitiativeProtocol;
  * 对应的业务：
  * @see AppServerHandle
  */
-public class AppServerProtocol extends ClientInitiativeProtocol<AppClientMessage> {
+public class AppServerProtocol extends ClientInitiativeProtocol<ProxyServerMessage> {
 
     private String msg = null;
     private Exception failEx;
 
-    public AppServerProtocol(AppClientMessage requestMessage) {
+    public AppServerProtocol(ProxyServerMessage requestMessage) {
         this.requestMessage = requestMessage;
     }
 
@@ -29,7 +26,7 @@ public class AppServerProtocol extends ClientInitiativeProtocol<AppClientMessage
         if(business == null) {
             throw new ProtocolException("对象: " + AppServerHandle.class.getSimpleName()+"没有注入SpringBeanFactory");
         } else {
-            business.business(this);
+            business.handle(this);
         }
 
         return buildResponseMessage();
@@ -40,9 +37,9 @@ public class AppServerProtocol extends ClientInitiativeProtocol<AppClientMessage
      * @return
      */
     @Override
-    protected AppClientMessage doBuildResponseMessage() {
+    protected ProxyServerMessage doBuildResponseMessage() {
 
-        AppClientMessage responseMessage;
+        ProxyServerMessage responseMessage;
 
         /**
          * 返回null将不直接响应客户端
@@ -67,14 +64,14 @@ public class AppServerProtocol extends ClientInitiativeProtocol<AppClientMessage
             }
 
             responseBody = new AppClientResponseBody(this.msg, getExecStatus());
-            responseMessage = AppClientUtil.buildServerResponseMessage(requestMessage().getHead(), responseBody);
+            responseMessage = new ProxyServerMessage((AppClientMessageHead) requestMessage().getHead(), responseBody);
         }
 
         return responseMessage;
     }
 
     @Override
-    protected void doBuildRequestMessage(AppClientMessage requestMessage) {
+    protected void doBuildRequestMessage(ProxyServerMessage requestMessage) {
 
     }
 

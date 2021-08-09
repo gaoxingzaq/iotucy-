@@ -1,8 +1,8 @@
 package com.iteaj.iot.client.json;
 
-import com.iteaj.iot.client.ClientComponent;
-import com.iteaj.iot.client.TcpSocketClient;
-import com.iteaj.network.client.app.AppClientUtil;
+import com.iteaj.network.client.ClientComponent;
+import com.iteaj.iot.client.tcp.TcpSocketClient;
+import com.iteaj.network.proxy.AppClientUtil;
 import com.iteaj.network.config.ConnectProperties;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelInboundHandler;

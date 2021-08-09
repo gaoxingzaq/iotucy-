@@ -4,15 +4,15 @@ import com.iteaj.network.*;
 import com.iteaj.network.business.BusinessFactory;
 import com.iteaj.network.client.AppClientSync;
 import com.iteaj.network.client.AppServerProtocol;
-import com.iteaj.network.client.app.AppClientMessage;
-import com.iteaj.network.client.app.AppClientResponseBody;
-import com.iteaj.network.client.app.AppClientUtil;
+import com.iteaj.network.proxy.AppClientMessage;
+import com.iteaj.network.proxy.AppClientResponseBody;
+import com.iteaj.network.proxy.AppClientUtil;
 import com.iteaj.network.consts.ExecStatus;
 import com.iteaj.network.server.AbstractServerProtocol;
+import com.iteaj.network.server.ServerMessage;
 import com.iteaj.network.server.manager.DevicePipelineManager;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelFutureListener;
-import org.apache.commons.lang3.ArrayUtils;
 
 import java.io.IOException;
 import java.util.concurrent.CountDownLatch;
@@ -22,7 +22,7 @@ import java.util.concurrent.TimeUnit;
  * 用来声明此协议是由服务端主动向客户端发起的
  * @param <M>
  */
-public abstract class ServerInitiativeProtocol<M extends AbstractMessage> extends
+public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
         AbstractServerProtocol<M> implements AppClientSync<ServerInitiativeProtocol> {
 
     // 默认超时时间10秒
@@ -190,7 +190,7 @@ public abstract class ServerInitiativeProtocol<M extends AbstractMessage> extend
         try {
             Object respObject = null;
             if(handle != null) {
-                respObject = handle.business(this);
+                respObject = handle.handle(this);
             }
 
             // 验证是否需要响应报文给应用程序客户端

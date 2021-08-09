@@ -1,12 +1,13 @@
 package com.iteaj.iot.client;
 
-import com.iteaj.network.client.NettyClientHandle;
+import com.iteaj.iot.client.tcp.TcpClientProtocol;
+import com.iteaj.network.client.TcpClientHandle;
 import com.iteaj.network.consts.ExecStatus;
 
-public abstract class ClientProtocolService<T extends TcpRequestProtocol> implements NettyClientHandle<T> {
+public abstract class ClientProtocolService<T extends TcpClientProtocol> implements TcpClientHandle<T> {
 
     @Override
-    public Object business(T protocol) {
+    public Object handle(T protocol) {
         if(protocol.getExecStatus() == ExecStatus.success) {
             return doSuccess(protocol);
         } else {

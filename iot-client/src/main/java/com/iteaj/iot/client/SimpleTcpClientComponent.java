@@ -1,5 +1,6 @@
 package com.iteaj.iot.client;
 
+import com.iteaj.iot.client.tcp.TcpClientProtocol;
 import com.iteaj.network.IotProtocolFactory;
 import com.iteaj.network.client.ClientMessage;
 import org.springframework.core.GenericTypeResolver;
@@ -14,5 +15,5 @@ public abstract class SimpleTcpClientComponent<T extends ClientMessage> extends 
     }
 
     @Override
-    public abstract TcpRequestProtocol getProtocol(T message);
+    public abstract TcpClientProtocol getProtocol(T message);
 }

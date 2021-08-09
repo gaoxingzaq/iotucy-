@@ -1,6 +1,6 @@
 package com.iteaj.iot.client.mqtt.api;
 
-import com.iteaj.iot.client.TcpSocketClient;
+import com.iteaj.iot.client.SocketClient;
 import com.iteaj.iot.client.mqtt.common.NettyUtil;
 import com.iteaj.iot.client.mqtt.common.api.GlobalUniqueId;
 import com.iteaj.iot.client.mqtt.common.api.GlobalUniqueIdImpl;
@@ -16,14 +16,14 @@ import io.netty.channel.Channel;
  **/
 
 public class ClientProcess implements GlobalUniqueIdSet {
-	private TcpSocketClient client;
+	private SocketClient client;
 	private GlobalUniqueId globalUniqueId;
 
-	public ClientProcess(TcpSocketClient client) {
+	public ClientProcess(SocketClient client) {
 		globalUniqueId = new GlobalUniqueIdImpl();
 		this.client = client;
 	}
-	
+
 	@Override
 	public void setGlobalUniqueId(GlobalUniqueId globalUniqueId) {
 		if (globalUniqueId != null) {
@@ -34,7 +34,7 @@ public class ClientProcess implements GlobalUniqueIdSet {
 	public void setGlobalUniqueIdCache(CacheList<UniqueIdInteger> cacheList) {
 		globalUniqueId.setCacheList(cacheList);
 	}
-	
+
 	protected String getClientId() {
 		return NettyUtil.getClientId(client.getChannel());
 	}

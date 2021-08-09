@@ -1,5 +1,6 @@
 package com.iteaj.iot.client;
 
+import com.iteaj.iot.client.tcp.TcpSocketClient;
 import com.iteaj.network.IotProtocolFactory;
 import com.iteaj.network.client.ClientMessage;
 import com.iteaj.network.codec.IotMessageDecoder;
@@ -31,7 +32,7 @@ public class DefaultClientComponent extends TcpClientComponent {
     }
 
     @Override
-    protected TcpSocketClient createClient() {
+    protected SocketClient createClient() {
         return new TcpSocketClient(this, this.config) {
             @Override
             protected ChannelInboundHandler getClientProtocolDecoder() {

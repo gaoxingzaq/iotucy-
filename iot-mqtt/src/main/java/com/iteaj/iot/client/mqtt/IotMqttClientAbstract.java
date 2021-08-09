@@ -1,7 +1,7 @@
 package com.iteaj.iot.client.mqtt;
 
-import com.iteaj.iot.client.ClientComponent;
-import com.iteaj.iot.client.TcpSocketClient;
+import com.iteaj.network.client.ClientComponent;
+import com.iteaj.iot.client.SocketClient;
 import com.iteaj.iot.client.mqtt.api.MqttConsumerListener;
 import com.iteaj.iot.client.mqtt.api.MqttConsumerProcess;
 import com.iteaj.iot.client.mqtt.api.MqttProducerProcess;
@@ -26,7 +26,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
-public abstract class IotMqttClientAbstract extends TcpSocketClient implements ClientProcess {
+public abstract class IotMqttClientAbstract extends SocketClient implements ClientProcess {
 
     protected MqttConnectOptions info;
     protected MqttProducerProcess producerProcess;

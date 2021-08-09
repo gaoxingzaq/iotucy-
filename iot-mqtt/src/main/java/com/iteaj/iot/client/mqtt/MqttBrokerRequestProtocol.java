@@ -1,7 +1,7 @@
 package com.iteaj.iot.client.mqtt;
 
 import com.iteaj.iot.client.IotClientBootstrap;
-import com.iteaj.iot.client.TcpSocketClient;
+import com.iteaj.iot.client.SocketClient;
 import com.iteaj.iot.client.ServerRequestClientProtocol;
 import com.iteaj.iot.client.mqtt.common.MessageData;
 import com.iteaj.iot.client.mqtt.protocol.ClientProtocolUtil;
@@ -48,13 +48,13 @@ public abstract class MqttBrokerRequestProtocol extends ServerRequestClientProto
         MessageData messageData = doBuildResponseMessage();
 
         // 发布报文
-        TcpSocketClient client = this.getNettyClient();
+        SocketClient client = this.getNettyClient();
         client.getChannel().writeAndFlush(ClientProtocolUtil.publishMessage(messageData));
 
         return this;
     }
 
-    protected abstract TcpSocketClient getNettyClient();
+    protected abstract SocketClient getNettyClient();
 
     protected abstract MessageData doBuildResponseMessage();
 

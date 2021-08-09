@@ -1,7 +1,7 @@
 package com.iteaj.iot.client.udp;
 
-import com.iteaj.iot.client.ClientComponent;
-import com.iteaj.iot.client.IotClient;
+import com.iteaj.network.client.ClientComponent;
+import com.iteaj.network.client.IotClient;
 import com.iteaj.network.IotProtocolFactory;
 import com.iteaj.network.ProtocolFactory;
 import com.iteaj.network.ProtocolTimeoutStorage;

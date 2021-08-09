@@ -16,5 +16,5 @@ import com.iteaj.network.server.protocol.DeviceRequestProtocol;
 public interface DeviceRequestHandle<T extends DeviceRequestProtocol> extends ServerProtocolHandle<T> {
 
     @Override
-    Object business(T protocol);
+    Object handle(T protocol);
 }
