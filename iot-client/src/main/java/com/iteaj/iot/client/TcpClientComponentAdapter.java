@@ -14,35 +14,20 @@ import org.springframework.core.GenericTypeResolver;
  * 此适配器可以自定义实现各个组件的实现细节
  * @param <M>
  */
-public abstract class TcpClientComponentAdapter<M extends AbstractMessage> extends TcpSocketClient
-        implements IotProtocolFactory<M>, ClientComponent {
+public abstract class TcpClientComponentAdapter<M extends ClientMessage> extends TcpSocketClient
+        implements IotProtocolFactory<M>, ClientComponent<M> {
 
     private ProtocolFactory<M> delegation;
-    private IotMessageDecoder messageDecoder;
 
-    public TcpClientComponentAdapter(IotMessageDecoder messageDecoder, ConnectProperties config) {
+    public TcpClientComponentAdapter(ConnectProperties config) {
         super(config);
         this.setClientComponent(this);
-        this.messageDecoder = messageDecoder;
         this.delegation = new ProtocolFactoryDelegation(this);
         this.delegation.setDelegation(new ProtocolTimeoutStorage(getName()));
-
-        if(this.messageDecoder.getMessageClass() == null) {
-            this.messageDecoder.setMessageClass(messageClass());
-        }
     }
 
     @Override
     public abstract String getName();
-
-    /**
-     * 默认超时60秒
-     * @return
-     */
-    @Override
-    public long getReconnectTime() {
-        return 60;
-    }
 
     @Override
     public AbstractProtocol get(String key) {
@@ -75,9 +60,7 @@ public abstract class TcpClientComponentAdapter<M extends AbstractMessage> exten
     }
 
     @Override
-    protected ChannelInboundHandler getClientProtocolDecoder() {
-        return this.messageDecoder;
-    }
+    protected abstract IotMessageDecoder getClientProtocolDecoder();
 
     @Override
     public String getDesc() {
@@ -96,13 +79,7 @@ public abstract class TcpClientComponentAdapter<M extends AbstractMessage> exten
 
     @Override
     public IotProtocolFactory protocolFactory() {
-        return this;
-    }
-
-    @Override
-    public Class<? extends ClientMessage> messageClass() {
-        return (Class<? extends ClientMessage>) GenericTypeResolver
-                .resolveTypeArgument(this.getClass(), TcpClientComponentAdapter.class);
+        return this.delegation;
     }
 
 }

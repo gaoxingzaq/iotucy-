@@ -34,7 +34,7 @@ public class ClientComponentFactory implements InitializingBean {
             for(int i=0; i<clientComponents.size(); i++) {
                 ClientComponent serverComponent = clientComponents.get(i);
 
-                messageComponentMap.put(serverComponent.messageClass(), serverComponent);
+                messageComponentMap.put(serverComponent.getMessageClass(), serverComponent);
             }
         });
 

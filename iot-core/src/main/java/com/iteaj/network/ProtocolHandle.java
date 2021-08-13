@@ -9,17 +9,9 @@ package com.iteaj.network;
 public interface ProtocolHandle<T extends Protocol> {
 
     /**
-     * 响应时调用各协议业务执行
+     * 协议的业务处理
      * @param protocol
      */
     Object handle(T protocol);
 
-    /**
-     * 注册此协议业务对应的协议类型
-     * @return
-     */
-    @Deprecated
-    default Object protocolType() {
-        return null;
-    }
 }

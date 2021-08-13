@@ -1,6 +1,7 @@
 package com.iteaj.network.client;
 
-import com.iteaj.network.proxy.AppClientMessage;
+import com.iteaj.network.proxy.ProxyClientMessage;
+import com.iteaj.network.proxy.ProxyServerMessage;
 
 /**
  * create time: 2021/3/4
@@ -10,9 +11,9 @@ import com.iteaj.network.proxy.AppClientMessage;
  */
 public interface ParamResolver {
 
-    String getDeviceSn(AppClientMessage message);
+    String getDeviceSn(ProxyClientMessage message);
 
-    String getTradeType(AppClientMessage message);
+    String getTradeType(ProxyClientMessage message);
 
     Object resolver(String name, Class type, ProxyServerMessage message);
 }

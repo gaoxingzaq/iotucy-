@@ -69,8 +69,6 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
             }
 
         }
-        //设备心跳事件在此处理,不触发下一个
-//        super.userEventTriggered(ctx, evt);
     }
 
     /**
@@ -88,11 +86,11 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
                 //链接关闭的时候移除对应的设备
                 if(StringUtils.isNotBlank(equipCode)) {
                     deviceManager.remove(equipCode);
-                    logger.warn("{} - 设备编号: {} - 客户端地址: {} - 说明: 主动下线设备(下线成功)", desc, equipCode, target);
+                    logger.warn("客户端下线({}) - 设备编号: {} - 客户端地址: {} - 状态: 下线成功", desc, equipCode, target);
                 }
 
             } else {
-                logger.warn("{} - 设备编号: {} - 客户端地址: {} - 说明: 主动下线设备(下线失败)", desc, equipCode, target);
+                logger.warn("客户端下线({}) - 设备编号: {} - 客户端地址: {} - 状态: 下线失败", desc, equipCode, target);
             }
         });
 
@@ -178,9 +176,11 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
                 }
             }
 
-            logger.error("设备断线({}) 移除设备失败", serverComponent.getName()
-                    , new ProtocolException("获取不到设备编号[io.netty.util.Attribute.get() == null]" +
-                            ", 请确认是否保存设备编号[io.netty.util.Attribute.set()], 具体属性[CoreConst.EQUIP_CODE]"));
+            if(logger.isWarnEnabled()) {
+                logger.warn("设备断线({}) 移除设备失败", serverComponent.getName()
+                        , new ProtocolException("获取不到设备编号[io.netty.util.Attribute.get() == null]" +
+                                ", 请确认是否保存设备编号[io.netty.util.Attribute.set()], 具体属性[CoreConst.EQUIP_CODE]"));
+            }
         } finally {
             ctx.fireChannelInactive();
         }

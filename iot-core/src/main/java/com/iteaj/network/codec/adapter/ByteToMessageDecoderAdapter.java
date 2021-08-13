@@ -17,11 +17,12 @@ public abstract class ByteToMessageDecoderAdapter extends ByteToMessageDecoder i
     }
 
     @Override
-    protected void decode(ChannelHandlerContext ctx, ByteBuf in, List<Object> out) throws Exception {
-        out.add(proxy(ctx, doDecode(ctx, in)));
+    protected final void decode(ChannelHandlerContext ctx, ByteBuf in, List<Object> out) throws Exception {
+        out.add(proxy(ctx, in));
     }
 
-    protected abstract Object doDecode(ChannelHandlerContext ctx, ByteBuf in);
+    @Override
+    public abstract AbstractMessage doDecode(ChannelHandlerContext ctx, ByteBuf in);
 
     @Override
     public Class<? extends AbstractMessage> getMessageClass() {

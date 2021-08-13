@@ -35,8 +35,9 @@ public class DelimiterBasedFrameMessageDecoderAdapter extends DelimiterBasedFram
     }
 
     @Override
-    protected Object decode(ChannelHandlerContext ctx, ByteBuf buffer) throws Exception {
-        return this.proxy(ctx, super.decode(ctx, buffer));
+    protected AbstractMessage decode(ChannelHandlerContext ctx, ByteBuf buffer) throws Exception {
+        Object decode = super.decode(ctx, buffer);
+        return this.proxy(ctx, decode instanceof ByteBuf ? (ByteBuf) decode : null);
     }
 
     @Override

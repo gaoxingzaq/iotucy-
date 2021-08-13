@@ -6,17 +6,16 @@ import com.iteaj.network.client.ClientProxyRelation;
 
 /**
  * 用于处理报文体是Json格式
- * @see AppJsonMessageBody
+ * @see ProxyClientJsonMessageBody
  */
-public abstract class AbstractJsonMessageBodyMatcher implements AppClientTypeMatcherHandle<AppJsonMessageBody> {
+public abstract class AbstractJsonMessageBodyMatcher implements AppClientTypeMatcherHandle<ProxyClientJsonMessageBody> {
 
     @Override
-    public AppJsonMessageBody deserialize(Object body, RequestType type) {
+    public ProxyClientJsonMessageBody deserialize(Object body, RequestType type) {
         if(body != null) {
             if(type == RequestType.REQ) {
-                if(body instanceof JSONObject) {
-                    AppJsonMessageBody jsonMessageBody = new AppJsonMessageBody();
-                    jsonMessageBody.putAll((JSONObject) body);
+                if(body instanceof ProxyClientJsonMessageBody) {
+                    ProxyClientJsonMessageBody jsonMessageBody = new ProxyClientJsonMessageBody();
 
                     return jsonMessageBody;
                 } else {
@@ -31,5 +30,5 @@ public abstract class AbstractJsonMessageBodyMatcher implements AppClientTypeMat
     }
 
     @Override
-    public abstract ClientProxyRelation handle(AppClientMessage<AppJsonMessageBody> message);
+    public abstract ClientProxyRelation handle(ProxyClientMessage<ProxyClientJsonMessageBody> message);
 }

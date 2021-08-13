@@ -61,7 +61,7 @@ public abstract class ServerComponent implements FrameworkComponent, Initializin
      * 此类将用来标识唯一的设备服务组件
      * @return
      */
-    public abstract Class<? extends AbstractMessage> messageClass();
+    public abstract Class<? extends AbstractMessage> getMessageClass();
 
     public final ProtocolTimeoutStorage protocolTimeoutStorage() {
         if(protocolTimeoutManager != null) {

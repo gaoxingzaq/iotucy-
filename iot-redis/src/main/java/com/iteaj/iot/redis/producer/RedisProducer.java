@@ -17,7 +17,7 @@ public interface RedisProducer<T extends Protocol> extends IotRedis {
      * @param protocol
      * @return 将直接序列化到redis
      */
-    Object business(T protocol);
+    Object handle(T protocol);
 
     /**
      * 持久化到redis

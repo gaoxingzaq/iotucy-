@@ -33,5 +33,5 @@ public interface FrameworkComponent {
      * @see AbstractMessage
      * @return
      */
-    Class<? extends AbstractMessage> messageClass();
+    Class<? extends AbstractMessage> getMessageClass();
 }

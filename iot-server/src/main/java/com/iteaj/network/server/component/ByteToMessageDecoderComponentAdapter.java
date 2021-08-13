@@ -16,8 +16,7 @@ import java.util.List;
  * @author iteaj
  * @since 1.0
  */
-public abstract class ByteToMessageDecoderComponentAdapter<M extends UnParseBodyMessage> extends TcpDecoderComponent<M> {
-
+public abstract class ByteToMessageDecoderComponentAdapter<M extends UnParseBodyMessage> extends SocketDecoderComponent<M> {
 
     public ByteToMessageDecoderComponentAdapter(ConnectProperties connectProperties) {
         super(connectProperties);
@@ -27,6 +26,16 @@ public abstract class ByteToMessageDecoderComponentAdapter<M extends UnParseBody
     public ChannelInboundHandlerAdapter getMessageDecoder() {
         return new ByteToMessageDecoderWrapper();
     }
+
+    /**
+     * 自定义解码
+     * @param ctx
+     * @param in
+     * @return
+     * @throws Exception
+     */
+    @Override
+    public abstract M decode(ChannelHandlerContext ctx, ByteBuf in) throws Exception;
 
     protected class ByteToMessageDecoderWrapper extends ByteToMessageDecoder {
 

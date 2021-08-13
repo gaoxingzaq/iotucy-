@@ -2,9 +2,10 @@ package com.iteaj.network.client.handle;
 
 import com.alibaba.fastjson.util.TypeUtils;
 import com.iteaj.network.client.ParamResolver;
-import com.iteaj.network.client.ProxyServerMessage;
-import com.iteaj.network.proxy.AppClientMessage;
-import com.iteaj.network.proxy.AppJsonMessageBody;
+import com.iteaj.network.proxy.ProxyServerMessage;
+import com.iteaj.network.proxy.ProxyClientMessage;
+import com.iteaj.network.proxy.ProxyClientJsonMessageBody;
+import com.iteaj.network.proxy.ProxyClientMessageBody;
 
 /**
  * create time: 2021/3/4
@@ -17,13 +18,14 @@ public class JsonResolver implements ParamResolver {
     private static final String DEVICE_SN = "deviceSn";
 
     @Override
-    public String getDeviceSn(AppClientMessage message) {
-        return message.getDeviceSn();
+    public String getDeviceSn(ProxyClientMessage message) {
+        ProxyClientMessageBody body = message.getBody();
+        return body.getDeviceSn();
     }
 
     @Override
-    public String getTradeType(AppClientMessage message) {
-        return message.getHead().getTradeType();
+    public String getTradeType(ProxyClientMessage message) {
+        return (String) message.getBody().getProtocolType();
     }
 
     /**
@@ -41,9 +43,9 @@ public class JsonResolver implements ParamResolver {
             return message.getDeviceSn();
         }
 
-        if(message.getBody() instanceof AppJsonMessageBody) {
+        if(message.getBody() instanceof ProxyClientJsonMessageBody) {
             try {
-                return this.bodyTypeParamResolver(name, type, (AppJsonMessageBody)message.getBody());
+                return this.bodyTypeParamResolver(name, type, (ProxyClientJsonMessageBody)message.getBody());
             } catch (Exception e) {
                 throw new IllegalArgumentException("不能解析名为["+name+"]的参数["+type+"]");
             }
@@ -52,7 +54,7 @@ public class JsonResolver implements ParamResolver {
         return null;
     }
 
-    private Object bodyTypeParamResolver(String name, Class type, AppJsonMessageBody body) {
-        return TypeUtils.castToJavaBean(body.get(name), type);
+    private Object bodyTypeParamResolver(String name, Class type, ProxyClientJsonMessageBody body) {
+        return TypeUtils.castToJavaBean(body.value(name), type);
     }
 }

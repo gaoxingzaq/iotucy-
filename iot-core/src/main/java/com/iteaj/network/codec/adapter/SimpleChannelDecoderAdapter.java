@@ -1,8 +1,7 @@
 package com.iteaj.network.codec.adapter;
 
 import com.iteaj.network.AbstractMessage;
-import com.iteaj.network.Message;
-import com.iteaj.network.codec.DeviceMessageDecoder;
+import com.iteaj.network.codec.SocketMessageDecoder;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
@@ -12,30 +11,30 @@ import io.netty.channel.SimpleChannelInboundHandler;
  */
 public class SimpleChannelDecoderAdapter extends SimpleChannelInboundHandler<ByteBuf> {
 
-    private DeviceMessageDecoder deviceMessageDecoder;
+    private SocketMessageDecoder socketMessageDecoder;
 
-    public SimpleChannelDecoderAdapter(DeviceMessageDecoder deviceMessageDecoder) {
-        this.deviceMessageDecoder = deviceMessageDecoder;
+    public SimpleChannelDecoderAdapter(SocketMessageDecoder socketMessageDecoder) {
+        this.socketMessageDecoder = socketMessageDecoder;
     }
 
-    public SimpleChannelDecoderAdapter(boolean autoRelease, DeviceMessageDecoder deviceMessageDecoder) {
+    public SimpleChannelDecoderAdapter(boolean autoRelease, SocketMessageDecoder socketMessageDecoder) {
         super(autoRelease);
-        this.deviceMessageDecoder = deviceMessageDecoder;
+        this.socketMessageDecoder = socketMessageDecoder;
     }
 
-    public SimpleChannelDecoderAdapter(Class<? extends ByteBuf> inboundMessageType, DeviceMessageDecoder deviceMessageDecoder) {
+    public SimpleChannelDecoderAdapter(Class<? extends ByteBuf> inboundMessageType, SocketMessageDecoder socketMessageDecoder) {
         super(inboundMessageType);
-        this.deviceMessageDecoder = deviceMessageDecoder;
+        this.socketMessageDecoder = socketMessageDecoder;
     }
 
-    public SimpleChannelDecoderAdapter(Class<? extends ByteBuf> inboundMessageType, boolean autoRelease, DeviceMessageDecoder deviceMessageDecoder) {
+    public SimpleChannelDecoderAdapter(Class<? extends ByteBuf> inboundMessageType, boolean autoRelease, SocketMessageDecoder socketMessageDecoder) {
         super(inboundMessageType, autoRelease);
-        this.deviceMessageDecoder = deviceMessageDecoder;
+        this.socketMessageDecoder = socketMessageDecoder;
     }
 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, ByteBuf msg) throws Exception {
-        final AbstractMessage proxy = deviceMessageDecoder.proxy(ctx, msg);
+        final AbstractMessage proxy = socketMessageDecoder.proxy(ctx, msg);
         if(proxy != null) {
             ctx.fireChannelRead(proxy);
         }

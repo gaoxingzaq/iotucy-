@@ -3,9 +3,9 @@ package com.iteaj.network.server.protocol;
 import com.iteaj.network.*;
 import com.iteaj.network.business.BusinessFactory;
 import com.iteaj.network.client.ClientProxySync;
-import com.iteaj.network.client.AppServerProtocol;
-import com.iteaj.network.client.ProxyServerMessage;
-import com.iteaj.network.proxy.AppClientResponseBody;
+import com.iteaj.network.client.ClientProxyServerProtocol;
+import com.iteaj.network.proxy.ProxyServerMessage;
+import com.iteaj.network.proxy.ProxyClientResponseBody;
 import com.iteaj.network.consts.ExecStatus;
 import com.iteaj.network.server.ServerSocketProtocol;
 import com.iteaj.network.server.ServerMessage;
@@ -29,7 +29,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
     private boolean clientStart;
 
     private CountDownLatch downLatch; //同步锁
-    private AppServerProtocol serverProtocol;
+    private ClientProxyServerProtocol serverProtocol;
     private FreeProtocolHandle freeProtocolHandle;
     /** 协议回调状态 */
     private ExecStatus execStatus = ExecStatus.success;
@@ -37,14 +37,12 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
     @Override
     public AbstractProtocol exec(BusinessFactory factory) {
         // 先使用自定义处理器
-        ProtocolHandle protocolService = getFreeProtocolHandle();
-
-        // 如果没有声明自定义服务, 则使用和协议绑定的处理器
-        if(protocolService == null) {
-            protocolService = factory.getProtocolHandle(getClass());
+        ProtocolHandle protocolService = getProtocolHandle();
+        if(protocolService != null && !isSyncRequest()) {
+            return this.exec(protocolService);
         }
 
-        return this.exec(protocolService);
+        return null;
     }
 
     /**
@@ -88,6 +86,9 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
             }
         } catch (Exception e) {
             throw new ProtocolException(e);
+        } finally {
+            // 释放锁
+            releaseLock();
         }
 
         return this;
@@ -158,7 +159,11 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
                 boolean await = getDownLatch().await(getTimeout(), TimeUnit.SECONDS);
                 if(!await) {
                     setExecStatus(ExecStatus.timeout);
-                    exec(IotServeBootstrap.getBusinessFactory());
+                }
+
+                ProtocolHandle protocolHandle = getProtocolHandle();
+                if(protocolHandle != null) {
+                    exec(protocolHandle);
                 }
 
                 return this;
@@ -190,24 +195,17 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
 
     @Override
     public AbstractProtocol exec(ProtocolHandle handle) {
-        try {
-            Object respObject = null;
-            if(handle != null) {
-                respObject = handle.handle(this);
-            }
-
-            // 验证是否需要响应报文给应用程序客户端
-            if(isClientStart()) {
-                this.appClientHandle(respObject);
-            }
-        } finally {
-
-            //如果是同步调用必须释放锁
-            // todo 释放锁的动作是在执行业务之前还是之后
-            releaseLock();
-
-            return null;
+        Object respObject = null;
+        if(handle != null) {
+            respObject = handle.handle(this);
         }
+
+        // 验证是否需要响应报文给应用程序客户端
+        if(isClientStart()) {
+            this.appClientHandle(respObject);
+        }
+
+        return null;
     }
 
     public boolean isClientStart() {
@@ -225,13 +223,13 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
      * @param clientResp
      */
     protected void appClientHandle(Object clientResp) {
-        final AppServerProtocol appServerProtocol = this.appInitiativeProtocol();
+        final ClientProxyServerProtocol clientProxyServerProtocol = this.appInitiativeProtocol();
 
-        if(appServerProtocol != null) {
+        if(clientProxyServerProtocol != null) {
 
-            AppClientResponseBody responseBody;
-            if(clientResp instanceof AppClientResponseBody) {
-                responseBody = (AppClientResponseBody) clientResp;
+            ProxyClientResponseBody responseBody;
+            if(clientResp instanceof ProxyClientResponseBody) {
+                responseBody = (ProxyClientResponseBody) clientResp;
                 if(responseBody.getStatus() == null) {
                     responseBody.setStatus(getExecStatus());
                 }
@@ -251,10 +249,10 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
                     }
                 }
 
-                responseBody = new AppClientResponseBody(reason, execStatus);
+                responseBody = new ProxyClientResponseBody(reason, execStatus);
             }
 
-            final ProxyServerMessage requestMessage = appServerProtocol.requestMessage();
+            final ProxyServerMessage requestMessage = clientProxyServerProtocol.requestMessage();
             final String deviceSn = requestMessage.getDeviceSn();
             final Object tradeType = requestMessage.getHead().getTradeType();
 
@@ -264,15 +262,23 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
 //
 //            appServerProtocol.setResponseMessage(serverResponseMessage);
             ChannelFuture channelFuture = DevicePipelineManager.getInstance()
-                    .writeAndFlush(appServerProtocol.getEquipCode(), appServerProtocol);
+                    .writeAndFlush(clientProxyServerProtocol.getEquipCode(), clientProxyServerProtocol);
             channelFuture.addListener(future -> {
                 String msg = future.isSuccess() ? "成功" : "失败";
                 if(logger.isDebugEnabled()) {
                     logger.debug("平台响应应用客户端({}) HASH: {} - 客户端编号: {} - 操作编号: {} - 操作协议: {}", msg
-                            , hashCode(), appServerProtocol.getEquipCode(), deviceSn, tradeType);
+                            , hashCode(), clientProxyServerProtocol.getEquipCode(), deviceSn, tradeType);
                 }
             });
         }
+    }
+    protected ProtocolHandle getProtocolHandle() {
+        ProtocolHandle protocolHandle = getFreeProtocolHandle();
+        if(protocolHandle == null) {
+            protocolHandle = IotServeBootstrap.getBusinessFactory().getProtocolHandle(getClass());
+        }
+
+        return protocolHandle;
     }
 
     /**
@@ -285,13 +291,13 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
     }
 
     @Override
-    public AppServerProtocol appInitiativeProtocol() {
+    public ClientProxyServerProtocol appInitiativeProtocol() {
         return this.serverProtocol;
     }
 
     @Override
     public ServerInitiativeProtocol<M> setAppInitiativeProtocol(ServerSocketProtocol protocol) {
-        this.serverProtocol = (AppServerProtocol) protocol;
+        this.serverProtocol = (ClientProxyServerProtocol) protocol;
         return this;
     }
 

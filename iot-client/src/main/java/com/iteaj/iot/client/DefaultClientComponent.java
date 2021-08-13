@@ -10,34 +10,30 @@ public class DefaultClientComponent extends TcpClientComponent {
 
     private String name;
     private String desc;
-    private ConnectProperties config;
+    private SocketClient socketClient;
     private IotProtocolFactory protocolFactory;
-    private IotMessageDecoder iotMessageDecoder;
     private Class<? extends ClientMessage> messageClass;
 
-    public DefaultClientComponent(IotMessageDecoder iotMessageDecoder, ConnectProperties config
+    public DefaultClientComponent(SocketClient socketClient
             , IotProtocolFactory protocolFactory, Class<? extends ClientMessage> messageClass) {
-        this(messageClass.getSimpleName(), messageClass.getSimpleName(), iotMessageDecoder, config, protocolFactory, messageClass);
+        this(messageClass.getSimpleName(), messageClass.getSimpleName(), socketClient, protocolFactory, messageClass);
     }
 
-    public DefaultClientComponent(String name, String desc, IotMessageDecoder iotMessageDecoder, ConnectProperties config
+    public DefaultClientComponent(String name, String desc, SocketClient socketClient
             , IotProtocolFactory protocolFactory, Class<? extends ClientMessage> messageClass) {
         this.name = name;
         this.desc = desc;
-        this.config = config;
+        this.socketClient = socketClient;
         this.messageClass = messageClass;
         this.protocolFactory = protocolFactory;
-        this.iotMessageDecoder = iotMessageDecoder;
+        if(this.socketClient.getClientComponent() == null) {
+            this.socketClient.setClientComponent(this);
+        }
     }
 
     @Override
     protected SocketClient createClient() {
-        return new TcpSocketClient(this, this.config) {
-            @Override
-            protected ChannelInboundHandler getClientProtocolDecoder() {
-                return DefaultClientComponent.this.iotMessageDecoder.setMessageClass(messageClass());
-            }
-        };
+        return this.socketClient;
     }
 
     @Override
@@ -56,7 +52,7 @@ public class DefaultClientComponent extends TcpClientComponent {
     }
 
     @Override
-    public Class<? extends ClientMessage> messageClass() {
+    public Class<? extends ClientMessage> getMessageClass() {
         return this.messageClass;
     }
 
@@ -67,15 +63,6 @@ public class DefaultClientComponent extends TcpClientComponent {
 
     public TcpClientComponent setDesc(String desc) {
         this.desc = desc;
-        return this;
-    }
-
-    public ConnectProperties getConfig() {
-        return config;
-    }
-
-    public TcpClientComponent setConfig(ConnectProperties config) {
-        this.config = config;
         return this;
     }
 }

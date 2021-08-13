@@ -110,4 +110,9 @@ public class ModbusStandardPdu implements Message.MessageBody {
     public String toString() {
         return ByteUtil.bytesToHex(this.messageBody);
     }
+
+    @Override
+    public byte[] getMessage() {
+        return Message.EMPTY;
+    }
 }

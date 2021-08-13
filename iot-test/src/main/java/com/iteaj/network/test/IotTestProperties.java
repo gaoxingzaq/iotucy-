@@ -24,7 +24,7 @@ public class IotTestProperties {
     /**
      * 服务端主机地址
      */
-    private String serverHost;
+    private String host = "127.0.0.1";
 
     public boolean isClient() {
         return client;
@@ -50,12 +50,12 @@ public class IotTestProperties {
         this.line = line;
     }
 
-    public String getServerHost() {
-        return serverHost;
+    public String getHost() {
+        return host;
     }
 
-    public void setServerHost(String serverHost) {
-        this.serverHost = serverHost;
+    public void setHost(String host) {
+        this.host = host;
     }
 
     public static class TestConfig extends ConnectProperties {

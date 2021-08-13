@@ -56,12 +56,10 @@ public interface Message {
          */
         <T> T getTradeType();
 
+        byte[] getMessage();
+
         default int getLength() {
             return getMessage().length;
-        }
-
-        default byte[] getMessage() {
-            return EMPTY;
         }
     }
 
@@ -70,12 +68,10 @@ public interface Message {
      */
     interface MessageBody {
 
+        byte[] getMessage();
+
         default int getLength() {
             return getMessage().length;
-        }
-
-        default byte[] getMessage() {
-            return EMPTY;
         }
     }
 }

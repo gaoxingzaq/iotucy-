@@ -1,6 +1,7 @@
 package com.iteaj.network.client;
 
 import com.iteaj.network.client.handle.MethodMeta;
+import com.iteaj.network.proxy.ProxyServerMessage;
 
 /**
  * create time: 2021/3/4

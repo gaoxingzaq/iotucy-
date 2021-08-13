@@ -13,7 +13,7 @@ import com.iteaj.network.ProtocolException;
 public abstract class MqttBrokerRequestProtocol extends ServerInitiativeProtocol<MqttClientMessage> {
 
     public MqttBrokerRequestProtocol(MqttClientMessage requestMessage) {
-        this.requestMessage = requestMessage;
+        super(requestMessage);
     }
 
     /**
@@ -31,7 +31,7 @@ public abstract class MqttBrokerRequestProtocol extends ServerInitiativeProtocol
         }
 
         // 构建完请求报文之后
-        doBuildRequestMessage((MqttClientMessage) requestMessage);
+        doBuildRequestMessage(requestMessage);
 
         this.exec(IotClientBootstrap.businessFactory); // 同步执行业务
 

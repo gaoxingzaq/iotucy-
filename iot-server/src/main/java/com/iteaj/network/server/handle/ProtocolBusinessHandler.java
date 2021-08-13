@@ -2,16 +2,16 @@ package com.iteaj.network.server.handle;
 
 import com.iteaj.network.*;
 import com.iteaj.network.business.BusinessFactory;
-import com.iteaj.network.client.AppServerProtocol;
+import com.iteaj.network.client.ClientProxyServerProtocol;
 import com.iteaj.network.event.ExceptionEvent;
 import com.iteaj.network.event.ExceptionEventListener;
 import com.iteaj.network.message.UnParseBodyMessage;
-import com.iteaj.network.protocol.socket.AbstractSocketProtocol;
 import com.iteaj.network.server.ServerComponent;
 import com.iteaj.network.server.ServerComponentFactory;
 import com.iteaj.network.server.ServerSocketProtocol;
 import com.iteaj.network.server.protocol.ClientInitiativeProtocol;
 import com.iteaj.network.protocol.NoneDealProtocol;
+import com.iteaj.network.server.protocol.HeartProtocol;
 import com.iteaj.network.server.protocol.ServerInitiativeProtocol;
 import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandler;
@@ -64,6 +64,12 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
         Message.MessageHead head = msg.getHead();
         try {
             AbstractProtocol protocol = serverComponent.protocolFactory().getProtocol(msg);
+            // 心跳协议不做任何处理, 只做日志记录
+            if(protocol instanceof HeartProtocol) {
+                ((HeartProtocol) protocol).setServerComponent(serverComponent).buildRequestMessage();
+                return;
+            }
+
             if(protocol instanceof ServerSocketProtocol){
                 // 服务端主动请求客户端 客户端的响应报文
                 if(protocol instanceof ServerInitiativeProtocol) {
@@ -105,7 +111,7 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
     private void writeProtocol(ChannelHandlerContext ctx, AbstractProtocol exec) {
         final Message.MessageHead responseHead = exec.responseMessage().getHead();
 
-        String desc = exec instanceof AppServerProtocol ? "平台响应应用客户端" : "平台响应设备客户端";
+        String desc = exec instanceof ClientProxyServerProtocol ? "平台响应应用客户端" : "平台响应设备客户端";
 
         ctx.writeAndFlush(exec).addListener((ChannelFutureListener) future -> {
             String msg1 = future.isSuccess() ? "成功" : "失败";

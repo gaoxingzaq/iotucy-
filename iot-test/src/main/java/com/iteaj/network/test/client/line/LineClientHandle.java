@@ -18,12 +18,13 @@ public class LineClientHandle implements InitializingBean, ClientProtocolHandle<
     @Override
     public void afterPropertiesSet() throws Exception {
         scheduler.scheduleAtFixedRate(() -> {
-            new LineClientRequestProtocol().request();
-        }, Instant.now().plusSeconds(5), Duration.ofSeconds(10));
+//            new LineClientRequestProtocol().sync(10).request();
+        }, Instant.now().plusSeconds(5), Duration.ofSeconds(30));
     }
 
     @Override
     public Object handle(LineClientRequestProtocol protocol) {
+        
         return null;
     }
 }

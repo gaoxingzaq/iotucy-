@@ -1,7 +1,8 @@
 package com.iteaj.network.client;
 
 import com.iteaj.network.consts.ExecStatus;
-import com.iteaj.network.proxy.AppClientMessageHead;
+import com.iteaj.network.proxy.ProxyClientMessageHead;
+import com.iteaj.network.proxy.ProxyServerMessage;
 import com.iteaj.network.server.ServerProtocolHandle;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -9,23 +10,23 @@ import org.springframework.beans.factory.ObjectProvider;
 
 /**
  * 对应的协议：
- * @see AppServerProtocol
+ * @see ClientProxyServerProtocol
  */
-public class AppServerHandle implements ServerProtocolHandle<AppServerProtocol> {
+public class ClientProxyServerHandle implements ServerProtocolHandle<ClientProxyServerProtocol> {
 
     private ObjectProvider<ClientHandleFactory> handleFactory;
-    private Logger logger = LoggerFactory.getLogger(AppServerHandle.class);
+    private Logger logger = LoggerFactory.getLogger(ClientProxyServerHandle.class);
 
-    public AppServerHandle(ObjectProvider<ClientHandleFactory> handleFactory) {
+    public ClientProxyServerHandle(ObjectProvider<ClientHandleFactory> handleFactory) {
         this.handleFactory = handleFactory;
     }
 
     @Override
-    public Object handle(AppServerProtocol protocol) {
+    public Object handle(ClientProxyServerProtocol protocol) {
         ProxyServerMessage serverMessage = protocol.requestMessage();
 
         try {
-            AppClientMessageHead head = (AppClientMessageHead) serverMessage.getHead();
+            ProxyClientMessageHead head = serverMessage.getHead();
             if(logger.isDebugEnabled()) {
                 logger.debug("应用客户端处理 操作设备 - 设备编号: {} - messageId: {} - 操作类型: {}"
                         , head.getEquipCode(), head.getMessageId(), head.getTradeType());
@@ -53,8 +54,8 @@ public class AppServerHandle implements ServerProtocolHandle<AppServerProtocol> 
                  */
                 ClientRelationEntity entity;
                 if(head.isWaiting() && serverMessage.getDeviceSn()!= null) {
-                    entity = new ClientRelationEntity(head.getTimeout(),
-                            head.getTradeType(), head.getEquipCode(), head.getMessageId());
+//                    entity = new ClientRelationEntity(head.getTimeout(),
+//                            head.getTradeType(), head.getEquipCode(), head.getMessageId());
 
                     /**
                      * @see com.iteaj.network.server.protocol.ServerInitiativeProtocol#appClientHandle(Object)

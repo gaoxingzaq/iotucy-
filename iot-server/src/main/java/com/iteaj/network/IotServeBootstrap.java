@@ -1,8 +1,8 @@
 package com.iteaj.network;
 
 import com.iteaj.network.business.BusinessFactory;
-import com.iteaj.network.client.AppServerComponent;
-import com.iteaj.network.client.AppServerHandle;
+import com.iteaj.network.client.ClientProxyServerComponent;
+import com.iteaj.network.client.ClientProxyServerHandle;
 import com.iteaj.network.client.ClientHandleFactory;
 import com.iteaj.network.client.handle.ClientHandleBeanPostProcessor;
 import com.iteaj.network.server.*;
@@ -252,18 +252,18 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
      */
     @Bean
     @ConditionalOnExpression("${iot.server.app.start:true}")
-    public AppServerComponent appServerComponent(IotServerProperties properties) {
-        return new AppServerComponent(properties.getApp());
+    public ClientProxyServerComponent appServerComponent(IotServerProperties properties) {
+        return new ClientProxyServerComponent(properties.getApp());
     }
 
     @Bean
-    @ConditionalOnBean(AppServerComponent.class)
-    public AppServerHandle appClientServerHandle(ObjectProvider<ClientHandleFactory> handleFactories) {
-        return new AppServerHandle(handleFactories);
+    @ConditionalOnBean(ClientProxyServerComponent.class)
+    public ClientProxyServerHandle appClientServerHandle(ObjectProvider<ClientHandleFactory> handleFactories) {
+        return new ClientProxyServerHandle(handleFactories);
     }
 
     @Bean
-    @ConditionalOnBean(AppServerComponent.class)
+    @ConditionalOnBean(ClientProxyServerComponent.class)
     public ClientHandleBeanPostProcessor clientHandleFactory() {
         return new ClientHandleBeanPostProcessor();
     }

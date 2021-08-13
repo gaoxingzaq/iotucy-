@@ -86,6 +86,11 @@ public class ModbusStandardHeader implements Message.MessageHead{
         return length;
     }
 
+    @Override
+    public byte[] getMessage() {
+        return new byte[0];
+    }
+
     public short getProtocolId() {
         return protocolId;
     }

@@ -13,6 +13,10 @@ import com.iteaj.network.server.ServerMessage;
  */
 public abstract class ClientInitiativeProtocol<M extends ServerMessage> extends ServerSocketProtocol<M> {
 
+    public ClientInitiativeProtocol(M requestMessage) {
+        this.requestMessage = requestMessage;
+    }
+
     @Override
     public AbstractProtocol exec(BusinessFactory factory) {
         return this.exec(factory.getProtocolHandle(getClass()));

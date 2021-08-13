@@ -15,6 +15,11 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
+/**
+ * 首先它是一个客户端协议
+ * 其次它是一个客户端主动请求服务端的协议
+ * @param <C>
+ */
 public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends ClientSocketProtocol<C> implements ProtocolPreservable {
 
     private long timeout = 10; // 超时时间, 默认10秒
@@ -25,32 +30,34 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
     /** 协议回调状态 */
     private ExecStatus execStatus = ExecStatus.success;
 
+    /**
+     * 1. 如果业务处理器存在则执行业务
+     * 2. 如果是同步请求则交友业务线程处理
+     * 3. 如果是异步请求则交由netty工作线程处理 这种情况最好不要执行耗时的动作
+     * @param factory 协议业务
+     * @return
+     */
     @Override
     public AbstractProtocol exec(BusinessFactory factory) {
-        ProtocolHandle protocolService = getFreeProtocolHandle();
-        if(protocolService == null) {
-            protocolService = factory.getProtocolHandle(getClass());
+        ProtocolHandle protocolHandle = getProtocolHandle();
+
+        // 如果是同步请求则交由其线程执行业务
+        if(protocolHandle != null && !isSyncRequest()) {
+            this.exec(protocolHandle);
         }
 
-        return this.exec(protocolService);
+        return null;
     }
 
-
     @Override
-    public AbstractProtocol exec(ProtocolHandle business) {
-        try {
-            if(business != null) {
-                business.handle(this);
-            }
-        } catch (Exception exception) {
-            logger.error("执行业务异常： {}", exception.getMessage(), exception);
-        } finally {
-            // 释放锁
-            releaseLock();
-
-            // 此处只能返回null
-            return null;
+    public AbstractProtocol exec(ProtocolHandle handle) {
+        if(handle != null) {
+            handle.handle(this);
+        } else {
+            throw new ProtocolException("参数[handle]不能为null");
         }
+
+        return null;
     }
 
     @Override
@@ -70,26 +77,28 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
 
     protected abstract C doBuildRequestMessage();
 
+    /**
+     *
+     * @return
+     */
     @Override
-    public final ClientSocketProtocol<C> buildResponseMessage() {
-        try {
-            // 只对成功的报文进行报文构建
-            if(this.getExecStatus() == ExecStatus.success) {
-                doBuildResponseMessage(responseMessage());
-            }
-
-        } finally {
-            if(isSyncRequest()) { // 如果是同步请求必须释放锁
-                this.releaseLock();
-            }
+    public ClientSocketProtocol<C> buildResponseMessage() {
+        // 只对成功的报文进行报文构建
+        if(this.getExecStatus() == ExecStatus.success) {
+            doBuildResponseMessage(responseMessage());
         }
 
-        return this;
+        return null;
     }
 
     public final AbstractProtocol buildResponseMessage(C responseMessage) {
-        this.responseMessage = responseMessage;
-        return this.buildResponseMessage();
+        try {
+            this.responseMessage = responseMessage;
+            return this.buildResponseMessage();
+        } finally {
+            // 如果是同步请求必须释放锁
+            this.releaseLock();
+        }
     }
 
     /**
@@ -128,6 +137,12 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
                     setExecStatus(ExecStatus.timeout);
                 }
 
+                // 同步执行业务
+                ProtocolHandle protocolHandle = getProtocolHandle();
+                if(protocolHandle != null) {
+                    protocolHandle.handle(this);
+                }
+
                 return (T) this;
             }
 
@@ -154,7 +169,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
     public <T extends ClientInitiativeProtocol> T request(FreeProtocolHandle<T> handle) throws ProtocolException{
         this.freeProtocolHandle = handle;
         if(this.getFreeProtocolHandle() == null) {
-            throw new ProtocolException("协议业务对象不能为Null");
+            throw new ProtocolException("[handle]不能为Null");
         }
 
         // 指定要执行的业务后, 必须指定超时时间
@@ -169,6 +184,15 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
 
     public ClientInitiativeProtocol request(String host, int port) {
         return request();
+    }
+
+    protected ProtocolHandle getProtocolHandle() {
+        ProtocolHandle protocolHandle = getFreeProtocolHandle();
+        if(protocolHandle == null) {
+            protocolHandle = getDefaultProtocolHandle();
+        }
+
+        return protocolHandle;
     }
 
     protected void validateTimeout(long timeout) {
@@ -218,7 +242,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
      * @param timeout 同步超时时间
      * @return
      */
-    public ClientSocketProtocol<C> sync(long timeout) {
+    public ClientInitiativeProtocol<C> sync(long timeout) {
         validateTimeout(timeout);
         setDownLatch(new CountDownLatch(1));
         return this;
@@ -238,15 +262,6 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
     protected String getMessageId() {
         ClientMessage message = requestMessage();
         return message.getMessageId();
-    }
-
-    /**
-     * 是否有业务处理器
-     * @return
-     */
-    protected boolean isProtocolHandle() {
-        return this.getFreeProtocolHandle() != null
-                || this.getDefaultProtocolHandle() != null;
     }
 
     public ExecStatus getExecStatus() {

@@ -15,7 +15,7 @@ import com.iteaj.network.test.message.line.LineMessageHead;
 public class LineClientInitiativeProtocol extends ClientInitiativeProtocol<LineMessage> {
 
     public LineClientInitiativeProtocol(LineMessage requestMessage) {
-        this.requestMessage = requestMessage;
+        super(requestMessage);
     }
 
     @Override

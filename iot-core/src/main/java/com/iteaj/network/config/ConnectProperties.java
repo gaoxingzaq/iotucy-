@@ -27,7 +27,9 @@ public class ConnectProperties {
      */
     private long writerIdleTime;
 
-    public ConnectProperties() { }
+    public ConnectProperties() {
+        this("127.0.0.1", 0);
+    }
 
     public ConnectProperties(Integer port) {
         this("127.0.0.1", port);

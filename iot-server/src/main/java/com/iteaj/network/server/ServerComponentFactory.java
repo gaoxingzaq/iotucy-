@@ -70,7 +70,7 @@ public class ServerComponentFactory implements InitializingBean, BeanFactoryAwar
             }
 
             // 每种设备组件的报文类型不能为空, 且不能和其他的设备组件的报文
-            Class<? extends AbstractMessage> messageClass = component.messageClass();
+            Class<? extends AbstractMessage> messageClass = component.getMessageClass();
             if(messageClass == null) {
                 throw new BeanInitializationException("请指定组件的报文类型<M>："
                         + component.getClass().getSimpleName()+"<M>");

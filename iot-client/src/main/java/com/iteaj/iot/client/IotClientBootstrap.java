@@ -2,7 +2,8 @@ package com.iteaj.iot.client;
 
 import com.iteaj.iot.client.http.HttpManager;
 import com.iteaj.iot.client.http.okhttp.OkHttpManager;
-import com.iteaj.iot.client.json.AppClientComponent;
+import com.iteaj.iot.client.proxy.ProxyClientComponent;
+import com.iteaj.iot.client.proxy.ProxyClientProtocolFactory;
 import com.iteaj.network.DeviceManager;
 import com.iteaj.network.IotProtocolFactory;
 import com.iteaj.network.ProtocolFactory;
@@ -11,6 +12,7 @@ import com.iteaj.network.business.BusinessFactory;
 import com.iteaj.network.client.ClientComponent;
 import com.iteaj.network.client.ClientMessage;
 import com.iteaj.network.client.IotClient;
+import com.iteaj.network.proxy.ProxyClientMessage;
 import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.util.concurrent.DefaultThreadFactory;
 import org.springframework.beans.BeansException;
@@ -80,7 +82,7 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
     public static <T extends SocketClient> T getClient(Class<? extends ClientMessage> clazz) {
         ClientComponent clientComponent = clientComponentFactory.getByClass(clazz);
         /**
-         * 通过报文类型{@link ClientMessage}获取唯一对应的组件{@link ClientComponent#messageClass()}
+         * 通过报文类型{@link ClientMessage}获取唯一对应的组件{@link ClientComponent#getMessageClass()}
          * 且必须注册到spring容器
          */
         if(clientComponent == null) {
@@ -148,9 +150,9 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
 
     @Bean
     @ConditionalOnMissingBean
-    @ConditionalOnExpression("!${iot.client.app.port:'false'}.equals('false')")
-    public AppClientComponent appClientComponent() {
-        return new AppClientComponent();
+    @ConditionalOnExpression("!${iot.client.proxy.port:'false'}.equals('false')")
+    public TcpClientComponent proxyClientComponent() {
+        return new ProxyClientComponent(properties.getProxy());
     }
 
 }

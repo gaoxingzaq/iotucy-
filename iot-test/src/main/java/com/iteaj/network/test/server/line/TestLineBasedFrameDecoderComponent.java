@@ -18,7 +18,7 @@ import io.netty.channel.ChannelHandlerContext;
 public class TestLineBasedFrameDecoderComponent extends LineBasedFrameDecoderComponentAdapter<LineMessage> {
 
     public TestLineBasedFrameDecoderComponent(ConnectProperties connectProperties) {
-        super(connectProperties, 1024);
+        super(connectProperties, 5 * 1024);
     }
 
     @Override
@@ -40,20 +40,11 @@ public class TestLineBasedFrameDecoderComponent extends LineBasedFrameDecoderCom
 
     @Override
     public String getDesc() {
-        return "基于换行符实现的解码器组件测试[LineBasedFrameDecoder]";
+        return "测试换行符解码器";
     }
 
     @Override
     public String getName() {
         return "换行符解码组件";
-    }
-
-    @Override
-    public LineMessage decode(ChannelHandlerContext ctx, ByteBuf in) {
-        final int readableBytes = in.readableBytes();
-        byte[] message = new byte[readableBytes];
-
-        in.readBytes(message);
-        return new LineMessage(message);
     }
 }

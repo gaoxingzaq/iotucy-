@@ -3,17 +3,22 @@ package com.iteaj.network.client;
 import com.iteaj.network.*;
 import com.iteaj.network.client.ClientMessage;
 import com.iteaj.network.client.IotClient;
+import org.springframework.core.GenericTypeResolver;
 
-public interface ClientComponent extends FrameworkComponent {
+public interface ClientComponent<M extends ClientMessage> extends FrameworkComponent {
 
     /**
      * 短线重连时间(秒)
      * 如果值<=0, 则不进行重连
      */
-    long getReconnectTime();
+    default long getReconnectTime() {
+        return 30;
+    }
 
     IotClient getClient();
 
     @Override
-    Class<? extends ClientMessage> messageClass();
+    default Class<M> getMessageClass() {
+        return (Class<M>) GenericTypeResolver.resolveTypeArgument(getClass(), ClientComponent.class);
+    }
 }

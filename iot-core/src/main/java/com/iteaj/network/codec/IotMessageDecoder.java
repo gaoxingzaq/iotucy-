@@ -7,6 +7,8 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandler;
 import org.springframework.beans.BeanUtils;
 
+import java.lang.reflect.Constructor;
+
 /**
  * 报文{@link AbstractMessage}解码器
  * 使用此解码器务必保留默认的报文构造函数{@link AbstractMessage#AbstractMessage(byte[])}
@@ -24,20 +26,34 @@ public interface IotMessageDecoder extends ChannelInboundHandler {
      * @return AbstractMessage 使用默认的构造函数 {@link AbstractMessage#AbstractMessage(byte[])}
      * @throws Exception
      */
-    default AbstractMessage proxy(ChannelHandlerContext ctx, Object decode) throws Exception {
-        if(decode instanceof ByteBuf) {
-            int readableBytes = ((ByteBuf) decode).readableBytes();
-            byte[] message = new byte[readableBytes];
-            ((ByteBuf) decode).readBytes(message);
-
-            // 报文必须保留默认的构造函数
-            return BeanUtils.instantiateClass(getMessageClass().getConstructor(byte[].class), message).build();
-        } else if(decode instanceof AbstractMessage) {
-            return ((AbstractMessage) decode).build();
-        } else if(decode == null) {
-            return null;
+    default AbstractMessage proxy(ChannelHandlerContext ctx, ByteBuf decode) throws Exception {
+        AbstractMessage message = doDecode(ctx, decode);
+        if(message != null) {
+            return message.build();
         } else {
-            throw new ProtocolException("解码错误");
+            return null;
+        }
+    }
+
+    /**
+     * 默认的解码
+     * 使用默认构造器创建报文 {@link AbstractMessage#AbstractMessage(byte[])}
+     * @param ctx
+     * @param decode
+     * @return
+     */
+    default AbstractMessage doDecode(ChannelHandlerContext ctx, ByteBuf decode) {
+        int readableBytes = (decode).readableBytes();
+        if(readableBytes <= 0) return null;
+
+        byte[] message = new byte[readableBytes];
+        (decode).readBytes(message);
+
+        // 报文必须保留默认的构造函数
+        try {
+            return BeanUtils.instantiateClass(getMessageClass().getConstructor(byte[].class), message);
+        } catch (Exception e) {
+            throw new ProtocolException("找不到构造函数["+getMessageClass().getSimpleName()+"(byte[])], 请增加对应的构造函数或者自定义解码", e.getCause());
         }
     }
 }

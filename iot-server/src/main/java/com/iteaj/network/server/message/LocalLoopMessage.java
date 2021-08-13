@@ -67,6 +67,11 @@ public class LocalLoopMessage extends ServerMessage {
         }
 
         @Override
+        public byte[] getMessage() {
+            return new byte[0];
+        }
+
+        @Override
         public CommonProtocolType getTradeType() {
             return LocalLoopMessage.this.type;
         }
@@ -78,5 +83,9 @@ public class LocalLoopMessage extends ServerMessage {
 
     public class LocalLoopBody implements Message.MessageBody {
 
+        @Override
+        public byte[] getMessage() {
+            return Message.EMPTY;
+        }
     }
 }

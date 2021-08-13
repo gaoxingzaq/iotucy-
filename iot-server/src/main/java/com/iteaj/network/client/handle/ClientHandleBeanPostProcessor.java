@@ -1,11 +1,9 @@
 package com.iteaj.network.client.handle;
 
-import com.alibaba.fastjson.JSON;
 import com.iteaj.network.client.ClientHandleFactory;
 import com.iteaj.network.client.ClientProxySync;
 import com.iteaj.network.client.ParamResolver;
-import com.iteaj.network.client.ProxyServerMessage;
-import com.iteaj.network.proxy.AppJsonMessageBody;
+import com.iteaj.network.proxy.ProxyServerMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeansException;
@@ -77,12 +75,16 @@ public class ClientHandleBeanPostProcessor implements BeanPostProcessor, ClientH
 
     @Override
     public MethodMeta getHandle(String tradeType) {
+        if(tradeType == null) {
+            return null;
+        }
+
         return clientMapping.get(tradeType);
     }
 
     @Override
     public ClientProxySync getRelation(ProxyServerMessage message) {
-        String tradeType = message.getHead().getTradeType();
+        String tradeType = message.getBody().getProtocolType();
         MethodMeta handle = this.getHandle(tradeType);
         if(handle == null) {
             throw new IllegalArgumentException("找不到对应的方法["+tradeType+"], ");
@@ -103,7 +105,7 @@ public class ClientHandleBeanPostProcessor implements BeanPostProcessor, ClientH
                 if(iotBody == null) {
                     values[i] = resolver.resolver(parameter.getName(), type, message);
                 } else {
-                    values[i] = JSON.toJavaObject((AppJsonMessageBody)message.getBody(), type);
+                    values[i] = message.getBody();
                 }
             }
         }

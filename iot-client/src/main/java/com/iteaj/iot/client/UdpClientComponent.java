@@ -49,7 +49,7 @@ public abstract class UdpClientComponent implements ClientComponent, Initializin
     }
 
     @Override
-    public abstract Class<? extends ClientMessage> messageClass();
+    public abstract Class<? extends ClientMessage> getMessageClass();
 
     /**
      * 短线重连时间间隔(秒)

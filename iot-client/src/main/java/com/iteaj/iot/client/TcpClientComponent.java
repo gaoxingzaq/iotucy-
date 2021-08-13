@@ -8,7 +8,7 @@ import com.iteaj.network.client.ClientMessage;
 import com.iteaj.network.client.IotClient;
 import org.springframework.beans.factory.InitializingBean;
 
-public abstract class TcpClientComponent implements ClientComponent, InitializingBean {
+public abstract class TcpClientComponent<M extends ClientMessage> implements ClientComponent<M>, InitializingBean {
 
     private IotClient iotClient;
     private long reconnectTime = 60;
@@ -50,9 +50,6 @@ public abstract class TcpClientComponent implements ClientComponent, Initializin
     protected ProtocolTimeoutStorage createProtocolTimeoutStorage() {
         return new ProtocolTimeoutStorage(getName());
     }
-
-    @Override
-    public abstract Class<? extends ClientMessage> messageClass();
 
     /**
      * 短线重连时间间隔(秒)

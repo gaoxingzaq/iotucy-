@@ -6,6 +6,7 @@ import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.network.ProtocolException;
 import com.iteaj.network.client.ClientComponent;
 import com.iteaj.network.client.IotClient;
+import com.iteaj.network.codec.IotMessageDecoder;
 import com.iteaj.network.config.ConnectProperties;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.*;
@@ -52,7 +53,15 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
                         ChannelPipeline pipeline = channel.pipeline();
 
                         // 设置编解码器
-                        pipeline.addFirst("ClientProtocolDecoder", getClientProtocolDecoder());
+                        ChannelInboundHandler decoder = getClientProtocolDecoder();
+                        if(decoder instanceof IotMessageDecoder) {
+                            Class messageClass = getClientComponent().getMessageClass();
+                            if(((IotMessageDecoder) decoder).getMessageClass() == null) {
+                                ((IotMessageDecoder) decoder).setMessageClass(messageClass);
+                            }
+                        }
+
+                        pipeline.addFirst("ClientProtocolDecoder", decoder);
                         pipeline.addFirst("ClientProtocolEncoder", getClientProtocolEncoder());
 
                         // 自定义处理器
@@ -110,7 +119,7 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
             logger.info("客户端({}) 连接服务器成功 - 远程主机 {}:{}"
                     , getClientComponent().getName(), this.getHost(), this.getPort());
 
-            SocketClient.this.successCallback(future);
+            this.successCallback(future);
         } else {
             Throwable cause = future.cause();
             logger.error("客户端({}) 连接服务器失败, {}秒后重新连接 - 远程主机 {}:{}", getClientComponent().getName()
@@ -177,6 +186,11 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
 
     protected void doInitChannel(Channel channel) { }
 
+    /**
+     * 解码器, 不能使用单例
+     * @see io.netty.handler.codec.ByteToMessageDecoder 此对象的子类不能使用 {@link io.netty.channel.ChannelHandler.Sharable}
+     * @return
+     */
     protected abstract ChannelInboundHandler getClientProtocolDecoder();
 
     protected ChannelOutboundHandlerAdapter getClientProtocolEncoder() {

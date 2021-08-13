@@ -13,6 +13,7 @@ import com.iteaj.network.client.ClientComponent;
 import com.iteaj.network.client.ClientMessage;
 import com.iteaj.network.client.IotClient;
 import com.iteaj.network.event.ExceptionEvent;
+import com.iteaj.network.protocol.NoneDealProtocol;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
 import org.slf4j.Logger;
@@ -40,7 +41,7 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
             final IotProtocolFactory protocolFactory = clientComponent.protocolFactory();
             if(protocolFactory == null) {
                 String deviceSn = msg.getHead().getEquipCode();
-                logger.error("客户端协议处理({}) 协议工厂不存在 - 设备编号: {} - 报文: {}", componentName, deviceSn, msg);
+                logger.error("客户端协议处理({}) 协议工厂不存在 - 设备编号: {}", componentName, deviceSn);
                 return;
             }
 
@@ -48,14 +49,20 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
             if(protocol == null) {
                 String messageId = msg.getMessageId();
                 String deviceSn = msg.getHead().getEquipCode();
-                logger.warn("客户端协议处理({}) {}获取不到协议(messageId={}) - 设备编号: {} - 报文: {}"
-                        , componentName, protocolFactory.getClass().getSimpleName(), messageId, deviceSn, msg);
+                logger.warn("客户端协议处理({}) 获取不到协议 - 设备编号: {} - messageId: {}"
+                        , componentName, deviceSn, messageId);
+                return;
+            }
+            // 声明此协议不需要处理
+            if(protocol instanceof NoneDealProtocol) {
                 return;
             }
 
-            // 构建报文
+            // 服务端响应给客户端
             if(protocol instanceof ClientInitiativeProtocol) {
                 ((ClientInitiativeProtocol) protocol).buildResponseMessage(msg);
+
+                // 服务端主动调用客户端
             } else if(protocol instanceof ServerInitiativeProtocol) {
                 ((ServerInitiativeProtocol) protocol).buildRequestMessage();
             } else {
@@ -65,6 +72,7 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
 
             // 需要执行业务
             if(protocol instanceof BusinessAction) {
+                // 执行业务, 阻塞太长的业务需要自行处理, 否则将影响并发量
                 final AbstractProtocol response = ((BusinessAction)
                         protocol).exec(IotClientBootstrap.businessFactory);
 

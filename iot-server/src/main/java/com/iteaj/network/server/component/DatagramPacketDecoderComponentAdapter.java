@@ -1,7 +1,7 @@
 package com.iteaj.network.server.component;
 
 import com.iteaj.network.*;
-import com.iteaj.network.codec.DeviceMessageDecoder;
+import com.iteaj.network.codec.SocketMessageDecoder;
 import com.iteaj.network.config.ConnectProperties;
 import com.iteaj.network.message.UnParseBodyMessage;
 import com.iteaj.network.server.AbstractUdpServer;
@@ -16,7 +16,7 @@ import org.springframework.core.GenericTypeResolver;
  * @param <M>
  */
 public abstract class DatagramPacketDecoderComponentAdapter<M extends UnParseBodyMessage> extends DeviceUdpServerComponent
-        implements IotSocketServer, IotProtocolFactory<M>, DeviceMessageDecoder<M, DatagramPacket> {
+        implements IotSocketServer, IotProtocolFactory<M>, SocketMessageDecoder<M, DatagramPacket> {
 
     private ConnectProperties config;
     private UdpServerWrapper udpServerWrapper;
@@ -96,7 +96,7 @@ public abstract class DatagramPacketDecoderComponentAdapter<M extends UnParseBod
     public abstract M decode(ChannelHandlerContext ctx, DatagramPacket in) throws Exception;
 
     @Override
-    public Class<? extends AbstractMessage> messageClass() {
+    public Class<M> getMessageClass() {
         Class<?> aClass = GenericTypeResolver.resolveTypeArgument(getClass()
                 , DatagramPacketDecoderComponentAdapter.class);
         return (Class<M>) aClass;

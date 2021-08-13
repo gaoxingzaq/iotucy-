@@ -28,7 +28,6 @@ public class ServerTimeoutProtocolManager extends AbstractProtocolTimeoutManager
         try {
             if(protocol instanceof ServerInitiativeProtocol) {
                 ((ServerInitiativeProtocol<?>) protocol).setExecStatus(ExecStatus.timeout);
-                ((ServerInitiativeProtocol<?>) protocol).exec(IotServeBootstrap.BUSINESS_FACTORY);
 
                 return protocol.getEquipCode();
             }
@@ -37,8 +36,9 @@ public class ServerTimeoutProtocolManager extends AbstractProtocolTimeoutManager
         } finally {
             // 释放锁
             if(protocol instanceof ServerInitiativeProtocol) {
-                ((ServerInitiativeProtocol<?>) protocol).setExecStatus(ExecStatus.timeout);
                 ((ServerInitiativeProtocol) protocol).releaseLock();
+                // 执行业务
+                ((ServerInitiativeProtocol<?>) protocol).exec(IotServeBootstrap.BUSINESS_FACTORY);
             }
         }
 

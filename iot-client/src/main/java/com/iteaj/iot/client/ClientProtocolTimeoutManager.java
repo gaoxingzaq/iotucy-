@@ -1,8 +1,7 @@
 package com.iteaj.iot.client;
 
-import com.iteaj.iot.client.json.AppClientProtocol;
+import com.iteaj.iot.client.proxy.ProxyClientProtocol;
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
-import com.iteaj.network.AbstractProtocol;
 import com.iteaj.network.AbstractProtocolTimeoutManager;
 import com.iteaj.network.Protocol;
 import com.iteaj.network.ProtocolTimeoutStorage;
@@ -28,11 +27,11 @@ public class ClientProtocolTimeoutManager extends AbstractProtocolTimeoutManager
     protected String protocolRemoveHandle(Protocol protocol) {
         try {
             if(protocol instanceof ClientInitiativeProtocol) {
+                // 此协议超时已经超时了
                 ((ClientInitiativeProtocol<?>) protocol).setExecStatus(ExecStatus.timeout);
-                ((ClientInitiativeProtocol) protocol).buildResponseMessage();
 
-                if(protocol instanceof AppClientProtocol) {
-                    ((AppClientProtocol) protocol).setReason("服务端响应超时("+((AppClientProtocol) protocol).getTimeout()+"s)");
+                if(protocol instanceof ProxyClientProtocol) {
+                    ((ProxyClientProtocol) protocol).setReason("服务端响应超时("+((ProxyClientProtocol) protocol).getTimeout()+"s)");
                 }
 
                 return protocol.getEquipCode();
@@ -41,9 +40,10 @@ public class ClientProtocolTimeoutManager extends AbstractProtocolTimeoutManager
             return null;
         } finally {
 
-            // 释放锁
             if(protocol instanceof ClientInitiativeProtocol) {
-                ((ClientInitiativeProtocol) protocol).releaseLock();
+                ((ClientInitiativeProtocol<?>) protocol).releaseLock(); // 释放锁
+                // 执行业务
+                ((ClientInitiativeProtocol<?>) protocol).exec(IotClientBootstrap.businessFactory);
             }
         }
     }
