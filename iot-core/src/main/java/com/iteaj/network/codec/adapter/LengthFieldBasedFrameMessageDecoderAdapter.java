@@ -41,6 +41,6 @@ public class LengthFieldBasedFrameMessageDecoderAdapter extends LengthFieldBased
 
     @Override
     public AbstractMessage decode(ChannelHandlerContext ctx, ByteBuf in) throws Exception {
-        return this.proxy(ctx, in);
+        return this.proxy(ctx, (ByteBuf) super.decode(ctx, in));
     }
 }

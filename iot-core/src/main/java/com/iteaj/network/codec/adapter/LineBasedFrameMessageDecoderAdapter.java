@@ -42,7 +42,6 @@ public class LineBasedFrameMessageDecoderAdapter extends LineBasedFrameDecoder i
 
     @Override
     public AbstractMessage decode(ChannelHandlerContext ctx, ByteBuf in) throws Exception {
-        Object decode = super.decode(ctx, in);
-        return this.proxy(ctx, decode instanceof ByteBuf ? (ByteBuf) decode : null);
+        return this.proxy(ctx, (ByteBuf) super.decode(ctx, in));
     }
 }

@@ -48,9 +48,9 @@ public class HeartProtocol extends ClientInitiativeProtocol<ServerMessage> {
 
     @Override
     protected void doBuildRequestMessage(ServerMessage requestMessage) {
-        if(logger.isDebugEnabled()) {
+        if(logger.isTraceEnabled()) {
             Message.MessageHead head = requestMessage.getHead();
-            logger.debug("心跳({}) 设备编号：{} - 协议：{}", serverComponent.getName()
+            logger.trace("心跳({}) 设备编号：{} - 协议：{}", serverComponent.getName()
                     , head.getEquipCode(), head.getTradeType());
         }
     }

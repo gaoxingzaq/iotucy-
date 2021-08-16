@@ -25,8 +25,8 @@ public class ProxyClient extends TcpSocketClient {
     @Override
     protected ChannelInboundHandler getClientProtocolDecoder() {
         ClientProperties.ClientProxy config = (ClientProperties.ClientProxy) getConfig();
-        return new LengthFieldBasedFrameMessageDecoderAdapter(ByteOrder.BIG_ENDIAN, config.getMaxFrameLength()
-                , 4, 4, 0, 4, true);
+        return new LengthFieldBasedFrameMessageDecoderAdapter(ByteOrder.LITTLE_ENDIAN, config.getMaxFrameLength()
+                , 0, 4, 0, 4, true);
     }
 
     /**
@@ -38,7 +38,7 @@ public class ProxyClient extends TcpSocketClient {
         ClientProperties.ClientProxy config = (ClientProperties.ClientProxy) getConfig();
         future.channel().eventLoop().scheduleAtFixedRate(() -> {
             try {
-//                new ProxyClientProtocol(ProxyClientMessage.heart(this.deviceSn)).timeout(0).request();
+                new ProxyClientProtocol(ProxyClientMessage.heart(this.deviceSn)).timeout(0).request();
             } catch (Exception e) {
                 logger.error("代理客户端心跳请求异常", e);
             }
