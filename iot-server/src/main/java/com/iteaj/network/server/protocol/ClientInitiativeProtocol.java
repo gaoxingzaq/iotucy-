@@ -23,7 +23,7 @@ public abstract class ClientInitiativeProtocol<M extends ServerMessage> extends 
     }
 
     /**
-     * 执行设备请求业务
+     * 执行客户端请求业务
      * @param business 协议业务
      */
     @Override
@@ -40,8 +40,8 @@ public abstract class ClientInitiativeProtocol<M extends ServerMessage> extends 
 
         /**
          * 构建响应报文
-         * 1. 有返回: 返回的报文将响应给设备
-         * 2. 无返回: 将不响应设备
+         * 1. 有返回: 返回的报文将响应给客户端
+         * 2. 无返回: 将不响应客户端
          */
         return buildResponseMessage();
     }
@@ -52,11 +52,6 @@ public abstract class ClientInitiativeProtocol<M extends ServerMessage> extends 
      * @return
      */
     public ClientInitiativeProtocol buildResponseMessage() {
-        //如果报文存在,清空重新构建
-        if(null != responseMessage()) {
-            responseMessage = null;
-        }
-
         //对于客户端主动发起的请求,必须包含请求报文
         if(null == requestMessage()) {
             throw new IllegalStateException("不存在请求报文："+ requestMessage());
@@ -65,8 +60,20 @@ public abstract class ClientInitiativeProtocol<M extends ServerMessage> extends 
         //创建响应报文
         responseMessage = doBuildResponseMessage();
 
-        // 注意：如果没有返回响应报文, 则无需响应给客户端
-        return responseMessage != null ? this : null;
+        if(responseMessage != null) {
+            /**
+             * 二进制报文必须重新构建
+             * @see AbstractMessage#build()
+             */
+            if(responseMessage.getMessage() != null) {
+                responseMessage.setMessage(null);
+            }
+
+            return this;
+        } else {
+            // 注意：如果没有返回响应报文, 则无需响应给客户端
+            return null;
+        }
     }
 
     /**
@@ -84,8 +91,7 @@ public abstract class ClientInitiativeProtocol<M extends ServerMessage> extends 
 
         Message.MessageHead messageHead = this.requestMessage().getHead();
         if(logger.isDebugEnabled() && messageHead != null) {
-            logger.debug("客户端主动协议 构建请求报文 - 设备编号: {} - 协议类型: {} - 报文: {}"
-                    , protocolType(), getEquipCode(), messageHead.toString(), this.requestMessage());
+            logger.debug("客户端主动协议 构建请求报文 - 客户端编号: {} - 协议类型: {}" , getEquipCode(), protocolType());
         }
 
         return this;

@@ -72,7 +72,7 @@ public class ProxyClientResponseBody implements ProxyClientMessageBody {
     }
 
     @Override
-    public String getProtocolType() {
+    public String getCtrl() {
         return null;
     }
 

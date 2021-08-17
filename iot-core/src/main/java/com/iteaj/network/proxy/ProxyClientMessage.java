@@ -1,6 +1,8 @@
 package com.iteaj.network.proxy;
 
+import com.alibaba.fastjson.JSONObject;
 import com.iteaj.network.client.ClientMessage;
+import com.iteaj.network.utils.ByteUtil;
 
 import static com.iteaj.network.proxy.ProxyClientType.Proxy_Client_Heart;
 
@@ -19,6 +21,11 @@ public class ProxyClientMessage<T extends ProxyClientMessageBody> extends Client
 
     @Override
     protected ProxyClientMessageHead doBuild(byte[] message) {
+        int headLength = ByteUtil.bytesToInt(message, 0);
+
+        byte[] bodyMsg = ByteUtil.subBytes(message, headLength + 4);
+        this.messageBody = JSONObject.parseObject(bodyMsg, ProxyClientResponseBody.class);
+
         return ProxyClientMessageUtil.decoder(message);
     }
 

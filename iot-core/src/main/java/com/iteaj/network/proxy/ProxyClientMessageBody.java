@@ -21,10 +21,10 @@ public interface ProxyClientMessageBody extends Message.MessageBody {
     String getDeviceSn();
 
     /**
-     * 代理协议类型
+     * ctrl字符串 {@code com.iteaj.network.client.handle.IotCtrl#value()}
      * @return
      */
-    String getProtocolType();
+    String getCtrl();
 
     ProxyClientMessageBody setMessage(byte[] message);
 }

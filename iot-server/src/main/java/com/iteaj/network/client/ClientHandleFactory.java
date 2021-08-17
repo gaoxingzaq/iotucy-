@@ -15,5 +15,5 @@ public interface ClientHandleFactory {
 
     ParamResolver getResolver(Class<? extends ParamResolver> resolver);
 
-    ClientProxySync getRelation(ProxyServerMessage message);
+    <T> T getRelation(ProxyServerMessage message);
 }

@@ -25,7 +25,7 @@ public abstract class AbstractProtocol<M extends AbstractMessage> implements Pro
     /** 自定义参数 */
     private Map<String, Object> param;
 
-    public static Logger logger = LoggerFactory.getLogger(AbstractProtocol.class);
+    public Logger logger = LoggerFactory.getLogger(getClass());
 
     public AbstractProtocol() { }
 

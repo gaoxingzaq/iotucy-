@@ -25,7 +25,7 @@ public abstract class AbstractProtocolTimeoutManager implements InitializingBean
     private Executor executor;
     private List<ProtocolTimeoutStorage> timeoutStorages;
     private Logger logger = LoggerFactory.getLogger(getClass());
-    private static final String REMOVE_DESC = "协议超时管理({}) 超时移除({}s) - messageId: {} - 设备编号: {} - 协议类型: {}";
+    private static final String REMOVE_DESC = "协议超时管理({}) 超时移除({}ms) - 设备编号: {} - messageId: {} - 协议类型: {}";
 
     public AbstractProtocolTimeoutManager(List<ProtocolTimeoutStorage> timeoutStorages) {
         this(timeoutStorages, Executors.newFixedThreadPool(1));
@@ -101,14 +101,13 @@ public abstract class AbstractProtocolTimeoutManager implements InitializingBean
         while (iterator.hasNext()){
             Map.Entry<String, Protocol> next = iterator.next();
             ProtocolWrap protocol = (ProtocolWrap)next.getValue();
-            if((System.currentTimeMillis() - protocol.getStartTime())
-                    > TimeUnit.SECONDS.toMillis(protocol.getTimeout())){
+            if((System.currentTimeMillis() - protocol.getStartTime()) > protocol.getTimeout()){
 
                 iterator.remove(); count++;
 
                 String equipCode = protocolRemoveHandle(protocol.getProtocol());
                 logger.warn(REMOVE_DESC, protocolTimeoutStorage.getDesc(), protocol.getTimeout()
-                        , next.getKey(), equipCode, protocol.protocolType());
+                        , equipCode, next.getKey(), protocol.protocolType());
             }
         }
 

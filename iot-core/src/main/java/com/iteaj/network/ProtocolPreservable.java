@@ -7,7 +7,7 @@ package com.iteaj.network;
 public interface ProtocolPreservable {
 
     /**
-     * 指定超时时间
+     * 指定超时时间(ms)
      * @param timeout
      * @return
      */

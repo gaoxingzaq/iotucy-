@@ -25,7 +25,7 @@ public class JsonResolver implements ParamResolver {
 
     @Override
     public String getTradeType(ProxyClientMessage message) {
-        return (String) message.getBody().getProtocolType();
+        return (String) message.getBody().getCtrl();
     }
 
     /**
@@ -49,9 +49,9 @@ public class JsonResolver implements ParamResolver {
             } catch (Exception e) {
                 throw new IllegalArgumentException("不能解析名为["+name+"]的参数["+type+"]");
             }
+        } else {
+            throw new UnsupportedOperationException("只支持报文体类型[ProxyClientJsonMessageBody]");
         }
-
-        return null;
     }
 
     private Object bodyTypeParamResolver(String name, Class type, ProxyClientJsonMessageBody body) {

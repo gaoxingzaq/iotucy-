@@ -29,7 +29,7 @@ public interface ClientProxySync<T extends ClientProxySync> extends ProtocolPres
      * 返回应用客户端主动发起的协议
      * @return
      */
-    ServerSocketProtocol appInitiativeProtocol();
+    ServerSocketProtocol getProxyProtocol();
 
-    ClientProxySync setAppInitiativeProtocol(ServerSocketProtocol protocol);
+    ClientProxySync setProxyProtocol(ServerSocketProtocol protocol);
 }

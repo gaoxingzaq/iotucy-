@@ -43,7 +43,7 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
     }
 
     /**
-     * 设备协议的业务处理
+     * 客户端协议的业务处理
      * @param ctx
      * @param msg
      * @throws Exception
@@ -84,7 +84,7 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
                     AbstractProtocol exec = ((BusinessAction)protocol).exec(businessFactory);
 
                     /**
-                     * 如果报文是设备主动发起请求的报文, 如果执行业务之后有返回响应报文, 则需要写出响应报文到客户端
+                     * 如果报文是客户端主动发起请求的报文, 如果执行业务之后有返回响应报文, 则需要写出响应报文到客户端
                      */
                     if(exec instanceof ClientInitiativeProtocol) {
                         writeProtocol(ctx, exec);
@@ -96,12 +96,12 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
                 return;
             } else {
                 if(logger.isWarnEnabled()) {
-                    logger.warn("描述：找不到指定协议 - 协议类型：{} - 设备编号：{} - messageId: {}"
+                    logger.warn("描述：找不到指定协议 - 协议类型：{} - 客户端编号：{} - messageId: {}"
                             , head.getTradeType(), head.getEquipCode(), head.getMessageId());
                 }
             }
         } catch (Exception e) {
-            logger.error("协议业务处理({}) 处理失败 - 设备编号：{} - 协议类型：{}"
+            logger.error("协议业务处理({}) 处理失败 - 客户端编号：{} - 协议类型：{}"
                     , serverComponent.getName(), head.getEquipCode(), head.getTradeType());
 
             this.exceptionCaught(ctx, new ProtocolException("协议业务处理失败", head.getTradeType()));
@@ -111,13 +111,13 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
     private void writeProtocol(ChannelHandlerContext ctx, AbstractProtocol exec) {
         final Message.MessageHead responseHead = exec.responseMessage().getHead();
 
-        String desc = exec instanceof ClientProxyServerProtocol ? "平台响应应用客户端" : "平台响应设备客户端";
+        String desc = exec instanceof ClientProxyServerProtocol ? "平台响应代理客户端" : "平台响应客户端";
 
         ctx.writeAndFlush(exec).addListener((ChannelFutureListener) future -> {
             String msg1 = future.isSuccess() ? "成功" : "失败";
             if (logger.isDebugEnabled()) {
-                logger.debug("{}({}) HASH: {} - 协议类型: {} - 设备编号: {} - 响应报文: {}", desc, msg1, hashCode()
-                        , responseHead.getTradeType(), responseHead.getEquipCode(), exec.responseMessage());
+                logger.debug("{}({}) - 客户端编号: {} - messageId: {} - 协议类型: {}", desc, msg1
+                        , responseHead.getEquipCode(), responseHead.getMessageId(), responseHead.getTradeType());
             }
         });
     }
@@ -131,9 +131,9 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
         InetSocketAddress address = (InetSocketAddress)ctx.channel().localAddress();
         final ServerComponent serverComponent = componentFactory.getByPort(address.getPort());
 
-        logger.error("协议异常({}) - 设备编号: {} - 错误信息: {} - 处理方式：已发送异常事件[{}], 创建监听器[{}]用于监听异常事件"
+        logger.error("协议异常({}) - 客户端编号: {} - 错误信息: {} - 处理方式：已发送异常事件[{}], 创建监听器[{}]用于监听异常事件"
                 , serverComponent.getName(), equipCode, cause.getMessage(),
-                ExceptionEvent.class.getSimpleName(), ExceptionEventListener.class.getSimpleName());
+                ExceptionEvent.class.getSimpleName(), ExceptionEventListener.class.getSimpleName(), cause);
 
         IotServeBootstrap.publishApplicationEvent(new ExceptionEvent(cause, equipCode));
     }

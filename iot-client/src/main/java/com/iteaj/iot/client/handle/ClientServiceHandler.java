@@ -13,6 +13,7 @@ import com.iteaj.network.client.ClientComponent;
 import com.iteaj.network.client.ClientMessage;
 import com.iteaj.network.client.IotClient;
 import com.iteaj.network.event.ExceptionEvent;
+import com.iteaj.network.event.ExceptionEventListener;
 import com.iteaj.network.protocol.NoneDealProtocol;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
@@ -89,6 +90,9 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
 
     @Override
     public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) throws Exception {
+        logger.error("客户端处理({}) 处理异常 - 错误信息: {} - 处理方式：已发送异常事件[{}], 创建监听器[{}]来监听异常事件"
+                , clientComponent.getName(), cause.getMessage(),
+                ExceptionEvent.class.getSimpleName(), ExceptionEventListener.class.getSimpleName(), cause);
         IotClientBootstrap.publishApplicationEvent(new ExceptionEvent(cause, null));
     }
 

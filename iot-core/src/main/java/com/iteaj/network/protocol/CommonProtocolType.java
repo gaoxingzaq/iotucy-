@@ -15,6 +15,7 @@ public enum CommonProtocolType implements ProtocolType {
     // 通用的心跳协议
     Common_Heart(88888, "心跳协议"),
     TCClint(99999, "后台管理客户端协议"),
+    LocalLoop(77777, "本地回环协议"),
     /* 设备响应的协议没有找到对应的平台请求报文协议 */
     NoneMap(95555, "设备响应的报文找不到对应的平台报文");
 

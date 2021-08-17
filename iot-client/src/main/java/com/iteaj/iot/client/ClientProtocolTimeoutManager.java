@@ -31,7 +31,7 @@ public class ClientProtocolTimeoutManager extends AbstractProtocolTimeoutManager
                 ((ClientInitiativeProtocol<?>) protocol).setExecStatus(ExecStatus.timeout);
 
                 if(protocol instanceof ProxyClientProtocol) {
-                    ((ProxyClientProtocol) protocol).setReason("服务端响应超时("+((ProxyClientProtocol) protocol).getTimeout()+"s)");
+                    ((ProxyClientProtocol) protocol).setReason("服务端响应超时("+((ProxyClientProtocol) protocol).getTimeout()+"ms)");
                 }
 
                 return protocol.getEquipCode();

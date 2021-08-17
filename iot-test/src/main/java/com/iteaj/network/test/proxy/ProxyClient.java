@@ -21,10 +21,17 @@ public class ProxyClient implements InitializingBean {
     @Override
     public void afterPropertiesSet() throws Exception {
         scheduler.scheduleAtFixedRate(() -> {
+            // 代理客户端参数解析测试
             ProxyClientMessage message = new ProxyClientMessage(new ProxyClientMessageHead()
-                    , new ProxyClientJsonMessageBody("123456", "ctrl.test"));
-
+                    , new ProxyClientJsonMessageBody("123456", "ctrl.test.param").add("status", "online"));
             new ProxyClientProtocol(message).request();
+
+            // 代理客户端代理协议测试
+            ProxyClientMessage sync = new ProxyClientMessage(new ProxyClientMessageHead(-1)
+                    , new ProxyClientJsonMessageBody("123456", "ctrl.test.sync"));
+            new ProxyClientProtocol(sync).request(protocol -> {
+                return null;
+            });
         }, Instant.now().plusSeconds(10), Duration.ofSeconds(10));
     }
 }

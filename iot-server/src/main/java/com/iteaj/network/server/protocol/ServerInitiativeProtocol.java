@@ -4,6 +4,7 @@ import com.iteaj.network.*;
 import com.iteaj.network.business.BusinessFactory;
 import com.iteaj.network.client.ClientProxySync;
 import com.iteaj.network.client.ClientProxyServerProtocol;
+import com.iteaj.network.proxy.ProxyClientMessageUtil;
 import com.iteaj.network.proxy.ProxyServerMessage;
 import com.iteaj.network.proxy.ProxyClientResponseBody;
 import com.iteaj.network.consts.ExecStatus;
@@ -25,8 +26,8 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
         ServerSocketProtocol<M> implements ClientProxySync<ServerInitiativeProtocol> {
 
     // 默认超时时间10秒
-    private long timeout = 10;
     private boolean clientStart;
+    private long timeout = 10 * 1000;
 
     private CountDownLatch downLatch; //同步锁
     private ClientProxyServerProtocol serverProtocol;
@@ -73,7 +74,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
     @Override
     public ServerInitiativeProtocol buildResponseMessage() {
         if(this.responseMessage() == null)
-            throw new ProtocolException("请设置设备端响应的报文");
+            throw new ProtocolException("未设置客户端端响应的报文");
 
         try {
             doBuildResponseMessage(responseMessage());
@@ -81,8 +82,8 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
             if(logger.isDebugEnabled() && this.responseMessage() != null) {
                 Message.MessageHead head = this.responseMessage().getHead();
                 String messageId = head != null ? head.getMessageId() : null;
-                logger.debug("服务端主动协议 客户端响应平台 HASH: {} - 设备编号: {} - 协议类型: {} - messageId: {} - 响应报文: {}"
-                        , hashCode(), getEquipCode(), protocolType().getType(), messageId, this.responseMessage());
+                logger.debug("服务端主动协议 客户端响应平台 - 客户端编号: {} - 协议类型: {} - messageId: {} - 响应报文: {}"
+                        , getEquipCode(), protocolType().getType(), messageId, this.responseMessage());
             }
         } catch (Exception e) {
             throw new ProtocolException(e);
@@ -129,14 +130,14 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
                 throw new IllegalStateException("不存在请求报文");
             }
 
-            //获取设备管理器
+            //获取客户端管理器
             DeviceManager deviceManager = DevicePipelineManager.getInstance();
 
             if(null == deviceManager) {
-                throw new IllegalStateException("找不到设备管理器: " + DeviceManager.class.getName());
+                throw new IllegalStateException("找不到客户端管理器: " + DeviceManager.class.getName());
             }
 
-            //向设备写出协议信息
+            //向客户端写出协议信息
             ChannelFuture channelFuture = deviceManager.writeAndFlush(getEquipCode(), this);
             if(null == channelFuture){
                 setExecStatus(ExecStatus.offline);
@@ -145,8 +146,8 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
                 if(logger.isDebugEnabled()){
                     channelFuture.addListener((ChannelFutureListener) future -> {
                         String msg = future.isSuccess() ? "成功" : "失败";
-                        logger.debug("服务端主动协议({}) HASH: {} - 设备编号: {}- 协议类型: {} - 请求报文: {}",
-                                msg, hashCode(), getEquipCode(), protocolType(), requestMessage());
+                        logger.debug("服务端主动协议({}) - 客户端编号: {}- 协议类型: {} - 请求报文: {}",
+                                msg, getEquipCode(), protocolType(), requestMessage());
                     });
                 }
             }
@@ -156,7 +157,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
              * @see #getTimeout() 等待超时
              */
             if(isSyncRequest()) {
-                boolean await = getDownLatch().await(getTimeout(), TimeUnit.SECONDS);
+                boolean await = getDownLatch().await(getTimeout(), TimeUnit.MILLISECONDS);
                 if(!await) {
                     setExecStatus(ExecStatus.timeout);
                 }
@@ -173,7 +174,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
         } catch (InterruptedException e) {
             throw new ProtocolException("执行中断", e);
         } catch (Exception e) {
-            logger.error("平台请求客户端 请求异常 HASH: {} - 设备编号: {} - 协议类型: {}", hashCode(), getEquipCode(), protocolType(), e);
+            logger.error("平台请求客户端 请求异常 - 客户端编号: {} - 协议类型: {}", getEquipCode(), protocolType(), e);
             if(e instanceof ProtocolException) {
                 throw e;
             } else {
@@ -183,7 +184,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
     }
 
     /**
-     * 同步调用, 调用的线程将阻塞, 直到超时或者设备响应
+     * 同步调用, 调用的线程将阻塞, 直到超时或者客户端响应
      * @see #releaseLock()
      * @param timeout 阻塞超时时间
      * @return
@@ -202,7 +203,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
 
         // 验证是否需要响应报文给应用程序客户端
         if(isClientStart()) {
-            this.appClientHandle(respObject);
+            this.proxyClientHandle(respObject);
         }
 
         return null;
@@ -219,15 +220,16 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
 
     /**
      * @see #clientStart true 说明此次请求是由应用程序客户端发起的调用
-     * @see ClientProxySync#appInitiativeProtocol() () 返回的值不为空, 说明需要响应调用的应用客户端
+     * @see ClientProxySync#getProxyProtocol() () 返回的值不为空, 说明需要响应调用的应用客户端
      * @param clientResp
      */
-    protected void appClientHandle(Object clientResp) {
-        final ClientProxyServerProtocol clientProxyServerProtocol = this.appInitiativeProtocol();
+    protected void proxyClientHandle(Object clientResp) {
+        final ClientProxyServerProtocol clientProxyServerProtocol = this.getProxyProtocol();
 
         if(clientProxyServerProtocol != null) {
 
             ProxyClientResponseBody responseBody;
+            // 用户自定义响应报文
             if(clientResp instanceof ProxyClientResponseBody) {
                 responseBody = (ProxyClientResponseBody) clientResp;
                 if(responseBody.getStatus() == null) {
@@ -237,15 +239,15 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
                 if(responseBody.getReason() == null) {
                     responseBody.setReason("success");
                 }
-            } else {
+            } else { // 使用默认报文
                 ExecStatus execStatus = getExecStatus();
                 String reason = execStatus.desc;
                 if(execStatus != ExecStatus.success) {
                     String equipCode = getEquipCode();
                     if(execStatus == ExecStatus.offline) {
-                        reason = "device["+ equipCode +"] is offline";
+                        reason = "["+ equipCode +"]不在线";
                     } else if(execStatus == ExecStatus.timeout) {
-                        reason = "timeout for device["+equipCode+"]";
+                        reason = "["+ equipCode +"]响应超时";
                     }
                 }
 
@@ -253,21 +255,23 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
             }
 
             final ProxyServerMessage requestMessage = clientProxyServerProtocol.requestMessage();
-            final String deviceSn = requestMessage.getDeviceSn();
-            final Object tradeType = requestMessage.getHead().getTradeType();
+            final String deviceSn = requestMessage.getBody().getDeviceSn();
+            final Object tradeType = requestMessage.getBody().getCtrl();
+            final String messageId = requestMessage.getHead().getMessageId();
 
-            // todo 待处理
-//            AppClientMessage<AppClientResponseBody> serverResponseMessage = AppClientUtil
-//                    .buildServerResponseMessage(requestMessage, responseBody);
-//
-//            appServerProtocol.setResponseMessage(serverResponseMessage);
+            // 构建响应给客户端的报文信息
+            ProxyServerMessage responseMessage = new ProxyServerMessage(requestMessage.getHead(), responseBody);
+            responseMessage = ProxyClientMessageUtil.encoder(responseMessage);
+            clientProxyServerProtocol.setResponseMessage(responseMessage);
+
+            // 写出报文到客户端
             ChannelFuture channelFuture = DevicePipelineManager.getInstance()
                     .writeAndFlush(clientProxyServerProtocol.getEquipCode(), clientProxyServerProtocol);
             channelFuture.addListener(future -> {
                 String msg = future.isSuccess() ? "成功" : "失败";
                 if(logger.isDebugEnabled()) {
-                    logger.debug("平台响应应用客户端({}) HASH: {} - 客户端编号: {} - 操作编号: {} - 操作协议: {}", msg
-                            , hashCode(), clientProxyServerProtocol.getEquipCode(), deviceSn, tradeType);
+                    logger.debug("平台响应代理客户端({}) 客户端编号: {} - messageId: {} - 代理客户端编号: {} - ctrl: {}", msg
+                            , clientProxyServerProtocol.getEquipCode(), messageId, deviceSn, tradeType);
                 }
             });
         }
@@ -291,12 +295,12 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
     }
 
     @Override
-    public ClientProxyServerProtocol appInitiativeProtocol() {
+    public ClientProxyServerProtocol getProxyProtocol() {
         return this.serverProtocol;
     }
 
     @Override
-    public ServerInitiativeProtocol<M> setAppInitiativeProtocol(ServerSocketProtocol protocol) {
+    public ServerInitiativeProtocol<M> setProxyProtocol(ServerSocketProtocol protocol) {
         this.serverProtocol = (ClientProxyServerProtocol) protocol;
         return this;
     }
@@ -309,13 +313,18 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
         return freeProtocolHandle;
     }
 
+    public ServerInitiativeProtocol setFreeProtocolHandle(FreeProtocolHandle freeProtocolHandle) {
+        this.freeProtocolHandle = freeProtocolHandle;
+        return this;
+    }
+
     /**
      *  设置超时时间
      * @param timeout
      */
     public ServerInitiativeProtocol timeout(long timeout) {
         if(timeout < 0) {
-            throw new ProtocolException("超时时间必须大于 0(s)");
+            throw new ProtocolException("超时时间必须大于 0(ms)");
         }
 
         this.timeout = timeout;

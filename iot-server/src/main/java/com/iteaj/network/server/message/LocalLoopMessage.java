@@ -4,10 +4,13 @@ import com.iteaj.network.Message;
 import com.iteaj.network.message.DefaultMessageHead;
 import com.iteaj.network.protocol.CommonProtocolType;
 import com.iteaj.network.server.ServerMessage;
+import com.iteaj.network.server.protocol.LocalLoopProtocol;
+
+import java.util.UUID;
 
 /**
  * <p>本地回环报文</p>
- * @see com.iteaj.network.server.protocol.AbstractLoopProtocol  使用此报文的协议基类
+ * @see LocalLoopProtocol  使用此报文的协议基类
  * Create Date By 2017-09-29
  * @author iteaj
  * @since 1.7
@@ -15,27 +18,23 @@ import com.iteaj.network.server.ServerMessage;
 public class LocalLoopMessage extends ServerMessage {
 
     private Object param; //本地回环参数
-    private CommonProtocolType type; //本地回环协议类型
+    private String deviceSn;
 
-    public LocalLoopMessage(CommonProtocolType type, Object param) {
-        super(EMPTY);
-        this.param = param;
-        this.type = type;
+    public LocalLoopMessage(byte[] message) {
+        super(message);
+    }
+
+    public LocalLoopMessage(LocalLoopHead head) {
+        super(head);
+    }
+
+    public LocalLoopMessage(LocalLoopHead head, LocalLoopBody body) {
+        super(head, body);
     }
 
     @Override
     protected DefaultMessageHead doBuild(byte[] message) {
         return null;
-    }
-
-    @Override
-    public MessageHead getHead() {
-        return new LocalLoopHead();
-    }
-
-    @Override
-    public MessageBody getBody() {
-        return new LocalLoopBody();
     }
 
     public Object getParam() {
@@ -46,38 +45,37 @@ public class LocalLoopMessage extends ServerMessage {
         this.param = param;
     }
 
-//    public CommonProtocolType getType() {
-//        return type;
-//    }
+    public static class LocalLoopHead implements Message.MessageHead {
+        private String equipCode;
+        private String messageId;
 
-//    public void setType(CommonProtocolType type) {
-//        this.type = type;
-//    }
+        public LocalLoopHead(String equipCode) {
+            this(equipCode, UUID.randomUUID().toString());
+        }
 
-    public class LocalLoopHead implements Message.MessageHead {
+        public LocalLoopHead(String equipCode, String messageId) {
+            this.equipCode = equipCode;
+            this.messageId = messageId;
+        }
 
         @Override
         public String getEquipCode() {
-            return null;
+            return this.equipCode;
         }
 
         @Override
         public String getMessageId() {
-            return null;
+            return this.messageId;
+        }
+
+        @Override
+        public Object getTradeType() {
+            return CommonProtocolType.LocalLoop;
         }
 
         @Override
         public byte[] getMessage() {
-            return new byte[0];
-        }
-
-        @Override
-        public CommonProtocolType getTradeType() {
-            return LocalLoopMessage.this.type;
-        }
-
-        public CommonProtocolType getType() {
-            return type;
+            return Message.EMPTY;
         }
     }
 

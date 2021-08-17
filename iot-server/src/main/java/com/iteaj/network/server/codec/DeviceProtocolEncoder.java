@@ -53,9 +53,9 @@ public class DeviceProtocolEncoder extends MessageToMessageEncoder<ServerSocketP
                 }
 
                 AbstractMessage message = requestMessage.build();
-                if(logger.isDebugEnabled()) {
+                if(logger.isTraceEnabled()) {
                     Message.MessageHead head = message.getHead();
-                    logger.debug("报文编码 平台请求客户端 设备编号：{} - messageId: {} - 报文HEX: {}"
+                    logger.trace("报文编码 平台请求客户端 设备编号：{} - messageId: {} - 报文: {}"
                             , head.getEquipCode(), head.getMessageId(), message);
                 }
 
@@ -65,11 +65,12 @@ public class DeviceProtocolEncoder extends MessageToMessageEncoder<ServerSocketP
             } else if(protocol instanceof ClientInitiativeProtocol) {
 
                 Message message = protocol.responseMessage().build();
-                if(logger.isDebugEnabled()) {
+                if(logger.isTraceEnabled()) {
                     Message.MessageHead head = message.getHead();
-                    logger.debug("报文编码 平台响应客户端 设备编号：{} - messageId: {}, 报文HEX: {}"
+                    logger.trace("报文编码 平台响应客户端 设备编号：{} - messageId: {}, 报文: {}"
                             , head.getEquipCode(), head.getMessageId(), message);
                 }
+
                 out.add(Unpooled.wrappedBuffer(message.getMessage()));
             } else if(protocol instanceof CommonWriteProtocol){
                 Message message = protocol.responseMessage();

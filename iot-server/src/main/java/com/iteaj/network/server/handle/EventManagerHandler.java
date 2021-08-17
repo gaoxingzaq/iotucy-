@@ -157,30 +157,25 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
             InetSocketAddress address = (InetSocketAddress)ctx.channel().localAddress();
             ServerComponent serverComponent = componentFactory.getByPort(address.getPort());
 
-            if(attribute != null) {
-                Object equipCode = attribute.get();
-                if(equipCode instanceof String) {
+            Object equipCode = attribute.get();
+            if(equipCode != null) {
+                // 断线后移除设备
+                Object remove = deviceManager.remove(equipCode);
 
-                    // 断线后移除设备
-                    Object remove = deviceManager.remove(equipCode);
+                //触发设备下线事件
+                InetSocketAddress remoteAddress = (InetSocketAddress) ctx.channel().remoteAddress();
+                IotServeBootstrap.publishApplicationEvent(new DeviceEvent((String) equipCode, DeviceEventType.offline));
 
-                    //触发设备下线事件
-                    InetSocketAddress remoteAddress = (InetSocketAddress) ctx.channel().remoteAddress();
-                    IotServeBootstrap.publishApplicationEvent(new DeviceEvent((String) equipCode, DeviceEventType.offline));
+                logger.warn("设备断线({}) - 设备编号: {} - 客户端地址: {} - 状态：{} - 说明: 移除从设备管理里面"
+                        , serverComponent.getName(), equipCode, remoteAddress.getHostName()+":"+remoteAddress.getPort()
+                        , remove != null ? "移除成功" : "移除失败");
 
-                    logger.warn("设备断线({}) - 设备编号: {} - 客户端地址: {} - 状态：{} - 说明: 移除从设备管理里面"
-                            , serverComponent.getName(), equipCode, remoteAddress.getHostName()+":"+remoteAddress.getPort()
-                            , remove != null ? "移除成功" : "移除失败");
-
-                    return;
-                }
+                return;
+            } else if(logger.isWarnEnabled()) {
+                // 一般没有设备编号也不会保存到设备管理器
+                logger.warn("设备断线({})", serverComponent.getName());
             }
 
-            if(logger.isWarnEnabled()) {
-                logger.warn("设备断线({}) 移除设备失败", serverComponent.getName()
-                        , new ProtocolException("获取不到设备编号[io.netty.util.Attribute.get() == null]" +
-                                ", 请确认是否保存设备编号[io.netty.util.Attribute.set()], 具体属性[CoreConst.EQUIP_CODE]"));
-            }
         } finally {
             ctx.fireChannelInactive();
         }

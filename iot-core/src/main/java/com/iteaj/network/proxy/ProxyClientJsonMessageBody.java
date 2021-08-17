@@ -1,24 +1,26 @@
 package com.iteaj.network.proxy;
 
 import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson.JSONPath;
 import com.alibaba.fastjson.annotation.JSONType;
-
-import java.util.HashMap;
-import java.util.Map;
 
 @JSONType(ignores = {"message", "length"})
 public class ProxyClientJsonMessageBody implements ProxyClientMessageBody {
 
+    private String ctrl;
     private byte[] message;
     private String deviceSn;
-    private String protocolType;
     private JSONObject data = new JSONObject();
 
     public ProxyClientJsonMessageBody() { }
 
-    public ProxyClientJsonMessageBody(String deviceSn, String protocolType) {
+    /**
+     * @param deviceSn 需要代理的设备编号
+     * @param ctrl 控制字符串
+     */
+    public ProxyClientJsonMessageBody(String deviceSn, String ctrl) {
         this.deviceSn = deviceSn;
-        this.protocolType = protocolType;
+        this.ctrl = ctrl;
     }
 
     public ProxyClientJsonMessageBody add(String key, Object value) {
@@ -32,20 +34,32 @@ public class ProxyClientJsonMessageBody implements ProxyClientMessageBody {
     }
 
     @Override
-    public String getProtocolType() {
-        return this.protocolType;
+    public String getCtrl() {
+        return this.ctrl;
     }
 
     public void setDeviceSn(String deviceSn) {
         this.deviceSn = deviceSn;
     }
 
-    public void setProtocolType(String protocolType) {
-        this.protocolType = protocolType;
+    public void setCtrl(String ctrl) {
+        this.ctrl = ctrl;
     }
 
     public Object value(String key) {
         return this.data.get(key);
+    }
+
+    public Object resolvePath(String path) {
+        return JSONPath.eval(this.data, path);
+    }
+
+    public JSONObject getData() {
+        return data;
+    }
+
+    public void setData(JSONObject data) {
+        this.data = data;
     }
 
     @Override

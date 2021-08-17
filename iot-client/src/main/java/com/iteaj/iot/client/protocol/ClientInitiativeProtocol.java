@@ -22,7 +22,7 @@ import java.util.concurrent.TimeoutException;
  */
 public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends ClientSocketProtocol<C> implements ProtocolPreservable {
 
-    private long timeout = 10; // 超时时间, 默认10秒
+    private long timeout = 10 * 1000; // 超时时间, 默认10秒
     private CountDownLatch downLatch; //同步锁
 
     // 自定义协议处理器
@@ -43,7 +43,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
 
         // 如果是同步请求则交由其线程执行业务
         if(protocolHandle != null && !isSyncRequest()) {
-            this.exec(protocolHandle);
+            return this.exec(protocolHandle);
         }
 
         return null;
@@ -56,7 +56,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
         } else {
             throw new ProtocolException("参数[handle]不能为null");
         }
-
+        // 客户端主动调用的协议不需要在响应给服务端, 返回null
         return null;
     }
 

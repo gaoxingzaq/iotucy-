@@ -83,8 +83,8 @@ public class ClientHandleBeanPostProcessor implements BeanPostProcessor, ClientH
     }
 
     @Override
-    public ClientProxySync getRelation(ProxyServerMessage message) {
-        String tradeType = message.getBody().getProtocolType();
+    public <T> T getRelation(ProxyServerMessage message) {
+        String tradeType = message.getBody().getCtrl();
         MethodMeta handle = this.getHandle(tradeType);
         if(handle == null) {
             throw new IllegalArgumentException("找不到对应的方法["+tradeType+"], ");
@@ -110,13 +110,7 @@ public class ClientHandleBeanPostProcessor implements BeanPostProcessor, ClientH
             }
         }
 
-        Object o = ReflectionUtils.invokeMethod(handle.getMethod(), handle.getTarget(), values);
-        if(o instanceof ClientProxySync) {
-            return (ClientProxySync) o;
-        }
-
-        return null;
-
+        return (T) ReflectionUtils.invokeMethod(handle.getMethod(), handle.getTarget(), values);
     }
 
     @Override

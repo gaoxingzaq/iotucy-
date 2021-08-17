@@ -33,12 +33,12 @@ public interface ClientProxyRelation<T extends ClientProxyRelation> extends Clie
     void setClientEntity(ClientRelationEntity entity);
 
     @Override
-    default ServerSocketProtocol appInitiativeProtocol() {
+    default ServerSocketProtocol getProxyProtocol() {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    default ClientProxySync setAppInitiativeProtocol(ServerSocketProtocol protocol) {
+    default ClientProxySync setProxyProtocol(ServerSocketProtocol protocol) {
         throw new UnsupportedOperationException();
     }
 }

@@ -27,54 +27,49 @@ public class ClientProxyServerHandle implements ServerProtocolHandle<ClientProxy
 
         try {
             ProxyClientMessageHead head = serverMessage.getHead();
-            if(logger.isDebugEnabled()) {
-                logger.debug("应用客户端处理 操作设备 - 设备编号: {} - messageId: {} - 操作类型: {}"
-                        , head.getEquipCode(), head.getMessageId(), head.getTradeType());
-            }
-
             ClientHandleFactory handleFactory = this.handleFactory.getIfAvailable();
 
             /**
              * 如果处理完后:
              * 1. 如果返回了需要调用设备的协议, 先调用协议请求设备, 等待设备响应或在响应客户端
-             * @see com.iteaj.network.server.protocol.ServerInitiativeProtocol#appClientHandle(Object) 等待设备响应后, 会主动在给客户端调用请求, 响应请求信息
+             * @see com.iteaj.network.server.protocol.ServerInitiativeProtocol#proxyClientHandle(Object) 等待设备响应后, 会主动在给客户端调用请求, 响应请求信息
              *
              * 2. 如果返回 null, 则直接响应客户端
              */
-            ClientProxySync abstractProtocol = handleFactory.getRelation(serverMessage);
-            if(abstractProtocol != null) {
+            Object returnValue = handleFactory.getRelation(serverMessage);
+            if(returnValue instanceof ClientProxySync) {
+                ClientProxySync abstractProtocol = (ClientProxySync) returnValue;
+
                 // 用来标记此协议是否是由客户端请求发起的
                 abstractProtocol.setClientStart(true);
-
                 long timeout = abstractProtocol.getTimeout();
 
                 /**
-                 * 1. 如果应用客户端指定了waiting=true, 说明应用客户端需要等待设备的响应
-                 * 2. 如果应用客户端要调用的协议[abstractProtocol]不需要同步等待, 则直接响应应用客户端成功
+                 * 1. 如果应用客户端指定了超时时间 >=0, 说明代理客户端需要等待客户端的响应
+                 * 2. 如果代理客户端要调用的协议[abstractProtocol]不需要同步等待, 则直接响应代理客户端成功
                  */
-                ClientRelationEntity entity;
-                if(head.isWaiting() && serverMessage.getDeviceSn()!= null) {
-//                    entity = new ClientRelationEntity(head.getTimeout(),
-//                            head.getTradeType(), head.getEquipCode(), head.getMessageId());
-
+                if(head.isWaiting()) {
                     /**
-                     * @see com.iteaj.network.server.protocol.ServerInitiativeProtocol#appClientHandle(Object)
+                     * @see com.iteaj.network.server.protocol.ServerInitiativeProtocol#proxyClientHandle(Object)
                      */
-                    abstractProtocol.setAppInitiativeProtocol(protocol);
+                    abstractProtocol.setProxyProtocol(protocol);
 
-                    // 如果客户端请求的超时时间大于协议默认的超时时间, 使用客户端的时间
-                    if(head.getTimeout() > timeout) {
+                    // 如果指定的超时时间大于0
+                    if(head.getTimeout() > 0) {
                         timeout = head.getTimeout();
                     }
 
-                } else { // 无需等待设备返回, 直接返回应用客户端成功
+                } else { // 无需等待设备返回, 直接返回代理客户端成功
                     protocol.setExecStatus(ExecStatus.success);
                 }
+
                 abstractProtocol.timeout(timeout);
                 abstractProtocol.request();
-            } else {
+            } else if(returnValue == null) {
                 // 没有返回任何协议, 则直接响应客户端成功
                 protocol.setExecStatus(ExecStatus.success);
+            } else {
+                // todo 未处理客户端代理返回
             }
 
         } catch (Exception e) { // 直接响应客户端失败, 以及异常信息

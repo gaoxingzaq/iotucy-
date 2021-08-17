@@ -13,11 +13,12 @@ public class ProxyClientMessageHead implements Message.MessageHead {
     private byte[] message;
 
     /**
-     * 调用设备的超时时间
+     * 调用客户端的超时时间(ms)
      * 0 使用设备协议默认时间
      * -1 不等待直接返回
      */
     private long timeout;
+
     /**
      * 客户端编号
      */
@@ -106,12 +107,13 @@ public class ProxyClientMessageHead implements Message.MessageHead {
         return timeout;
     }
 
-    public void setTimeout(long timeout) {
+    public ProxyClientMessageHead setTimeout(long timeout) {
         this.timeout = timeout;
+        return this;
     }
 
     public boolean isWaiting() {
-        return timeout == -1;
+        return timeout != -1;
     }
 
     @Override

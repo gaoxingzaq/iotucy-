@@ -33,6 +33,24 @@ public class ClientProxyServerProtocol extends ClientInitiativeProtocol<ProxySer
         return buildResponseMessage();
     }
 
+    @Override
+    public ClientInitiativeProtocol buildResponseMessage() {
+        /**
+         * 由此方法直接响应客户端 proxyClientHandle
+         * @see com.iteaj.network.server.protocol.ServerInitiativeProtocol#proxyClientHandle(Object)
+         */
+        if(responseMessage() != null) { // 此处会出现响应报文不为空的情况
+            return null;
+        } else {
+            this.responseMessage = doBuildResponseMessage();
+            if(this.responseMessage != null) {
+                return this;
+            } else {
+                return null;
+            }
+        }
+    }
+
     /**
      *
      * @return
@@ -41,16 +59,11 @@ public class ClientProxyServerProtocol extends ClientInitiativeProtocol<ProxySer
     protected ProxyServerMessage doBuildResponseMessage() {
 
         ProxyServerMessage responseMessage;
-
-        /**
-         * 返回null将不直接响应客户端
-         * @see #buildResponseMessage()
-         */
         if(this.getExecStatus() == null) {
             return null;
         } else {
             /**
-             * @see ClientProxyServerHandle#doBusiness(ClientProxyServerProtocol)
+             * @see ClientProxyServerHandle#handle(ClientProxyServerProtocol)
              */
             ProxyClientResponseBody responseBody;
             if(getExecStatus() == ExecStatus.success) {
@@ -66,9 +79,8 @@ public class ClientProxyServerProtocol extends ClientInitiativeProtocol<ProxySer
 
             responseBody = new ProxyClientResponseBody(this.msg, getExecStatus());
             responseMessage = new ProxyServerMessage(requestMessage().getHead(), responseBody);
+            return ProxyClientMessageUtil.encoder(responseMessage);
         }
-
-        return ProxyClientMessageUtil.encoder(responseMessage);
     }
 
     /**

@@ -16,20 +16,12 @@ public class IotTestAutoConfiguration {
 
     @Bean
     @ConditionalOnExpression("${iot.test.server}")
-    public TestLineBasedFrameDecoderComponent lineBasedFrameDecoderComponentTest() {
+    public TestLineBasedFrameDecoderComponent lineBasedFrameDecoderComponent() {
         return new TestLineBasedFrameDecoderComponent(properties.getLine());
     }
 
     @Bean
     public LineClientComponent lineClientComponent() {
         return new LineClientComponent(new ConnectProperties(properties.getHost(), 15800));
-
-//        return TcpClientBuilder.useLineBasedFrameDecoder().maxLength(1024).then()
-//                .useFactory(new ProtocolFactory<LineClientMessage>() {
-//                    @Override
-//                    public AbstractProtocol getProtocol(LineClientMessage message) {
-//                        return null;
-//                    }
-//                }).connect("127.0.0.1", 15800).profile("换行符解码测试").build();
     }
 }
