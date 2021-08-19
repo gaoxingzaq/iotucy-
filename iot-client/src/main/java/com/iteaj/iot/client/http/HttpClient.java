@@ -3,6 +3,8 @@ package com.iteaj.iot.client.http;
 import com.iteaj.network.client.ClientComponent;
 import com.iteaj.network.client.IotClient;
 
+import java.util.function.Consumer;
+
 /**
  * http客户端
  * @see okhttp3.OkHttpClient
@@ -20,12 +22,10 @@ public class HttpClient implements IotClient<Object> {
     }
 
     @Override
-    public void init(Object arg) {
-
-    }
+    public void init(Object arg) { }
 
     @Override
-    public void connect() {
+    public void connect(Consumer<Boolean> consumer, long timeout) {
 
     }
 

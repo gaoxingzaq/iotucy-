@@ -2,21 +2,33 @@ package com.iteaj.iot.client.proxy;
 
 import com.iteaj.iot.client.ClientProperties;
 import com.iteaj.iot.client.SocketClient;
-import com.iteaj.iot.client.TcpClientComponent;
+import com.iteaj.iot.client.TcpSocketClient;
+import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.network.IotProtocolFactory;
+import com.iteaj.network.client.IotClient;
+import com.iteaj.network.config.ConnectProperties;
 import com.iteaj.network.proxy.ProxyClientMessage;
+import org.springframework.beans.BeanUtils;
 
 public class ProxyClientComponent extends TcpClientComponent<ProxyClientMessage> {
 
-    private ClientProperties.ClientProxy config;
-
     public ProxyClientComponent(ClientProperties.ClientProxy config) {
-        this.config = config;
+        super(config);
     }
 
     @Override
-    protected SocketClient createClient() {
-        return new ProxyClient(this, config);
+    public TcpSocketClient createNewClient(ConnectProperties config) {
+        ClientProperties.ClientProxy clientProxy;
+        if(config instanceof ClientProperties.ClientProxy) {
+            clientProxy = (ClientProperties.ClientProxy) config;
+        } else {
+            clientProxy = new ClientProperties.ClientProxy();
+            BeanUtils.copyProperties(getConfig(), clientProxy);
+            clientProxy.setHost(config.getHost());
+            clientProxy.setPort(config.getPort());
+        }
+
+        return new ProxyClient(this, clientProxy);
     }
 
     @Override
@@ -34,8 +46,4 @@ public class ProxyClientComponent extends TcpClientComponent<ProxyClientMessage>
         return "用于代理对设备的操作";
     }
 
-    @Override
-    public long getReconnectTime() {
-        return this.config.getReconnect();
-    }
 }

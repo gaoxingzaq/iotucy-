@@ -23,10 +23,4 @@ public abstract class ServerMessage extends UnParseBodyMessage {
         super(head, body);
     }
 
-    @Override
-    public String toString() {
-        return "ServerMessage{" +
-                "message=" + message != null ? ByteUtil.bytesToHex(message) : "null" +
-                '}';
-    }
 }

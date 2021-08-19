@@ -87,7 +87,7 @@ public class ClientHandleBeanPostProcessor implements BeanPostProcessor, ClientH
         String tradeType = message.getBody().getCtrl();
         MethodMeta handle = this.getHandle(tradeType);
         if(handle == null) {
-            throw new IllegalArgumentException("找不到对应的方法["+tradeType+"], ");
+            throw new IllegalArgumentException("代理客户端业务处理 找不到对应的方法["+tradeType+"]");
         }
 
         Class resolverClazz = handle.getResolverClazz();

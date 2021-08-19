@@ -1,9 +1,12 @@
 package com.iteaj.network.test.proxy;
 
+import com.iteaj.iot.client.ClientProperties;
+import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.client.proxy.ProxyClientProtocol;
 import com.iteaj.network.proxy.ProxyClientJsonMessageBody;
 import com.iteaj.network.proxy.ProxyClientMessage;
 import com.iteaj.network.proxy.ProxyClientMessageHead;
+import com.iteaj.network.test.IotTestProperties;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
@@ -15,6 +18,8 @@ import java.time.Instant;
 @Component
 public class ProxyClient implements InitializingBean {
 
+    @Autowired
+    private ClientProperties properties;
     @Autowired
     private ThreadPoolTaskScheduler scheduler;
 
@@ -32,6 +37,14 @@ public class ProxyClient implements InitializingBean {
             new ProxyClientProtocol(sync).request(protocol -> {
                 return null;
             });
+
+            // 多客户端测试
+            ProxyClientMessage multi = new ProxyClientMessage(new ProxyClientMessageHead()
+                    , new ProxyClientJsonMessageBody("123456", "ctrl.test.multi")
+                    .add("status", "offline"));
+
+            Integer port = properties.getProxy().getPort();
+            new ProxyClientProtocol(multi).request("192.168.1.158", port);
         }, Instant.now().plusSeconds(10), Duration.ofSeconds(10));
     }
 }

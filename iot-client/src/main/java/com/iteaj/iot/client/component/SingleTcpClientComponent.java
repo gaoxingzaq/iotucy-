@@ -1,29 +1,56 @@
-package com.iteaj.iot.client;
+package com.iteaj.iot.client.component;
 
+import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.network.*;
 import com.iteaj.network.client.ClientComponent;
 import com.iteaj.network.client.ClientMessage;
 import com.iteaj.network.client.IotClient;
+import com.iteaj.network.client.MultiClientManager;
 import com.iteaj.network.codec.IotMessageDecoder;
 import com.iteaj.network.config.ConnectProperties;
 import io.netty.channel.ChannelInboundHandler;
 import io.netty.channel.nio.NioEventLoopGroup;
-import org.springframework.core.GenericTypeResolver;
 
 /**
  * 此适配器可以自定义实现各个组件的实现细节
  * @param <M>
  */
-public abstract class TcpClientComponentAdapter<M extends ClientMessage> extends TcpSocketClient
+public abstract class SingleTcpClientComponent<M extends ClientMessage> extends TcpSocketClient
         implements IotProtocolFactory<M>, ClientComponent<M> {
 
     private ProtocolFactory<M> delegation;
 
-    public TcpClientComponentAdapter(ConnectProperties config) {
-        super(config);
+    public SingleTcpClientComponent(ConnectProperties config) {
+        super(null, config);
         this.setClientComponent(this);
         this.delegation = new ProtocolFactoryDelegation(this);
-        this.delegation.setDelegation(new ProtocolTimeoutStorage(getName()));
+        this.delegation.setDelegation(new ProtocolTimeoutStorage(getDesc()));
+    }
+
+    @Override
+    public void addClient(Object clientKey, IotClient value) { }
+
+    @Override
+    public IotClient getClient(Object clientKey) {
+        return this;
+    }
+
+    @Override
+    public IotClient removeClient(Object clientKey) { return null; }
+
+    @Override
+    public final void init(NioEventLoopGroup clientGroup) {
+        super.init(clientGroup);
+    }
+
+    /**
+     * 默认使用单客户端, 需要多客户端请自行覆写实现
+     * @param config
+     * @return
+     */
+    @Override
+    public TcpSocketClient createNewClient(ConnectProperties config) {
+        return this;
     }
 
     @Override
@@ -73,7 +100,7 @@ public abstract class TcpClientComponentAdapter<M extends ClientMessage> extends
     }
 
     @Override
-    public IotClient getClient() {
+    public TcpSocketClient getClient() {
         return this;
     }
 

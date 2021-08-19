@@ -38,11 +38,6 @@ public class ClientProperties {
          */
         private int heartPeriod = 60;
 
-        /**
-         * 断开重连时间周期(秒)
-         */
-        private long reconnect = 30;
-
         public int getHeartPeriod() {
             return heartPeriod;
         }
@@ -57,14 +52,6 @@ public class ClientProperties {
 
         public void setDeviceSn(String deviceSn) {
             this.deviceSn = deviceSn;
-        }
-
-        public long getReconnect() {
-            return reconnect;
-        }
-
-        public void setReconnect(long reconnect) {
-            this.reconnect = reconnect;
         }
 
         public int getMaxFrameLength() {

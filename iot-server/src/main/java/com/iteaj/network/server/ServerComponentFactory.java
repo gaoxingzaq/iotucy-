@@ -69,11 +69,11 @@ public class ServerComponentFactory implements InitializingBean, BeanFactoryAwar
                         + "和" + component.getName() + "使用同一个端口: " + deviceServer.port());
             }
 
-            // 每种设备组件的报文类型不能为空, 且不能和其他的设备组件的报文
+            // 每种设备组件的报文类型不能为空, 且不能和其他的设备组件的报文相同
             Class<? extends AbstractMessage> messageClass = component.getMessageClass();
             if(messageClass == null) {
-                throw new BeanInitializationException("请指定组件的报文类型<M>："
-                        + component.getClass().getSimpleName()+"<M>");
+                throw new BeanInitializationException("请指定组件的报文类型："
+                        + component.getClass().getSimpleName()+"<M extend ServerMessage>");
             }
 
             componentMap.put(port, component);

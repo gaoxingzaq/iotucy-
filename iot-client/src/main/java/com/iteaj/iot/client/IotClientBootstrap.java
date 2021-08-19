@@ -1,9 +1,9 @@
 package com.iteaj.iot.client;
 
+import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.client.http.HttpManager;
 import com.iteaj.iot.client.http.okhttp.OkHttpManager;
 import com.iteaj.iot.client.proxy.ProxyClientComponent;
-import com.iteaj.iot.client.proxy.ProxyClientProtocolFactory;
 import com.iteaj.network.DeviceManager;
 import com.iteaj.network.IotProtocolFactory;
 import com.iteaj.network.ProtocolFactory;
@@ -12,7 +12,6 @@ import com.iteaj.network.business.BusinessFactory;
 import com.iteaj.network.client.ClientComponent;
 import com.iteaj.network.client.ClientMessage;
 import com.iteaj.network.client.IotClient;
-import com.iteaj.network.proxy.ProxyClientMessage;
 import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.util.concurrent.DefaultThreadFactory;
 import org.springframework.beans.BeansException;
@@ -56,7 +55,7 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
         }
 
         // 连接所有的客户端
-        clientComponentFactory.getComponents().forEach(item -> item.getClient().connect());
+        clientComponentFactory.getComponents().forEach(item -> item.getClient().connect(null, 0));
     }
 
     @Override
@@ -79,8 +78,9 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
         }
     }
 
-    public static <T extends SocketClient> T getClient(Class<? extends ClientMessage> clazz) {
+    public static <T extends IotClient> T getClient(Class<? extends ClientMessage> clazz, Object clientKey) {
         ClientComponent clientComponent = clientComponentFactory.getByClass(clazz);
+
         /**
          * 通过报文类型{@link ClientMessage}获取唯一对应的组件{@link ClientComponent#getMessageClass()}
          * 且必须注册到spring容器
@@ -89,7 +89,13 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
             throw new IllegalArgumentException("Spring容器未注册客户端组件["+ClientComponent.class.getSimpleName()+"] 报文类型[" + clazz.getSimpleName()+"]");
         }
 
-        return (T) clientComponent.getClient();
+        if(null == clientKey) {
+            // 使用默认的客户端
+            return (T) clientComponent.getClient();
+        } else {
+            // 使用指定的客户端
+            return (T) clientComponent.getClient(clientKey);
+        }
     }
 
     public static <T> T getBean(Class<T> requiredClass) {

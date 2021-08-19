@@ -1,5 +1,7 @@
 package com.iteaj.network.client;
 
+import java.util.function.Consumer;
+
 public interface IotClient<T> {
 
     int getPort();
@@ -8,7 +10,12 @@ public interface IotClient<T> {
 
     void init(T arg);
 
-    void connect();
-
     ClientComponent getClientComponent();
+
+    /**
+     * 连接远程服务器
+     * @param consumer 连接回调
+     * @param timeout (毫秒) 连接超时时间 0表示不同步
+     */
+    void connect(Consumer<Boolean> consumer, long timeout);
 }

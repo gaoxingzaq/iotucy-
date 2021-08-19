@@ -1,13 +1,7 @@
 package com.iteaj.network.proxy;
 
 import com.alibaba.fastjson.JSONObject;
-import com.iteaj.network.ProtocolException;
-import com.iteaj.network.client.ClientRelationEntity;
-import com.iteaj.network.consts.ExecStatus;
 import com.iteaj.network.utils.ByteUtil;
-
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
 
 public class ProxyClientMessageUtil {
 

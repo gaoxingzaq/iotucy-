@@ -26,4 +26,9 @@ public class ProxyCtrl {
             return null;
         });
     }
+
+    @IotCtrl("multi")
+    public void multi(String deviceSn) {
+        logger.info("代理客户端测试 类型：多客户端测试 - 设备编号：{} - 状态：{}", deviceSn, "通过");
+    }
 }

@@ -12,13 +12,20 @@ import com.iteaj.network.client.AbstractClientProtocol;
 import com.iteaj.network.client.ClientComponent;
 import com.iteaj.network.client.ClientMessage;
 import com.iteaj.network.client.IotClient;
+import com.iteaj.network.config.ConnectProperties;
 import com.iteaj.network.event.ExceptionEvent;
 import com.iteaj.network.event.ExceptionEventListener;
 import com.iteaj.network.protocol.NoneDealProtocol;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
+import io.netty.util.Attribute;
+import io.netty.util.AttributeKey;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.net.SocketAddress;
+
+import static com.iteaj.network.CoreConst.CLIENT_KEY;
 
 /**
  * 客户端业务处理器
@@ -27,6 +34,7 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
 
     private ClientComponent clientComponent;
     private Logger logger = LoggerFactory.getLogger(ClientServiceHandler.class);
+
 
     public ClientServiceHandler(ClientComponent clientComponent) {
         this.clientComponent = clientComponent;
@@ -93,12 +101,16 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
         logger.error("客户端处理({}) 处理异常 - 错误信息: {} - 处理方式：已发送异常事件[{}], 创建监听器[{}]来监听异常事件"
                 , clientComponent.getName(), cause.getMessage(),
                 ExceptionEvent.class.getSimpleName(), ExceptionEventListener.class.getSimpleName(), cause);
+
         IotClientBootstrap.publishApplicationEvent(new ExceptionEvent(cause, null));
     }
 
     @Override
     public void channelInactive(ChannelHandlerContext ctx) throws Exception {
-        IotClient client = clientComponent.getClient();
+        // 客户端重连
+        ConnectProperties config = ctx.channel().attr(CLIENT_KEY).get();
+
+        IotClient client = clientComponent.removeClient(config);
         if(client instanceof SocketClient) {
             ((SocketClient) client).reconnection(ctx.channel());
         }

@@ -28,7 +28,6 @@ public interface AppClientTypeMatcherHandle<T extends ProxyClientMessageBody> {
     /**
      * 报文处理
      * @see ClientProxyRelation
-     * @see com.iteaj.network.client.ClientRelationEntity
      * @param message 应用程序客户端提交的报文
      * @return 如果有返回值将等待设备响应之后在响应客户端, 如果没有返回值将直接响应客户端
      */

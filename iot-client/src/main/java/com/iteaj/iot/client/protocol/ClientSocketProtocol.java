@@ -3,10 +3,10 @@ package com.iteaj.iot.client.protocol;
 import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.client.SocketClient;
 import com.iteaj.iot.client.TcpSocketClient;
-import com.iteaj.network.ProtocolHandle;
-import com.iteaj.network.client.ClientMessage;
-import com.iteaj.network.client.ClientProtocol;
-import com.iteaj.network.client.ClientProtocolHandle;
+import com.iteaj.iot.client.component.SingleTcpClientComponent;
+import com.iteaj.network.ProtocolException;
+import com.iteaj.network.client.*;
+import com.iteaj.network.config.ConnectProperties;
 import com.iteaj.network.protocol.socket.AbstractSocketProtocol;
 import io.netty.channel.socket.DatagramPacket;
 
@@ -18,6 +18,12 @@ import io.netty.channel.socket.DatagramPacket;
  */
 public abstract class ClientSocketProtocol<C extends ClientMessage> extends AbstractSocketProtocol<C> implements ClientProtocol<C> {
 
+    /**
+     * 用来获取客户端
+     * @see SocketClient
+     * @see #getIotClient()
+     */
+    private ConnectProperties clientKey;
     /**
      * udp协议报文
      */
@@ -40,20 +46,34 @@ public abstract class ClientSocketProtocol<C extends ClientMessage> extends Abst
      * @return
      */
     public SocketClient getIotClient() {
-        return IotClientBootstrap.getClient(requestMessage.getClass());
-    }
-
-    /**
-     * 是否是tcp客户端
-     * @return
-     */
-    public boolean isTcpClient() {
-        SocketClient iotClient = getIotClient();
-        if(iotClient instanceof TcpSocketClient) {
-            return true;
-        } else {
-            return false;
+        ClientComponent clientComponent = IotClientBootstrap.getClientComponentFactory().getByClass(requestMessage.getClass());
+        if(clientComponent instanceof SingleTcpClientComponent && getClientKey() != null) {
+            throw new IllegalStateException("组件["+clientComponent.getName()+"]属于单客户端组件, 不支持使用方法 #request(host, port)");
         }
+
+        SocketClient client = IotClientBootstrap.getClient(requestMessage.getClass(), getClientKey());
+
+        if(client != null) {
+            return client;
+        }
+
+        if(this.getClientKey() != null) {
+
+            synchronized (clientComponent) {
+                client = IotClientBootstrap.getClient(requestMessage.getClass(), getClientKey());
+                if(client != null) {
+                    return client;
+                }
+
+                client = (SocketClient) clientComponent.createNewClient(this.getClientKey());
+                client.init(IotClientBootstrap.clientGroup);
+                client.connect(null, 5000);
+            }
+        } else {
+
+        }
+
+        return client;
     }
 
     protected String getMessageId() {
@@ -76,5 +96,13 @@ public abstract class ClientSocketProtocol<C extends ClientMessage> extends Abst
 
     public void setPacket(DatagramPacket packet) {
         this.packet = packet;
+    }
+
+    public ConnectProperties getClientKey() {
+        return clientKey;
+    }
+
+    public void setClientKey(ConnectProperties clientKey) {
+        this.clientKey = clientKey;
     }
 }

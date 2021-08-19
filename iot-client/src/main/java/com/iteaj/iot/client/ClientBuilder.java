@@ -1,7 +1,10 @@
 package com.iteaj.iot.client;
 
 import com.iteaj.iot.client.codec.ByteToMessageDecoderClient;
+import com.iteaj.iot.client.component.DefaultClientComponent;
+import com.iteaj.iot.client.component.SocketClientComponent;
 import com.iteaj.network.IotProtocolFactory;
+import com.iteaj.network.client.ClientComponent;
 import com.iteaj.network.client.ClientMessage;
 import com.iteaj.network.codec.adapter.ByteToMessageDecoderAdapter;
 import com.iteaj.network.codec.adapter.DelimiterBasedFrameMessageDecoderAdapter;
@@ -16,7 +19,11 @@ import org.springframework.lang.Nullable;
 
 import java.nio.ByteOrder;
 
-public class TcpClientBuilder {
+/**
+ * 客户端组件构建器
+ * @see ClientComponent
+ */
+public class ClientBuilder {
 
     /**
      * 使用换行符解码器
@@ -58,13 +65,20 @@ public class TcpClientBuilder {
         return new ByteToMessageDecoderBuilder();
     }
 
-    protected TcpClientComponent build(CommonConfig build) {
-        TcpClientBuilder builder = build.builder;
+    protected ClientComponent build(CommonConfig build) {
+        ClientBuilder builder = build.builder;
+        // 使用客户端工厂构建客户端
+        if(build.clientFactory != null) {
+            return new DefaultClientComponent(build.name, build.name
+                    , build.config, build.clientFactory, build.factory, build.messageClass);
+        }
+
+        // 使用单一客户端构建组件
         SocketClient socketClient = null;
         if(builder instanceof LineBasedFrameDecoderBuilder) {
             LineBasedFrameDecoderBuilder config = (LineBasedFrameDecoderBuilder) builder;
 
-            socketClient = new TcpSocketClient(build.config) {
+            socketClient = new TcpSocketClient(null, build.config) {
                 @Override
                 protected ChannelInboundHandler getClientProtocolDecoder() {
                     return new LineBasedFrameMessageDecoderAdapter(config.maxLength, config.stripDelimiter, config.failFast);
@@ -73,7 +87,7 @@ public class TcpClientBuilder {
         } else if(builder instanceof LengthFieldBasedFrameDecoderBuilder) {
             LengthFieldBasedFrameDecoderBuilder config = (LengthFieldBasedFrameDecoderBuilder) builder;
 
-            socketClient = new TcpSocketClient(build.config) {
+            socketClient = new TcpSocketClient(null, build.config) {
                 @Override
                 protected ChannelInboundHandler getClientProtocolDecoder() {
                     return new LengthFieldBasedFrameMessageDecoderAdapter(config.byteOrder, config.maxFrameLength
@@ -83,7 +97,7 @@ public class TcpClientBuilder {
         } else if(builder instanceof DelimiterBasedFrameDecoderBuilder) {
             DelimiterBasedFrameDecoderBuilder config = (DelimiterBasedFrameDecoderBuilder) builder;
 
-            socketClient = new TcpSocketClient(build.config) {
+            socketClient = new TcpSocketClient(null, build.config) {
                 @Override
                 protected ChannelInboundHandler getClientProtocolDecoder() {
                     return new DelimiterBasedFrameMessageDecoderAdapter(config.maxFrameLength, config.stripDelimiter, config.failFast, config.delimiters);
@@ -96,7 +110,7 @@ public class TcpClientBuilder {
         return new DefaultClientComponent(socketClient, build.factory, build.messageClass).setName(build.name);
     }
 
-    public static class ByteToMessageDecoderBuilder extends TcpClientBuilder {
+    public static class ByteToMessageDecoderBuilder extends ClientBuilder {
 
         private ByteToMessageDecoderClient decoderClient;
 
@@ -111,7 +125,7 @@ public class TcpClientBuilder {
         }
     }
 
-    public static class DelimiterBasedFrameDecoderBuilder extends TcpClientBuilder{
+    public static class DelimiterBasedFrameDecoderBuilder extends ClientBuilder {
         private ByteBuf[] delimiters;
         private int maxFrameLength;
         private boolean failFast = true;
@@ -142,7 +156,7 @@ public class TcpClientBuilder {
         }
     }
 
-    public static class LengthFieldBasedFrameDecoderBuilder extends TcpClientBuilder {
+    public static class LengthFieldBasedFrameDecoderBuilder extends ClientBuilder {
         private boolean failFast;
         private int maxFrameLength;
         private int lengthFieldOffset;
@@ -191,7 +205,7 @@ public class TcpClientBuilder {
         }
     }
 
-    public static class LineBasedFrameDecoderBuilder extends TcpClientBuilder{
+    public static class LineBasedFrameDecoderBuilder extends ClientBuilder {
 
         private int maxLength;
         /** Whether or not to throw an exception as soon as we exceed maxLength. */
@@ -223,11 +237,12 @@ public class TcpClientBuilder {
         private String name;
         private ConnectProperties config;
         private IotProtocolFactory factory;
+        private ClientFactory clientFactory;
         private Class<? extends ClientMessage> messageClass;
 
-        private TcpClientBuilder builder;
+        private ClientBuilder builder;
 
-        public CommonConfig(TcpClientBuilder builder) {
+        public CommonConfig(ClientBuilder builder) {
             this.builder = builder;
         }
 
@@ -256,6 +271,15 @@ public class TcpClientBuilder {
             return this;
         }
 
+        public CommonConfig useClientFactory(ClientFactory factory) {
+            if(factory == null) {
+                throw new IllegalArgumentException("参数[factory]必填");
+            }
+
+            this.clientFactory = factory;
+            return this;
+        }
+
         public CommonConfig useFactory(IotProtocolFactory factory) {
             this.factory = factory;
             if(messageClass == null) {
@@ -265,7 +289,7 @@ public class TcpClientBuilder {
             return this;
         }
 
-        public TcpClientComponent build() {
+        public ClientComponent build() {
             return builder.build(this);
         }
     }

@@ -4,9 +4,12 @@ import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.client.SocketClient;
 import com.iteaj.network.*;
 import com.iteaj.network.business.BusinessFactory;
+import com.iteaj.network.client.ClientComponent;
 import com.iteaj.network.client.ClientMessage;
+import com.iteaj.network.config.ConnectProperties;
 import com.iteaj.network.consts.ExecStatus;
 import io.netty.channel.ChannelFuture;
+import org.springframework.util.StringUtils;
 
 import java.nio.channels.ClosedChannelException;
 import java.util.Optional;
@@ -116,6 +119,9 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
             buildRequestMessage();
 
             SocketClient client = getIotClient();
+            if(null == client) {
+                throw new ProtocolException("获取客户端失败 远程地址：");
+            }
             ChannelFuture request = client.writeAndFlush(this);
 
             if(request != null) {
@@ -178,12 +184,41 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
         return (T) this.request();
     }
 
+    /**
+     * 请求默认的远程主机 {@link ClientComponent#getClient()}
+     * @return
+     * @throws ProtocolException
+     */
     public ClientInitiativeProtocol request() throws ProtocolException {
         return this.sendRequest();
     }
 
+    /**
+     *  请求指定的远程主机, 如果主机不存在则会先创建{@link #getIotClient()}
+     * @param host 远程主机
+     * @param port 远程端口
+     * @return
+     */
     public ClientInitiativeProtocol request(String host, int port) {
+        if(!StringUtils.hasText(host) || port<0) {
+            throw new IllegalArgumentException("未指定请求服务器的[host or port]");
+        }
+
+        this.setClientKey(new ConnectProperties(host, port));
         return request();
+    }
+
+    /**
+     *  请求指定的远程主机, 如果主机不存在则会先创建{@link #getIotClient()}
+     * @param server 远程主机
+     * @return
+     */
+    public ClientInitiativeProtocol request(ConnectProperties server) {
+        if(server == null) {
+            throw new IllegalArgumentException("未指定请求服务器的参数");
+        }
+
+        return request(server.getHost(), server.getPort());
     }
 
     protected ProtocolHandle getProtocolHandle() {
@@ -201,14 +236,6 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
         }
 
         this.timeout = timeout;
-    }
-
-    /**
-     * 返回客户端
-     * @return
-     */
-    public SocketClient getIotClient() {
-        return IotClientBootstrap.getClient(requestMessage.getClass());
     }
 
     /**

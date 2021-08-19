@@ -2,6 +2,7 @@ package com.iteaj.network.test.server.line.protocol;
 
 import com.iteaj.network.ProtocolType;
 import com.iteaj.network.server.protocol.ServerInitiativeProtocol;
+import com.iteaj.network.test.ServerInfoUtil;
 import com.iteaj.network.test.TestProtocolType;
 import com.iteaj.network.test.message.line.LineMessage;
 import com.iteaj.network.test.message.line.LineMessageBody;
@@ -19,8 +20,9 @@ public class LineServerInitiativeProtocol extends ServerInitiativeProtocol<LineM
 
     @Override
     protected LineMessage doBuildRequestMessage() throws IOException {
+        String messageId = ServerInfoUtil.getMessageId();
         return new LineMessage(LineMessageHead.build(this.equipCode
-                , this.equipCode, protocolType()), LineMessageBody.build());
+                , messageId, protocolType()), LineMessageBody.build());
     }
 
     @Override

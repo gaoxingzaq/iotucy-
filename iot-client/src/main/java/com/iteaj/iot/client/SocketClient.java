@@ -17,6 +17,9 @@ import org.slf4j.LoggerFactory;
 import java.net.ConnectException;
 import java.net.NoRouteToHostException;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
+
+import static com.iteaj.network.CoreConst.CLIENT_KEY;
 
 /**
  * client socket
@@ -32,9 +35,9 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
 
     protected Logger logger = LoggerFactory.getLogger(getClass());
 
-    public SocketClient(ConnectProperties config) {
-        this.config = config;
-    }
+//    public SocketClient(ConnectProperties config) {
+//        this.config = config;
+//    }
 
     public SocketClient(ClientComponent clientComponent, ConnectProperties config) {
         this.config = config;
@@ -61,6 +64,10 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
                             }
                         }
 
+                        // 设置当前客户端连接的服务器配置信息
+                        channel.attr(CLIENT_KEY).set(SocketClient.this.getConfig());
+
+                        // 设置iot框架的编解码器
                         pipeline.addFirst("ClientProtocolDecoder", decoder);
                         pipeline.addFirst("ClientProtocolEncoder", getClientProtocolEncoder());
 
@@ -76,8 +83,14 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
     }
 
     @Override
-    public void connect() {
-        this.doConnect();
+    public final void connect(Consumer<Boolean> consumer, long timeout) {
+        this.doConnect(consumer == null ? (status) -> {
+            ConnectProperties config = this.channel.attr(CLIENT_KEY).get();
+            if(status && config != null) {
+                // 连接成功必须保存, 否则会出现获取不到客户端的情况
+                clientComponent.addClient(config, this);
+            }
+        } : consumer, timeout);
     }
 
     protected void doInitOptions(Bootstrap bootstrap) {
@@ -110,11 +123,16 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
         return getConfig().getHost();
     }
 
-    protected void doConnect() {
+    protected void doConnect(Consumer<Boolean> consumer, long timeout) {
         try {
-            this.bootstrap.connect(getHost(), getPort()).addListener(future -> {
+            ChannelFuture channelFuture = this.bootstrap.connect(getHost(), getPort()).addListener(future -> {
+                consumer.accept(future.isSuccess());
                 connectLogger((ChannelFuture) future);
             });
+
+            if(timeout > 0) {
+                channelFuture.await(timeout, TimeUnit.MILLISECONDS);
+            }
         } catch (Exception e) {
             logger.error("客户端({}) 连接异常 - 远程主机: {}:{}", getClientComponent().getName(), this.getHost(), this.getPort(), e);
         }
@@ -147,7 +165,14 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
                 logger.warn("客户端({}) 再次尝试重连 - 远程主机 {}:{} - 重连时间：{}s"
                         , getClientComponent().getName(), this.getHost(), this.getPort(), reconnectTime);
 
-                doConnect();
+                this.connect(status -> {
+                    if(status) {
+                        // 如果成功保存客户端
+                        clientComponent.addClient(config, this);
+                    } else { // 如果失败再次重连
+                        this.reconnection(this.channel);
+                    }
+                }, 0);
             }, reconnectTime, TimeUnit.SECONDS);
         }
     }

@@ -60,15 +60,8 @@ public abstract class ClientInitiativeProtocol<M extends ServerMessage> extends 
         //创建响应报文
         responseMessage = doBuildResponseMessage();
 
+        // 如果返回了响应报文, 说明需要写报文到客户端
         if(responseMessage != null) {
-            /**
-             * 二进制报文必须重新构建
-             * @see AbstractMessage#build()
-             */
-            if(responseMessage.getMessage() != null) {
-                responseMessage.setMessage(null);
-            }
-
             return this;
         } else {
             // 注意：如果没有返回响应报文, 则无需响应给客户端

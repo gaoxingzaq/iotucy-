@@ -3,9 +3,12 @@ package com.iteaj.network.test.server.line.protocol;
 import com.iteaj.network.server.component.LineBasedFrameDecoderComponentAdapter;
 import com.iteaj.network.server.protocol.ClientInitiativeProtocol;
 import com.iteaj.network.test.TestProtocolType;
+import com.iteaj.network.test.TestConst;
 import com.iteaj.network.test.message.line.LineMessage;
 import com.iteaj.network.test.message.line.LineMessageBody;
 import com.iteaj.network.test.message.line.LineMessageHead;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * 测试{@link LineBasedFrameDecoderComponentAdapter}组件
@@ -26,9 +29,7 @@ public class LineClientInitiativeProtocol extends ClientInitiativeProtocol<LineM
     }
 
     @Override
-    protected void doBuildRequestMessage(LineMessage requestMessage) {
-        new LineServerInitiativeProtocol(requestMessage.getHead().getMessageId()).request();
-    }
+    protected void doBuildRequestMessage(LineMessage requestMessage) { }
 
 
     @Override

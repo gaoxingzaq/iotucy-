@@ -57,14 +57,11 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
         if(evt instanceof IdleStateEvent){ //心跳事件
             IdleState state = ((IdleStateEvent) evt).state();
             switch (state){
-                case READER_IDLE:
-                    readerHandle(ctx, "读超时");
+                case READER_IDLE: readerHandle(ctx, "读超时");
                     break;
-                case WRITER_IDLE:
-                    readerHandle(ctx, "写超时");
+                case WRITER_IDLE: readerHandle(ctx, "写超时");
                     break;
-                case ALL_IDLE:
-                    readerHandle(ctx, "读写超时");
+                case ALL_IDLE: readerHandle(ctx, "读写超时");
                     break;
             }
 
@@ -124,7 +121,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
 
             if(logger.isDebugEnabled()) {
                 ServerComponent serverComponent = componentFactory.getByClass(msg.getClass());
-                logger.debug("设备上线({}) - 设备编号: {} - 服务描述: {}", serverComponent.getName()
+                logger.debug("客户端上线({}) - 客户端编号: {} - 服务描述: {}", serverComponent.getName()
                         , equipCode, serverComponent.getDesc());
             }
         } else { //设备已经存在,判断是否是同一台设备
@@ -134,7 +131,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
             if(pipeline != ctx.pipeline()){
                 pipeline.close().addListener((ChannelFutureListener) future -> {
                     String status = future.isSuccess() ? "成功" : "失败";
-                    logger.warn("设备编号冲突 - 设备编号: {} - 处理方案: 移除早期的一台 - 关闭状态：{}", deviceSn, status);
+                    logger.warn("客户端编号冲突 - 客户端编号: {} - 处理方案: 移除早期的一台 - 关闭状态：{}", deviceSn, status);
                 });
 
                 // 先移除早期的一台
@@ -166,14 +163,14 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
                 InetSocketAddress remoteAddress = (InetSocketAddress) ctx.channel().remoteAddress();
                 IotServeBootstrap.publishApplicationEvent(new DeviceEvent((String) equipCode, DeviceEventType.offline));
 
-                logger.warn("设备断线({}) - 设备编号: {} - 客户端地址: {} - 状态：{} - 说明: 移除从设备管理里面"
+                logger.warn("客户端断线({}) - 客户端编号: {} - 客户端地址: {} - 状态：{} - 说明: 移除从设备管理里面"
                         , serverComponent.getName(), equipCode, remoteAddress.getHostName()+":"+remoteAddress.getPort()
                         , remove != null ? "移除成功" : "移除失败");
 
                 return;
             } else if(logger.isWarnEnabled()) {
                 // 一般没有设备编号也不会保存到设备管理器
-                logger.warn("设备断线({})", serverComponent.getName());
+                logger.warn("客户端断线({}) - 说明：此客户端读写超时导致断线", serverComponent.getName());
             }
 
         } finally {
@@ -181,5 +178,4 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
         }
 
     }
-
 }

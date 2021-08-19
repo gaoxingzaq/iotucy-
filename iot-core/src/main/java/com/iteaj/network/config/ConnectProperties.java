@@ -12,6 +12,12 @@ public class ConnectProperties {
      */
     private Integer port;
 
+
+    /**
+     * 断开重连时间周期(秒)
+     */
+    private long reconnect = 30;
+
     /**
      * 没读和没写多长时间判断失活
      */
@@ -28,11 +34,11 @@ public class ConnectProperties {
     private long writerIdleTime;
 
     public ConnectProperties() {
-        this("127.0.0.1", 0);
+        this(null, 0);
     }
 
     public ConnectProperties(Integer port) {
-        this("127.0.0.1", port);
+        this(null, port);
     }
 
     public ConnectProperties(String host, Integer port) {
@@ -40,7 +46,7 @@ public class ConnectProperties {
     }
 
     public ConnectProperties(Integer port, long allIdleTime, long readerIdleTime, long writerIdleTime) {
-        this("127.0.0.1", port, allIdleTime, readerIdleTime, writerIdleTime);
+        this(null, port, allIdleTime, readerIdleTime, writerIdleTime);
     }
 
     public ConnectProperties(String host, Integer port, long allIdleTime, long readerIdleTime, long writerIdleTime) {
@@ -65,6 +71,14 @@ public class ConnectProperties {
 
     public void setHost(String host) {
         this.host = host;
+    }
+
+    public long getReconnect() {
+        return reconnect;
+    }
+
+    public void setReconnect(long reconnect) {
+        this.reconnect = reconnect;
     }
 
     public long getAllIdleTime() {

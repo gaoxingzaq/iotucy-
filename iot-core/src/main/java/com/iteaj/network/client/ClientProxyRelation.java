@@ -28,10 +28,6 @@ public interface ClientProxyRelation<T extends ClientProxyRelation> extends Clie
         return getTimeout() > 0;
     }
 
-    ClientRelationEntity getClientEntity();
-
-    void setClientEntity(ClientRelationEntity entity);
-
     @Override
     default ServerSocketProtocol getProxyProtocol() {
         throw new UnsupportedOperationException();

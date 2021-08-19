@@ -1,7 +1,6 @@
 package com.iteaj.network.proxy;
 
 import com.alibaba.fastjson.annotation.JSONType;
-import com.iteaj.network.client.ClientRelationEntity;
 import com.iteaj.network.consts.ExecStatus;
 
 /**

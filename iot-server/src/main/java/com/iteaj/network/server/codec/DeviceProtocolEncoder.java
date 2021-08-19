@@ -14,6 +14,7 @@ import io.netty.handler.codec.MessageToMessageEncoder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -41,46 +42,46 @@ public class DeviceProtocolEncoder extends MessageToMessageEncoder<ServerSocketP
 
         try {
             //平台主动请求的则写出请求报文
-            if(protocol instanceof ClientProxySync) {
+            if(protocol instanceof ProtocolPreservable) {
                 AbstractMessage requestMessage = protocol.requestMessage();
 
                 //如果需要保存映射关系,用relationKey作为关联映射
-                if(((ClientProxySync<?>) protocol).isRelation()){
-                    final long timeout = ((ClientProxySync<?>) protocol).getTimeout();
+                if(((ProtocolPreservable) protocol).isRelation()){
+                    final long timeout = ((ProtocolPreservable) protocol).getTimeout();
 
                     DeviceServerComponent serverComponent = (DeviceServerComponent) componentFactory.getByClass(requestMessage.getClass());
-                    serverComponent.protocolTimeoutStorage().add((String) ((ClientProxySync<?>) protocol).relationKey(), protocol, timeout);
+                    serverComponent.protocolFactory().add((String) ((ProtocolPreservable) protocol).relationKey(), protocol, timeout);
                 }
 
-                AbstractMessage message = requestMessage.build();
-                if(logger.isTraceEnabled()) {
-                    Message.MessageHead head = message.getHead();
-                    logger.trace("报文编码 平台请求客户端 设备编号：{} - messageId: {} - 报文: {}"
-                            , head.getEquipCode(), head.getMessageId(), message);
-                }
-
+                AbstractMessage message = doBuild(requestMessage, "平台请求客户端");
                 out.add(Unpooled.wrappedBuffer(message.getMessage()));
 
                 //如果是设备请求的则写出响应报文
             } else if(protocol instanceof ClientInitiativeProtocol) {
 
-                Message message = protocol.responseMessage().build();
-                if(logger.isTraceEnabled()) {
-                    Message.MessageHead head = message.getHead();
-                    logger.trace("报文编码 平台响应客户端 设备编号：{} - messageId: {}, 报文: {}"
-                            , head.getEquipCode(), head.getMessageId(), message);
-                }
-
+                Message message = doBuild(protocol.responseMessage(), "平台响应客户端");
                 out.add(Unpooled.wrappedBuffer(message.getMessage()));
-            } else if(protocol instanceof CommonWriteProtocol){
-                Message message = protocol.responseMessage();
-                out.add(Unpooled.wrappedBuffer(message.getMessage()));
+            } else {
+                logger.error("平台报文编码 不支持的协议类型", new ProtocolException("不支持的协议"));
             }
         } catch (Exception exception) {
-            logger.error("报文编码 编码异常({}) - 设备编号：{} - 协议类型：{} - 已发送异常事件[ExceptionEvent]", exception.getCause()
+            logger.error("平台报文编码 编码异常({}) - 设备编号：{} - 协议类型：{} - 已发送异常事件[ExceptionEvent]", exception.getCause()
                     , protocol.getEquipCode(), protocol.protocolType(), exception);
             IotServeBootstrap.publishApplicationEvent(new ExceptionEvent(exception, protocol.getEquipCode()));
         }
 
+    }
+
+    protected AbstractMessage doBuild(AbstractMessage message, String desc) throws IOException {
+        if(message.getMessage() == null) {
+            message.build();
+        }
+
+        if(logger.isTraceEnabled()) {
+            Message.MessageHead head = message.getHead();
+            logger.trace("平台报文编码 {} - 设备编号：{} - messageId: {}, 报文: {}"
+                    , desc, head.getEquipCode(), head.getMessageId(), message);
+        }
+        return message;
     }
 }
