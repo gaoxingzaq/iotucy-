@@ -18,7 +18,8 @@ public class ProxyClient extends TcpSocketClient {
 
     public ProxyClient(ClientComponent clientComponent, ClientProperties.ClientProxy config) {
         super(clientComponent, config);
-        this.deviceSn = UUID.randomUUID().toString();
+        final String deviceSn = config.getDeviceSn();
+        this.deviceSn = deviceSn != null ? deviceSn : UUID.randomUUID().toString();
     }
 
     @Override
@@ -41,7 +42,7 @@ public class ProxyClient extends TcpSocketClient {
             } catch (Exception e) {
                 logger.error("代理客户端心跳请求异常", e);
             }
-        }, 10, config.getHeartPeriod(), TimeUnit.SECONDS);
+        }, 10, config.getHeart(), TimeUnit.SECONDS);
     }
 
     public String getDeviceSn() {

@@ -104,4 +104,9 @@ public class ConnectProperties {
     public void setWriterIdleTime(long writerIdleTime) {
         this.writerIdleTime = writerIdleTime;
     }
+
+    @Override
+    public String toString() {
+        return this.host + ":" + this.port;
+    }
 }

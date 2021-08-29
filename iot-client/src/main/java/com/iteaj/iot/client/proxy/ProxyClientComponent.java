@@ -1,14 +1,11 @@
 package com.iteaj.iot.client.proxy;
 
 import com.iteaj.iot.client.ClientProperties;
-import com.iteaj.iot.client.SocketClient;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.component.TcpClientComponent;
-import com.iteaj.network.IotProtocolFactory;
-import com.iteaj.network.client.IotClient;
+import com.iteaj.network.AbstractProtocol;
 import com.iteaj.network.config.ConnectProperties;
 import com.iteaj.network.proxy.ProxyClientMessage;
-import org.springframework.beans.BeanUtils;
 
 public class ProxyClientComponent extends TcpClientComponent<ProxyClientMessage> {
 
@@ -22,18 +19,10 @@ public class ProxyClientComponent extends TcpClientComponent<ProxyClientMessage>
         if(config instanceof ClientProperties.ClientProxy) {
             clientProxy = (ClientProperties.ClientProxy) config;
         } else {
-            clientProxy = new ClientProperties.ClientProxy();
-            BeanUtils.copyProperties(getConfig(), clientProxy);
-            clientProxy.setHost(config.getHost());
-            clientProxy.setPort(config.getPort());
+            throw new IllegalArgumentException("请使用代理客户端配置对象[ClientProperties.ClientProxy]");
         }
 
         return new ProxyClient(this, clientProxy);
-    }
-
-    @Override
-    protected IotProtocolFactory createProtocolFactory() {
-        return new ProxyClientProtocolFactory();
     }
 
     @Override
@@ -46,4 +35,10 @@ public class ProxyClientComponent extends TcpClientComponent<ProxyClientMessage>
         return "用于代理对设备的操作";
     }
 
+    @Override
+    public AbstractProtocol getProtocol(ProxyClientMessage message) {
+        String messageId = message.getMessageId();
+
+        return remove(messageId);
+    }
 }

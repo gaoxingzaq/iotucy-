@@ -42,7 +42,7 @@ public class ProtocolTimeoutStorage extends ConcurrentStorageManager<String, Pro
         }
 
         if(isExists(key)) {
-            throw new IllegalStateException("设备端: " + getDesc() + " 协议关联标识重复: " + key);
+            throw new IllegalStateException("客户端: " + getDesc() + " 协议关联标识重复: " + key);
         }
 
         if(logger.isTraceEnabled()) {

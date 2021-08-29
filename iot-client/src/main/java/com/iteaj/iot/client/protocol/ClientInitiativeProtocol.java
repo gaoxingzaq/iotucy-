@@ -120,8 +120,13 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
 
             SocketClient client = getIotClient();
             if(null == client) {
-                throw new ProtocolException("获取客户端失败 远程地址：");
+                throw new ProtocolException("获取客户端失败");
             }
+
+            if(!client.getChannel().isActive()) {
+                throw new ProtocolException("请求异常 - 连接主机失败["+client.getConfig()+"]");
+            }
+
             ChannelFuture request = client.writeAndFlush(this);
 
             if(request != null) {

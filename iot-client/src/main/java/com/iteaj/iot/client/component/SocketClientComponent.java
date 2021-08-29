@@ -1,9 +1,7 @@
 package com.iteaj.iot.client.component;
 
 import com.iteaj.iot.client.SocketClient;
-import com.iteaj.network.IotProtocolFactory;
-import com.iteaj.network.ProtocolFactory;
-import com.iteaj.network.ProtocolTimeoutStorage;
+import com.iteaj.network.*;
 import com.iteaj.network.client.ClientComponent;
 import com.iteaj.network.client.ClientMessage;
 import com.iteaj.network.client.IotClient;
@@ -15,12 +13,11 @@ import org.springframework.beans.factory.InitializingBean;
  * 基于socket的客户端组件 主要tcp, upd等
  * @param <M>
  */
-public abstract class SocketClientComponent<M extends ClientMessage> implements ClientComponent<M>, InitializingBean {
+public abstract class SocketClientComponent<M extends ClientMessage> extends ProtocolFactory<M> implements ClientComponent<M>, IotProtocolFactory<M>, InitializingBean {
 
     private IotClient iotClient;
     private ConnectProperties config;
     private MultiClientManager clientManager;
-    private IotProtocolFactory protocolFactory;
 
     public SocketClientComponent(ConnectProperties config) {
         this(config, null);
@@ -30,6 +27,7 @@ public abstract class SocketClientComponent<M extends ClientMessage> implements 
     public SocketClientComponent(ConnectProperties config, MultiClientManager clientManager) {
         this.config = config;
         this.clientManager = clientManager;
+        this.setDelegation(new ProtocolTimeoutStorage(this.getDesc()));
     }
 
     @Override
@@ -70,22 +68,12 @@ public abstract class SocketClientComponent<M extends ClientMessage> implements 
 
     @Override
     public IotProtocolFactory protocolFactory() {
-        if(null != protocolFactory)
-            return protocolFactory;
-
-        this.protocolFactory = createProtocolFactory();
-        if(this.protocolFactory instanceof ProtocolFactory) {
-            ((ProtocolFactory<?>) this.protocolFactory).setDelegation(createProtocolTimeoutStorage());
-        }
-
-        return this.protocolFactory;
+        return this;
     }
 
     public MultiClientManager getClientManager() {
         return clientManager;
     }
-
-    protected abstract IotProtocolFactory createProtocolFactory();
 
     protected ProtocolTimeoutStorage createProtocolTimeoutStorage() {
         return new ProtocolTimeoutStorage(getName());

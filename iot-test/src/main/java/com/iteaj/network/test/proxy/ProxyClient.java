@@ -34,17 +34,15 @@ public class ProxyClient implements InitializingBean {
             // 代理客户端代理协议测试
             ProxyClientMessage sync = new ProxyClientMessage(new ProxyClientMessageHead(-1)
                     , new ProxyClientJsonMessageBody("123456", "ctrl.test.sync"));
-            new ProxyClientProtocol(sync).request(protocol -> {
-                return null;
-            });
+            new ProxyClientProtocol(sync).request(protocol -> null);
 
             // 多客户端测试
             ProxyClientMessage multi = new ProxyClientMessage(new ProxyClientMessageHead()
                     , new ProxyClientJsonMessageBody("123456", "ctrl.test.multi")
                     .add("status", "offline"));
 
-            Integer port = properties.getProxy().getPort();
-            new ProxyClientProtocol(multi).request("192.168.1.158", port);
+//            Integer port = properties.getProxy().getPort();
+//            new ProxyClientProtocol(multi).request("192.168.1.158", port);
         }, Instant.now().plusSeconds(10), Duration.ofSeconds(10));
     }
 }

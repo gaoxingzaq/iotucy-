@@ -24,6 +24,11 @@ public class ClientProperties {
     public static class ClientProxy extends ConnectProperties {
 
         /**
+         * 心跳周期(秒)
+         */
+        private int heart = 60;
+
+        /**
          * 代理客户端编号(默认uuid)
          */
         private String deviceSn;
@@ -33,17 +38,13 @@ public class ClientProperties {
          */
         private int maxFrameLength = 1024 * 1024;
 
-        /**
-         * 心跳周期(秒)
-         */
-        private int heartPeriod = 60;
 
-        public int getHeartPeriod() {
-            return heartPeriod;
+        public int getHeart() {
+            return heart;
         }
 
-        public void setHeartPeriod(int heartPeriod) {
-            this.heartPeriod = heartPeriod;
+        public void setHeart(int heart) {
+            this.heart = heart;
         }
 
         public String getDeviceSn() {

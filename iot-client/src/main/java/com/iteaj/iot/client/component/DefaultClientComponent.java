@@ -3,6 +3,8 @@ package com.iteaj.iot.client.component;
 import com.iteaj.iot.client.ClientFactory;
 import com.iteaj.iot.client.SocketClient;
 import com.iteaj.iot.client.TcpSocketClient;
+import com.iteaj.network.AbstractMessage;
+import com.iteaj.network.AbstractProtocol;
 import com.iteaj.network.IotProtocolFactory;
 import com.iteaj.network.client.ClientMessage;
 import com.iteaj.network.client.IotClient;
@@ -82,7 +84,7 @@ public class DefaultClientComponent extends SocketClientComponent {
     }
 
     @Override
-    protected IotProtocolFactory createProtocolFactory() {
+    public IotProtocolFactory protocolFactory() {
         return this.protocolFactory;
     }
 
@@ -109,5 +111,10 @@ public class DefaultClientComponent extends SocketClientComponent {
     public SocketClientComponent setDesc(String desc) {
         this.desc = desc;
         return this;
+    }
+
+    @Override
+    public AbstractProtocol getProtocol(AbstractMessage message) {
+        throw new UnsupportedOperationException("不支持此方法");
     }
 }
