@@ -109,8 +109,10 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
     protected IotServeBootstrap initNettyServer() {
         try {
             // Netty框架配置
-            bossGroup = new NioEventLoopGroup(properties.getBossThreadNum(), new DefaultThreadFactory("IotSelector"));
-            workerGroup = new NioEventLoopGroup(properties.getWorkerThreadNum(), new DefaultThreadFactory("ServerWorker"));
+            // ISS Iot Server Selector
+            bossGroup = new NioEventLoopGroup(properties.getBossThreadNum(), new DefaultThreadFactory("ISS"));
+            // ISW Iot Server Worker
+            workerGroup = new NioEventLoopGroup(properties.getWorkerThreadNum(), new DefaultThreadFactory("ISW"));
 
             // 初始化tcp服务
             final List<DeviceServerComponent> serverComponents = COMPONENT_FACTORY.getServerComponents();
@@ -251,9 +253,9 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
      * @return
      */
     @Bean
-    @ConditionalOnExpression("${iot.server.app.start:true}")
+    @ConditionalOnExpression("${iot.server.proxy.start:true}")
     public ClientProxyServerComponent appServerComponent(IotServerProperties properties) {
-        return new ClientProxyServerComponent(properties.getApp());
+        return new ClientProxyServerComponent(properties.getProxy());
     }
 
     @Bean

@@ -17,17 +17,17 @@ public class IotServerProperties {
     /**
      * 应用程序客户端配置信息, 默认启用8088端口
      */
-    private AppProperties app = new AppProperties();
+    private ClientProxy proxy = new ClientProxy();
 
     /**
      * netty Selector boss组线程数量
      */
-    private short bossThreadNum = 2;
+    private short bossThreadNum = 1;
 
     /**
      * netty 工作组线程数量
      */
-    private short workerThreadNum = 5;
+    private short workerThreadNum = 3;
 
     public short getBossThreadNum() {
         return bossThreadNum;
@@ -53,24 +53,24 @@ public class IotServerProperties {
         this.level = level;
     }
 
-    public AppProperties getApp() {
-        return app;
+    public ClientProxy getProxy() {
+        return proxy;
     }
 
-    public IotServerProperties setApp(AppProperties app) {
-        this.app = app;
+    public IotServerProperties setProxy(ClientProxy proxy) {
+        this.proxy = proxy;
         return this;
     }
 
-    public static class AppProperties extends ConnectProperties {
+    public static class ClientProxy extends ConnectProperties {
 
         /**
          * 是否启用客户端端口监听
          */
         private boolean start = true;
 
-        public AppProperties() {
-            super(8088);
+        public ClientProxy() {
+            super(30168);
         }
 
         public boolean isStart() {

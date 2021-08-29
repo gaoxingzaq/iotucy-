@@ -36,13 +36,16 @@ public class ProxyClient extends TcpSocketClient {
     @Override
     public void successCallback(ChannelFuture future) {
         ClientProperties.ClientProxy config = (ClientProperties.ClientProxy) getConfig();
-        future.channel().eventLoop().scheduleAtFixedRate(() -> {
-            try {
-                new ProxyClientProtocol(ProxyClientMessage.heart(this.deviceSn)).timeout(0).request();
-            } catch (Exception e) {
-                logger.error("代理客户端心跳请求异常", e);
-            }
-        }, 10, config.getHeart(), TimeUnit.SECONDS);
+        // 心跳周期大于0则启用心跳
+        if(config.getHeart() > 0) {
+            future.channel().eventLoop().scheduleAtFixedRate(() -> {
+                try {
+                    new ProxyClientProtocol(ProxyClientMessage.heart(this.deviceSn)).timeout(0).request();
+                } catch (Exception e) {
+                    logger.error("代理客户端心跳请求异常", e);
+                }
+            }, 30, config.getHeart(), TimeUnit.SECONDS);
+        }
     }
 
     public String getDeviceSn() {

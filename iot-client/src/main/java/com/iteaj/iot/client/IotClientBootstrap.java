@@ -55,7 +55,7 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
         }
 
         // 连接所有的客户端
-        clientComponentFactory.getComponents().forEach(item -> item.getClient().connect(null, 0));
+        clientComponentFactory.getComponents().forEach(item -> item.getClient().connect(null, 5000));
     }
 
     @Override
@@ -66,7 +66,8 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
 
         // 初始化所有客户端
         if(!CollectionUtils.isEmpty(clientComponentFactory.getComponents())) {
-            clientGroup = new NioEventLoopGroup(properties.getThreadNum(), new DefaultThreadFactory("ClientWorker"));
+            // ICW = Iot Client Worker
+            clientGroup = new NioEventLoopGroup(properties.getThreadNum(), new DefaultThreadFactory("ICW"));
             clientComponentFactory.getComponents().forEach(item -> {
                 IotClient client = item.getClient();
                 if(client instanceof SocketClient || item instanceof UdpSocketClient) {
@@ -86,7 +87,8 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
          * 且必须注册到spring容器
          */
         if(clientComponent == null) {
-            throw new IllegalArgumentException("Spring容器未注册客户端组件["+ClientComponent.class.getSimpleName()+"] 报文类型[" + clazz.getSimpleName()+"]");
+            throw new IllegalArgumentException("未注册与报文类型[" + clazz.getSimpleName()
+                    +"]对应的客户端组件[" + ClientComponent.class.getSimpleName() + "]" );
         }
 
         if(null == clientKey) {

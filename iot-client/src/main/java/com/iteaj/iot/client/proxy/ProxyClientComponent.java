@@ -32,7 +32,7 @@ public class ProxyClientComponent extends TcpClientComponent<ProxyClientMessage>
 
     @Override
     public String getDesc() {
-        return "用于代理对设备的操作";
+        return "用于客户端对设备的代理操作";
     }
 
     @Override

@@ -67,7 +67,7 @@ public abstract class ClientSocketProtocol<C extends ClientMessage> extends Abst
 
                 client = (SocketClient) clientComponent.createNewClient(this.getClientKey());
                 client.init(IotClientBootstrap.clientGroup);
-                client.connect(null, 5000);
+                client.connect(null, 0);
             }
         } else {
 

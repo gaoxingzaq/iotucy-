@@ -27,7 +27,7 @@ public class ClientProtocolTimeoutManager extends AbstractProtocolTimeoutManager
     protected String protocolRemoveHandle(Protocol protocol) {
         try {
             if(protocol instanceof ClientInitiativeProtocol) {
-                // 此协议超时已经超时了
+                // 此协议超时
                 ((ClientInitiativeProtocol<?>) protocol).setExecStatus(ExecStatus.timeout);
 
                 if(protocol instanceof ProxyClientProtocol) {

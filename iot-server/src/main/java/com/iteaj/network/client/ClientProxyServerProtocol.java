@@ -92,7 +92,7 @@ public class ClientProxyServerProtocol extends ClientInitiativeProtocol<ProxySer
 
     @Override
     public ProxyClientType protocolType() {
-        return ProxyClientType.App_Client_Server;
+        return ProxyClientType.Proxy_Client_Server;
     }
 
     public Exception getFailEx() {

@@ -15,6 +15,7 @@ public class ConnectProperties {
 
     /**
      * 断开重连时间周期(秒)
+     * 用于客户端
      */
     private long reconnect = 30;
 

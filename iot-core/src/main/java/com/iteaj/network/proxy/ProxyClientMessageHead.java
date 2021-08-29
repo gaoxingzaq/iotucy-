@@ -33,11 +33,11 @@ public class ProxyClientMessageHead implements Message.MessageHead {
     }
 
     public ProxyClientMessageHead(long timeout) {
-        this(ProxyClientType.App_Client_Server, null, null, timeout);
+        this(ProxyClientType.Proxy_Client_Server, null, null, timeout);
     }
 
     public ProxyClientMessageHead(long timeout, String equipCode) {
-        this(ProxyClientType.App_Client_Server, equipCode, null, timeout);
+        this(ProxyClientType.Proxy_Client_Server, equipCode, null, timeout);
     }
 
     public ProxyClientMessageHead(ProxyClientType tradeType, String equipCode) {
