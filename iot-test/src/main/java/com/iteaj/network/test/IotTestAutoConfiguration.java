@@ -1,7 +1,9 @@
 package com.iteaj.network.test;
 
 import com.iteaj.network.config.ConnectProperties;
+import com.iteaj.network.test.client.fixed.FixedLengthClientComponent;
 import com.iteaj.network.test.client.line.LineClientComponent;
+import com.iteaj.network.test.server.fixed.TestFixedLengthDecoderComponent;
 import com.iteaj.network.test.server.line.TestLineBasedFrameDecoderComponent;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
@@ -21,7 +23,29 @@ public class IotTestAutoConfiguration {
     }
 
     @Bean
+    @ConditionalOnExpression("${iot.test.line.port:null}!=null")
     public LineClientComponent lineClientComponent() {
-        return new LineClientComponent(new ConnectProperties(properties.getHost(), 15800));
+        IotTestProperties.TestConfig line = properties.getLine();
+        return new LineClientComponent(new ConnectProperties(line.getHost(), line.getPort()));
+    }
+
+    /**
+     * 固定长度解码器服务端测试
+     * @return
+     */
+    @Bean
+    @ConditionalOnExpression("${iot.test.fixed.port:null}!=null")
+    public TestFixedLengthDecoderComponent lengthClientComponent() {
+        return new TestFixedLengthDecoderComponent(properties.getFixed());
+    }
+
+    /**
+     * 固定长度解码器客户端测试
+     * @return
+     */
+    @Bean
+    @ConditionalOnExpression("${iot.test.fixed.port:null}!=null")
+    public FixedLengthClientComponent fixedLengthClientComponent() {
+        return new FixedLengthClientComponent(properties.getFixed());
     }
 }

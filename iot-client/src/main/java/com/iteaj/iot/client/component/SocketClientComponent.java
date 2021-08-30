@@ -9,6 +9,8 @@ import com.iteaj.network.client.MultiClientManager;
 import com.iteaj.network.config.ConnectProperties;
 import org.springframework.beans.factory.InitializingBean;
 
+import java.util.Collection;
+
 /**
  * 基于socket的客户端组件 主要tcp, upd等
  * @param <M>
@@ -28,6 +30,10 @@ public abstract class SocketClientComponent<M extends ClientMessage> extends Pro
         this.config = config;
         this.clientManager = clientManager;
         this.setDelegation(new ProtocolTimeoutStorage(this.getDesc()));
+
+        if(this.clientManager.getClientComponent() == null) {
+            this.clientManager.setClientComponent(this);
+        }
     }
 
     @Override
@@ -50,6 +56,11 @@ public abstract class SocketClientComponent<M extends ClientMessage> extends Pro
     }
 
     @Override
+    public Collection<IotClient> clients() {
+        return clientManager.clients();
+    }
+
+    @Override
     public IotClient getClient(Object clientKey) {
         return clientManager.getClient(clientKey);
     }
@@ -57,6 +68,12 @@ public abstract class SocketClientComponent<M extends ClientMessage> extends Pro
     @Override
     public IotClient removeClient(Object clientKey) {
         return clientManager.removeClient(clientKey);
+    }
+
+    @Override
+    public MultiClientManager setClientComponent(ClientComponent component) {
+        this.clientManager.setClientComponent(component);
+        return this;
     }
 
     /**

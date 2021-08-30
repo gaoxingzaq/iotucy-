@@ -6,6 +6,9 @@ import com.iteaj.network.client.IotClient;
 import com.iteaj.network.client.MultiClientManager;
 import com.iteaj.network.config.ConnectProperties;
 
+import java.util.Collection;
+import java.util.List;
+
 /**
  * 简单的客户端管理
  */
@@ -48,8 +51,19 @@ public class SimpleMultiClientManager extends ConcurrentStorageManager<String, I
     }
 
     @Override
+    public Collection<IotClient> clients() {
+        return getMapper().values();
+    }
+
+    @Override
     public ClientComponent getClientComponent() {
         return this.clientComponent;
+    }
+
+    @Override
+    public MultiClientManager setClientComponent(ClientComponent clientComponent) {
+        this.clientComponent = clientComponent;
+        return this;
     }
 
 }

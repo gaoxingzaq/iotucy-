@@ -1,8 +1,8 @@
 package com.iteaj.network.server.component;
 
 import com.iteaj.network.config.ConnectProperties;
-import com.iteaj.network.message.UnParseBodyMessage;
 import com.iteaj.network.server.DeviceServerComponent;
+import com.iteaj.network.server.ServerMessage;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
@@ -16,9 +16,9 @@ import java.util.List;
  * @author iteaj
  * @since 1.0
  */
-public abstract class ByteToMessageDecoderComponentAdapter<M extends UnParseBodyMessage> extends SocketDecoderComponent<M> {
+public abstract class ByteToMessageDecoderComponent<M extends ServerMessage> extends SocketDecoderComponent<M> {
 
-    public ByteToMessageDecoderComponentAdapter(ConnectProperties connectProperties) {
+    public ByteToMessageDecoderComponent(ConnectProperties connectProperties) {
         super(connectProperties);
     }
 
@@ -41,7 +41,7 @@ public abstract class ByteToMessageDecoderComponentAdapter<M extends UnParseBody
 
         @Override
         protected void decode(ChannelHandlerContext ctx, ByteBuf in, List<Object> out) throws Exception {
-            List<M> decodes = ByteToMessageDecoderComponentAdapter.this.decodes(ctx, in);
+            List<M> decodes = ByteToMessageDecoderComponent.this.decodes(ctx, in);
             if(decodes != null) {
                 out.addAll(decodes);
             }

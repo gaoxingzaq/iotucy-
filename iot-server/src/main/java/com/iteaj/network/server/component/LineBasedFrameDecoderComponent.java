@@ -3,26 +3,29 @@ package com.iteaj.network.server.component;
 import com.iteaj.network.config.ConnectProperties;
 import com.iteaj.network.message.UnParseBodyMessage;
 import com.iteaj.network.server.DeviceServerComponent;
+import com.iteaj.network.server.ServerMessage;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.handler.codec.LineBasedFrameDecoder;
 
 /**
+ * 基于换行符的解码器组件
+ * 支持 "\n" and "\r\n".
  * @see LineBasedFrameDecoder
  * @see DeviceServerComponent
  */
-public abstract class LineBasedFrameDecoderComponentAdapter<M extends UnParseBodyMessage> extends SocketDecoderComponent<M> {
+public abstract class LineBasedFrameDecoderComponent<M extends ServerMessage> extends SocketDecoderComponent<M> {
 
     private int maxLength;
     private boolean failFast;
     private boolean stripDelimiter;
 
-    public LineBasedFrameDecoderComponentAdapter(ConnectProperties connectProperties, int maxLength) {
+    public LineBasedFrameDecoderComponent(ConnectProperties connectProperties, int maxLength) {
         this(connectProperties, maxLength, true, false);
     }
 
-    public LineBasedFrameDecoderComponentAdapter(ConnectProperties connectProperties, int maxLength, boolean stripDelimiter, boolean failFast) {
+    public LineBasedFrameDecoderComponent(ConnectProperties connectProperties, int maxLength, boolean stripDelimiter, boolean failFast) {
         super(connectProperties);
         this.failFast = failFast;
         this.maxLength = maxLength;
@@ -45,7 +48,7 @@ public abstract class LineBasedFrameDecoderComponentAdapter<M extends UnParseBod
             final Object decode = super.decode(ctx, buffer);
             if(decode instanceof ByteBuf) {
                 try {
-                    final M proxy = LineBasedFrameDecoderComponentAdapter.this.proxy(ctx, (ByteBuf) decode);
+                    final M proxy = LineBasedFrameDecoderComponent.this.proxy(ctx, (ByteBuf) decode);
                     return proxy != null ? proxy : decode;
                 } catch (Exception e) {
                     ctx.fireExceptionCaught(e);

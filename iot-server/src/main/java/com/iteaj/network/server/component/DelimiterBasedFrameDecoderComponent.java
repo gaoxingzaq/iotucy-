@@ -1,8 +1,8 @@
 package com.iteaj.network.server.component;
 
 import com.iteaj.network.config.ConnectProperties;
-import com.iteaj.network.message.UnParseBodyMessage;
 import com.iteaj.network.server.DeviceServerComponent;
+import com.iteaj.network.server.ServerMessage;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
@@ -16,22 +16,22 @@ import java.util.List;
  * @author iteaj
  * @since 1.0
  */
-public abstract class DelimiterBasedFrameDecoderComponentAdapter<M extends UnParseBodyMessage> extends SocketDecoderComponent<M> {
+public abstract class DelimiterBasedFrameDecoderComponent<M extends ServerMessage> extends SocketDecoderComponent<M> {
 
     private final ByteBuf[] delimiters;
     private final int maxFrameLength;
     private final boolean stripDelimiter;
     private final boolean failFast;
 
-    public DelimiterBasedFrameDecoderComponentAdapter(ConnectProperties connectProperties, int maxFrameLength, ByteBuf delimiter) {
+    public DelimiterBasedFrameDecoderComponent(ConnectProperties connectProperties, int maxFrameLength, ByteBuf delimiter) {
         this(connectProperties, maxFrameLength, true, delimiter);
     }
 
-    public DelimiterBasedFrameDecoderComponentAdapter(ConnectProperties connectProperties, int maxFrameLength, boolean stripDelimiter, ByteBuf delimiter) {
+    public DelimiterBasedFrameDecoderComponent(ConnectProperties connectProperties, int maxFrameLength, boolean stripDelimiter, ByteBuf delimiter) {
         this(connectProperties, maxFrameLength, stripDelimiter, true, delimiter);
     }
 
-    public DelimiterBasedFrameDecoderComponentAdapter(ConnectProperties connectProperties, int maxFrameLength, boolean stripDelimiter, boolean failFast, ByteBuf delimiter) {
+    public DelimiterBasedFrameDecoderComponent(ConnectProperties connectProperties, int maxFrameLength, boolean stripDelimiter, boolean failFast, ByteBuf delimiter) {
         super(connectProperties);
         this.maxFrameLength = maxFrameLength;
         this.delimiters = new ByteBuf[]{delimiter};
@@ -60,7 +60,7 @@ public abstract class DelimiterBasedFrameDecoderComponentAdapter<M extends UnPar
             Object decode = super.decode(ctx, buffer);
             if(decode instanceof ByteBuf) {
                 try {
-                    M message = DelimiterBasedFrameDecoderComponentAdapter.this.proxy(ctx, (ByteBuf) decode);
+                    M message = DelimiterBasedFrameDecoderComponent.this.proxy(ctx, (ByteBuf) decode);
 
                     return message != null ? message : decode;
                 } catch (Exception e) {

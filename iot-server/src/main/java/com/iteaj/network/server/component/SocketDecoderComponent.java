@@ -7,6 +7,7 @@ import com.iteaj.network.message.UnParseBodyMessage;
 import com.iteaj.network.server.AbstractTcpServer;
 import com.iteaj.network.server.DeviceServerComponent;
 import com.iteaj.network.server.IotSocketServer;
+import com.iteaj.network.server.ServerMessage;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
@@ -19,7 +20,7 @@ import org.springframework.core.GenericTypeResolver;
  * @author iteaj
  * @since 1.0
  */
-public abstract class SocketDecoderComponent<M extends UnParseBodyMessage> extends DeviceServerComponent
+public abstract class SocketDecoderComponent<M extends ServerMessage> extends DeviceServerComponent
         implements IotSocketServer, IotProtocolFactory<M>, SocketMessageDecoder<M, ByteBuf> {
 
     private ConnectProperties connectProperties;

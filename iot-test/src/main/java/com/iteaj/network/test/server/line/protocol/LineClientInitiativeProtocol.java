@@ -1,17 +1,14 @@
 package com.iteaj.network.test.server.line.protocol;
 
-import com.iteaj.network.server.component.LineBasedFrameDecoderComponentAdapter;
+import com.iteaj.network.server.component.LineBasedFrameDecoderComponent;
 import com.iteaj.network.server.protocol.ClientInitiativeProtocol;
 import com.iteaj.network.test.TestProtocolType;
-import com.iteaj.network.test.TestConst;
 import com.iteaj.network.test.message.line.LineMessage;
 import com.iteaj.network.test.message.line.LineMessageBody;
 import com.iteaj.network.test.message.line.LineMessageHead;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
- * 测试{@link LineBasedFrameDecoderComponentAdapter}组件
+ * 测试{@link LineBasedFrameDecoderComponent}组件
  * 属于客户端主动请求服务端请求协议
  * @see TestProtocolType#CIReq
  */

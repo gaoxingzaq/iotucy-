@@ -5,12 +5,12 @@ import com.iteaj.network.config.ConnectProperties;
 import com.iteaj.network.consts.ExecStatus;
 import com.iteaj.network.proxy.ProxyClientType;
 import com.iteaj.network.proxy.ProxyServerMessage;
-import com.iteaj.network.server.component.LengthFieldBasedFrameDecoderComponentAdapter;
+import com.iteaj.network.server.component.LengthFieldBasedFrameDecoderComponent;
 import com.iteaj.network.server.protocol.HeartProtocol;
 
 import java.nio.ByteOrder;
 
-public class ClientProxyServerComponent extends LengthFieldBasedFrameDecoderComponentAdapter<ProxyServerMessage> {
+public class ClientProxyServerComponent extends LengthFieldBasedFrameDecoderComponent<ProxyServerMessage> {
 
     public ClientProxyServerComponent(ConnectProperties connectProperties) {
         super(connectProperties, ByteOrder.LITTLE_ENDIAN, 5 * 1024, 0, 4, 0, 4, true);

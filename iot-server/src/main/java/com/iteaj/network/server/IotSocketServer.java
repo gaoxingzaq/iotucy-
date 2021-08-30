@@ -1,5 +1,6 @@
 package com.iteaj.network.server;
 
+import com.iteaj.network.IotServeBootstrap;
 import com.iteaj.network.config.ConnectProperties;
 import io.netty.bootstrap.AbstractBootstrap;
 import io.netty.channel.ChannelFuture;
@@ -46,12 +47,13 @@ public interface IotSocketServer {
 
         // 绑定此设备要开启的端口
         bind.addListener(future -> {
+            ServerComponent serverComponent = IotServeBootstrap.getServerComponent(config().getPort());
+
             if(future.isSuccess()) {
-                LOGGER.info("监听端口成功: {} - 设备: {}"
-                        , this.port(), this.getClass().getSimpleName());
+                LOGGER.info("监听端口成功({}) 端口：{} - 简介：{}", serverComponent.getName(), this.port(), serverComponent.getDesc());
             } else {
-                LOGGER.error("开启端口失败: {} - 设备: {} - 失败原因: {}", this.port()
-                        , this.getClass().getSimpleName(), future.cause().getMessage(), future.cause());
+                LOGGER.error("监听端口失败({}) 端口: {} - 简介：{} - 异常信息: {}", serverComponent.getName(), this.port()
+                        , serverComponent.getDesc(), future.cause().getMessage(), future.cause());
 
                 Throwable cause = future.cause();
                 if(context instanceof ConfigurableApplicationContext) {

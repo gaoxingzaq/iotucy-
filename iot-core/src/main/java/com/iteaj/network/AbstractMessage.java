@@ -2,8 +2,6 @@ package com.iteaj.network;
 
 import com.iteaj.network.message.VoidMessageBody;
 import com.iteaj.network.utils.ByteUtil;
-import io.netty.buffer.ByteBuf;
-import io.netty.util.ReferenceCountUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.lang.NonNull;
@@ -93,6 +91,7 @@ public abstract class AbstractMessage implements Message {
         // 如果{@code message}不为空默认是客户端请求的报文, 将二进制报文转成实体报文
         if(this.message != null) {
             this.messageHead = doBuild(this.message);
+            this.headValidate(this.messageHead);
             return this;
         }
 
@@ -104,7 +103,18 @@ public abstract class AbstractMessage implements Message {
         }
 
         // 其他情况声明异常
-        throw new ProtocolException("错误的报文格式[message == null or head == null or body == null]");
+        throw new ProtocolException("错误的报文[message == null or head == null or body == null]");
+    }
+
+    /**
+     * 校验报文头, 报文头不能为null
+     * @see #doBuild(byte[]) 必须返回报文头对象
+     * @param head
+     */
+    protected void headValidate(@NonNull MessageHead head) {
+        if(head == null) {
+            throw new IllegalArgumentException("未解析出报文头对象[MessageHead]从二机制报文里面[byte[]]");
+        }
     }
 
     /**

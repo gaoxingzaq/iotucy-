@@ -205,6 +205,10 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
         return COMPONENT_FACTORY.getByClass(messageClass);
     }
 
+    public static ServerComponent getServerComponent(int port) {
+        return COMPONENT_FACTORY.getByPort(port);
+    }
+
     public static BusinessFactory getBusinessFactory() {
         return IotServeBootstrap.BUSINESS_FACTORY;
     }

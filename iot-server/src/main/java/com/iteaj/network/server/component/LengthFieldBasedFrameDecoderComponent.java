@@ -2,6 +2,7 @@ package com.iteaj.network.server.component;
 
 import com.iteaj.network.config.ConnectProperties;
 import com.iteaj.network.message.UnParseBodyMessage;
+import com.iteaj.network.server.ServerMessage;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
@@ -17,7 +18,7 @@ import java.util.List;
  * @author iteaj
  * @since 1.0
  */
-public abstract class LengthFieldBasedFrameDecoderComponentAdapter<M extends UnParseBodyMessage> extends SocketDecoderComponent<M> {
+public abstract class LengthFieldBasedFrameDecoderComponent<M extends ServerMessage> extends SocketDecoderComponent<M> {
 
     private final ByteOrder byteOrder;
     private final int maxFrameLength;
@@ -27,19 +28,19 @@ public abstract class LengthFieldBasedFrameDecoderComponentAdapter<M extends UnP
     private final int initialBytesToStrip;
     private final boolean failFast;
 
-    public LengthFieldBasedFrameDecoderComponentAdapter(ConnectProperties connectProperties, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength) {
+    public LengthFieldBasedFrameDecoderComponent(ConnectProperties connectProperties, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength) {
         this(connectProperties, maxFrameLength, lengthFieldOffset, lengthFieldLength, 0, 0);
     }
 
-    public LengthFieldBasedFrameDecoderComponentAdapter(ConnectProperties connectProperties, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength, int lengthAdjustment, int initialBytesToStrip) {
+    public LengthFieldBasedFrameDecoderComponent(ConnectProperties connectProperties, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength, int lengthAdjustment, int initialBytesToStrip) {
         this(connectProperties, maxFrameLength, lengthFieldOffset, lengthFieldLength, lengthAdjustment, initialBytesToStrip, true);
     }
 
-    public LengthFieldBasedFrameDecoderComponentAdapter(ConnectProperties connectProperties, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength, int lengthAdjustment, int initialBytesToStrip, boolean failFast) {
+    public LengthFieldBasedFrameDecoderComponent(ConnectProperties connectProperties, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength, int lengthAdjustment, int initialBytesToStrip, boolean failFast) {
         this(connectProperties, ByteOrder.BIG_ENDIAN, maxFrameLength, lengthFieldOffset, lengthFieldLength, lengthAdjustment, initialBytesToStrip, failFast);
     }/**/
 
-    public LengthFieldBasedFrameDecoderComponentAdapter(ConnectProperties connectProperties, ByteOrder byteOrder, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength, int lengthAdjustment, int initialBytesToStrip, boolean failFast) {
+    public LengthFieldBasedFrameDecoderComponent(ConnectProperties connectProperties, ByteOrder byteOrder, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength, int lengthAdjustment, int initialBytesToStrip, boolean failFast) {
         super(connectProperties);
         this.failFast = failFast;
         this.byteOrder = byteOrder;
@@ -71,7 +72,7 @@ public abstract class LengthFieldBasedFrameDecoderComponentAdapter<M extends UnP
             Object decode = super.decode(ctx, in);
             if(decode instanceof ByteBuf) {
                 try {
-                    M message = LengthFieldBasedFrameDecoderComponentAdapter.this.proxy(ctx, (ByteBuf) decode);
+                    M message = LengthFieldBasedFrameDecoderComponent.this.proxy(ctx, (ByteBuf) decode);
 
                     return message != null ? message : decode;
                 } catch (Exception e) {

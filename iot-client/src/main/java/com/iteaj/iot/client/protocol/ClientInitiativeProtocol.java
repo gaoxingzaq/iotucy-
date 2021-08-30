@@ -286,7 +286,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
      * @param timeout 超时时间
      * @return
      */
-    public ClientSocketProtocol timeout(long timeout) {
+    public ClientInitiativeProtocol<C> timeout(long timeout) {
         validateTimeout(timeout);
         return this;
     }

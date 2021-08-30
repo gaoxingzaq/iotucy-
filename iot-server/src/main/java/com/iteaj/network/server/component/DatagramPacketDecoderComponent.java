@@ -15,7 +15,7 @@ import org.springframework.core.GenericTypeResolver;
  * 适配Udp DatagramPacket解码组件
  * @param <M>
  */
-public abstract class DatagramPacketDecoderComponentAdapter<M extends UnParseBodyMessage> extends DeviceUdpServerComponent
+public abstract class DatagramPacketDecoderComponent<M extends UnParseBodyMessage> extends DeviceUdpServerComponent
         implements IotSocketServer, IotProtocolFactory<M>, SocketMessageDecoder<M, DatagramPacket> {
 
     private ConnectProperties config;
@@ -23,11 +23,11 @@ public abstract class DatagramPacketDecoderComponentAdapter<M extends UnParseBod
     private ProtocolFactoryDelegation delegation;
     private DatagramPacketSimpleHandle datagramPacketSimpleHandle;
 
-    public DatagramPacketDecoderComponentAdapter(int port) {
+    public DatagramPacketDecoderComponent(int port) {
         this(new ConnectProperties(port));
     }
 
-    public DatagramPacketDecoderComponentAdapter(ConnectProperties config) {
+    public DatagramPacketDecoderComponent(ConnectProperties config) {
         this.config = config;
         this.udpServerWrapper = new UdpServerWrapper(config);
         this.datagramPacketSimpleHandle = new DatagramPacketSimpleHandle();
@@ -98,7 +98,7 @@ public abstract class DatagramPacketDecoderComponentAdapter<M extends UnParseBod
     @Override
     public Class<M> getMessageClass() {
         Class<?> aClass = GenericTypeResolver.resolveTypeArgument(getClass()
-                , DatagramPacketDecoderComponentAdapter.class);
+                , DatagramPacketDecoderComponent.class);
         return (Class<M>) aClass;
     }
 
@@ -114,7 +114,7 @@ public abstract class DatagramPacketDecoderComponentAdapter<M extends UnParseBod
 
         @Override
         public ChannelInboundHandlerAdapter getMessageDecoder() {
-            return DatagramPacketDecoderComponentAdapter.this.getMessageDecoder();
+            return DatagramPacketDecoderComponent.this.getMessageDecoder();
         }
     }
 
@@ -123,7 +123,7 @@ public abstract class DatagramPacketDecoderComponentAdapter<M extends UnParseBod
 
         @Override
         protected void channelRead0(ChannelHandlerContext ctx, DatagramPacket msg) throws Exception {
-            final M decode = DatagramPacketDecoderComponentAdapter.this.proxy(ctx, msg);
+            final M decode = DatagramPacketDecoderComponent.this.proxy(ctx, msg);
             if(decode != null) {
                 ctx.fireChannelRead(msg);
             }

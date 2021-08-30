@@ -3,6 +3,8 @@ package com.iteaj.network.server;
 import com.iteaj.network.message.UnParseBodyMessage;
 import com.iteaj.network.utils.ByteUtil;
 
+import java.io.IOException;
+
 /**
  * create time: 2021/8/8
  *
@@ -23,4 +25,8 @@ public abstract class ServerMessage extends UnParseBodyMessage {
         super(head, body);
     }
 
+    @Override
+    public ServerMessage build() throws IOException {
+        return (ServerMessage) super.build();
+    }
 }

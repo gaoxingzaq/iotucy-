@@ -22,6 +22,11 @@ public class IotTestProperties {
     private TestConfig line;
 
     /**
+     * 基于福鼎长度解码器测试
+     */
+    private TestConfig fixed;
+
+    /**
      * 服务端主机地址
      */
     private String host = "127.0.0.1";
@@ -82,5 +87,13 @@ public class IotTestProperties {
         public void setClientNum(int clientNum) {
             this.clientNum = clientNum;
         }
+    }
+
+    public TestConfig getFixed() {
+        return fixed;
+    }
+
+    public void setFixed(TestConfig fixed) {
+        this.fixed = fixed;
     }
 }

@@ -38,11 +38,6 @@ public class ClientProperties {
          */
         private int maxFrameLength = 1024 * 1024;
 
-        public ClientProxy() {
-            this.setPort(30168);
-            this.setHost("127.0.0.1");
-        }
-
         public int getHeart() {
             return heart;
         }

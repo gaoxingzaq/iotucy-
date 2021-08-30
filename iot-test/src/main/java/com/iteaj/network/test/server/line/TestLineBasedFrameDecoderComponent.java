@@ -2,20 +2,18 @@ package com.iteaj.network.test.server.line;
 
 import com.iteaj.network.AbstractProtocol;
 import com.iteaj.network.config.ConnectProperties;
-import com.iteaj.network.server.component.LineBasedFrameDecoderComponentAdapter;
+import com.iteaj.network.server.component.LineBasedFrameDecoderComponent;
 import com.iteaj.network.server.protocol.HeartProtocol;
 import com.iteaj.network.test.TestProtocolType;
 import com.iteaj.network.test.message.line.LineMessage;
 import com.iteaj.network.test.message.TMessageHead;
 import com.iteaj.network.test.server.line.protocol.LineClientInitiativeProtocol;
-import io.netty.buffer.ByteBuf;
-import io.netty.channel.ChannelHandlerContext;
 
 /**
  * 测试基于换行符的解码器组件
- * @see com.iteaj.network.server.component.LineBasedFrameDecoderComponentAdapter
+ * @see LineBasedFrameDecoderComponent
  */
-public class TestLineBasedFrameDecoderComponent extends LineBasedFrameDecoderComponentAdapter<LineMessage> {
+public class TestLineBasedFrameDecoderComponent extends LineBasedFrameDecoderComponent<LineMessage> {
 
     public TestLineBasedFrameDecoderComponent(ConnectProperties connectProperties) {
         super(connectProperties, 5 * 1024);
