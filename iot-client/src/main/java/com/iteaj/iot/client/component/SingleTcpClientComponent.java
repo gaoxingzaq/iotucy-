@@ -11,8 +11,12 @@ import com.iteaj.network.config.ConnectProperties;
 import io.netty.channel.ChannelInboundHandler;
 import io.netty.channel.nio.NioEventLoopGroup;
 
+import java.util.Collection;
+
 /**
  * 此适配器可以自定义实现各个组件的实现细节
+ * 只能使用单客户端
+ * @see MultiClientManager 无效
  * @param <M>
  */
 public abstract class SingleTcpClientComponent<M extends ClientMessage> extends TcpSocketClient
@@ -23,8 +27,7 @@ public abstract class SingleTcpClientComponent<M extends ClientMessage> extends 
     public SingleTcpClientComponent(ConnectProperties config) {
         super(null, config);
         this.setClientComponent(this);
-        this.delegation = new ProtocolFactoryDelegation(this);
-        this.delegation.setDelegation(new ProtocolTimeoutStorage(getDesc()));
+        this.delegation = new ProtocolFactoryDelegation(this, new ProtocolTimeoutStorage(getDesc()));
     }
 
     @Override
@@ -37,6 +40,11 @@ public abstract class SingleTcpClientComponent<M extends ClientMessage> extends 
 
     @Override
     public IotClient removeClient(Object clientKey) { return null; }
+
+    @Override
+    public Collection<IotClient> clients() {
+        return null;
+    }
 
     @Override
     public final void init(NioEventLoopGroup clientGroup) {

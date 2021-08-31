@@ -22,8 +22,7 @@ public abstract class SocketClientComponent<M extends ClientMessage> extends Pro
     private MultiClientManager clientManager;
 
     public SocketClientComponent(ConnectProperties config) {
-        this(config, null);
-        this.clientManager = new SimpleMultiClientManager(this);
+        this(config, new SimpleMultiClientManager(null));
     }
 
     public SocketClientComponent(ConnectProperties config, MultiClientManager clientManager) {
@@ -71,9 +70,8 @@ public abstract class SocketClientComponent<M extends ClientMessage> extends Pro
     }
 
     @Override
-    public MultiClientManager setClientComponent(ClientComponent component) {
+    public void setClientComponent(ClientComponent component) {
         this.clientManager.setClientComponent(component);
-        return this;
     }
 
     /**

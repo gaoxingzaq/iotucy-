@@ -61,9 +61,8 @@ public class SimpleMultiClientManager extends ConcurrentStorageManager<String, I
     }
 
     @Override
-    public MultiClientManager setClientComponent(ClientComponent clientComponent) {
+    public void setClientComponent(ClientComponent clientComponent) {
         this.clientComponent = clientComponent;
-        return this;
     }
 
 }

@@ -5,6 +5,7 @@ import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.network.AbstractProtocol;
 import com.iteaj.network.config.ConnectProperties;
 import com.iteaj.network.test.TestClientManager;
+import com.iteaj.network.test.TestProtocolType;
 
 public class FixedLengthClientComponent extends TcpClientComponent<FixedLengthClientMessage> {
 
@@ -29,6 +30,11 @@ public class FixedLengthClientComponent extends TcpClientComponent<FixedLengthCl
 
     @Override
     public AbstractProtocol getProtocol(FixedLengthClientMessage message) {
+        TestProtocolType type = message.getHead().getTradeType();
+        if(type == TestProtocolType.CIReq) {
+            return remove(message.getHead().getMessageId());
+        }
+
         return null;
     }
 }

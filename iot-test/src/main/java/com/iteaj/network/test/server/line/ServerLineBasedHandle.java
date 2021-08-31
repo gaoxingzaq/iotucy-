@@ -14,9 +14,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class ServerLineBasedHandle implements ServerProtocolHandle<LineClientInitiativeProtocol> {
 
-
     private Logger logger = LoggerFactory.getLogger(getClass());
-    @Autowired
+    @Autowired(required = false)
     private TestLineBasedFrameDecoderComponent component;
 
     @Override

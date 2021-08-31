@@ -12,7 +12,7 @@ import com.iteaj.network.test.TestProtocolType;
 public class TestFixedLengthDecoderComponent extends FixedLengthFrameDecoderComponent<FixedLengthServerMessage> {
 
     public TestFixedLengthDecoderComponent(ConnectProperties connectProperties) {
-        super(connectProperties, 56);
+        super(connectProperties, 28);
     }
 
     @Override

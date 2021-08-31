@@ -113,7 +113,7 @@ public abstract class AbstractMessage implements Message {
      */
     protected void headValidate(@NonNull MessageHead head) {
         if(head == null) {
-            throw new IllegalArgumentException("未解析出报文头对象[MessageHead]从二机制报文里面[byte[]]");
+            throw new IllegalArgumentException("未解析出报文头对象[#doBuild(byte[])]");
         }
     }
 

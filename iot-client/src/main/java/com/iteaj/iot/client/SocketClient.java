@@ -83,7 +83,7 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
     }
 
     @Override
-    public final void connect(Consumer<Boolean> consumer, long timeout) {
+    public void connect(Consumer<Boolean> consumer, long timeout) {
         this.doConnect(consumer == null ? (status) -> {
             ConnectProperties config = this.channel.attr(CLIENT_KEY).get();
             if(status && config != null) {

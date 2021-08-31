@@ -323,10 +323,8 @@ public class ByteUtil {
 	public static byte[] longToBytes(long num) {
 		byte[] byteNum = new byte[8];
 		for (int ix = 0; ix < 8; ++ix) {
-			byteNum[ix] = (byte)(num & 0xff);
-			num >>= 8;
-			//int offset = 64 - (ix + 1) * 8;
-			//byteNum[ix] = (byte) ((num >> offset) & 0xff);
+			int offset = 64 - (ix + 1) * 8;
+			byteNum[ix] = (byte) ((num >> offset) & 0xff);
 		}
 		return byteNum;
 	}
@@ -340,7 +338,7 @@ public class ByteUtil {
 		return num;
 	}
 
-	public static long bytesToLong(byte[] byteNum,int offset) {
+	public static long bytesToLong(byte[] byteNum, int offset) {
 		long num = 0;
 		for (int ix = 0; ix < 8; ++ix) {
 			num <<= 8;

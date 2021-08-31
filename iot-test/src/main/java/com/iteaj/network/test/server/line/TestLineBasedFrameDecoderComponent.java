@@ -38,7 +38,7 @@ public class TestLineBasedFrameDecoderComponent extends LineBasedFrameDecoderCom
 
     @Override
     public String getDesc() {
-        return "测试换行符解码器";
+        return "测试服务端换行符解码器";
     }
 
     @Override

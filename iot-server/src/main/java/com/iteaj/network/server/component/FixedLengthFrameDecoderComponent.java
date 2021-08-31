@@ -44,8 +44,8 @@ public abstract class FixedLengthFrameDecoderComponent<M extends ServerMessage> 
                     M message = FixedLengthFrameDecoderComponent.this.proxy(ctx, (ByteBuf) decode);
 
                     return message != null ? message : decode;
-                } catch (Exception e) {
-                    ctx.fireExceptionCaught(e);
+                } finally {
+                    ((ByteBuf) decode).release();
                 }
             }
 

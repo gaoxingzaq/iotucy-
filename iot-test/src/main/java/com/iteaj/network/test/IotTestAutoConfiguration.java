@@ -17,7 +17,7 @@ public class IotTestAutoConfiguration {
     private IotTestProperties properties;
 
     @Bean
-    @ConditionalOnExpression("${iot.test.server}")
+    @ConditionalOnExpression("${iot.test.line.port:null}!=null and ${iot.test.server:false} != false")
     public TestLineBasedFrameDecoderComponent lineBasedFrameDecoderComponent() {
         return new TestLineBasedFrameDecoderComponent(properties.getLine());
     }
@@ -25,7 +25,7 @@ public class IotTestAutoConfiguration {
     @Bean
     @ConditionalOnExpression("${iot.test.line.port:null}!=null")
     public LineClientComponent lineClientComponent() {
-        IotTestProperties.TestConfig line = properties.getLine();
+        IotTestProperties.TestConnectConfig line = properties.getLine();
         return new LineClientComponent(new ConnectProperties(line.getHost(), line.getPort()));
     }
 
@@ -34,7 +34,7 @@ public class IotTestAutoConfiguration {
      * @return
      */
     @Bean
-    @ConditionalOnExpression("${iot.test.fixed.port:null}!=null")
+    @ConditionalOnExpression("${iot.test.fixed.port:null}!=null and ${iot.test.server:false} != false")
     public TestFixedLengthDecoderComponent lengthClientComponent() {
         return new TestFixedLengthDecoderComponent(properties.getFixed());
     }

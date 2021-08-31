@@ -19,12 +19,12 @@ public class IotTestProperties {
     /**
      * 基于换行符解码组件测试
      */
-    private TestConfig line;
+    private TestConnectConfig line;
 
     /**
      * 基于福鼎长度解码器测试
      */
-    private TestConfig fixed;
+    private TestConnectConfig fixed;
 
     /**
      * 服务端主机地址
@@ -47,11 +47,11 @@ public class IotTestProperties {
         this.server = server;
     }
 
-    public TestConfig getLine() {
+    public TestConnectConfig getLine() {
         return line;
     }
 
-    public void setLine(TestConfig line) {
+    public void setLine(TestConnectConfig line) {
         this.line = line;
     }
 
@@ -63,37 +63,37 @@ public class IotTestProperties {
         this.host = host;
     }
 
-    public static class TestConfig extends ConnectProperties {
+    public static class TestConnectConfig extends ConnectProperties {
 
-        public TestConfig() { }
+        public TestConnectConfig() { }
 
-        public TestConfig(Integer port) {
+        public TestConnectConfig(Integer port) {
             super(port);
         }
 
-        public TestConfig(String host, Integer port) {
+        public TestConnectConfig(String host, Integer port) {
             super(host, port);
         }
 
         /**
-         * 测试的客户端数量(默认1000)
+         * 测试的客户端数量
          */
-        private int clientNum = 1000;
+        private int num;
 
-        public int getClientNum() {
-            return clientNum;
+        public int getNum() {
+            return num;
         }
 
-        public void setClientNum(int clientNum) {
-            this.clientNum = clientNum;
+        public void setNum(int num) {
+            this.num = num;
         }
     }
 
-    public TestConfig getFixed() {
+    public TestConnectConfig getFixed() {
         return fixed;
     }
 
-    public void setFixed(TestConfig fixed) {
+    public void setFixed(TestConnectConfig fixed) {
         this.fixed = fixed;
     }
 }

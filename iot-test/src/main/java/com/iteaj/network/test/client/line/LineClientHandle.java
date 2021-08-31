@@ -27,7 +27,7 @@ public class LineClientHandle implements InitializingBean, ClientProtocolHandle<
     public void afterPropertiesSet() throws Exception {
         scheduler.scheduleAtFixedRate(() -> {
             new LineClientRequestProtocol().request();
-        }, Instant.now().plusSeconds(5), Duration.ofSeconds(30));
+        }, Instant.now().plusSeconds(10), Duration.ofSeconds(30));
     }
 
     @Override
@@ -39,7 +39,7 @@ public class LineClientHandle implements InitializingBean, ClientProtocolHandle<
             logger.info(TestConst.LOGGER_PROTOCOL_DESC, clientComponent.getName()
                     , desc, equipCode, head.getMessageId(), "通过");
         } else {
-            logger.info(TestConst.LOGGER_PROTOCOL_DESC, clientComponent.getName()
+            logger.warn(TestConst.LOGGER_PROTOCOL_DESC, clientComponent.getName()
                     , desc, equipCode, head.getMessageId(), "不通过(" + protocol.getExecStatus().desc + ")");
         }
 

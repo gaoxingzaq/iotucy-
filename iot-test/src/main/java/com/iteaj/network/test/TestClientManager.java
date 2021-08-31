@@ -38,16 +38,17 @@ public class TestClientManager extends ConcurrentStorageManager<String, IotClien
     }
 
     @Override
-    public MultiClientManager setClientComponent(ClientComponent component) {
+    public void setClientComponent(ClientComponent component) {
         this.clientComponent = component;
-        return this;
     }
 
     protected String getClientKey(Object clientKey) {
         if(clientKey instanceof ConnectProperties) {
             return ((ConnectProperties) clientKey).getHost() + ":" + ((ConnectProperties) clientKey).getPort();
+        } else if(clientKey instanceof String){
+            return (String) clientKey;
         } else {
-            return null;
+            throw new IllegalArgumentException("不支持的[clientKey] 必须是[ConnectProperties or String]类型");
         }
     }
 }

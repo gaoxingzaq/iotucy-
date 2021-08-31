@@ -29,7 +29,16 @@ public class FixedLengthFrameDecoderAdapter extends FixedLengthFrameDecoder impl
     @Override
     protected Object decode(ChannelHandlerContext ctx, ByteBuf in) throws Exception {
         final Object decode = super.decode(ctx, in);
-        return this.proxy(ctx, (ByteBuf) decode);
+        if(decode instanceof ByteBuf) {
+            try {
+                return this.proxy(ctx, (ByteBuf) decode);
+            } finally {
+                ((ByteBuf) decode).release();
+            }
+        } else {
+            return decode;
+        }
+
     }
 
     @Override

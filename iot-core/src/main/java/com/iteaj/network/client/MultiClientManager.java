@@ -36,5 +36,5 @@ public interface MultiClientManager {
 
     ClientComponent getClientComponent();
 
-    MultiClientManager setClientComponent(ClientComponent component);
+    void setClientComponent(ClientComponent component);
 }
