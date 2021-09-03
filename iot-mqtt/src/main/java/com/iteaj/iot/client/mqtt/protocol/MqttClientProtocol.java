@@ -2,18 +2,15 @@ package com.iteaj.iot.client.mqtt.protocol;
 
 import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.client.SocketClient;
-import com.iteaj.iot.client.mqtt.common.MessageData;
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
 import com.iteaj.network.AbstractProtocol;
 import com.iteaj.network.ProtocolException;
 import com.iteaj.network.client.ClientMessage;
 import io.netty.channel.ChannelFuture;
-import io.netty.handler.codec.mqtt.MqttPublishMessage;
 
 public abstract class MqttClientProtocol extends ClientInitiativeProtocol {
 
     private String topicName;
-    private MessageData messageData;
 
     public MqttClientProtocol(String topicName) {
         this.topicName = topicName;
@@ -29,11 +26,9 @@ public abstract class MqttClientProtocol extends ClientInitiativeProtocol {
         if(abstractProtocol == null) throw new ProtocolException("构建协议失败");
 
         SocketClient client = getIotClient();
-        MqttPublishMessage mqttPublishMessage = ClientProtocolUtil.publishMessage(this.messageData);
-        ChannelFuture channelFuture = client.getChannel().writeAndFlush(mqttPublishMessage);
+        ChannelFuture channelFuture = client.getChannel().writeAndFlush(this);
 
         if(logger.isDebugEnabled()) {
-            logger.debug("发送Mqtt报文({}) 协议类型: {} - 报文: {}", client.getName(), protocolType(), this.messageData);
         }
 
         if(channelFuture != null && isRelation()) {

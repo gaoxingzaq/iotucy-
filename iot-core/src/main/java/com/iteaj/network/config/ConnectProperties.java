@@ -12,7 +12,6 @@ public class ConnectProperties {
      */
     private Integer port;
 
-
     /**
      * 断开重连时间周期(秒)
      * 用于客户端

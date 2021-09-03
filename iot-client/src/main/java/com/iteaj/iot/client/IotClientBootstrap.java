@@ -70,7 +70,7 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
             clientGroup = new NioEventLoopGroup(properties.getThreadNum(), new DefaultThreadFactory("ICW"));
             clientComponentFactory.getComponents().forEach(item -> {
                 IotClient client = item.getClient();
-                if(client instanceof SocketClient || item instanceof UdpSocketClient) {
+                if(client instanceof SocketClient) {
                     item.init(clientGroup);
                 } else {
                     item.init();

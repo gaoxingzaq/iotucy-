@@ -1,5 +1,6 @@
 package com.iteaj.network.test;
 
+import com.iteaj.iot.client.mqtt.MqttConnectProperties;
 import com.iteaj.network.config.ConnectProperties;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
@@ -22,9 +23,14 @@ public class IotTestProperties {
     private TestConnectConfig line;
 
     /**
-     * 基于福鼎长度解码器测试
+     * 基于固定长度解码器测试
      */
     private TestConnectConfig fixed;
+
+    /**
+     * mqtt协议测试
+     */
+    private MqttConnectProperties mqtt;
 
     /**
      * 服务端主机地址
@@ -95,5 +101,13 @@ public class IotTestProperties {
 
     public void setFixed(TestConnectConfig fixed) {
         this.fixed = fixed;
+    }
+
+    public MqttConnectProperties getMqtt() {
+        return mqtt;
+    }
+
+    public void setMqtt(MqttConnectProperties mqtt) {
+        this.mqtt = mqtt;
     }
 }

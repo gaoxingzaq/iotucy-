@@ -3,6 +3,7 @@ package com.iteaj.network.test;
 import com.iteaj.network.config.ConnectProperties;
 import com.iteaj.network.test.client.fixed.FixedLengthClientComponent;
 import com.iteaj.network.test.client.line.LineClientComponent;
+import com.iteaj.network.test.mqtt.MqttClientTestComponent;
 import com.iteaj.network.test.server.fixed.TestFixedLengthDecoderComponent;
 import com.iteaj.network.test.server.line.TestLineBasedFrameDecoderComponent;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,5 +48,15 @@ public class IotTestAutoConfiguration {
     @ConditionalOnExpression("${iot.test.fixed.port:null}!=null")
     public FixedLengthClientComponent fixedLengthClientComponent() {
         return new FixedLengthClientComponent(properties.getFixed());
+    }
+
+    /**
+     * mqtt协议客户端测试组件
+     * @return
+     */
+    @Bean
+    @ConditionalOnExpression("${iot.test.mqtt.port:null}!=null")
+    public MqttClientTestComponent mqttClientTestComponent() {
+        return new MqttClientTestComponent(properties.getMqtt());
     }
 }

@@ -19,7 +19,7 @@ import java.net.NoRouteToHostException;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
-import static com.iteaj.network.CoreConst.CLIENT_KEY;
+import static com.iteaj.network.CoreConst.*;
 
 /**
  * client socket
@@ -67,15 +67,15 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
                         // 设置当前客户端连接的服务器配置信息
                         channel.attr(CLIENT_KEY).set(SocketClient.this.getConfig());
 
-                        // 设置iot框架的编解码器
-                        pipeline.addFirst("ClientProtocolDecoder", decoder);
-                        pipeline.addFirst("ClientProtocolEncoder", getClientProtocolEncoder());
+                        // 设置iot客户端编解码器
+                        pipeline.addFirst(CLIENT_DECODER_HANDLER, decoder);
+                        pipeline.addFirst(CLIENT_ENCODER_HANDLER, getClientProtocolEncoder());
 
                         // 自定义处理器
                         SocketClient.this.doInitChannel(channel);
 
                         // 业务处理器新增到最后
-                        pipeline.addLast(new ClientServiceHandler(getClientComponent()));
+                        pipeline.addLast(CLIENT_SERVICE_HANDLER, new ClientServiceHandler(getClientComponent()));
                     }
                 });
 
@@ -93,17 +93,24 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
         } : consumer, timeout);
     }
 
+    /**
+     * 断开连接
+     */
+    public void disconnect() {
+        this.channel.disconnect().addListener(future -> {
+            if(future.isSuccess()) {
+                getClientComponent().removeClient(getConfig());
+            } else {
+                logger.warn("客户端({}) 断开失败");
+            }
+        });
+    }
+
     protected void doInitOptions(Bootstrap bootstrap) {
         bootstrap.option(ChannelOption.SO_KEEPALIVE, true);
     }
 
     protected abstract Class<? extends Channel> channel();
-
-    /**
-     * 获取客户端编号(设备编号等)
-     * @return
-     */
-//    public abstract String getClientSn();
 
     /**
      * 连接配置
@@ -190,7 +197,7 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
 
             logger.info("客户端({}) 连接服务器成功 - 远程主机: {}:{}", getClientComponent().getName(), getHost(), getPort());
         } catch (InterruptedException e) {
-            throw new ProtocolException("链接中断("+getClientComponent().getName()+") - " + getHost() + ":" + getPort(), e);
+            throw new ProtocolException("连接中断("+getClientComponent().getName()+") - " + getHost() + ":" + getPort(), e);
         } catch (Exception e) {
             Throwable cause = e.getCause();
             if(cause instanceof ConnectException) {

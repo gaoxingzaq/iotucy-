@@ -30,6 +30,11 @@ public class HttpClient implements IotClient<Object> {
     }
 
     @Override
+    public void disconnect() {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
     public ClientComponent getClientComponent() {
         return null;
     }

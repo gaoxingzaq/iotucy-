@@ -1,18 +1,16 @@
-package com.iteaj.iot.client.mqtt;
+package com.iteaj.iot.client.mqtt.protocol;
 
 import com.iteaj.iot.client.IotClientBootstrap;
-import com.iteaj.iot.client.SocketClient;
-import com.iteaj.iot.client.mqtt.common.MessageData;
-import com.iteaj.iot.client.mqtt.protocol.ClientProtocolUtil;
+import com.iteaj.iot.client.mqtt.message.MqttClientMessageAbstract;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import com.iteaj.network.ProtocolException;
 
 /**
  * 设备主动发布的mqtt的协议, 由mqtt broker推送给客户端的协议
  */
-public abstract class MqttBrokerRequestProtocol extends ServerInitiativeProtocol<MqttClientMessage> {
+public abstract class MqttBrokerRequestProtocol extends ServerInitiativeProtocol<MqttClientMessageAbstract> {
 
-    public MqttBrokerRequestProtocol(MqttClientMessage requestMessage) {
+    public MqttBrokerRequestProtocol(MqttClientMessageAbstract requestMessage) {
         super(requestMessage);
     }
 
@@ -40,23 +38,14 @@ public abstract class MqttBrokerRequestProtocol extends ServerInitiativeProtocol
         return this;
     }
 
-    protected abstract void doBuildRequestMessage(MqttClientMessage requestMessage);
+    protected abstract void doBuildRequestMessage(MqttClientMessageAbstract requestMessage);
 
     @Override
     public MqttBrokerRequestProtocol buildResponseMessage() {
-        // 构建要发布的报文信息
-        MessageData messageData = doBuildResponseMessage();
 
-        // 发布报文
-        SocketClient client = this.getNettyClient();
-        client.getChannel().writeAndFlush(ClientProtocolUtil.publishMessage(messageData));
 
         return this;
     }
-
-    protected abstract SocketClient getNettyClient();
-
-    protected abstract MessageData doBuildResponseMessage();
 
     @Override
     public String desc() {

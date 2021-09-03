@@ -35,7 +35,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
 
     /**
      * 1. 如果业务处理器存在则执行业务
-     * 2. 如果是同步请求则交友业务线程处理
+     * 2. 如果是同步请求则交由业务线程处理
      * 3. 如果是异步请求则交由netty工作线程处理 这种情况最好不要执行耗时的动作
      * @param factory 协议业务
      * @return
