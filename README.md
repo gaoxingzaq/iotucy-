@@ -17,7 +17,7 @@
 
 ```
 <dependency>
-    <version>1.1.4</version>
+    <version>2.0.0</version>
     <groupId>com.iteaj</groupId>
     <artifactId>iot-server</artifactId>
 </dependency>
@@ -33,7 +33,7 @@ iot.server.app.port=8090
 
 ```
 <dependency>
-    <version>1.1.4</version>
+    <version>2.0.0</version>
     <groupId>com.iteaj</groupId>
     <artifactId>iot-client</artifactId>
 </dependency>
