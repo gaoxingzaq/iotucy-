@@ -1,31 +1,78 @@
 package com.iteaj.iot.client.mqtt;
 
-import io.netty.handler.codec.mqtt.MqttMessage;
+import com.iteaj.iot.client.mqtt.message.MqttClientMessage;
 
 public class MessageMapper {
 
-    private long createTime;
+    /**
+     * 发送次数
+     */
+    private int count;
+    /**
+     * 最后一次发送时间
+     */
+    private long lastTime;
 
-    private MqttMessage message;
+    /**
+     * packetId
+     */
+    private int packetId;
 
-    public MessageMapper(MqttMessage message) {
+    private MqttClientMessage message;
+    private MqttConnectProperties properties;
+
+    public MessageMapper(MqttConnectProperties properties, MqttClientMessage message, int packetId) {
         this.message = message;
-        this.createTime = System.currentTimeMillis();
+        this.packetId = packetId;
+        this.properties = properties;
+        this.lastTime = System.currentTimeMillis();
     }
 
-    public long getCreateTime() {
-        return createTime;
+    /**
+     * 发送次数 +1
+     * @return
+     */
+    public MessageMapper inc() {
+        this.count ++;
+        return this;
     }
 
-    public void setCreateTime(long createTime) {
-        this.createTime = createTime;
+    public long getLastTime() {
+        return lastTime;
     }
 
-    public MqttMessage getMessage() {
+    public void setLastTime(long lastTime) {
+        this.lastTime = lastTime;
+    }
+
+    public MqttClientMessage getMessage() {
         return message;
     }
 
-    public void setMessage(MqttMessage message) {
+    public MessageMapper setMessage(MqttClientMessage message) {
         this.message = message;
+        return this;
+    }
+
+    public MqttConnectProperties getProperties() {
+        return properties;
+    }
+
+    public MessageMapper setProperties(MqttConnectProperties properties) {
+        this.properties = properties;
+        return this;
+    }
+
+    public int getCount() {
+        return count;
+    }
+
+    public MessageMapper setCount(int count) {
+        this.count = count;
+        return this;
+    }
+
+    public int getPacketId() {
+        return packetId;
     }
 }

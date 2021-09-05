@@ -1,6 +1,6 @@
 package com.iteaj.iot.client.mqtt;
 
-import com.iteaj.network.config.ConnectProperties;
+import com.iteaj.iot.config.ConnectProperties;
 import io.netty.handler.codec.mqtt.MqttQoS;
 import io.netty.handler.codec.mqtt.MqttVersion;
 

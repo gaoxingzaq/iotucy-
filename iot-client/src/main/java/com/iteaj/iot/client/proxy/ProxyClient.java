@@ -2,9 +2,9 @@ package com.iteaj.iot.client.proxy;
 
 import com.iteaj.iot.client.ClientProperties;
 import com.iteaj.iot.client.TcpSocketClient;
-import com.iteaj.network.client.ClientComponent;
-import com.iteaj.network.codec.adapter.LengthFieldBasedFrameMessageDecoderAdapter;
-import com.iteaj.network.proxy.ProxyClientMessage;
+import com.iteaj.iot.client.ClientComponent;
+import com.iteaj.iot.codec.adapter.LengthFieldBasedFrameMessageDecoderAdapter;
+import com.iteaj.iot.proxy.ProxyClientMessage;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelInboundHandler;
 

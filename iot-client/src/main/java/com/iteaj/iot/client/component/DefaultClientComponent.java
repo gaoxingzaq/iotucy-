@@ -2,13 +2,11 @@ package com.iteaj.iot.client.component;
 
 import com.iteaj.iot.client.ClientFactory;
 import com.iteaj.iot.client.SocketClient;
-import com.iteaj.iot.client.TcpSocketClient;
-import com.iteaj.network.AbstractMessage;
-import com.iteaj.network.AbstractProtocol;
-import com.iteaj.network.IotProtocolFactory;
-import com.iteaj.network.client.ClientMessage;
-import com.iteaj.network.client.IotClient;
-import com.iteaj.network.config.ConnectProperties;
+import com.iteaj.iot.AbstractMessage;
+import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.IotProtocolFactory;
+import com.iteaj.iot.client.ClientMessage;
+import com.iteaj.iot.config.ConnectProperties;
 
 /**
  * 默认的客户端

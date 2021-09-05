@@ -1,9 +1,8 @@
 package com.iteaj.iot.redis;
 
 import com.iteaj.iot.redis.producer.RedisProducer;
-import com.iteaj.network.AbstractProtocol;
-import com.iteaj.network.Protocol;
-import org.springframework.data.redis.core.BoundKeyOperations;
+import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.Protocol;
 
 /**
  * @see AbstractProtocol

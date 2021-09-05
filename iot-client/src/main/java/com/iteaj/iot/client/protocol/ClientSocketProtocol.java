@@ -2,12 +2,10 @@ package com.iteaj.iot.client.protocol;
 
 import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.client.SocketClient;
-import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.component.SingleTcpClientComponent;
-import com.iteaj.network.ProtocolException;
-import com.iteaj.network.client.*;
-import com.iteaj.network.config.ConnectProperties;
-import com.iteaj.network.protocol.socket.AbstractSocketProtocol;
+import com.iteaj.iot.client.*;
+import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.protocol.socket.AbstractSocketProtocol;
 import io.netty.channel.socket.DatagramPacket;
 
 /**
@@ -67,7 +65,7 @@ public abstract class ClientSocketProtocol<C extends ClientMessage> extends Abst
 
                 client = (SocketClient) clientComponent.createNewClient(this.getClientKey());
                 client.init(IotClientBootstrap.clientGroup);
-                client.connect(null, 0);
+                client.connect(null, 5000);
             }
         } else {
 

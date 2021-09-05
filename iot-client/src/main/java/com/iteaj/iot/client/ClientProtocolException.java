@@ -1,6 +1,6 @@
 package com.iteaj.iot.client;
 
-import com.iteaj.network.ProtocolException;
+import com.iteaj.iot.ProtocolException;
 
 public class ClientProtocolException extends ProtocolException {
 

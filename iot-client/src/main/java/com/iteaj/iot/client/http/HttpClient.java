@@ -1,7 +1,7 @@
 package com.iteaj.iot.client.http;
 
-import com.iteaj.network.client.ClientComponent;
-import com.iteaj.network.client.IotClient;
+import com.iteaj.iot.client.ClientComponent;
+import com.iteaj.iot.client.IotClient;
 
 import java.util.function.Consumer;
 

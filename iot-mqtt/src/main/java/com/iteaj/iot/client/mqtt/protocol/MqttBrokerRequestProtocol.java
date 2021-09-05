@@ -1,16 +1,16 @@
 package com.iteaj.iot.client.mqtt.protocol;
 
 import com.iteaj.iot.client.IotClientBootstrap;
-import com.iteaj.iot.client.mqtt.message.MqttClientMessageAbstract;
+import com.iteaj.iot.client.mqtt.message.MqttClientMessage;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
-import com.iteaj.network.ProtocolException;
+import com.iteaj.iot.ProtocolException;
 
 /**
  * 设备主动发布的mqtt的协议, 由mqtt broker推送给客户端的协议
  */
-public abstract class MqttBrokerRequestProtocol extends ServerInitiativeProtocol<MqttClientMessageAbstract> {
+public abstract class MqttBrokerRequestProtocol extends ServerInitiativeProtocol<MqttClientMessage> {
 
-    public MqttBrokerRequestProtocol(MqttClientMessageAbstract requestMessage) {
+    public MqttBrokerRequestProtocol(MqttClientMessage requestMessage) {
         super(requestMessage);
     }
 
@@ -38,7 +38,7 @@ public abstract class MqttBrokerRequestProtocol extends ServerInitiativeProtocol
         return this;
     }
 
-    protected abstract void doBuildRequestMessage(MqttClientMessageAbstract requestMessage);
+    protected abstract void doBuildRequestMessage(MqttClientMessage requestMessage);
 
     @Override
     public MqttBrokerRequestProtocol buildResponseMessage() {

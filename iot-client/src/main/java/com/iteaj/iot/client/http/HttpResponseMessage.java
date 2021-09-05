@@ -1,7 +1,7 @@
 package com.iteaj.iot.client.http;
 
-import com.iteaj.network.client.ClientMessage;
-import com.iteaj.network.message.UnParseBodyMessage;
+import com.iteaj.iot.client.ClientMessage;
+import com.iteaj.iot.message.UnParseBodyMessage;
 
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
@@ -71,7 +71,7 @@ public class HttpResponseMessage extends ClientMessage {
     }
 
     @Override
-    public UnParseBodyMessage build() throws IOException {
+    public UnParseBodyMessage build() {
         throw new UnsupportedOperationException("不支持的操作");
     }
 

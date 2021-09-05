@@ -1,7 +1,7 @@
 package com.iteaj.iot.redis.producer;
 
 import com.iteaj.iot.redis.IotRedis;
-import com.iteaj.network.Protocol;
+import com.iteaj.iot.Protocol;
 
 import java.util.List;
 

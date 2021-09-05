@@ -1,7 +1,7 @@
 package com.iteaj.iot.client.modbus.message;
 
-import com.iteaj.network.client.ClientMessage;
-import com.iteaj.network.utils.ByteUtil;
+import com.iteaj.iot.client.ClientMessage;
+import com.iteaj.iot.utils.ByteUtil;
 
 /**
  *  请求：

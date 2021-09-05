@@ -1,9 +1,9 @@
 package com.iteaj.iot.client.component;
 
 import com.iteaj.iot.client.UdpSocketClient;
-import com.iteaj.network.client.ClientMessage;
-import com.iteaj.network.client.MultiClientManager;
-import com.iteaj.network.config.ConnectProperties;
+import com.iteaj.iot.client.ClientMessage;
+import com.iteaj.iot.client.MultiClientManager;
+import com.iteaj.iot.config.ConnectProperties;
 
 /**
  * 基于udp实现的客户端

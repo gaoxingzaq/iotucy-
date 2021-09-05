@@ -1,6 +1,6 @@
 package com.iteaj.iot.client.http;
 
-import com.iteaj.network.client.ClientProtocolHandle;
+import com.iteaj.iot.client.ClientProtocolHandle;
 
 /**
  * 基于http实现的协议的处理器

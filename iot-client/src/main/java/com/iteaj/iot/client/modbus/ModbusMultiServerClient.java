@@ -1,6 +1,6 @@
 package com.iteaj.iot.client.modbus;
 
-import com.iteaj.network.client.ClientComponent;
+import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.IotClientBootstrap;
 import io.netty.channel.Channel;
 

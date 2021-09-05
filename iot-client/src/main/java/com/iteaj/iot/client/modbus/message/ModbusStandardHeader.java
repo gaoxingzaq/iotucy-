@@ -1,7 +1,7 @@
 package com.iteaj.iot.client.modbus.message;
 
-import com.iteaj.network.Message;
-import com.iteaj.network.utils.ByteUtil;
+import com.iteaj.iot.Message;
+import com.iteaj.iot.utils.ByteUtil;
 
 import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicInteger;

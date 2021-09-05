@@ -1,12 +1,12 @@
 package com.iteaj.iot.client.component;
 
 import com.iteaj.iot.client.SocketClient;
-import com.iteaj.network.*;
-import com.iteaj.network.client.ClientComponent;
-import com.iteaj.network.client.ClientMessage;
-import com.iteaj.network.client.IotClient;
-import com.iteaj.network.client.MultiClientManager;
-import com.iteaj.network.config.ConnectProperties;
+import com.iteaj.iot.*;
+import com.iteaj.iot.client.ClientComponent;
+import com.iteaj.iot.client.ClientMessage;
+import com.iteaj.iot.client.IotClient;
+import com.iteaj.iot.client.MultiClientManager;
+import com.iteaj.iot.config.ConnectProperties;
 import org.springframework.beans.factory.InitializingBean;
 
 import java.util.Collection;

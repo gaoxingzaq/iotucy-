@@ -3,9 +3,9 @@ package com.iteaj.iot.client.mqtt.protocol;
 import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.client.SocketClient;
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
-import com.iteaj.network.AbstractProtocol;
-import com.iteaj.network.ProtocolException;
-import com.iteaj.network.client.ClientMessage;
+import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.ProtocolException;
+import com.iteaj.iot.client.ClientMessage;
 import io.netty.channel.ChannelFuture;
 
 public abstract class MqttClientProtocol extends ClientInitiativeProtocol {

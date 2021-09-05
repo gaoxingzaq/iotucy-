@@ -1,10 +1,10 @@
 package com.iteaj.iot.client.proxy;
 
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
-import com.iteaj.network.protocol.CommonProtocolType;
-import com.iteaj.network.proxy.ProxyClientMessage;
-import com.iteaj.network.proxy.ProxyClientMessageUtil;
-import com.iteaj.network.proxy.ProxyClientResponseBody;
+import com.iteaj.iot.protocol.CommonProtocolType;
+import com.iteaj.iot.proxy.ProxyClientMessage;
+import com.iteaj.iot.proxy.ProxyClientMessageUtil;
+import com.iteaj.iot.proxy.ProxyClientResponseBody;
 
 /**
  * 应用程序客户端和服务端通信的协议

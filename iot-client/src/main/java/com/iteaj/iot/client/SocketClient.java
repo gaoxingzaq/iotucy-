@@ -3,11 +3,9 @@ package com.iteaj.iot.client;
 import com.iteaj.iot.client.codec.ClientProtocolEncoder;
 import com.iteaj.iot.client.handle.ClientServiceHandler;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
-import com.iteaj.network.ProtocolException;
-import com.iteaj.network.client.ClientComponent;
-import com.iteaj.network.client.IotClient;
-import com.iteaj.network.codec.IotMessageDecoder;
-import com.iteaj.network.config.ConnectProperties;
+import com.iteaj.iot.ProtocolException;
+import com.iteaj.iot.codec.IotMessageDecoder;
+import com.iteaj.iot.config.ConnectProperties;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.*;
 import io.netty.channel.nio.NioEventLoopGroup;
@@ -19,7 +17,7 @@ import java.net.NoRouteToHostException;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
-import static com.iteaj.network.CoreConst.*;
+import static com.iteaj.iot.CoreConst.*;
 
 /**
  * client socket

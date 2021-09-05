@@ -1,6 +1,6 @@
 package com.iteaj.iot.client.codec;
 
-import com.iteaj.network.message.UnParseBodyMessage;
+import com.iteaj.iot.message.UnParseBodyMessage;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;

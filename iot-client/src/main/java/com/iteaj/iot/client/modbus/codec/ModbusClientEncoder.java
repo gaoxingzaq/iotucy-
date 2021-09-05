@@ -1,7 +1,7 @@
 package com.iteaj.iot.client.modbus.codec;
 
 import com.iteaj.iot.client.modbus.protocol.ModbusStandardProtocol;
-import com.iteaj.network.utils.ByteUtil;
+import com.iteaj.iot.utils.ByteUtil;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.MessageToMessageEncoder;

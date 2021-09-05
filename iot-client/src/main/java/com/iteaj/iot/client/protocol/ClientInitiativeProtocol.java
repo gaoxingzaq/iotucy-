@@ -1,13 +1,12 @@
 package com.iteaj.iot.client.protocol;
 
-import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.client.SocketClient;
-import com.iteaj.network.*;
-import com.iteaj.network.business.BusinessFactory;
-import com.iteaj.network.client.ClientComponent;
-import com.iteaj.network.client.ClientMessage;
-import com.iteaj.network.config.ConnectProperties;
-import com.iteaj.network.consts.ExecStatus;
+import com.iteaj.iot.*;
+import com.iteaj.iot.business.BusinessFactory;
+import com.iteaj.iot.client.ClientComponent;
+import com.iteaj.iot.client.ClientMessage;
+import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.consts.ExecStatus;
 import io.netty.channel.ChannelFuture;
 import org.springframework.util.StringUtils;
 
@@ -124,7 +123,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
             }
 
             if(!client.getChannel().isActive()) {
-                throw new ProtocolException("请求异常 - 连接主机失败["+client.getConfig()+"]");
+                throw new ProtocolException("请求异常 - 已和远程主机断开连接["+client.getConfig()+"]");
             }
 
             ChannelFuture request = client.writeAndFlush(this);
@@ -282,7 +281,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
 
     /**
      * 设置异步超时时间
-     * @see com.iteaj.network.AbstractProtocolTimeoutManager 超时报文管理
+     * @see com.iteaj.iot.AbstractProtocolTimeoutManager 超时报文管理
      * @param timeout 超时时间
      * @return
      */

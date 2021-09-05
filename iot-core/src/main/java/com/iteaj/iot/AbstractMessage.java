@@ -1,0 +1,181 @@
+package com.iteaj.iot;
+
+import com.iteaj.iot.message.VoidMessageBody;
+import com.iteaj.iot.utils.ByteUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.lang.NonNull;
+
+import java.io.IOException;
+
+/**
+ * <p>此报文未进行报文体解析, 将在如下两个地方解析对应的报文体(不进行严格限制, 对于简单的设备也可以在报文{@link #build()}直接解析)</p>
+ * @see AbstractProtocol#buildRequestMessage() 在协议里面解析对应的报文体
+ * @see AbstractProtocol#buildResponseMessage() 在协议里面解析对应的报文体
+ * 要求一种设备类型需要对应一种报文 如下：
+ * {@code ServerComponentFactory#getByClass(AbstractMessage)} 通过不同的报文获取相应的组件
+ * Create Date By 2017-09-11
+ * @author iteaj
+ * @since 1.7
+ */
+public abstract class AbstractMessage implements Message {
+
+    /**
+     * 二进制报文
+     * -------   -------
+     * header  +  body
+     * -------   -------
+     */
+    protected byte[] message;
+
+    /**
+     * @see #VOID_MESSAGE_BODY 空报文体
+     */
+    @NonNull
+    protected MessageBody messageBody;
+
+    /**
+     * 报文头必须存在
+     */
+    @NonNull
+    protected MessageHead messageHead;
+
+    /** 日志 */
+    protected Logger logger = LoggerFactory.getLogger(getClass());
+
+    /**空报文体*/
+    public static final VoidMessageBody VOID_MESSAGE_BODY = VoidMessageBody.getInstance();
+
+    /**
+     * 通过报文内容创建一个报文对象(一般用于接受客户端的请求或者响应)
+     * @see #doBuild(byte[])
+     * @param message
+     */
+    public AbstractMessage(byte[] message) {
+        if(null == message)
+            throw new IllegalArgumentException("参数不能为空");
+        this.message = message;
+    }
+
+    /**
+     * 通过报文头和报文体构建报文(一般用于平台主动请求或者响应客户端)
+     * @see #VOID_MESSAGE_BODY 默认是用空报文体
+     * @see #doBuild(MessageHead, MessageBody)
+     * @param messageHead
+     */
+    public AbstractMessage(@NonNull MessageHead messageHead) {
+        this(messageHead, VOID_MESSAGE_BODY);
+    }
+
+    /**
+     * 通过报文头和报文体构建报文(一般用于平台主动请求或者响应客户端)
+     * @see #doBuild(MessageHead, MessageBody)
+     * @param messageHead
+     * @param messageBody
+     */
+    public AbstractMessage(@NonNull MessageHead messageHead, @NonNull MessageBody messageBody) {
+        this.messageBody = messageBody;
+        this.messageHead = messageHead;
+    }
+
+    /**
+     * 用于将{@link #message} 解析成报文头和报文体
+     * @see #messageHead 解析的报文头必须不为空, 需要包含 type、messageId等
+     * @see #messageBody 可空
+     * {@code DeviceProtocolEncoder} {@code ClientRequestEncoder}
+     * @return 解析后的报文 or this
+     * @throws IOException
+     */
+    public AbstractMessage build() throws ProtocolException {
+        // 如果{@code message}不为空默认是客户端请求的报文, 将二进制报文转成实体报文
+        if(this.message != null) {
+            this.messageHead = doBuild(this.message);
+            this.headValidate(this.messageHead);
+            return this;
+        }
+
+        // 如果实体报文头和报文体存在默认将报文头和报文体的实体报文合并到二进制报文
+        // 如果不需要{@like MessageBody} 请设置{@code AbstractMessage#VOID_MESSAGE_BODY}
+        if(this.getHead() != null && this.getBody() != null) {
+            this.message = doBuild(this.getHead(), this.getBody());
+            return this;
+        }
+
+        // 其他情况声明异常
+        throw new ProtocolException("错误的报文[message == null or head == null or body == null]");
+    }
+
+    /**
+     * 校验报文头, 报文头不能为null
+     * @see #doBuild(byte[]) 必须返回报文头对象
+     * @param head
+     */
+    protected void headValidate(@NonNull MessageHead head) {
+        if(head == null) {
+            throw new IllegalArgumentException("未解析出报文头对象[#doBuild(byte[])]");
+        }
+    }
+
+    /**
+     * 将报文头和报文体的内容合并成二进制{@link #message}报文
+     * @param head
+     * @param body
+     */
+    protected byte[] doBuild(MessageHead head, MessageBody body) {
+        // 创建报文对象
+        int length = head.getLength() + body.getLength();
+        byte[] message = new byte[length];
+        ByteUtil.addBytes(message, head.getMessage(), 0);
+        ByteUtil.addBytes(message, body.getMessage(), head.getLength());
+
+        return message;
+    }
+
+    /**
+     * 解析出message里面的报文头对象
+     * @see #message {@link #messageHead}
+     * @param message
+     */
+    protected abstract MessageHead doBuild(byte[] message);
+
+    @Override
+    public int length() {
+        return message.length;
+    }
+
+    @Override
+    public byte[] getMessage() {
+        return message;
+    }
+
+    @Override
+    public MessageHead getHead() {
+        return messageHead;
+    }
+
+    /**
+     * 返回 {@link VoidMessageBody}
+     * @return
+     */
+    @Override
+    public MessageBody getBody() {
+        return messageBody;
+    }
+
+    public void setBody(MessageBody messageBody) {
+        this.messageBody = messageBody;
+    }
+
+    public void setHead(MessageHead messageHead) {
+        this.messageHead = messageHead;
+    }
+
+    public void setMessage(byte[] message) {
+        this.message = message;
+    }
+
+    @Override
+    public String toString() {
+        return message != null ? ByteUtil.bytesToHex(message) : "null";
+    }
+}

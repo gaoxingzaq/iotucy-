@@ -1,0 +1,50 @@
+package com.iteaj.iot.test.mqtt;
+
+import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
+import com.iteaj.iot.Message;
+import com.iteaj.iot.message.DefaultMessageHead;
+import com.iteaj.iot.test.ClientSnGen;
+import com.iteaj.iot.test.TestProtocolType;
+import io.netty.handler.codec.mqtt.MqttQoS;
+
+/**
+ * create time: 2021/9/3
+ *
+ * @author iteaj
+ * @since 1.0
+ */
+public class MqttPublishTestProtocol extends ClientInitiativeProtocol<MqttClientTestMessage> {
+
+    private MqttQoS qoS;
+    private String topic;
+
+    public MqttPublishTestProtocol(String topic) {
+        this(MqttQoS.AT_MOST_ONCE, topic);
+    }
+
+    public MqttPublishTestProtocol(MqttQoS qoS, String topic) {
+        this.qoS = qoS;
+        this.topic = topic;
+    }
+
+    @Override
+    protected MqttClientTestMessage doBuildRequestMessage() {
+        final DefaultMessageHead messageHead = new DefaultMessageHead("MqttTestSn", ClientSnGen.getMessageId(), protocolType());
+        messageHead.setMessage(Message.EMPTY); // 没有报文
+        return new MqttClientTestMessage(messageHead, this.qoS, this.topic);
+    }
+
+    @Override
+    public void doBuildResponseMessage(MqttClientTestMessage responseMessage) {
+
+    }
+
+    @Override
+    public TestProtocolType protocolType() {
+        return TestProtocolType.CIReq;
+    }
+
+    public String getTopic() {
+        return topic;
+    }
+}

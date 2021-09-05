@@ -4,14 +4,11 @@ import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.client.http.HttpManager;
 import com.iteaj.iot.client.http.okhttp.OkHttpManager;
 import com.iteaj.iot.client.proxy.ProxyClientComponent;
-import com.iteaj.network.DeviceManager;
-import com.iteaj.network.IotProtocolFactory;
-import com.iteaj.network.ProtocolFactory;
-import com.iteaj.network.ProtocolTimeoutStorage;
-import com.iteaj.network.business.BusinessFactory;
-import com.iteaj.network.client.ClientComponent;
-import com.iteaj.network.client.ClientMessage;
-import com.iteaj.network.client.IotClient;
+import com.iteaj.iot.DeviceManager;
+import com.iteaj.iot.IotProtocolFactory;
+import com.iteaj.iot.ProtocolFactory;
+import com.iteaj.iot.ProtocolTimeoutStorage;
+import com.iteaj.iot.business.BusinessFactory;
 import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.util.concurrent.DefaultThreadFactory;
 import org.springframework.beans.BeansException;
@@ -157,9 +154,8 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
     }
 
     @Bean
-    @ConditionalOnMissingBean
     @ConditionalOnExpression("!${iot.client.proxy.port:'false'}.equals('false')")
-    public TcpClientComponent proxyClientComponent() {
+    public ProxyClientComponent proxyClientComponent() {
         return new ProxyClientComponent(properties.getProxy());
     }
 

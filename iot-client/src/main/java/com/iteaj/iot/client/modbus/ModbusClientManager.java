@@ -1,6 +1,6 @@
 package com.iteaj.iot.client.modbus;
 
-import com.iteaj.network.ConcurrentStorageManager;
+import com.iteaj.iot.ConcurrentStorageManager;
 
 import java.util.concurrent.ConcurrentHashMap;
 

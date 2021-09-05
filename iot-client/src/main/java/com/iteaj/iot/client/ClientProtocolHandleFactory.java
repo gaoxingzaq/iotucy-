@@ -1,8 +1,7 @@
 package com.iteaj.iot.client;
 
-import com.iteaj.network.Protocol;
-import com.iteaj.network.business.BusinessFactory;
-import com.iteaj.network.client.ClientProtocolHandle;
+import com.iteaj.iot.Protocol;
+import com.iteaj.iot.business.BusinessFactory;
 
 public class ClientProtocolHandleFactory extends BusinessFactory<ClientProtocolHandle> {
 

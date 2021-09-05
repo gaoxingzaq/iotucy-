@@ -3,9 +3,9 @@ package com.iteaj.iot.client.proxy;
 import com.iteaj.iot.client.ClientProperties;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.component.TcpClientComponent;
-import com.iteaj.network.AbstractProtocol;
-import com.iteaj.network.config.ConnectProperties;
-import com.iteaj.network.proxy.ProxyClientMessage;
+import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.proxy.ProxyClientMessage;
 
 public class ProxyClientComponent extends TcpClientComponent<ProxyClientMessage> {
 

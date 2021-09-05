@@ -15,7 +15,7 @@ public class ProtocolHandleProxyBeanPostProcessor implements BeanPostProcessor {
 
     /**
      *
-     * @see com.iteaj.network.ProtocolHandle
+     * @see com.iteaj.iot.ProtocolHandle
      * @see RedisProducer 对所有的RedisProducer进行代理
      * @param bean
      * @param beanName

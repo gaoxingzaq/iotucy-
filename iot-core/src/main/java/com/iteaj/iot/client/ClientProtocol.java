@@ -1,0 +1,20 @@
+package com.iteaj.iot.client;
+
+import com.iteaj.iot.Protocol;
+
+/**
+ * create time: 2021/8/8
+ *  客户端协议
+ * @author iteaj
+ * @since 1.0
+ */
+public interface ClientProtocol<M extends ClientMessage> extends Protocol {
+
+    IotClient getIotClient();
+
+    @Override
+    M requestMessage();
+
+    @Override
+    M responseMessage();
+}

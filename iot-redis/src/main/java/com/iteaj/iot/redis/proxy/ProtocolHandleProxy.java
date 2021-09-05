@@ -3,7 +3,7 @@ package com.iteaj.iot.redis.proxy;
 import com.iteaj.iot.redis.ComplexRedisProducer;
 import com.iteaj.iot.redis.SimpleRedisProducer;
 import com.iteaj.iot.redis.producer.RedisProducer;
-import com.iteaj.network.ProtocolException;
+import com.iteaj.iot.ProtocolException;
 import org.aopalliance.intercept.MethodInterceptor;
 import org.springframework.aop.framework.ProxyFactory;
 

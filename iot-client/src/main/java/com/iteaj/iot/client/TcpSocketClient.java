@@ -1,8 +1,6 @@
 package com.iteaj.iot.client;
 
-import com.iteaj.network.client.ClientComponent;
-import com.iteaj.iot.client.SocketClient;
-import com.iteaj.network.config.ConnectProperties;
+import com.iteaj.iot.config.ConnectProperties;
 import io.netty.channel.Channel;
 import io.netty.channel.socket.nio.NioSocketChannel;
 

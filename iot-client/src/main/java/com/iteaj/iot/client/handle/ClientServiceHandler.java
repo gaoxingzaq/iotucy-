@@ -1,31 +1,25 @@
 package com.iteaj.iot.client.handle;
 
+import com.iteaj.iot.*;
 import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.client.SocketClient;
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
+import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
-import com.iteaj.network.AbstractProtocol;
-import com.iteaj.network.BusinessAction;
-import com.iteaj.network.IotProtocolFactory;
-import com.iteaj.network.Protocol;
-import com.iteaj.network.client.AbstractClientProtocol;
-import com.iteaj.network.client.ClientComponent;
-import com.iteaj.network.client.ClientMessage;
-import com.iteaj.network.client.IotClient;
-import com.iteaj.network.config.ConnectProperties;
-import com.iteaj.network.event.ExceptionEvent;
-import com.iteaj.network.event.ExceptionEventListener;
-import com.iteaj.network.protocol.NoneDealProtocol;
+import com.iteaj.iot.client.AbstractClientProtocol;
+import com.iteaj.iot.client.ClientComponent;
+import com.iteaj.iot.client.ClientMessage;
+import com.iteaj.iot.client.IotClient;
+import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.event.ExceptionEvent;
+import com.iteaj.iot.event.ExceptionEventListener;
+import com.iteaj.iot.protocol.NoneDealProtocol;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
-import io.netty.util.Attribute;
-import io.netty.util.AttributeKey;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.net.SocketAddress;
-
-import static com.iteaj.network.CoreConst.CLIENT_KEY;
+import static com.iteaj.iot.CoreConst.CLIENT_KEY;
 
 /**
  * 客户端业务处理器
@@ -57,7 +51,7 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
             Protocol protocol = protocolFactory.getProtocol(msg);
             if(protocol == null) {
                 String messageId = msg.getMessageId();
-                String deviceSn = msg.getHead().getEquipCode();
+                String deviceSn = msg.getHead() != null ? msg.getHead().getEquipCode(): null;
                 logger.warn("客户端协议处理({}) 获取不到协议 - 设备编号: {} - messageId: {}"
                         , componentName, deviceSn, messageId);
                 return;
@@ -87,7 +81,9 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
 
                 // 响应给服务端
                 if(response != null) {
-                    ctx.channel().writeAndFlush(response);
+                    ConnectProperties properties = ctx.channel().attr(CoreConst.CLIENT_KEY).get();
+                    final SocketClient client = (SocketClient)clientComponent.getClient(properties);
+                    client.writeAndFlush((ClientSocketProtocol) response);
                 }
             }
 

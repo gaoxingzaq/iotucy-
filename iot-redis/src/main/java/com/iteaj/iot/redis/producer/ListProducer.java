@@ -1,7 +1,7 @@
 package com.iteaj.iot.redis.producer;
 
 import com.iteaj.iot.redis.SimpleRedisProducer;
-import com.iteaj.network.Protocol;
+import com.iteaj.iot.Protocol;
 import org.springframework.data.redis.core.ListOperations;
 
 /**

@@ -1,13 +1,12 @@
 package com.iteaj.iot.client.component;
 
-import com.iteaj.network.ConcurrentStorageManager;
-import com.iteaj.network.client.ClientComponent;
-import com.iteaj.network.client.IotClient;
-import com.iteaj.network.client.MultiClientManager;
-import com.iteaj.network.config.ConnectProperties;
+import com.iteaj.iot.ConcurrentStorageManager;
+import com.iteaj.iot.client.ClientComponent;
+import com.iteaj.iot.client.IotClient;
+import com.iteaj.iot.client.MultiClientManager;
+import com.iteaj.iot.config.ConnectProperties;
 
 import java.util.Collection;
-import java.util.List;
 
 /**
  * 简单的客户端管理

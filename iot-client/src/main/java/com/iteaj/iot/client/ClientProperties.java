@@ -1,6 +1,6 @@
 package com.iteaj.iot.client;
 
-import com.iteaj.network.config.ConnectProperties;
+import com.iteaj.iot.config.ConnectProperties;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @ConfigurationProperties(prefix = "iot.client")
@@ -15,11 +15,6 @@ public class ClientProperties {
      * 应用程序客户端代理配置
      */
     private ClientProxy proxy;
-
-    /**
-     * MQTT Broker服务配置
-     */
-    private MqttClientConfig mqtt;
 
     public static class ClientProxy extends ConnectProperties {
 
@@ -63,49 +58,12 @@ public class ClientProperties {
         }
     }
 
-    public static class MqttClientConfig {
-
-        /**
-         * Broker主机端口
-         */
-        private short port;
-
-        /**
-         * Broker主机地址
-         */
-        private String host;
-
-        public short getPort() {
-            return port;
-        }
-
-        public void setPort(short port) {
-            this.port = port;
-        }
-
-        public String getHost() {
-            return host;
-        }
-
-        public void setHost(String host) {
-            this.host = host;
-        }
-    }
-
     public ClientProxy getProxy() {
         return proxy;
     }
 
     public void setProxy(ClientProxy proxy) {
         this.proxy = proxy;
-    }
-
-    public MqttClientConfig getMqtt() {
-        return mqtt;
-    }
-
-    public void setMqtt(MqttClientConfig mqtt) {
-        this.mqtt = mqtt;
     }
 
     public short getThreadNum() {

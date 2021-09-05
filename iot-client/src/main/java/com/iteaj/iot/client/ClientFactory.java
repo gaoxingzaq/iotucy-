@@ -1,7 +1,6 @@
 package com.iteaj.iot.client;
 
-import com.iteaj.network.client.IotClient;
-import com.iteaj.network.config.ConnectProperties;
+import com.iteaj.iot.config.ConnectProperties;
 
 /**
  * 创建客户端

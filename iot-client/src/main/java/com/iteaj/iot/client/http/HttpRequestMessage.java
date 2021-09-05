@@ -1,6 +1,6 @@
 package com.iteaj.iot.client.http;
 
-import com.iteaj.network.client.ClientMessage;
+import com.iteaj.iot.client.ClientMessage;
 
 import java.util.HashMap;
 import java.util.Map;

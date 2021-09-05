@@ -3,10 +3,8 @@ package com.iteaj.iot.client;
 import com.iteaj.iot.client.component.UdpClientComponent;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.client.codec.DatagramPacketToMessageDecoder;
-import com.iteaj.network.ProtocolException;
-import com.iteaj.network.client.ClientMessage;
-import com.iteaj.network.config.ConnectProperties;
-import com.iteaj.network.message.UnParseBodyMessage;
+import com.iteaj.iot.ProtocolException;
+import com.iteaj.iot.config.ConnectProperties;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
@@ -57,27 +55,23 @@ public abstract class UdpSocketClient extends SocketClient {
      */
     @Override
     public ChannelFuture writeAndFlush(ClientSocketProtocol clientProtocol) {
-        try {
-            // 写入Udp报文 DatagramPacket
-            ClientMessage message = clientProtocol.requestMessage();
-            if(message.getMessage() == null) {
-                message.build();
-            }
-
-            DatagramPacket packet;
-            ConnectProperties clientKey = clientProtocol.getClientKey();
-            final ByteBuf byteBuf = Unpooled.wrappedBuffer(message.getMessage());
-            if(clientKey != null) {
-                packet = new DatagramPacket(byteBuf, new InetSocketAddress(clientKey.getHost(), clientKey.getPort()));
-            } else {
-                packet = new DatagramPacket(byteBuf, new InetSocketAddress(getHost(), getPort()));
-            }
-
-            clientProtocol.setPacket(packet);
-
-            return super.writeAndFlush(clientProtocol);
-        } catch (IOException e) {
-            throw new ProtocolException("写udp报文异常", e);
+        // 写入Udp报文 DatagramPacket
+        ClientMessage message = clientProtocol.requestMessage();
+        if(message.getMessage() == null) {
+            message.build();
         }
+
+        DatagramPacket packet;
+        ConnectProperties clientKey = clientProtocol.getClientKey();
+        final ByteBuf byteBuf = Unpooled.wrappedBuffer(message.getMessage());
+        if(clientKey != null) {
+            packet = new DatagramPacket(byteBuf, new InetSocketAddress(clientKey.getHost(), clientKey.getPort()));
+        } else {
+            packet = new DatagramPacket(byteBuf, new InetSocketAddress(getHost(), getPort()));
+        }
+
+        clientProtocol.setPacket(packet);
+
+        return super.writeAndFlush(clientProtocol);
     }
 }
