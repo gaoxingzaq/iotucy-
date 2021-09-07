@@ -27,8 +27,8 @@
 6. [应用客户端(Netty)和设备管理端(Netty)如何交互](https://gitee.com/iteaj/iot/wikis/%E5%BA%94%E7%94%A8%E5%AE%A2%E6%88%B7%E7%AB%AF%E5%92%8C%E6%9C%8D%E5%8A%A1%E7%AB%AF%E4%BA%A4%E4%BA%92?sort_id=3663788)
 7. [端与端之间的同步和异步调用](https://gitee.com/iteaj/iot/wikis/%E5%90%8C%E6%AD%A5%E5%92%8C%E5%BC%82%E6%AD%A5%E8%B0%83%E7%94%A8?sort_id=3666218)
 
-#### 使用教程
-1. 如何(新增)监听一个端口进行(以固定长度解码器为例)
+#### 使用教程(以固定长度解码器为例)
+##### 新监听一个端口
 
 ```
 // 创建一个springboot应用, 在maven文件里面引入服务端jar包
