@@ -70,7 +70,7 @@ public class ProxyClientMessageHead implements Message.MessageHead {
     }
 
     @Override
-    public ProxyClientType getTradeType() {
+    public ProxyClientType getType() {
         return this.tradeType;
     }
 

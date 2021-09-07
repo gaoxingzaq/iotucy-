@@ -10,7 +10,7 @@ public interface AppClientTypeMatcherHandle<T extends ProxyClientMessageBody> {
 
     /**
      * 如果交易类型匹配, 则客户端请求将交由此handle处理协议请求 {@link #handle(ProxyClientMessage)}
-     * @see ProxyClientMessageHead#getTradeType()
+     * @see ProxyClientMessageHead#getType()
      * @param tradeType
      * @return
      */

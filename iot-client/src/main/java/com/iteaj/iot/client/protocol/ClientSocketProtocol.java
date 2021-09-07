@@ -1,9 +1,11 @@
 package com.iteaj.iot.client.protocol;
 
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.client.SocketClient;
 import com.iteaj.iot.client.component.SingleTcpClientComponent;
 import com.iteaj.iot.client.*;
+import com.iteaj.iot.client.component.SocketClientComponent;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.protocol.socket.AbstractSocketProtocol;
 import io.netty.channel.socket.DatagramPacket;
@@ -39,6 +41,9 @@ public abstract class ClientSocketProtocol<C extends ClientMessage> extends Abst
         return super.responseMessage();
     }
 
+    @Override
+    public abstract ProtocolType protocolType();
+
     /**
      * 返回客户端
      * @return
@@ -49,16 +54,15 @@ public abstract class ClientSocketProtocol<C extends ClientMessage> extends Abst
             throw new IllegalStateException("组件["+clientComponent.getName()+"]属于单客户端组件, 不支持使用方法 #request(host, port)");
         }
 
-        SocketClient client = IotClientBootstrap.getClient(requestMessage.getClass(), getClientKey());
-
-        if(client != null) {
-            return client;
-        }
-
         if(this.getClientKey() != null) {
+            SocketClient client = (SocketClient) clientComponent.getClient(getClientKey());
+
+            if(client != null) {
+                return client;
+            }
 
             synchronized (clientComponent) {
-                client = IotClientBootstrap.getClient(requestMessage.getClass(), getClientKey());
+                client = (SocketClient) clientComponent.getClient(getClientKey());
                 if(client != null) {
                     return client;
                 }
@@ -66,12 +70,12 @@ public abstract class ClientSocketProtocol<C extends ClientMessage> extends Abst
                 client = (SocketClient) clientComponent.createNewClient(this.getClientKey());
                 client.init(IotClientBootstrap.clientGroup);
                 client.connect(null, 5000);
+                return client;
             }
         } else {
-
+            SocketClientComponent component = (SocketClientComponent) clientComponent;
+            return (SocketClient) clientComponent.getClient(component.getConfig());
         }
-
-        return client;
     }
 
     protected String getMessageId() {
@@ -100,7 +104,8 @@ public abstract class ClientSocketProtocol<C extends ClientMessage> extends Abst
         return clientKey;
     }
 
-    public void setClientKey(ConnectProperties clientKey) {
+    public ClientSocketProtocol setClientKey(ConnectProperties clientKey) {
         this.clientKey = clientKey;
+        return this;
     }
 }

@@ -9,6 +9,7 @@ import com.iteaj.iot.config.ConnectProperties;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.handler.codec.DecoderResult;
 import io.netty.handler.codec.mqtt.*;
 import org.slf4j.Logger;
@@ -17,6 +18,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.util.StringUtils;
 
 import java.lang.reflect.Constructor;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 基于mqtt协议的客户端组件
@@ -39,13 +41,33 @@ public abstract class MqttClientComponent<M extends MqttClientMessage> extends T
     }
 
     @Override
-    public TcpSocketClient createNewClient(ConnectProperties config) {
-        return new MqttClient(this);
+    public MqttClient createNewClient(ConnectProperties config) {
+        return new MqttClient(this, config);
     }
 
     @Override
     public void init(Object... args) {
         super.init(args);
+
+        // 定时重发处理
+        resendMsgSchedule((NioEventLoopGroup) args[0]);
+    }
+
+    protected void resendMsgSchedule(NioEventLoopGroup arg) {
+        // 十秒处理一次
+        arg.scheduleAtFixedRate(() -> {
+            try {
+                getClientComponent().clients().forEach(item -> {
+                    MqttClient mqttClient = (MqttClient) item;
+                    // 对所有还在线的客户端进行报文重发和移除处理
+                    if(mqttClient.getChannel().isActive()) {
+                        mqttClient.getMessageIdManager().expire();
+                    }
+                });
+            } catch (Exception e) {
+                logger.error("mqtt客户端重发错误", e);
+            }
+        }, 10, 10, TimeUnit.SECONDS);
     }
 
     /**

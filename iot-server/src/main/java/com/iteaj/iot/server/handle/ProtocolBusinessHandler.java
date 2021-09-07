@@ -97,14 +97,14 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
             } else {
                 if(logger.isWarnEnabled()) {
                     logger.warn("描述：找不到指定协议 - 协议类型：{} - 客户端编号：{} - messageId: {}"
-                            , head.getTradeType(), head.getEquipCode(), head.getMessageId());
+                            , head.getType(), head.getEquipCode(), head.getMessageId());
                 }
             }
         } catch (Exception e) {
             logger.error("协议业务处理({}) 处理失败 - 客户端编号：{} - 协议类型：{}"
-                    , serverComponent.getName(), head.getEquipCode(), head.getTradeType());
+                    , serverComponent.getName(), head.getEquipCode(), head.getType());
 
-            this.exceptionCaught(ctx, new ProtocolException("协议业务处理失败", head.getTradeType()));
+            this.exceptionCaught(ctx, new ProtocolException("协议业务处理失败", head.getType()));
         }
     }
 
@@ -117,7 +117,7 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
             String msg1 = future.isSuccess() ? "成功" : "失败";
             if (logger.isDebugEnabled()) {
                 logger.debug("{}({}) - 客户端编号: {} - messageId: {} - 协议类型: {}", desc, msg1
-                        , responseHead.getEquipCode(), responseHead.getMessageId(), responseHead.getTradeType());
+                        , responseHead.getEquipCode(), responseHead.getMessageId(), responseHead.getType());
             }
         });
     }

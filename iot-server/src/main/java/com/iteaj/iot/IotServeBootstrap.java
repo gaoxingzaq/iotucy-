@@ -83,7 +83,7 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
 
     @Override
     public void onApplicationEvent(ContextRefreshedEvent event) {
-        logger.info("Spring容器启动完成, 正在开启Netty服务...");
+        logger.info("Spring容器启动完成, 正在开启Iot Netty服务...");
         IotServeBootstrap.applicationContext = event.getApplicationContext();
 
         try {

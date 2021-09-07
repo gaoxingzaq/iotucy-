@@ -70,7 +70,7 @@ public class ModbusStandardHeader implements Message.MessageHead{
     }
 
     @Override
-    public <T> T getTradeType() {
+    public <T> T getType() {
         throw new UnsupportedOperationException("不支持的操作");
     }
 

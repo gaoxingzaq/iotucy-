@@ -23,11 +23,11 @@ public class TestLineBasedFrameDecoderComponent extends LineBasedFrameDecoderCom
     public AbstractProtocol getProtocol(LineMessage message) {
         TMessageHead head = message.getHead();
         // 心跳报文
-        if(head.getTradeType() == TestProtocolType.Heart) {
+        if(head.getType() == TestProtocolType.Heart) {
             return HeartProtocol.getInstance(message);
 
             // 此请求属于客户端响应平台
-        } else  if(head.getTradeType() == TestProtocolType.PIReq) {
+        } else  if(head.getType() == TestProtocolType.PIReq) {
             return remove(head.getMessageId());
 
             // 客户端主动请求平台的协议

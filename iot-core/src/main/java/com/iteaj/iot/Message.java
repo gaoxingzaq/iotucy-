@@ -54,7 +54,7 @@ public interface Message {
          * 获取交易类型
          * @return
          */
-        <T> T getTradeType();
+        <T> T getType();
 
         byte[] getMessage();
 

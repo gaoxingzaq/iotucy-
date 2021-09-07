@@ -1,10 +1,10 @@
 package com.iteaj.iot.test.client.fixed;
 
-import com.iteaj.iot.test.MultiClientInitiativeProtocol;
+import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.test.TestProtocolType;
 import com.iteaj.iot.utils.ByteUtil;
 
-public class FixedLengthRequestProtocol extends MultiClientInitiativeProtocol<FixedLengthClientMessage> {
+public class FixedLengthRequestProtocol extends ClientInitiativeProtocol<FixedLengthClientMessage> {
 
     /**
      * 当前服务器连接数量

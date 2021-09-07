@@ -1,7 +1,6 @@
 package com.iteaj.iot.client.mqtt;
 
 import com.iteaj.iot.ConcurrentStorageManager;
-import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.client.mqtt.message.MqttClientMessage;
 import io.netty.handler.codec.mqtt.MqttMessageType;
 import io.netty.handler.codec.mqtt.MqttPublishMessage;
@@ -10,7 +9,6 @@ import org.slf4j.LoggerFactory;
 
 import java.util.Iterator;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class SimpleMessageIdManager extends ConcurrentStorageManager<Object, MessageMapper> implements MessageIdManager<Object>{
@@ -45,57 +43,49 @@ public class SimpleMessageIdManager extends ConcurrentStorageManager<Object, Mes
 
     @Override
     public void expire() {
-        // 十秒处理一次
-        client.getChannel().eventLoop().scheduleAtFixedRate(() -> {
-            try {
-                final Iterator<Map.Entry<Object, MessageMapper>> iterator = getMapper().entrySet().iterator();
-                while (iterator.hasNext()) {
-                    final Map.Entry<Object, MessageMapper> entry = iterator.next();
-                    MessageMapper message = entry.getValue();
-                    final long expire = System.currentTimeMillis() - message.getLastTime();
+        final Iterator<Map.Entry<Object, MessageMapper>> iterator = getMapper().entrySet().iterator();
+        while (iterator.hasNext()) {
+            final Map.Entry<Object, MessageMapper> entry = iterator.next();
+            MessageMapper message = entry.getValue();
+            final long expire = System.currentTimeMillis() - message.getLastTime();
 
-                    // 三十秒后重新发送
-                    if(expire > 30000) {
+            // 三十秒后重新发送
+            if(expire > 30000) {
 
-                        // 重发次数大于等于三次, 直接移除
-                        if(message.getCount() >= 3) {
-                            iterator.remove();
-                            // 服务端没有确认报文, 判断是否需要移除
-                            clientComponent.getPublishListener().remove(client, message);
-                            break;
-                        }
-
-
-                        message.inc(); // 递增重发次数
-                        message.setLastTime(System.currentTimeMillis()); // 修改重发时间
-
-                        // 重新发送报文
-                        if(client != null && client.getChannel().isActive()) {
-                            final MqttClientMessage clientMessage = message.getMessage();
-                            final MqttPublishMessage mqttMessage = client
-                                    .buildPublishDupMessage(clientMessage, message.getPacketId());
-
-                            client.getChannel().writeAndFlush(mqttMessage).addListener(future -> {
-                                final int packetId = mqttMessage.variableHeader().packetId();
-                                if(future.isSuccess()) {
-                                    if(logger.isDebugEnabled()) {
-                                        logger.debug("mqtt({}) {}(重发成功) - PacketId：{} - 远程主机：{} - 重发次数：{}"
-                                                , clientComponent.getName(), MqttMessageType.PUBLISH
-                                                , packetId, message.getProperties(), message.getCount());
-                                    } else {
-                                        logger.warn("mqtt({}) {}(重发失败) - PacketId：{} - 远程主机：{} - 重发次数：{}"
-                                                , clientComponent.getName(), MqttMessageType.PUBLISH
-                                                , packetId, message.getProperties(), message.getCount(), future.cause());
-                                    }
-                                }
-                            });
-                        }
+                // 重发50次然后校验一次是否移除此报文
+                if(message.getCount() >= 50) {
+                    // 服务端没有确认报文, 判断是否需要移除
+                    if(clientComponent.getPublishListener().remove(client, message)) {
+                        iterator.remove(); break;
                     }
                 }
-            } catch (Exception e) {
-                e.printStackTrace();
+
+                // 重新发送报文
+                if(client != null) {
+                    message.inc(); // 递增重发次数
+                    message.setLastTime(System.currentTimeMillis()); // 修改重发时间
+
+                    final MqttClientMessage clientMessage = message.getMessage();
+                    final MqttPublishMessage mqttMessage = client
+                            .buildPublishDupMessage(clientMessage, message.getPacketId());
+
+                    client.getChannel().writeAndFlush(mqttMessage).addListener(future -> {
+                        final int packetId = mqttMessage.variableHeader().packetId();
+                        if(future.isSuccess()) {
+                            if(logger.isDebugEnabled()) {
+                                logger.debug("mqtt({}) {}(重发成功) - PacketId：{} - 远程主机：{} - 重发次数：{}"
+                                        , clientComponent.getName(), MqttMessageType.PUBLISH
+                                        , packetId, message.getProperties(), message.getCount());
+                            } else {
+                                logger.warn("mqtt({}) {}(重发失败) - PacketId：{} - 远程主机：{} - 重发次数：{}"
+                                        , clientComponent.getName(), MqttMessageType.PUBLISH
+                                        , packetId, message.getProperties(), message.getCount(), future.cause());
+                            }
+                        }
+                    });
+                }
             }
-        }, 10, 10, TimeUnit.SECONDS);
+        }
     }
 
     @Override

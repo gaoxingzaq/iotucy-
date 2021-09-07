@@ -1,15 +1,19 @@
 package com.iteaj.iot.test.mqtt;
 
+import cn.hutool.json.JSONUtil;
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
-import com.iteaj.iot.Message;
 import com.iteaj.iot.message.DefaultMessageHead;
 import com.iteaj.iot.test.ClientSnGen;
+import com.iteaj.iot.test.TestStatus;
+import com.iteaj.iot.test.TestStatusHeader;
 import com.iteaj.iot.test.TestProtocolType;
 import io.netty.handler.codec.mqtt.MqttQoS;
 
+import java.nio.charset.StandardCharsets;
+
 /**
  * create time: 2021/9/3
- *
+ *  客户端主动请求Mqtt Broker请求协议
  * @author iteaj
  * @since 1.0
  */
@@ -29,8 +33,15 @@ public class MqttPublishTestProtocol extends ClientInitiativeProtocol<MqttClient
 
     @Override
     protected MqttClientTestMessage doBuildRequestMessage() {
-        final DefaultMessageHead messageHead = new DefaultMessageHead("MqttTestSn", ClientSnGen.getMessageId(), protocolType());
-        messageHead.setMessage(Message.EMPTY); // 没有报文
+        DefaultMessageHead messageHead = new DefaultMessageHead("MqttTestSn", ClientSnGen.getMessageId(), protocolType());
+
+        // 测试平台主动
+        if("broker".equals(this.topic)) {
+            messageHead = new TestStatusHeader("MqttTestStatus"
+                    , messageHead.getMessageId(), TestProtocolType.PIReq, TestStatus.开启);
+        }
+
+        messageHead.setMessage(JSONUtil.toJsonStr(messageHead).getBytes(StandardCharsets.UTF_8));
         return new MqttClientTestMessage(messageHead, this.qoS, this.topic);
     }
 

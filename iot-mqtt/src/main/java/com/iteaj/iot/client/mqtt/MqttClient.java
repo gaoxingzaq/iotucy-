@@ -1,12 +1,16 @@
 package com.iteaj.iot.client.mqtt;
 
 import com.iteaj.iot.CoreConst;
+import com.iteaj.iot.Protocol;
 import com.iteaj.iot.ProtocolException;
+import com.iteaj.iot.ProtocolPreservable;
 import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.ClientMessage;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.mqtt.message.MqttClientMessage;
+import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
+import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.utils.ByteUtil;
 import io.netty.buffer.Unpooled;
@@ -19,6 +23,7 @@ import org.springframework.beans.BeanUtils;
 
 import java.io.IOException;
 import java.lang.reflect.Constructor;
+import java.net.SocketAddress;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -29,17 +34,21 @@ import java.util.concurrent.TimeUnit;
  * @see MqttEncoder
  * @see MqttDecoder
  */
-public class MqttClient extends TcpSocketClient implements ChannelInboundHandler {
+public class MqttClient extends TcpSocketClient implements ChannelInboundHandler, ChannelOutboundHandler {
 
     private MessageIdManager messageIdManager;
 
     public MqttClient(MqttClientComponent clientComponent) {
-        super(clientComponent, clientComponent.getConfig());
+        this(clientComponent, clientComponent.getConfig());
+    }
+
+    public MqttClient(MqttClientComponent clientComponent, ConnectProperties config) {
+        super(clientComponent, config);
         this.messageIdManager = new SimpleMessageIdManager(this, clientComponent);
     }
 
-    public MqttClient(MqttClientComponent clientComponent, MessageIdManager messageIdManager) {
-        super(clientComponent, clientComponent.getConfig());
+    public MqttClient(MqttClientComponent clientComponent, ConnectProperties config, MessageIdManager messageIdManager) {
+        super(clientComponent, config);
         this.messageIdManager = messageIdManager;
     }
 
@@ -122,46 +131,11 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
     @Override
     public ChannelFuture writeAndFlush(ClientSocketProtocol clientProtocol) {
         ClientMessage clientMessage = clientProtocol.requestMessage();
-        try {
-            /**
-             * 只适用于发布类型
-             * @see MqttMessageType#PUBLISH
-             */
-            if(clientMessage instanceof MqttClientMessage) {
-                final MqttClientMessage mqttClientMessage = (MqttClientMessage) clientMessage;
-                MqttPublishMessage mqttMessage = buildPublishMqttMessage(mqttClientMessage);
-                if(logger.isTraceEnabled()) {
-                    final int packetId = mqttMessage.variableHeader().packetId();
-                    logger.trace("mqtt({}) PUBLISH(CLIENT {}) - PacketId：{} - 报文：{}"
-                            , getName(), mqttClientMessage.getQos(), packetId
-                            , debugMessage(clientMessage, mqttMessage));
-                }
-
-                return this.getChannel().writeAndFlush(mqttMessage).addListener(future -> {
-                    final MqttFixedHeader header = mqttMessage.fixedHeader();
-                    /**
-                     * {@link MqttQoS#AT_LEAST_ONCE} 和 {@link MqttQoS#EXACTLY_ONCE} 需要等待Ack处理
-                     *
-                     * {@link MqttQoS#AT_LEAST_ONCE}
-                     * @see MqttClientComponent#pubAck(MqttPubAckMessage, ChannelHandlerContext, List)
-                     *
-                     * {@link MqttQoS#EXACTLY_ONCE}
-                     * @see MqttClientComponent#pubRec(MqttMessage, ChannelHandlerContext, List)
-                     * @see MqttClientComponent#pubRel(MqttMessage, ChannelHandlerContext, List)
-                     * @see MqttClientComponent#pubComp(MqttMessage, ChannelHandlerContext, List)
-                     */
-                    if(header.qosLevel() != MqttQoS.AT_MOST_ONCE) {
-                        final int packetId = mqttMessage.variableHeader().packetId();
-                        final MessageMapper mapper = new MessageMapper(getConfig(), mqttClientMessage, packetId);
-                        getMessageIdManager().add(packetId, mapper);
-                    }
-                });
-            } else {
-                throw new ProtocolException("mqtt客户端只支持报文类型[MqttClientMessage]");
-            }
-        } catch (Exception e) {
-            throw new ProtocolException("发布报文失败", e);
+        if(!(clientMessage instanceof MqttClientMessage)) {
+            throw new ProtocolException("Mqtt报文必须使用类型[MqttClientMessage]");
         }
+
+        return this.getChannel().writeAndFlush(clientProtocol);
     }
 
     private Object debugMessage(ClientMessage message, MqttPublishMessage mqttMessage) {
@@ -349,7 +323,8 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
     protected void publish(MqttPublishMessage msg, ChannelHandlerContext ctx) throws Exception {
         final MqttFixedHeader fixedHeader = msg.fixedHeader();
         final int packetId = msg.variableHeader().packetId();
-        final MqttMessageIdVariableHeader variableHeader = MqttMessageIdVariableHeader.from(packetId);
+
+        Class<MqttClientMessage> messageClass = getClientComponent().getMessageClass();
 
         ConnectProperties properties = ctx.channel().attr(CoreConst.CLIENT_KEY).get();
         if(logger.isTraceEnabled()) {
@@ -358,14 +333,14 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
         }
 
         /**
-         * 校验是否是服务端重复发送的ACK报文
+         * 校验是否是服务端重复发送的报文
          * 1. 如果packetId的报文存在说明客户端已经收到了一次, 不能重复接受
          * 2. 直接返回确认报文
          */
         if(fixedHeader.qosLevel() != MqttQoS.AT_MOST_ONCE) {
             final MessageMapper server = getMessageIdManager().getServer(packetId);
             if(server != null) {
-
+                final MqttMessageIdVariableHeader variableHeader = MqttMessageIdVariableHeader.from(packetId);
                 MqttMessageType type = fixedHeader.qosLevel() == MqttQoS.AT_LEAST_ONCE
                         ? MqttMessageType.PUBACK : MqttMessageType.PUBREC;
                 final MqttFixedHeader ackFixedHeader = new MqttFixedHeader(type
@@ -374,9 +349,16 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
                 getChannel().writeAndFlush(new MqttMessage(ackFixedHeader, variableHeader));
                 return;
             }
+        } else {
+            /**
+             * @see MqttQoS#AT_MOST_ONCE 直接交给业务层处理
+             * @see com.iteaj.iot.client.handle.ClientServiceHandler
+             * @see MqttClientMessage#MqttClientMessage(MqttPublishMessage)
+             */
+            final Constructor<MqttClientMessage> constructor = messageClass.getConstructor(MqttPublishMessage.class);
+            ctx.fireChannelRead(BeanUtils.instantiateClass(constructor, msg).build());
+            return;
         }
-
-        Class<MqttClientMessage> messageClass = getClientComponent().getMessageClass();
 
         try {
             /**
@@ -394,6 +376,7 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
                 final MqttFixedHeader ackFixedHeader = new MqttFixedHeader(MqttMessageType.PUBACK
                         , false, MqttQoS.AT_MOST_ONCE, false, 0);
 
+                final MqttMessageIdVariableHeader variableHeader = MqttMessageIdVariableHeader.from(packetId);
                 ctx.channel().writeAndFlush(new MqttMessage(ackFixedHeader, variableHeader)).addListener(future -> {
                     // 如果ACK确认报文发送成功则移除对应的报文
                     if(future.isSuccess()) {
@@ -415,6 +398,7 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
             } else if(fixedHeader.qosLevel() == MqttQoS.EXACTLY_ONCE) {
                 final MqttFixedHeader recFixedHeader = new MqttFixedHeader(MqttMessageType.PUBREC
                         , false, MqttQoS.AT_MOST_ONCE, false, 0);
+                final MqttMessageIdVariableHeader variableHeader = MqttMessageIdVariableHeader.from(packetId);
 
                 /**
                  * REC确认之后等待服务端返回REL确认
@@ -625,5 +609,102 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
                         , getName(), messageType, getConfig(), message, future.cause());
             }
         });
+    }
+
+    @Override
+    public void bind(ChannelHandlerContext ctx, SocketAddress localAddress, ChannelPromise promise) throws Exception {
+        ctx.bind(localAddress, promise);
+    }
+
+    @Override
+    public void connect(ChannelHandlerContext ctx, SocketAddress remoteAddress, SocketAddress localAddress, ChannelPromise promise) throws Exception {
+        ctx.connect(remoteAddress, localAddress, promise);
+    }
+
+    @Override
+    public void disconnect(ChannelHandlerContext ctx, ChannelPromise promise) throws Exception {
+        ctx.disconnect(promise);
+    }
+
+    @Override
+    public void close(ChannelHandlerContext ctx, ChannelPromise promise) throws Exception {
+        ctx.close(promise);
+    }
+
+    @Override
+    public void deregister(ChannelHandlerContext ctx, ChannelPromise promise) throws Exception {
+        ctx.deregister(promise);
+    }
+
+    @Override
+    public void read(ChannelHandlerContext ctx) throws Exception {
+        ctx.read();
+    }
+
+    @Override
+    public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception {
+        if(msg instanceof ClientSocketProtocol) {
+            ClientSocketProtocol clientProtocol = (ClientSocketProtocol) msg;
+            ClientMessage clientMessage = clientProtocol.requestMessage();
+            if(msg instanceof ProtocolPreservable) {
+                if(((ProtocolPreservable) msg).isRelation()) {
+                    getClientComponent().protocolFactory().add((String) ((ProtocolPreservable) msg)
+                            .relationKey(), (Protocol) msg, ((ProtocolPreservable) msg).getTimeout());
+                }
+            }
+
+            // 如果是服务端主动的请求, 使用响应报文
+            if(msg instanceof ServerInitiativeProtocol) {
+                clientMessage = clientProtocol.responseMessage();
+            }
+
+            try {
+                /**
+                 * 只适用于发布类型
+                 * @see MqttMessageType#PUBLISH
+                 */
+                if(clientMessage instanceof MqttClientMessage) {
+                    final MqttClientMessage mqttClientMessage = (MqttClientMessage) clientMessage;
+                    MqttPublishMessage mqttMessage = buildPublishMqttMessage(mqttClientMessage);
+                    if(logger.isTraceEnabled()) {
+                        final int packetId = mqttMessage.variableHeader().packetId();
+                        logger.trace("mqtt({}) PUBLISH(CLIENT {}) - PacketId：{} - 报文：{}"
+                                , getName(), mqttClientMessage.getQos(), packetId
+                                , debugMessage(clientMessage, mqttMessage));
+                    }
+
+                    ctx.write(mqttMessage, promise).addListener(future -> {
+                        final MqttFixedHeader header = mqttMessage.fixedHeader();
+                        /**
+                         * {@link MqttQoS#AT_LEAST_ONCE} 和 {@link MqttQoS#EXACTLY_ONCE} 需要等待Ack处理
+                         *
+                         * {@link MqttQoS#AT_LEAST_ONCE}
+                         * @see MqttClientComponent#pubAck(MqttPubAckMessage, ChannelHandlerContext, List)
+                         *
+                         * {@link MqttQoS#EXACTLY_ONCE}
+                         * @see MqttClientComponent#pubRec(MqttMessage, ChannelHandlerContext, List)
+                         * @see MqttClientComponent#pubRel(MqttMessage, ChannelHandlerContext, List)
+                         * @see MqttClientComponent#pubComp(MqttMessage, ChannelHandlerContext, List)
+                         */
+                        if(header.qosLevel() != MqttQoS.AT_MOST_ONCE) {
+                            final int packetId = mqttMessage.variableHeader().packetId();
+                            final MessageMapper mapper = new MessageMapper(getConfig(), mqttClientMessage, packetId);
+                            getMessageIdManager().add(packetId, mapper);
+                        }
+                    });
+                } else {
+                    throw new ProtocolException("mqtt客户端只支持报文类型[MqttClientMessage]");
+                }
+            } catch (Exception e) {
+                throw new ProtocolException("发布报文失败", e);
+            }
+        } else {
+            ctx.write(msg, promise);
+        }
+    }
+
+    @Override
+    public void flush(ChannelHandlerContext ctx) throws Exception {
+        ctx.flush();
     }
 }

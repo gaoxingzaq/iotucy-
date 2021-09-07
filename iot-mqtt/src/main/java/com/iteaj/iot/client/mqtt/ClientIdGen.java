@@ -10,6 +10,6 @@ public class ClientIdGen {
     private static final String BASIC_CHAR = "iot0123456789eaj";
 
     public synchronized static String genClientId() {
-        return DateUtil.format(new Date(), "yyyyMMddHHmmss") + "_" + RandomUtil.randomString(BASIC_CHAR, 6);
+        return DateUtil.format(new Date(), "yyyyMMddHHmmssSS") + "_" + RandomUtil.randomString(BASIC_CHAR, 6);
     }
 }

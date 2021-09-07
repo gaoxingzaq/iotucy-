@@ -22,6 +22,7 @@ public interface MessageIdManager<K> extends StorageManager<K, MessageMapper> {
 
     /**
      * 过期处理
+     * 定时校验未确认的报文, 重发或者移除
      */
     void expire();
 

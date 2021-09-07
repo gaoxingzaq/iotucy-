@@ -84,6 +84,7 @@ public abstract class MqttClientMessage extends ClientMessage {
             payload.release();
 
             this.messageHead = this.doBuild(this.message);
+            headValidate(this.messageHead);
             return this;
         }
 

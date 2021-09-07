@@ -22,7 +22,7 @@ public class TestFixedLengthDecoderComponent extends FixedLengthFrameDecoderComp
 
     @Override
     public AbstractProtocol getProtocol(FixedLengthServerMessage message) {
-        TestProtocolType protocolType = message.getHead().getTradeType();
+        TestProtocolType protocolType = message.getHead().getType();
         if(protocolType == TestProtocolType.Heart) {
             return HeartProtocol.getInstance(message);
         } else if(protocolType == TestProtocolType.CIReq) {

@@ -19,16 +19,6 @@ public class FixedLengthClient extends TcpSocketClient {
     }
 
     @Override
-    public void connect(Consumer<Boolean> consumer, long timeout) {
-        this.doConnect(consumer == null ? (status) -> {
-            if(status && getDeviceSn() > 0) {
-                // 连接成功必须保存, 否则会出现获取不到客户端的情况
-                getClientComponent().addClient(getDeviceSn() + "", this);
-            }
-        } : consumer, timeout);
-    }
-
-    @Override
     protected ChannelInboundHandler getClientProtocolDecoder() {
         return new FixedLengthFrameDecoderAdapter(28);
     }

@@ -81,9 +81,7 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
 
                 // 响应给服务端
                 if(response != null) {
-                    ConnectProperties properties = ctx.channel().attr(CoreConst.CLIENT_KEY).get();
-                    final SocketClient client = (SocketClient)clientComponent.getClient(properties);
-                    client.writeAndFlush((ClientSocketProtocol) response);
+                    ctx.channel().writeAndFlush(response);
                 }
             }
 

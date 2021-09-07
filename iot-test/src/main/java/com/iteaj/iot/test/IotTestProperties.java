@@ -30,7 +30,7 @@ public class IotTestProperties {
     /**
      * mqtt协议测试
      */
-    private MqttConnectProperties mqtt;
+    private TestMqttConnectProperties mqtt;
 
     /**
      * 服务端主机地址
@@ -95,6 +95,21 @@ public class IotTestProperties {
         }
     }
 
+    public static class TestMqttConnectProperties extends MqttConnectProperties {
+        /**
+         * 测试的客户端数量
+         */
+        private int num;
+
+        public int getNum() {
+            return num;
+        }
+
+        public void setNum(int num) {
+            this.num = num;
+        }
+    }
+
     public TestConnectConfig getFixed() {
         return fixed;
     }
@@ -103,11 +118,11 @@ public class IotTestProperties {
         this.fixed = fixed;
     }
 
-    public MqttConnectProperties getMqtt() {
+    public TestMqttConnectProperties getMqtt() {
         return mqtt;
     }
 
-    public void setMqtt(MqttConnectProperties mqtt) {
+    public void setMqtt(TestMqttConnectProperties mqtt) {
         this.mqtt = mqtt;
     }
 }

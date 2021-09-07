@@ -4,13 +4,13 @@ import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.config.ConnectProperties;
-import com.iteaj.iot.test.TestClientManager;
+import com.iteaj.iot.test.TestMultiClientManager;
 import com.iteaj.iot.test.TestProtocolType;
 
 public class FixedLengthClientComponent extends TcpClientComponent<FixedLengthClientMessage> {
 
     public FixedLengthClientComponent(ConnectProperties config) {
-        super(config, new TestClientManager());
+        super(config, new TestMultiClientManager());
     }
 
     @Override
@@ -30,7 +30,7 @@ public class FixedLengthClientComponent extends TcpClientComponent<FixedLengthCl
 
     @Override
     public AbstractProtocol getProtocol(FixedLengthClientMessage message) {
-        TestProtocolType type = message.getHead().getTradeType();
+        TestProtocolType type = message.getHead().getType();
         if(type == TestProtocolType.CIReq) {
             return remove(message.getHead().getMessageId());
         }

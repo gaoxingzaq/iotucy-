@@ -69,7 +69,7 @@ public class LocalLoopMessage extends ServerMessage {
         }
 
         @Override
-        public Object getTradeType() {
+        public Object getType() {
             return CommonProtocolType.LocalLoop;
         }
 

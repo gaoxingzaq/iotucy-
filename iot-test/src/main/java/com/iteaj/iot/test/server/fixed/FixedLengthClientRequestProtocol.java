@@ -19,7 +19,7 @@ public class FixedLengthClientRequestProtocol extends ClientInitiativeProtocol<F
         String equipCode = head.getEquipCode();
         String messageId = head.getMessageId();
         DevicePipelineManager instance = DevicePipelineManager.getInstance();
-        return MessageCreator.buildFixedLengthServerMessage(equipCode, messageId, instance.size(), head.getTradeType());
+        return MessageCreator.buildFixedLengthServerMessage(equipCode, messageId, instance.size(), head.getType());
     }
 
     @Override

@@ -2,10 +2,20 @@ package com.iteaj.iot.test.mqtt;
 
 import com.iteaj.iot.Message;
 import com.iteaj.iot.client.ClientProtocolHandle;
+import com.iteaj.iot.client.IotClientBootstrap;
+import com.iteaj.iot.client.mqtt.MqttClient;
+import com.iteaj.iot.client.mqtt.MqttConnectProperties;
+import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.test.IotTestProperties;
 import com.iteaj.iot.test.TestConst;
+import com.iteaj.iot.test.TestProtocolType;
+import com.iteaj.iot.test.client.fixed.FixedLengthClient;
+import com.iteaj.iot.test.client.fixed.FixedLengthClientMessage;
+import com.iteaj.iot.test.client.fixed.FixedLengthRequestProtocol;
 import io.netty.handler.codec.mqtt.MqttQoS;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
@@ -23,6 +33,8 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
 
     @Autowired
     private ThreadPoolTaskScheduler scheduler;
+    @Autowired
+    private MqttClientTestComponent component;
     private Logger logger = LoggerFactory.getLogger(getClass());
 
     @Override
@@ -32,40 +44,81 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
 
     @Override
     public void afterPropertiesSet() throws Exception {
+        IotTestProperties.TestMqttConnectProperties config = (IotTestProperties.TestMqttConnectProperties) component.getConfig();
+        if(config.getNum() > 0) {
+            scheduler.schedule(() -> {
+                int clientNum = config.getNum();
+                if(clientNum > 0) {
+                    for(int i=0; i< clientNum; i++) {
+                        MqttConnectProperties properties = new MqttConnectProperties();
+                        BeanUtils.copyProperties(config, properties, "clientId");
+                        properties.setAllIdleTime(0);
+                        properties.setWriterIdleTime(0);
+                        properties.setReaderIdleTime(0);
 
-        scheduler.scheduleAtFixedRate(() -> {
-            try {
-                // 测试最多发送一次报文
-                new MqttPublishTestProtocol(MqttQoS.AT_MOST_ONCE, "most").request(protocol -> {
-                    final Message.MessageHead head = protocol.requestMessage().getHead();
-                    logger.info(TestConst.LOGGER_PROTOCOL_DESC, "mqtt协议", MqttQoS.AT_MOST_ONCE
-                            , head.getEquipCode(), head.getMessageId(), protocol.getExecStatus().desc);
-                    return null;
+                        MqttClient client = component.createNewClient(properties);
+                        client.init(IotClientBootstrap.clientGroup);
+                        client.connect(null, 1000);
+                    }
+                }
+            }, Instant.now().plusSeconds(20));
+
+            scheduler.scheduleAtFixedRate(() -> {
+                component.clients().forEach(item -> {
+                    // 测试最多发送一次报文
+                    new MqttPublishTestProtocol(MqttQoS.AT_MOST_ONCE, "most").timeout(0).request(((MqttClient) item).getConfig(), protocol -> {
+                        final Message.MessageHead head = protocol.requestMessage().getHead();
+                        logger.info(TestConst.LOGGER_PROTOCOL_DESC, "mqtt协议", MqttQoS.AT_MOST_ONCE
+                                , head.getEquipCode(), head.getMessageId(), protocol.getExecStatus().desc);
+                        return null;
+                    });
                 });
-                Thread.sleep(1000);
-
-                // 最少发送一次报文
-                new MqttPublishTestProtocol(MqttQoS.AT_LEAST_ONCE, "least").request(protocol -> {
-                    final Message.MessageHead head = protocol.requestMessage().getHead();
-                    logger.info(TestConst.LOGGER_PROTOCOL_DESC, "mqtt协议", MqttQoS.AT_LEAST_ONCE
-                            , head.getEquipCode(), head.getMessageId(), protocol.getExecStatus().desc);
-                    return null;
-                });
-                Thread.sleep(2000);
-
-                // 确保一定发送一次
-                new MqttPublishTestProtocol(MqttQoS.EXACTLY_ONCE, "exactly").request(protocol -> {
-                    final Message.MessageHead head = protocol.requestMessage().getHead();
-                    logger.info(TestConst.LOGGER_PROTOCOL_DESC, "mqtt协议", MqttQoS.EXACTLY_ONCE
-                            , head.getEquipCode(), head.getMessageId(), protocol.getExecStatus().desc);
-                    return null;
-                });
-                Thread.sleep(3000);
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
 
 
-        }, Instant.now().plusSeconds(18), Duration.ofSeconds(30));
+            }, Instant.now().plusSeconds(30), Duration.ofSeconds(1));
+        } else {
+            scheduler.scheduleAtFixedRate(() -> {
+                try {
+                    // 测试最多发送一次报文
+                    new MqttPublishTestProtocol(MqttQoS.AT_MOST_ONCE, "most").timeout(0).request(protocol -> {
+                        final Message.MessageHead head = protocol.requestMessage().getHead();
+                        logger.info(TestConst.LOGGER_PROTOCOL_DESC, "mqtt协议", MqttQoS.AT_MOST_ONCE
+                                , head.getEquipCode(), head.getMessageId(), protocol.getExecStatus().desc);
+                        return null;
+                    });
+
+                    // 测试 client->broker->client->broker->client
+                    new MqttPublishTestProtocol(MqttQoS.AT_MOST_ONCE, "broker").request(protocol -> {
+                        final Message.MessageHead head = protocol.responseMessage().getHead();
+                        logger.info(TestConst.LOGGER_PROTOCOL_DESC, "mqtt协议", "broker主动请求测试"
+                                , head.getEquipCode(), head.getMessageId(), protocol.getExecStatus().desc);
+                        return null;
+                    });
+                    Thread.sleep(1000);
+
+                    // 最少发送一次报文
+                    new MqttPublishTestProtocol(MqttQoS.AT_LEAST_ONCE, "least").request(protocol -> {
+                        final Message.MessageHead head = protocol.requestMessage().getHead();
+                        logger.info(TestConst.LOGGER_PROTOCOL_DESC, "mqtt协议", MqttQoS.AT_LEAST_ONCE
+                                , head.getEquipCode(), head.getMessageId(), protocol.getExecStatus().desc);
+                        return null;
+                    });
+                    Thread.sleep(2000);
+
+                    // 确保一定发送一次
+                    new MqttPublishTestProtocol(MqttQoS.EXACTLY_ONCE, "exactly").request(protocol -> {
+                        final Message.MessageHead head = protocol.requestMessage().getHead();
+                        logger.info(TestConst.LOGGER_PROTOCOL_DESC, "mqtt协议", MqttQoS.EXACTLY_ONCE
+                                , head.getEquipCode(), head.getMessageId(), protocol.getExecStatus().desc);
+                        return null;
+                    });
+                    Thread.sleep(3000);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+
+
+            }, Instant.now().plusSeconds(18), Duration.ofSeconds(30));
+        }
     }
 }

@@ -22,7 +22,7 @@ public class LineClientInitiativeProtocol extends ClientInitiativeProtocol<LineM
     protected LineMessage doBuildResponseMessage() {
         LineMessageHead head = requestMessage.getHead();
         return new LineMessage(LineMessageHead.build(head.getEquipCode(), head.getMessageId()
-                , head.getTradeType()), LineMessageBody.build());
+                , head.getType()), LineMessageBody.build());
     }
 
     @Override

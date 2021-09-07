@@ -8,7 +8,10 @@ import com.iteaj.iot.config.ConnectProperties;
 
 import java.util.Collection;
 
-public class TestClientManager extends ConcurrentStorageManager<String, IotClient> implements MultiClientManager {
+/**
+ * 用来做多客户端测试(多客户端)
+ */
+public class TestMultiClientManager extends ConcurrentStorageManager<String, IotClient> implements MultiClientManager {
 
     private ClientComponent clientComponent;
 
@@ -44,7 +47,8 @@ public class TestClientManager extends ConcurrentStorageManager<String, IotClien
 
     protected String getClientKey(Object clientKey) {
         if(clientKey instanceof ConnectProperties) {
-            return ((ConnectProperties) clientKey).getHost() + ":" + ((ConnectProperties) clientKey).getPort();
+            // 使用每个配置对象的hash作为唯一标识
+            return ((ConnectProperties) clientKey).getHost() + ":" + ((ConnectProperties) clientKey).getPort()+":"+clientKey.hashCode();
         } else if(clientKey instanceof String){
             return (String) clientKey;
         } else {

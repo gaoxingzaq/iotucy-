@@ -54,7 +54,11 @@ public class MqttConnectProperties extends ConnectProperties {
     private MqttVersion version = MqttVersion.MQTT_3_1_1;
 
     public MqttConnectProperties() {
-        super(1883);
+        this("127.0.0.1", 1883);
+    }
+
+    public MqttConnectProperties(String host, Integer port) {
+        super(host, port);
         // 默认生成一个 clientId
         this.clientId = ClientIdGen.genClientId();
     }

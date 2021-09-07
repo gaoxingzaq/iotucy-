@@ -23,7 +23,7 @@ public class ClientProxyServerComponent extends LengthFieldBasedFrameDecoderComp
 
     @Override
     public AbstractProtocol getProtocol(ProxyServerMessage message) {
-        ProxyClientType tradeType = message.getHead().getTradeType();
+        ProxyClientType tradeType = message.getHead().getType();
         if(tradeType == ProxyClientType.Proxy_Client_Heart) {
             return HeartProtocol.getInstance(message);
         } else {

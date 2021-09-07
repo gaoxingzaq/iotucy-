@@ -18,9 +18,9 @@ public interface MessagePublishListener {
     MessagePublishListener LOGGER_LISTENER = new LoggerListener();
 
     /**
-     * 在一直没有确认的情况下移除时调用
+     * 在一直没有确认的情况下移除时调用(默认一直发送)
      *  如果没有正确收到服务端的确认报文则作如下判断：
-     *      1. 返回 true, 直接移除改PUBLISH报文
+     *      1. 返回 true, 直接移除该PUBLISH报文
      *      2. 返回 false, 不移除报文, 重置过期时间和重发次数, 继续重发
      * @see MessageIdManager#expire()
      * @param mapper
@@ -46,10 +46,10 @@ public interface MessagePublishListener {
                     ? MqttMessageType.PUBCOMP : MqttMessageType.PUBACK;
 
             final int packetId = mapper.getPacketId();
-            logger.warn("mqtt({}) {}(移除) - PacketId：{} - 远程主机：{}"
+            logger.warn("mqtt({}) 报文没有确认处理({}) - PacketId：{} - 远程主机：{}"
                     , client.getName(), type, packetId, client.getConfig());
 
-            return true;
+            return false;
         }
 
         @Override

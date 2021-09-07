@@ -56,7 +56,7 @@ public class DefaultMessageHead implements Message.MessageHead {
     }
 
     @Override
-    public ProtocolType getTradeType() {
+    public ProtocolType getType() {
         return this.type;
     }
 

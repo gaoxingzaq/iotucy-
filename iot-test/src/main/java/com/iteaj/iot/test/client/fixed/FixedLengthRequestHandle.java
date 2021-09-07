@@ -10,6 +10,7 @@ import com.iteaj.iot.test.TestConst;
 import com.iteaj.iot.test.TestProtocolType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
@@ -49,11 +50,11 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
                 int clientNum = ((IotTestProperties.TestConnectConfig) config).getNum();
                 if(clientNum > 0) {
                     for(int i=0; i< clientNum; i++) {
-                        FixedLengthClient client = new FixedLengthClient(component, config);
+                        ConnectProperties properties = new ConnectProperties();
+                        BeanUtils.copyProperties(config, properties);
+                        FixedLengthClient client = new FixedLengthClient(component, properties);
                         client.init(IotClientBootstrap.clientGroup);
-                        client.connect(status -> {
-                            component.addClient(client.getDeviceSn() + "", client);
-                        }, 0l);
+                        client.connect(null, 0);
                     }
                 }
             }
@@ -64,10 +65,10 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
             component.clients().forEach(item -> {
                 FixedLengthClient client = (FixedLengthClient) item;
                 FixedLengthClientMessage build = FixedLengthClientMessage.build(client.getDeviceSn(), TestProtocolType.CIReq);
-                new FixedLengthRequestProtocol(build).request();
+                new FixedLengthRequestProtocol(build).request(client.getConfig());
             });
 
 
-        }, Instant.now().plusSeconds(30), Duration.ofSeconds(30));
+        }, Instant.now().plusSeconds(30), Duration.ofSeconds(15));
     }
 }

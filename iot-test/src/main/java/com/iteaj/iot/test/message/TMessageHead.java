@@ -15,7 +15,7 @@ public class TMessageHead extends DefaultMessageHead {
     }
 
     @Override
-    public TestProtocolType getTradeType() {
-        return (TestProtocolType) super.getTradeType();
+    public TestProtocolType getType() {
+        return (TestProtocolType) super.getType();
     }
 }
