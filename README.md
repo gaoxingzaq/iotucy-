@@ -29,7 +29,7 @@
 
 #### 使用教程(以固定长度解码器为例)
 ##### 1.新监听一个端口
-1. 创建一个springboot应用, 在maven文件里面引入服务端jar包
+ **1. 创建一个springboot应用, 在maven文件里面引入服务端jar包** 
 ```
 <dependency>
     <version>2.0.0</version>
@@ -37,7 +37,7 @@
     <artifactId>iot-server</artifactId>
 </dependency>
 ```
-2. 创建组件报文类
+ **2. 创建组件报文类** 
 
 ```
 package com.iteaj.iot.test.server.fixed;
@@ -74,7 +74,7 @@ public class FixedLengthServerMessage extends ServerMessage {
 }
 ```
 
-3. 创建固定长度解码器组件
+ **3. 创建固定长度解码器组件** 
 
 ```
 package com.iteaj.iot.test.server.fixed;
