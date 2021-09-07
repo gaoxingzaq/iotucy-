@@ -38,7 +38,6 @@
 </dependency>
 ```
  **2. 创建组件报文类** 
-
 ```
 package com.iteaj.iot.test.server.fixed;
 
@@ -75,7 +74,6 @@ public class FixedLengthServerMessage extends ServerMessage {
 ```
 
  **3. 创建固定长度解码器组件** 
-
 ```
 package com.iteaj.iot.test.server.fixed;
 
@@ -136,6 +134,47 @@ public class TestFixedLengthDecoderComponent extends FixedLengthFrameDecoderComp
 3. LengthFieldBasedFrameDecoderComponent 长度字段解码器组件
 4. LineBasedFrameDecoderComponent 换行符解码器组件
 5. ByteToMessageDecoderComponent 自定义字节到报文解码器组件
+```
+4. 创建交互协议对象
+交互协议包含两种 
+```
+// 1. 客户端主动请求服务端，然后服务端响应客户端(比如设备要获取服务器的当前时间)
+package com.iteaj.iot.test.server.fixed;
+
+import com.iteaj.iot.Message;
+import com.iteaj.iot.ProtocolType;
+import com.iteaj.iot.server.manager.DevicePipelineManager;
+import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
+import com.iteaj.iot.test.MessageCreator;
+import com.iteaj.iot.test.TestProtocolType;
+
+public class FixedLengthClientRequestProtocol extends ClientInitiativeProtocol<FixedLengthServerMessage> {
+
+    public FixedLengthClientRequestProtocol(FixedLengthServerMessage requestMessage) {
+        super(requestMessage);
+    }
+
+    // 构建要响应给客户端的报文
+    @Override
+    protected FixedLengthServerMessage doBuildResponseMessage() {
+        Message.MessageHead head = requestMessage().getHead();
+        String equipCode = head.getEquipCode();
+        String messageId = head.getMessageId();
+        DevicePipelineManager instance = DevicePipelineManager.getInstance();
+        return MessageCreator.buildFixedLengthServerMessage(equipCode, messageId, instance.size(), head.getType());
+    }
+    // 解析出客户端请求的报文内容
+    @Override
+    protected void doBuildRequestMessage(FixedLengthServerMessage requestMessage) {
+
+    }
+
+    @Override
+    public ProtocolType protocolType() {
+        return TestProtocolType.CIReq;
+    }
+}
+// 2. 服务端主动请求客户端, 然后客户端响应服务端(比如服务端控制设备的开关状态)
 ```
 
 #### 2. 架构图
