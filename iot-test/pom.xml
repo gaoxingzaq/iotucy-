@@ -33,6 +33,12 @@
 
         <dependency>
             <groupId>com.iteaj</groupId>
+            <artifactId>iot-redis</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.iteaj</groupId>
             <artifactId>iot-mqtt</artifactId>
             <version>${project.version}</version>
         </dependency>

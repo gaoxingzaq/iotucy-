@@ -16,6 +16,11 @@ import java.util.List;
  */
 public interface RedisListHandle<T extends Protocol, V> extends ProtocolHandle<T>, ListProducer<T>, ListConsumer<V> {
 
+    /**
+     * 注意：如果返回null则记录不会从redis删除
+     * @param vs
+     * @return 消费的条数 如果返回null则记录不会从redis删除
+     */
     @Override
     Integer consumer(List<V> vs);
 
