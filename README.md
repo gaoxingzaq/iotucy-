@@ -105,8 +105,6 @@ public class TestFixedLengthDecoderComponent extends FixedLengthFrameDecoderComp
 
     /**
      * 通过报文头获取对应的协议
-     *  _注意：此组件必须交由spring容器管理_ 
-     *  _注意：此处必须指定此组件使用的报文类型<FixedLengthServerMessage>_ 
      */
     @Override
     public AbstractProtocol getProtocol(FixedLengthServerMessage message) {
@@ -115,10 +113,11 @@ public class TestFixedLengthDecoderComponent extends FixedLengthFrameDecoderComp
         if(protocolType == TestProtocolType.Heart) {
             return HeartProtocol.getInstance(message);
             
-        // 客户端主动类型    
+        // 客户端主动请求服务器类型 - new一个协议对象    
         } else if(protocolType == TestProtocolType.CIReq) {
             return new FixedLengthClientRequestProtocol(message);
         } else {
+            // 客户端响应服务器协议类型 - 移除保存在服务端的协议
             return remove(message.getHead().getMessageId());
         }
 
@@ -129,6 +128,14 @@ public class TestFixedLengthDecoderComponent extends FixedLengthFrameDecoderComp
         return "固定长度字段解码组件";
     }
 }
+```
+// 说明：以下是已经适配好的解码器组件
+```
+1. DelimiterBasedFrameDecoderComponent 自定义分隔符解码器组件
+2. FixedLengthFrameDecoderComponent 固定长度解码器组件
+3. LengthFieldBasedFrameDecoderComponent 长度字段解码器组件
+4. LineBasedFrameDecoderComponent 换行符解码器组件
+5. ByteToMessageDecoderComponent 自定义字节到报文解码器组件
 ```
 
 #### 2. 架构图
