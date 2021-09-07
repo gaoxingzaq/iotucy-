@@ -25,7 +25,7 @@ public class FixedLengthClientRequestHandle implements ServerProtocolHandle<Fixe
     }
 
     /**
-     * redis的key
+     * 数据将写入到此Key的list里面
      * @return
      */
     @Override

@@ -50,6 +50,8 @@ public class ListConsumerOpera implements BlockConsumerOpera<ListConsumer, Integ
     public void remove(String key, Integer consumerNum) {
         if(consumerNum != null) {
             template().opsForList().trim(key, consumerNum, -1);
+        } else {
+//            日志提示
         }
     }
 

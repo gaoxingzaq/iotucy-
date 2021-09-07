@@ -18,7 +18,7 @@ public class IotRedisProperties {
     /**
      * 消费者线程数量
      */
-    private short consumerThread = 5;
+    private short consumerNum = 3;
 
     public boolean isConsumer() {
         return consumer;
@@ -34,5 +34,13 @@ public class IotRedisProperties {
 
     public void setProducer(boolean producer) {
         this.producer = producer;
+    }
+
+    public short getConsumerNum() {
+        return consumerNum;
+    }
+
+    public void setConsumerNum(short consumerNum) {
+        this.consumerNum = consumerNum;
     }
 }
