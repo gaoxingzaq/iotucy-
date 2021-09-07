@@ -129,8 +129,8 @@ public class TestFixedLengthDecoderComponent extends FixedLengthFrameDecoderComp
     }
 }
 ```
-// 说明：以下是已经适配好的解码器组件
 ```
+// 说明：以下是已经适配好的常用的解码器组件
 1. DelimiterBasedFrameDecoderComponent 自定义分隔符解码器组件
 2. FixedLengthFrameDecoderComponent 固定长度解码器组件
 3. LengthFieldBasedFrameDecoderComponent 长度字段解码器组件
