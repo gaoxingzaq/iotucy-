@@ -29,9 +29,9 @@
 
 #### 使用教程
 1. 如何(新增)监听一个端口进行(以固定长度解码器为例)
-创建一个springboot应用, 在maven文件里面引入服务端jar包
 
 ```
+// 创建一个springboot应用, 在maven文件里面引入服务端jar包
 <dependency>
     <version>2.0.0</version>
     <groupId>com.iteaj</groupId>
