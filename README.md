@@ -27,9 +27,9 @@
 6. [应用客户端(Netty)和设备管理端(Netty)如何交互](https://gitee.com/iteaj/iot/wikis/%E5%BA%94%E7%94%A8%E5%AE%A2%E6%88%B7%E7%AB%AF%E5%92%8C%E6%9C%8D%E5%8A%A1%E7%AB%AF%E4%BA%A4%E4%BA%92?sort_id=3663788)
 7. [端与端之间的同步和异步调用](https://gitee.com/iteaj/iot/wikis/%E5%90%8C%E6%AD%A5%E5%92%8C%E5%BC%82%E6%AD%A5%E8%B0%83%E7%94%A8?sort_id=3666218)
 
-#### 使用教程([教程仓库](https://gitee.com/iteaj/iot-demo))
-###### 1. 如何创建一个设备管理应用
-创建一个springboot应用, 在maven文件里面引入服务端jar, 默认会开启一个用于和应用客户端进行交互的端口(8088)
+#### 使用教程
+1. 如何(新增)监听一个端口进行(以固定长度解码器为例)
+创建一个springboot应用, 在maven文件里面引入服务端jar包
 
 ```
 <dependency>
@@ -38,26 +38,98 @@
     <artifactId>iot-server</artifactId>
 </dependency>
 ```
-可以在appliation.properties文件里面自定义端口
+2. 创建组件报文类
 
 ```
-iot.server.app.port=8090
+package com.iteaj.iot.test.server.fixed;
+
+import com.iteaj.iot.server.ServerMessage;
+import com.iteaj.iot.test.MessageCreator;
+
+/**
+ * 固定长度报文 28
+ *    8         8        4       8
+ * 设备编号 + messageId + type + 递增值
+ *  _注：服务端报文必须继承父类：ServerMessage _ 
+ */
+public class FixedLengthServerMessage extends ServerMessage {
+
+    // 注意：此构造函数一定要存在
+    public FixedLengthServerMessage(byte[] message) {
+        super(message);
+    }
+
+    public FixedLengthServerMessage(MessageHead head) {
+        super(head);
+    }
+
+    public FixedLengthServerMessage(MessageHead head, MessageBody body) {
+        super(head, body);
+    }
+
+    // 解析出客户端请求报文的报文头
+    @Override
+    protected MessageHead doBuild(byte[] message) {
+        return MessageCreator.buildFixedMessageHead(message);
+    }
+}
 ```
 
-###### 2. 如何创建一个应用客户端
-创建一个springboot应用，在maven文件里面引入客户端jar
+3. 创建固定长度解码器组件
 
 ```
-<dependency>
-    <version>2.0.0</version>
-    <groupId>com.iteaj</groupId>
-    <artifactId>iot-client</artifactId>
-</dependency>
-```
-然后再application.properties文件里面配置服务端启用的端口
+package com.iteaj.iot.test.server.fixed;
 
-```
-iot.client.app.port=8088
+import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.server.component.FixedLengthFrameDecoderComponent;
+import com.iteaj.iot.server.protocol.HeartProtocol;
+import com.iteaj.iot.test.TestProtocolType;
+
+/**
+ * 固定长度解码器组件测试
+ *  _注意：此组件必须交由spring容器管理_ 
+ *  _注意：此处必须指定此组件使用的报文类型<FixedLengthServerMessage>_ 
+ */
+@Component
+public class TestFixedLengthDecoderComponent extends FixedLengthFrameDecoderComponent<FixedLengthServerMessage> {
+
+    // 构造函数需要指定要监听的端口
+    public TestFixedLengthDecoderComponent(ConnectProperties connectProperties) {
+        super(connectProperties, 28);
+    }
+
+    @Override
+    public String getDesc() {
+        return "用于测试服务端固定长度字段解码器[FixedLengthFrameDecoder]";
+    }
+
+    /**
+     * 通过报文头获取对应的协议
+     *  _注意：此组件必须交由spring容器管理_ 
+     *  _注意：此处必须指定此组件使用的报文类型<FixedLengthServerMessage>_ 
+     */
+    @Override
+    public AbstractProtocol getProtocol(FixedLengthServerMessage message) {
+        TestProtocolType protocolType = message.getHead().getType();
+        // 心跳类型返回心跳协议
+        if(protocolType == TestProtocolType.Heart) {
+            return HeartProtocol.getInstance(message);
+            
+        // 客户端主动类型    
+        } else if(protocolType == TestProtocolType.CIReq) {
+            return new FixedLengthClientRequestProtocol(message);
+        } else {
+            return remove(message.getHead().getMessageId());
+        }
+
+    }
+
+    @Override
+    public String getName() {
+        return "固定长度字段解码组件";
+    }
+}
 ```
 
 #### 2. 架构图
