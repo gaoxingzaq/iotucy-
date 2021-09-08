@@ -4,6 +4,7 @@ import com.iteaj.iot.Message;
 import com.iteaj.iot.client.mqtt.MqttClientComponent;
 import com.iteaj.iot.client.mqtt.MqttConnectProperties;
 import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.test.TestMultiClientManager;
 import com.iteaj.iot.test.TestProtocolType;
 import io.netty.handler.codec.mqtt.MqttMessageBuilders;
@@ -16,13 +17,14 @@ public class MqttClientTestComponent extends MqttClientComponent<MqttClientTestM
     }
 
     @Override
-    protected void doSubscribe(MqttMessageBuilders.SubscribeBuilder subscribe) {
+    protected void doSubscribe(MqttMessageBuilders.SubscribeBuilder subscribe, MqttConnectProperties client) {
         // 测试服务端响应给客户端
         subscribe.addSubscription(MqttQoS.AT_LEAST_ONCE, "least");
         subscribe.addSubscription(MqttQoS.EXACTLY_ONCE, "exactly");
 
         // 测试broker主动请求
         subscribe.addSubscription(MqttQoS.EXACTLY_ONCE, "broker");
+        subscribe.addSubscription(MqttQoS.AT_MOST_ONCE, client.getWillTopic());
     }
 
     @Override
@@ -41,6 +43,8 @@ public class MqttClientTestComponent extends MqttClientComponent<MqttClientTestM
         if(head.getType() == TestProtocolType.CIReq) {
             return remove(message.getHead().getMessageId());
         } else if(head.getType() == TestProtocolType.PIReq){
+            return new MqttBrokerPublishTestProtocol(message);
+        } else if(head.getType() == TestProtocolType.WillTop) {
             return new MqttBrokerPublishTestProtocol(message);
         } else {
             return null;

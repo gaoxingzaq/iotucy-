@@ -47,7 +47,7 @@ public class MqttConnectProperties extends ConnectProperties {
     /**
      * 发布遗嘱消息时使用的服务质量等级
      */
-    private MqttQoS qos = MqttQoS.AT_MOST_ONCE;
+    private MqttQoS willQos = MqttQoS.AT_MOST_ONCE;
     /**
      * 版本(默认 3.1.1)
      */
@@ -119,12 +119,12 @@ public class MqttConnectProperties extends ConnectProperties {
         this.cleanSession = cleanSession;
     }
 
-    public MqttQoS getQos() {
-        return qos;
+    public MqttQoS getWillQos() {
+        return willQos;
     }
 
-    public void setQos(MqttQoS qos) {
-        this.qos = qos;
+    public void setWillQos(MqttQoS willQos) {
+        this.willQos = willQos;
     }
 
     public MqttVersion getVersion() {

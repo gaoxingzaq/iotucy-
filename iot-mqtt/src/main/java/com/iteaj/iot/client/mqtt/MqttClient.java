@@ -4,11 +4,9 @@ import com.iteaj.iot.CoreConst;
 import com.iteaj.iot.Protocol;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.ProtocolPreservable;
-import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.ClientMessage;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.mqtt.message.MqttClientMessage;
-import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.config.ConnectProperties;
@@ -90,7 +88,7 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
 
         MqttConnectMessage connectMessage = MqttMessageBuilders.connect()
                 .willFlag(willFlag)
-                .willQoS(getConfig().getQos())
+                .willQoS(getConfig().getWillQos())
                 .clientId(getConfig().getClientId())
                 .username(getConfig().getUsername())
                 .password(getConfig().getPassword())
@@ -104,7 +102,17 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
                 .hasPassword(getConfig().getPassword() != null)
                 .build();
 
-        this.getChannel().writeAndFlush(connectMessage);
+        this.getChannel().writeAndFlush(connectMessage).addListener(future1 -> {
+            if(future1.isSuccess()) {
+                if(logger.isTraceEnabled()) {
+                    logger.trace("mqtt({}) {} - 远程主机：{} - 状态：成功 - 报文：{}"
+                            , getName(), MqttMessageType.CONNECT, getConfig(), connectMessage);
+                }
+            } else {
+                logger.warn("mqtt({}) {} - 远程主机：{} - 状态：失败 - 报文：{}"
+                        , getName(), MqttMessageType.CONNECT, getConfig(), connectMessage, future1.cause());
+            }
+        });
     }
 
     @Override
@@ -116,7 +124,23 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
         // 发送断开连接报文
         this.getChannel().writeAndFlush(disconnectMqttMessage).addListener(future -> {
             if(future.isSuccess()) {
-                getClientComponent().removeClient(getConfig());
+                getChannel().close().addListener(disFuture -> {
+                    if(disFuture.isSuccess()) {
+                        /**
+                         * 移除客户端, 将不会重连
+                         * @see com.iteaj.iot.client.handle.ClientServiceHandler#channelInactive(ChannelHandlerContext)
+                         */
+                        getClientComponent().removeClient(getConfig());
+
+                        if(logger.isTraceEnabled()) {
+                            logger.trace("mqtt({}) 关闭客户端({}) - 远程主机：{} - 状态：成功"
+                                    , getName(), MqttMessageType.DISCONNECT, getConfig());
+                        }
+                    } else {
+                        logger.warn("mqtt({}) 关闭客户端({}) - 远程主机：{} - 状态：失败"
+                                , getName(), MqttMessageType.DISCONNECT, getConfig(), disFuture.cause());
+                    }
+                });
                 if(logger.isTraceEnabled()) {
                     logger.trace("mqtt({}) {} - 远程主机：{} - 状态：成功"
                             , getName(), MqttMessageType.DISCONNECT, getConfig());
@@ -307,7 +331,8 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
             MqttMessageBuilders.SubscribeBuilder subscribe = MqttMessageBuilders.subscribe();
             subscribe.messageId(messageId);
 
-            this.getClientComponent().doSubscribe(subscribe); // 交由实现者新增订阅
+            MqttConnectProperties client = (MqttConnectProperties)ctx.channel().attr(CoreConst.CLIENT_KEY).get();
+            this.getClientComponent().doSubscribe(subscribe, client); // 交由实现者新增订阅
             this.doWriteAndFlush(MqttMessageType.SUBSCRIBE, ctx.channel(), subscribe.build(), messageId);
 
         } else { // 连接失败信息日志

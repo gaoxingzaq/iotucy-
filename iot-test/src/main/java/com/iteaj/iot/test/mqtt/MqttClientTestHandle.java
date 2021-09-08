@@ -19,6 +19,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
+import org.springframework.util.StringUtils;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -36,6 +37,7 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
     @Autowired
     private MqttClientTestComponent component;
     private Logger logger = LoggerFactory.getLogger(getClass());
+    public static final String IotMqttWillClient = "IotMqttWillClient";
 
     @Override
     public Object handle(MqttPublishTestProtocol protocol) {
@@ -45,6 +47,31 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
     @Override
     public void afterPropertiesSet() throws Exception {
         IotTestProperties.TestMqttConnectProperties config = (IotTestProperties.TestMqttConnectProperties) component.getConfig();
+
+
+        scheduler.schedule(() -> {
+            // 遗嘱测试
+            if(StringUtils.hasText(config.getWillTopic())) {
+                MqttConnectProperties willTopicConfig = new MqttConnectProperties();;
+                // 创建一个遗嘱测试的客户端
+                BeanUtils.copyProperties(config, willTopicConfig, "clientId");
+                willTopicConfig.setAllIdleTime(0);
+                willTopicConfig.setWriterIdleTime(0);
+                willTopicConfig.setReaderIdleTime(0);
+                willTopicConfig.setClientId(IotMqttWillClient);
+
+                MqttClient client = component.createNewClient(willTopicConfig);
+                client.init(IotClientBootstrap.clientGroup);
+                client.connect(null, 1000);
+
+                scheduler.schedule(() -> {
+                    client.getChannel().close();
+                    component.removeClient(willTopicConfig);
+                }, Instant.now().plusSeconds(10));
+            }
+
+        }, Instant.now().plusSeconds(20));
+
         if(config.getNum() > 0) {
             scheduler.schedule(() -> {
                 int clientNum = config.getNum();
@@ -73,12 +100,11 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
                         return null;
                     });
                 });
-
-
             }, Instant.now().plusSeconds(30), Duration.ofSeconds(1));
         } else {
             scheduler.scheduleAtFixedRate(() -> {
                 try {
+
                     // 测试最多发送一次报文
                     new MqttPublishTestProtocol(MqttQoS.AT_MOST_ONCE, "most").timeout(0).request(protocol -> {
                         final Message.MessageHead head = protocol.requestMessage().getHead();

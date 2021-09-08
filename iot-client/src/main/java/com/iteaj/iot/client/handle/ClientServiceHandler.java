@@ -14,6 +14,7 @@ import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.event.ExceptionEvent;
 import com.iteaj.iot.event.ExceptionEventListener;
 import com.iteaj.iot.protocol.NoneDealProtocol;
+import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
 import org.slf4j.Logger;
@@ -103,8 +104,12 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
     public void channelInactive(ChannelHandlerContext ctx) throws Exception {
         // 客户端重连
         ConnectProperties config = ctx.channel().attr(CLIENT_KEY).get();
+        IotClient client = clientComponent.getClient(config);
 
-        IotClient client = clientComponent.removeClient(config);
+        /**
+         * 此处必须判断客户端是否存在(因为有可能已经被移除)
+         * @see SocketClient#disconnect() 如果是主动断开连接则将移除客户端
+         */
         if(client instanceof SocketClient) {
             ((SocketClient) client).reconnection(ctx.channel());
         }

@@ -98,8 +98,11 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
         this.channel.disconnect().addListener(future -> {
             if(future.isSuccess()) {
                 getClientComponent().removeClient(getConfig());
+                if(logger.isInfoEnabled()) {
+                    logger.info("客户端({}) 关闭客户端(成功) - 远程地址：{}", getName(), getConfig());
+                }
             } else {
-                logger.warn("客户端({}) 断开失败");
+                logger.info("客户端({}) 关闭客户端(失败) - 远程地址：{}", getName(), getConfig(), future.cause());
             }
         });
     }

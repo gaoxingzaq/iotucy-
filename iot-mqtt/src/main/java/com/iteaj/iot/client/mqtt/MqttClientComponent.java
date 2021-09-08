@@ -1,23 +1,16 @@
 package com.iteaj.iot.client.mqtt;
 
-import com.iteaj.iot.CoreConst;
 import com.iteaj.iot.client.MultiClientManager;
-import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.client.mqtt.message.MqttClientMessage;
 import com.iteaj.iot.config.ConnectProperties;
-import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
-import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.nio.NioEventLoopGroup;
-import io.netty.handler.codec.DecoderResult;
 import io.netty.handler.codec.mqtt.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.BeanUtils;
 import org.springframework.util.StringUtils;
 
-import java.lang.reflect.Constructor;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -146,8 +139,9 @@ public abstract class MqttClientComponent<M extends MqttClientMessage> extends T
      * 新增报文订阅
      * @see MqttQoS 服务端发布给客户端在该topic中最大的qos
      * @param subscribe
+     * @param client 当前订阅的客户端配置
      */
-    protected abstract void doSubscribe(MqttMessageBuilders.SubscribeBuilder subscribe);
+    protected abstract void doSubscribe(MqttMessageBuilders.SubscribeBuilder subscribe, MqttConnectProperties client);
 
     @Override
     public MqttClient getClient(Object clientKey) {

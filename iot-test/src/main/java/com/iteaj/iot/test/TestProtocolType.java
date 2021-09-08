@@ -9,6 +9,8 @@ public enum TestProtocolType implements ProtocolType {
     // client initiative request
     CIReq("客户端主动请求"),
 
+    WillTop("mqtt遗嘱"),
+
     Heart("心跳");
 
     private String desc;

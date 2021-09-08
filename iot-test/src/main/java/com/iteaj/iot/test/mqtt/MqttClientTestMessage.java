@@ -41,6 +41,9 @@ public class MqttClientTestMessage extends MqttClientMessage {
         if(type == TestProtocolType.PIReq) {
             return new TestStatusHeader(jsonObject.getStr("equipCode"),
                     jsonObject.getStr("messageId"), type, jsonObject.get("status", TestStatus.class));
+        } else if(type == TestProtocolType.WillTop) {
+            return new TestStatusHeader(jsonObject.getStr("equipCode"),
+                    jsonObject.getStr("messageId"), type, jsonObject.get("status", TestStatus.class));
         } else {
             return new DefaultMessageHead(jsonObject.getStr("equipCode"), jsonObject.getStr("messageId"), type);
         }
