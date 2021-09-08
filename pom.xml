@@ -10,10 +10,10 @@
         <artifactId>spring-boot-starter-parent</artifactId>
     </parent>
 
+    <version>2.1.0</version>
     <packaging>pom</packaging>
     <groupId>com.iteaj</groupId>
     <artifactId>iot</artifactId>
-    <version>2.0.0</version>
     <url>https://github.com/iteaj/iot.git</url>
 
     <description>基于Netty和Spring Boot的网络通讯框架(物联网)</description>
@@ -119,6 +119,7 @@
     <build>
         <plugins>
             <plugin>
+                <version>3.2.1</version>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-source-plugin</artifactId>
                 <!-- 绑定source插件到Maven的生命周期,并在生命周期后执行绑定的source的goal -->
@@ -146,6 +147,7 @@
                 </configuration>
             </plugin>
             <plugin>
+                <version>3.2.0</version>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-javadoc-plugin</artifactId>
                 <executions>
@@ -165,23 +167,23 @@
                     <docencoding>UTF-8</docencoding>
                 </configuration>
             </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-gpg-plugin</artifactId>
-                <version>1.5</version>
-                <executions>
-                    <execution>
-                        <id>sign-artifacts</id>
-                        <phase>verify</phase>
-                        <goals>
-                            <goal>sign</goal>
-                        </goals>
-                    </execution>
-                </executions>
-                <configuration>
-                    <passphrase>${gpg.passphrase}</passphrase>
-                </configuration>
-            </plugin>
+<!--            <plugin>-->
+<!--                <version>1.5</version>-->
+<!--                <groupId>org.apache.maven.plugins</groupId>-->
+<!--                <artifactId>maven-gpg-plugin</artifactId>-->
+<!--                <executions>-->
+<!--                    <execution>-->
+<!--                        <id>sign-artifacts</id>-->
+<!--                        <phase>verify</phase>-->
+<!--                        <goals>-->
+<!--                            <goal>sign</goal>-->
+<!--                        </goals>-->
+<!--                    </execution>-->
+<!--                </executions>-->
+<!--                <configuration>-->
+<!--                    <passphrase>${gpg.passphrase}</passphrase>-->
+<!--                </configuration>-->
+<!--            </plugin>-->
         </plugins>
     </build>
 
