@@ -10,7 +10,7 @@ public class ModbusTcpBody implements Message.MessageBody {
     private short num; // 寄存器数量
     private short start; // 寄存器(开始)地址
 
-    private byte[] write; // 写内容
+    private byte[] content; // 读/写 内容
 
     private byte[] message; // 数据
 
@@ -47,7 +47,7 @@ public class ModbusTcpBody implements Message.MessageBody {
         body.num = num;
         body.code = code;
         body.start = start;
-        body.write = write;
+        body.content = write;
         body.message = new byte[1 + 2 + 2 + 2 + write.length]; // code(1) + start(2) + num(2) + length(2) + write(write.length)
 
         ByteUtil.addBytes(body.message, new byte[]{code.getCode()}, 0);
@@ -62,10 +62,20 @@ public class ModbusTcpBody implements Message.MessageBody {
     }
 
     public static ModbusTcpBody buildResponseBody(byte[] message) {
-        ModbusTcpBody modbusTcpBody = new ModbusTcpBody();
-        modbusTcpBody.message = message;
-        modbusTcpBody.message = ByteUtil.subBytes(message, 2);
-        return modbusTcpBody;
+        ModbusTcpBody body = new ModbusTcpBody();
+        body.message = message;
+        body.message = ByteUtil.subBytes(message, 7);
+
+        final byte code = ByteUtil.getByte(message, 7);
+        body.code = ModbusCode.INSTANCE(code);
+
+        final byte length = ByteUtil.getByte(message, 8);
+
+        if(length > 0) {
+            body.content = ByteUtil.subBytes(message, 9);
+        }
+
+        return body;
     }
 
     public short getStart() {
@@ -88,12 +98,12 @@ public class ModbusTcpBody implements Message.MessageBody {
         this.num = num;
     }
 
-    public byte[] getWrite() {
-        return write;
+    public byte[] getContent() {
+        return content;
     }
 
-    public void setWrite(byte[] write) {
-        this.write = write;
+    public void setContent(byte[] content) {
+        this.content = content;
     }
 
     public ModbusCode getCode() {

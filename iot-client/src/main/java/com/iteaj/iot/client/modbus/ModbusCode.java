@@ -24,4 +24,20 @@ public enum ModbusCode {
     public byte getCode() {
         return code;
     }
+
+    public static ModbusCode INSTANCE(byte code) {
+        switch (code) {
+            case 0x01: return Read01;
+            case 0x02: return Read02;
+            case 0x03: return Read03;
+            case 0x04: return Read04;
+
+            case 0x05: return Write05;
+            case 0x06: return Write06;
+            case 0x0F: return Write0F;
+            case 0x10: return Write10;
+
+            default: throw new IllegalStateException("不存在功能码["+code+"]");
+        }
+    }
 }

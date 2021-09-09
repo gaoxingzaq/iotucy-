@@ -15,7 +15,7 @@ import com.iteaj.iot.utils.ByteUtil;
  *  |               header       |         body         |
  *
  *  响应读报文格式：
- *   00 00  00 00  00 06     FF     03   00 01   00 00
+ *   00 00  00 00  00 06     FF     03      01     00 00
  *  | 事务 |协议标识| 长度 | 单元标识 |功能码|字节个数|请求的数据|
  *  |               header       |         body         |
  *
@@ -50,6 +50,7 @@ public abstract class ModbusTcpMessage extends ClientMessage {
      */
     @Override
     protected ModbusTcpHeader doBuild(byte[] message) {
+        this.messageBody = ModbusTcpBody.buildResponseBody(message);
         return ModbusTcpHeader.buildResponseHeader(message);
     }
 
