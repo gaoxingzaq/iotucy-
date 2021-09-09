@@ -1,7 +1,9 @@
 package com.iteaj.iot.client;
 
+import com.iteaj.iot.codec.IotMessageDecoder;
 import com.iteaj.iot.config.ConnectProperties;
 import io.netty.channel.Channel;
+import io.netty.channel.ChannelInboundHandler;
 import io.netty.channel.socket.nio.NioSocketChannel;
 
 /**
@@ -19,4 +21,11 @@ public abstract class TcpSocketClient extends SocketClient {
     protected Class<? extends Channel> channel() {
         return NioSocketChannel.class;
     }
+
+    /**
+     * @see IotMessageDecoder 基于netty的常用tcp解码器适配
+     * @return
+     */
+    @Override
+    protected abstract ChannelInboundHandler createProtocolDecoder();
 }

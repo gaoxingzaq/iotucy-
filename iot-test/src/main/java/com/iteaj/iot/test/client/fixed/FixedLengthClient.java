@@ -19,7 +19,7 @@ public class FixedLengthClient extends TcpSocketClient {
     }
 
     @Override
-    protected ChannelInboundHandler getClientProtocolDecoder() {
+    protected ChannelInboundHandler createProtocolDecoder() {
         return new FixedLengthFrameDecoderAdapter(28);
     }
 

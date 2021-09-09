@@ -5,6 +5,8 @@ import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.test.client.fixed.FixedLengthClientComponent;
 import com.iteaj.iot.test.client.fixed.FixedLengthRequestHandle;
 import com.iteaj.iot.test.client.line.LineClientComponent;
+import com.iteaj.iot.test.modbus.ModbusTestComponent;
+import com.iteaj.iot.test.modbus.ModbusTestHandle;
 import com.iteaj.iot.test.mqtt.MqttClientTestComponent;
 import com.iteaj.iot.test.mqtt.MqttClientTestHandle;
 import com.iteaj.iot.test.proxy.ProxyClientCase;
@@ -82,6 +84,22 @@ public class IotTestAutoConfiguration {
     @ConditionalOnBean(MqttClientTestComponent.class)
     public MqttClientTestHandle mqttClientTestHandle() {
         return new MqttClientTestHandle();
+    }
+
+    /**
+     * modbus 协议测试
+     * @return
+     */
+    @Bean
+    @ConditionalOnExpression("${iot.test.client} == true and ${iot.test.modbus.port:null}!=null")
+    public ModbusTestComponent modbusTestComponent() {
+        return new ModbusTestComponent(properties.getModbus());
+    }
+
+    @Bean
+    @ConditionalOnBean(ModbusTestComponent.class)
+    public ModbusTestHandle modbusTestHandle() {
+        return new ModbusTestHandle();
     }
 
     @Bean

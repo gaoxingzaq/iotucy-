@@ -46,7 +46,7 @@ public abstract class UdpSocketClient extends SocketClient {
     }
 
     @Override
-    protected abstract DatagramPacketToMessageDecoder getClientProtocolDecoder();
+    protected abstract DatagramPacketToMessageDecoder createProtocolDecoder();
 
     /**
      * 写出的报文必须是 UdpRequestProtocol 协议类型

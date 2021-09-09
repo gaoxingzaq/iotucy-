@@ -77,7 +77,7 @@ public class ClientBuilder {
 
             socketClient = new TcpSocketClient(null, build.config) {
                 @Override
-                protected ChannelInboundHandler getClientProtocolDecoder() {
+                protected ChannelInboundHandler createProtocolDecoder() {
                     return new LineBasedFrameMessageDecoderAdapter(config.maxLength, config.stripDelimiter, config.failFast);
                 }
             };
@@ -86,7 +86,7 @@ public class ClientBuilder {
 
             socketClient = new TcpSocketClient(null, build.config) {
                 @Override
-                protected ChannelInboundHandler getClientProtocolDecoder() {
+                protected ChannelInboundHandler createProtocolDecoder() {
                     return new LengthFieldBasedFrameMessageDecoderAdapter(config.byteOrder, config.maxFrameLength
                             ,config.lengthFieldOffset,config.lengthFieldLength, config.lengthAdjustment, config.initialBytesToStrip, config.failFast);
                 }
@@ -96,7 +96,7 @@ public class ClientBuilder {
 
             socketClient = new TcpSocketClient(null, build.config) {
                 @Override
-                protected ChannelInboundHandler getClientProtocolDecoder() {
+                protected ChannelInboundHandler createProtocolDecoder() {
                     return new DelimiterBasedFrameMessageDecoderAdapter(config.maxFrameLength, config.stripDelimiter, config.failFast, config.delimiters);
                 }
             };

@@ -54,7 +54,7 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
                         ChannelPipeline pipeline = channel.pipeline();
 
                         // 设置编解码器
-                        ChannelInboundHandler decoder = getClientProtocolDecoder();
+                        ChannelInboundHandler decoder = createProtocolDecoder();
                         if(decoder instanceof IotMessageDecoder) {
                             Class messageClass = getClientComponent().getMessageClass();
                             if(((IotMessageDecoder) decoder).getMessageClass() == null) {
@@ -67,7 +67,7 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
 
                         // 设置iot客户端编解码器
                         pipeline.addFirst(CLIENT_DECODER_HANDLER, decoder);
-                        pipeline.addFirst(CLIENT_ENCODER_HANDLER, getClientProtocolEncoder());
+                        pipeline.addFirst(CLIENT_ENCODER_HANDLER, createProtocolEncoder());
 
                         // 自定义处理器
                         SocketClient.this.doInitChannel(channel);
@@ -226,13 +226,17 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
     protected void doInitChannel(Channel channel) { }
 
     /**
-     * 解码器, 不能使用单例
+     * 创建客户端socket解码器
      * @see io.netty.handler.codec.ByteToMessageDecoder 此对象的子类不能使用 {@link io.netty.channel.ChannelHandler.Sharable}
      * @return
      */
-    protected abstract ChannelInboundHandler getClientProtocolDecoder();
+    protected abstract ChannelInboundHandler createProtocolDecoder();
 
-    protected ChannelOutboundHandlerAdapter getClientProtocolEncoder() {
+    /**
+     * 创建socket编码器
+     * @return 默认使用iot框架实现的编码器 {@link ClientProtocolEncoder}
+     */
+    protected ChannelOutboundHandlerAdapter createProtocolEncoder() {
         return new ClientProtocolEncoder(getClientComponent());
     }
 

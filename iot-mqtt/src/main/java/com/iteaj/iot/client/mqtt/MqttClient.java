@@ -51,12 +51,12 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
     }
 
     @Override
-    protected ChannelInboundHandler getClientProtocolDecoder() {
+    protected ChannelInboundHandler createProtocolDecoder() {
         return new MqttDecoder();
     }
 
     @Override
-    protected ChannelOutboundHandlerAdapter getClientProtocolEncoder() {
+    protected ChannelOutboundHandlerAdapter createProtocolEncoder() {
         return MqttEncoder.INSTANCE;
     }
 

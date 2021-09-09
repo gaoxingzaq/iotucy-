@@ -94,7 +94,7 @@ public abstract class SingleTcpClientComponent<M extends ClientMessage> extends 
     }
 
     @Override
-    protected abstract IotMessageDecoder getClientProtocolDecoder();
+    protected abstract IotMessageDecoder createProtocolDecoder();
 
     @Override
     public String getDesc() {

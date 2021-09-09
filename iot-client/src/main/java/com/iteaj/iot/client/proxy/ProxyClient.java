@@ -23,7 +23,7 @@ public class ProxyClient extends TcpSocketClient {
     }
 
     @Override
-    protected ChannelInboundHandler getClientProtocolDecoder() {
+    protected ChannelInboundHandler createProtocolDecoder() {
         ClientProperties.ClientProxy config = (ClientProperties.ClientProxy) getConfig();
         return new LengthFieldBasedFrameMessageDecoderAdapter(ByteOrder.LITTLE_ENDIAN, config.getMaxFrameLength()
                 , 0, 4, 0, 4, true);

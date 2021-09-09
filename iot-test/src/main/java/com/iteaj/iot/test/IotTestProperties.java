@@ -33,6 +33,11 @@ public class IotTestProperties {
     private TestMqttConnectProperties mqtt;
 
     /**
+     * Modbus Tcp 协议测试
+     */
+    private TestConnectConfig modbus;
+
+    /**
      * 服务端主机地址
      */
     private String host = "127.0.0.1";
@@ -124,5 +129,13 @@ public class IotTestProperties {
 
     public void setMqtt(TestMqttConnectProperties mqtt) {
         this.mqtt = mqtt;
+    }
+
+    public TestConnectConfig getModbus() {
+        return modbus;
+    }
+
+    public void setModbus(TestConnectConfig modbus) {
+        this.modbus = modbus;
     }
 }

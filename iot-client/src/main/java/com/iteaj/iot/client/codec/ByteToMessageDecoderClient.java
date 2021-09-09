@@ -12,5 +12,5 @@ public abstract class ByteToMessageDecoderClient extends TcpSocketClient {
     }
 
     @Override
-    protected abstract ByteToMessageDecoderAdapter getClientProtocolDecoder();
+    protected abstract ByteToMessageDecoderAdapter createProtocolDecoder();
 }

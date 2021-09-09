@@ -11,6 +11,7 @@ import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.ClientMessage;
 import com.iteaj.iot.event.ExceptionEvent;
 import com.iteaj.iot.message.UnParseBodyMessage;
+import com.iteaj.iot.utils.ByteUtil;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.MessageToMessageEncoder;
@@ -64,13 +65,13 @@ public class ClientProtocolEncoder extends MessageToMessageEncoder<ClientSocketP
 
     private UnParseBodyMessage doBuild(ClientMessage message, String desc) throws IOException {
         if(message.getMessage() == null) {
-            return message.build();
+            message.build();
         }
 
         if(logger.isTraceEnabled()) {
             Message.MessageHead head = message.getHead();
             logger.trace("客户端报文编码({}) {} - 设备编号：{} - messageId: {}, 报文: {}"
-                    ,clientComponent.getName(), desc, head.getEquipCode(), head.getMessageId(), message);
+                    ,clientComponent.getName(), desc, head.getEquipCode(), head.getMessageId(), ByteUtil.bytesToHex(message.getMessage()));
         }
 
         return message;

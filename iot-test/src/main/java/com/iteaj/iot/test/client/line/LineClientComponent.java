@@ -23,7 +23,7 @@ public class LineClientComponent extends SingleTcpClientComponent<LineClientMess
     }
 
     @Override
-    protected IotMessageDecoder getClientProtocolDecoder() {
+    protected IotMessageDecoder createProtocolDecoder() {
         return new LineBasedFrameMessageDecoderAdapter(1024);
     }
 }
