@@ -1,5 +1,5 @@
-### iot物联网中间件(2.0)
-基于netty, spring boot, redis等开源项目开发来的物联网框架, 支持udp, tcp底层协议和http, mqtt, modbus等上层协议. 主打工业物联网底层网络交互
+### iot物联网网络中间件(2.0)
+使用java语言且基于netty, spring boot, redis等开源项目开发来的物联网网络中间件, 支持udp, tcp底层协议和http, mqtt, modbus等上层协议. 主打工业物联网底层网络交互、设备管理、数据存储、大数据处理
 #### 主要特性
 1. 支持服务端启动监听多个端口, 统一所有协议可使用的api接口
 2. 包含一套代理客户端通信协议，支持调用：客户端 -> 服务端 -> 设备 -> 服务端 -> 客户端
@@ -10,25 +10,20 @@
 7. 服务端支持设备上线/下线/异常的事件通知, 支持自定义心跳事件， 客户端支持断线重连
 8. 丰富的日志打印功能，包括设备上线，下线提示， 一个协议的生命周期(请求或者请求+响应)等
 9. 支持本地和服务端的并发测试
-#### 已经支持的协议
-1. tcp(固定长度解码, 长度字段解码, 换行符解码，自定义分隔符解码，自定义字节到报文解码)、udp
-2. mqtt协议客户端
+#### 支持的协议
+1. tcp(固定长度解码, 长度字段解码, 换行符解码，自定义分隔符解码，自定义字节到报文解码)(已完成 v2.0.0)
+2. mqtt协议客户端(已完成 v2.1.0)
 3. 新增modbus支持(待开发)
 4. 新增plc支持(待开发)
 #### 更新日志
 1. 完成和测试mqtt协议的客户端实现(2021/9/7)
-
-#### 说明文档
-1. [如何实现业务(ProtocolHandle)](https://gitee.com/iteaj/iot/wikis/%E5%A6%82%E4%BD%95%E5%AE%9E%E7%8E%B0%E5%8D%8F%E8%AE%AE%E4%B8%9A%E5%8A%A1?sort_id=3902233)
-2. [协议之平台请求协议(PlatformRequestProtocol)](https://gitee.com/iteaj/iot/wikis/%E5%B9%B3%E5%8F%B0%E8%AF%B7%E6%B1%82%E5%8D%8F%E8%AE%AE?sort_id=3663625)
-3. [协议之设备请求协议(DeviceRequestProtocol)](https://gitee.com/iteaj/iot/wikis/%E8%AE%BE%E5%A4%87%E8%AF%B7%E6%B1%82%E5%8D%8F%E8%AE%AE?sort_id=3663689)
-4. [如何对接设备](https://gitee.com/iteaj/iot/wikis/%E5%A6%82%E4%BD%95%E5%AF%B9%E6%8E%A5%E8%AE%BE%E5%A4%87?sort_id=3599714)
-5. [如何接入redis](https://gitee.com/iteaj/iot/wikis/%E5%A6%82%E4%BD%95%E6%8E%A5%E5%85%A5redis?sort_id=3663722)
-6. [应用客户端(Netty)和设备管理端(Netty)如何交互](https://gitee.com/iteaj/iot/wikis/%E5%BA%94%E7%94%A8%E5%AE%A2%E6%88%B7%E7%AB%AF%E5%92%8C%E6%9C%8D%E5%8A%A1%E7%AB%AF%E4%BA%A4%E4%BA%92?sort_id=3663788)
-7. [端与端之间的同步和异步调用](https://gitee.com/iteaj/iot/wikis/%E5%90%8C%E6%AD%A5%E5%92%8C%E5%BC%82%E6%AD%A5%E8%B0%83%E7%94%A8?sort_id=3666218)
-
-#### 使用教程(以固定长度解码器为例)
-##### 添加服务端口
+#### 合作方式(qq: 97235681)
+1. 设备对接(不包括业务, 只负责设备协议部分,按设备协议数量收费(500+))
+2. 物联网系统开发(包括设备和业务完整系统)
+3. 为厂家提供专门的设备交互sdk(java)
+### 使用教程
+#### 服务端教程
+##### 启用新端口
  **1. 创建一个springboot应用, 在maven文件里面引入服务端jar包** 
 ```
 <dependency>
@@ -38,6 +33,7 @@
 </dependency>
 ```
  **2. 创建组件报文类** 
+以固定长度解码器为例
 ```
 package com.iteaj.iot.test.server.fixed;
 
@@ -176,8 +172,10 @@ public class FixedLengthClientRequestProtocol extends ClientInitiativeProtocol<F
 }
 // 2. 服务端主动请求客户端, 然后客户端响应服务端(比如服务端控制设备的开关状态)
 ```
-
-#### 2. 架构图
+#### 客户端教程
+##### 创建mqtt客户端
+##### 创建modbus tcp
+### 2. 架构图
 ![iot架构图](https://images.gitee.com/uploads/images/2021/0303/210010_da7cfaa4_1230742.png "iot.png")
 1. 设备端和设备管理端同步和异步如线3、4所示
     * 平台主动向设备发起请求4->3：如果是同步调用则线程将等待设备返回在往下执行业务， 如果设备由于某些原因没有返回则将在指定的超时时间内解锁线程继续向下执行业务。如果是异步调用则在设备响应后会执行业务，并不会锁住当前调用的线程
