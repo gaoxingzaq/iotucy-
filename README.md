@@ -173,8 +173,8 @@ public class FixedLengthClientRequestProtocol extends ClientInitiativeProtocol<F
 // 2. 服务端主动请求客户端, 然后客户端响应服务端(比如服务端控制设备的开关状态)
 ```
 #### 客户端教程
-##### 如何创建mqtt客户端
-##### 如何创建modbus tcp
+##### 创建mqtt客户端
+##### 创建modbus tcp
 ### 2. 架构图
 ![iot架构图](https://images.gitee.com/uploads/images/2021/0303/210010_da7cfaa4_1230742.png "iot.png")
 1. 设备端和设备管理端同步和异步如线3、4所示
