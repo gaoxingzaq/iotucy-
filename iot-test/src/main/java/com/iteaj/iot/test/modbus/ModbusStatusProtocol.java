@@ -3,14 +3,36 @@ package com.iteaj.iot.test.modbus;
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.client.modbus.ModbusCode;
 import com.iteaj.iot.client.modbus.ModbusTcpMessageBuilder;
+import com.iteaj.iot.client.modbus.consts.ModbusCoilStatus;
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.test.TestProtocolType;
 
 public class ModbusStatusProtocol extends ClientInitiativeProtocol<ModbusTestMessage> {
 
+    private ModbusCode code;
+
+    public ModbusStatusProtocol(ModbusCode code) {
+        this.code = code;
+    }
+
     @Override
     protected ModbusTestMessage doBuildRequestMessage() {
-        return ModbusTcpMessageBuilder.buildReadMessage(ModbusTestMessage.class, ModbusCode.Read03, 1, 0, 1);
+        switch (code) {
+            case Read01:
+            case Read02:
+            case Read03:
+            case Read04:
+                return ModbusTcpMessageBuilder.buildReadMessage(ModbusTestMessage.class, this.code, 1, 0, 1);
+            case Write05:
+                return ModbusTcpMessageBuilder.buildWrite05Message(ModbusTestMessage.class, 1, 0, ModbusCoilStatus.ON);
+            case Write06:
+                return ModbusTcpMessageBuilder.buildWrite06Message(ModbusTestMessage.class,1, 1, new byte[]{(byte) 0x00, (byte) 0x06});
+            case Write0F:
+                return ModbusTcpMessageBuilder.buildWrite0FMessage(ModbusTestMessage.class,1, 1, 5, new byte[]{(byte) 0xFF});
+            case Write10:
+                return ModbusTcpMessageBuilder.buildWrite10Message(ModbusTestMessage.class, 1, 2, 1, new byte[]{(byte) 0x00, (byte) 0x10});
+            default: throw new IllegalStateException("不支持功能码["+code+"]");
+        }
     }
 
     @Override

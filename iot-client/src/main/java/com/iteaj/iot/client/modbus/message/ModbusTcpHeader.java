@@ -123,6 +123,7 @@ public class ModbusTcpHeader implements Message.MessageHead{
                 ", protocolId=" + protocolId +
                 ", length=" + length +
                 ", unitId=" + unitId +
+                ", message=" + ByteUtil.bytesToHex(message) +
                 '}';
     }
 }

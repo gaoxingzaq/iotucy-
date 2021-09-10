@@ -8,22 +8,28 @@ import com.iteaj.iot.utils.ByteUtil;
 /**
  *  标准的modbus tcp报文协议格式
  *
- *  请求读报文格式：
+ *  读请求报文格式：
  *  |             MBAP            |     MODBUS RTU
  *   00 00  00 00  00 06    FF      03    00 01  00 00
  *  | 事务 |协议标识| 长度 | 单元标识 |功能码|起始地址|寄存器数量|
  *  |               header       |         body         |
  *
- *  响应读报文格式：
+ *  读响应报文格式：
  *   00 00  00 00  00 06     FF     03      01     00 00
  *  | 事务 |协议标识| 长度 | 单元标识 |功能码|字节个数|请求的数据|
  *  |               header       |         body         |
  *
- *  请求写报文格式：
+ *  写请求报文格式：
  *  |             MBAP            |     MODBUS RTU
- *   00 00  00 00  00 06    FF      03    00 01  00 00      00 00   ...
+ *   00 00  00 00  00 06    FF      06    00 00  00 00      00 00   ...
  *  | 事务 |协议标识| 长度 | 单元标识 |功能码|起始地址|寄存器数量| 正文长度 | 正文 |
  *  |               header             |              body              |
+ *
+ *  写响应报文格式：
+ *  |             MBAP            |     MODBUS RTU
+ *   00 00  00 00  00 06    FF      06    00 00  00 00
+ *  | 事务 |协议标识| 长度 | 单元标识 |功能码|起始地址|寄存器数量|
+ *  |               header             |       body     |
  *
  * 事务处理标识：	可以理解为报文的序列号，一般每次通信之后就要加1以区别不同的通信数据报文
  * 协议标识符：	00 00表示ModbusTCP协议
@@ -36,6 +42,10 @@ import com.iteaj.iot.utils.ByteUtil;
  * 0x0F	写多个线圈	0x06	写单个保持寄存器
  * 0x02	读离散量输入	0x10	写多个保持寄存器
  *
+ * 详细资料：{@code https://www.cnblogs.com/ioufev/articles/10830028.html}
+ * @see ModbusCode
+ * @see com.iteaj.iot.client.modbus.ModbusTcpClient
+ * @see com.iteaj.iot.client.modbus.ModbusTcpClientComponent
  */
 public abstract class ModbusTcpMessage extends ClientMessage {
 

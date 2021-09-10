@@ -2,6 +2,7 @@ package com.iteaj.iot.client.modbus.message;
 
 import com.iteaj.iot.Message;
 import com.iteaj.iot.client.modbus.ModbusCode;
+import com.iteaj.iot.client.modbus.consts.ModbusErrCode;
 import com.iteaj.iot.utils.ByteUtil;
 
 public class ModbusTcpBody implements Message.MessageBody {
@@ -14,7 +15,31 @@ public class ModbusTcpBody implements Message.MessageBody {
 
     private byte[] message; // 数据
 
+    /**
+     * 错误码
+     */
+    private ModbusErrCode errCode;
+
     protected ModbusTcpBody() {}
+
+    public ModbusTcpBody(ModbusCode code, short start, short num) {
+        this.code = code;
+        this.num = num;
+        this.start = start;
+    }
+
+    public ModbusTcpBody(ModbusCode code, short start, byte[] content) {
+        this.code = code;
+        this.start = start;
+        this.content = content;
+    }
+
+    public ModbusTcpBody(ModbusCode code, short start, short num, byte[] content) {
+        this.code = code;
+        this.num = num;
+        this.start = start;
+        this.content = content;
+    }
 
     /**
      * 构建读请求报文体
@@ -36,28 +61,66 @@ public class ModbusTcpBody implements Message.MessageBody {
     }
 
     /**
-     * 构建写寄存器报文体
+     * 写多保存寄存器报文体
      * @param start
      * @param num
      * @param write
      * @return
      */
-    public static ModbusTcpBody write(ModbusCode code, short start, short num, byte[] write) {
-        ModbusTcpBody body = new ModbusTcpBody();
-        body.num = num;
-        body.code = code;
-        body.start = start;
-        body.content = write;
-        body.message = new byte[1 + 2 + 2 + 2 + write.length]; // code(1) + start(2) + num(2) + length(2) + write(write.length)
+    public static ModbusTcpBody write0F(short start, short num, byte[] write) {
+        ModbusTcpBody body = new ModbusTcpBody(ModbusCode.Write0F, start, num, write);
 
-        ByteUtil.addBytes(body.message, new byte[]{code.getCode()}, 0);
+        body.message = new byte[1 + 2 + 2 + 1 + write.length]; // code(1) + start(2) + num(2) + length(1) + write(write.length)
+
+        ByteUtil.addBytes(body.message, new byte[]{ModbusCode.Write0F.getCode()}, 0);
         ByteUtil.addBytes(body.message, ByteUtil.shortToBytes(start), 1);
         ByteUtil.addBytes(body.message, ByteUtil.shortToBytes(num), 3);
 
         // write长度
-        ByteUtil.addBytes(body.message, ByteUtil.shortToBytes((short) write.length), 5);
+        ByteUtil.addBytes(body.message, new byte[]{(byte) write.length}, 5);
         // 写入的内容
-        ByteUtil.addBytes(body.message, write, 7);
+        ByteUtil.addBytes(body.message, write, 6);
+        return body;
+    }
+
+    /**
+     * 写多保存寄存器报文体
+     * @param start
+     * @param num
+     * @param write
+     * @return
+     */
+    public static ModbusTcpBody write10(short start, short num, byte[] write) {
+        ModbusTcpBody body = new ModbusTcpBody(ModbusCode.Write10, start, num, write);
+
+        body.message = new byte[1 + 2 + 2 + 1 + write.length]; // code(1) + start(2) + num(2) + length(1) + write(write.length)
+
+        ByteUtil.addBytes(body.message, new byte[]{ModbusCode.Write10.getCode()}, 0);
+        ByteUtil.addBytes(body.message, ByteUtil.shortToBytes(start), 1);
+        ByteUtil.addBytes(body.message, ByteUtil.shortToBytes(num), 3);
+
+        // write长度
+        ByteUtil.addBytes(body.message, new byte[]{(byte) write.length}, 5);
+        // 写入的内容
+        ByteUtil.addBytes(body.message, write, 6);
+        return body;
+    }
+
+    /**
+     * 写单个 保存寄存器/线圈 报文体
+     * @param start
+     * @param write
+     * @return
+     */
+    public static ModbusTcpBody writeSingle(ModbusCode singleCode, short start, byte[] write) {
+        ModbusTcpBody body = new ModbusTcpBody(singleCode, start, write);
+        body.message = new byte[1 + 2 + write.length]; // code(1) + start(2) + write(write.length)
+
+        ByteUtil.addBytes(body.message, new byte[]{singleCode.getCode()}, 0);
+        ByteUtil.addBytes(body.message, ByteUtil.shortToBytes(start), 1);
+
+        // 写入的内容
+        ByteUtil.addBytes(body.message, write, 3);
         return body;
     }
 
@@ -66,16 +129,25 @@ public class ModbusTcpBody implements Message.MessageBody {
         body.message = message;
         body.message = ByteUtil.subBytes(message, 7);
 
-        final byte code = ByteUtil.getByte(message, 7);
-        body.code = ModbusCode.INSTANCE(code);
-
-        final byte length = ByteUtil.getByte(message, 8);
-
-        if(length > 0) {
-            body.content = ByteUtil.subBytes(message, 9);
+        int code = (ByteUtil.getByte(message, 7) & 0xFF);
+        // 说明操作失败
+        if(code > 0x80) {
+            // 解析具体的错误信息
+            code = code - 0x80;
+            body.errCode = ModbusErrCode.valueOf(message[message.length - 1]);
+        } else {
+            final byte length = ByteUtil.getByte(message, 8);
+            if(length > 0) {
+                body.content = ByteUtil.subBytes(message, 9);
+            }
         }
 
+        body.code = ModbusCode.INSTANCE((byte) code);
         return body;
+    }
+
+    public boolean isSuccess() {
+        return this.errCode == null;
     }
 
     public short getStart() {
@@ -112,6 +184,14 @@ public class ModbusTcpBody implements Message.MessageBody {
 
     public void setCode(ModbusCode code) {
         this.code = code;
+    }
+
+    public ModbusErrCode getErrCode() {
+        return errCode;
+    }
+
+    public void setErrCode(ModbusErrCode errCode) {
+        this.errCode = errCode;
     }
 
     @Override
