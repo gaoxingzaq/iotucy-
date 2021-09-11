@@ -23,12 +23,13 @@
 2. 物联网系统开发(包括设备和业务完整系统)
 3. 为厂家提供专门的设备交互sdk(java)
 ### 使用教程
+首先创建一个springboot应用
 #### 服务端教程
-##### 引入服务端jar包
+##### 引入服务端 iot-server jar包
 ```
-//创建一个springboot应用, 在maven文件里面引入服务端jar包
+//在maven文件里面引入服务端jar包
 <dependency>
-    <version>2.0.0</version>
+    <version>version</version>
     <groupId>com.iteaj</groupId>
     <artifactId>iot-server</artifactId>
 </dependency>
@@ -173,7 +174,23 @@ public class FixedLengthClientRequestProtocol extends ClientInitiativeProtocol<F
 ```
 #### 客户端教程
 ##### 创建mqtt客户端
+```
+//在maven文件里面引入iot-mqtt jar包
+<dependency>
+    <version>version</version>
+    <groupId>com.iteaj</groupId>
+    <artifactId>iot-mqtt</artifactId>
+</dependency>
+```
 ##### 创建modbus tcp
+```
+//在maven文件里面引入iot-client jar包
+<dependency>
+    <version>version</version>
+    <groupId>com.iteaj</groupId>
+    <artifactId>iot-client</artifactId>
+</dependency>
+```
 ### 2. 架构图
 ![iot架构图](https://images.gitee.com/uploads/images/2021/0303/210010_da7cfaa4_1230742.png "iot.png")
 1. 设备端和设备管理端同步和异步如线3、4所示
