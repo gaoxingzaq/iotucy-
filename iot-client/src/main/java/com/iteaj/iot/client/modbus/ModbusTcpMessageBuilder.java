@@ -27,33 +27,43 @@ public class ModbusTcpMessageBuilder {
     }
 
     /**
-     * 构建Modbus读报文
+     * 构建Modbus读线圈报文
      * @param tClass
-     * @param code 功能码
+     * @param device 访问的设备
+     * @param start 从哪个寄存器开始读
+     * @param bitNum 读多少位(一个字节8位)
+     * @param <T>
+     * @return
+     */
+    public static <T extends ModbusTcpMessage> T buildRead02Message(Class<T> tClass, int device, int start, int bitNum) {
+        return doBuildReadMessage(tClass, ModbusCode.Read02, device, start, bitNum);
+    }
+
+    /**
+     * 构建Modbus读保持寄存器报文
+     * @param tClass
      * @param device 访问的设备
      * @param start 从哪个寄存器开始读
      * @param num 读几个寄存器
      * @param <T>
      * @return
      */
-    public static <T extends ModbusTcpMessage> T buildReadMessage(Class<T> tClass, ModbusCode code, int device, int start, int num) {
-        T t = null;
-        try {
-            t = BeanUtils.instantiateClass(tClass.getConstructor(byte[].class), Message.EMPTY);
-            t.setMessage(null);
-            ModbusTcpClientComponent byClass = (ModbusTcpClientComponent)IotClientBootstrap.getClientComponentFactory().getByClass(tClass);
-
-            ModbusTcpBody body = ModbusTcpBody.read(code, (short) start, (short) num);
-            ModbusTcpHeader header = ModbusTcpHeader.read((byte) device, byClass.nextId(), (short) body.getLength());
-            t.setHead(header);
-            t.setBody(body);
-        } catch (NoSuchMethodException e) {
-            e.printStackTrace();
-        }
-        return t;
+    public static <T extends ModbusTcpMessage> T buildRead03Message(Class<T> tClass, int device, int start, int num) {
+        return doBuildReadMessage(tClass, ModbusCode.Read03, device, start, num);
     }
 
-
+    /**
+     * 构建Modbus读输入寄存器报文
+     * @param tClass
+     * @param device 访问的设备 (1-255)
+     * @param start 从哪个寄存器开始读 (1-65535)
+     * @param num 读几个寄存器(1-2000)
+     * @param <T>
+     * @return
+     */
+    public static <T extends ModbusTcpMessage> T buildRead04Message(Class<T> tClass, int device, int start, int num) {
+        return doBuildReadMessage(tClass, ModbusCode.Read04, device, start, num);
+    }
 
     /**
      * 构建Modbus写单个线圈报文

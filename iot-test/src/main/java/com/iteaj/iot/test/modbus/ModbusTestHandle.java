@@ -30,35 +30,61 @@ public class ModbusTestHandle implements ClientProtocolHandle<ModbusStatusProtoc
     @Override
     public void afterPropertiesSet() throws Exception {
         scheduler.scheduleAtFixedRate(() -> {
-//            new ModbusStatusProtocol(ModbusCode.Read03).request(protocol -> {
-//                Message.MessageHead head = protocol.requestMessage().getHead();
-//                ModbusTcpBody body = (ModbusTcpBody)protocol.responseMessage().getBody();
-//                logger.info(TestConst.LOGGER_PROTOCOL_DESC, modbusTestComponent.getName()
-//                        , "Read03", head.getEquipCode(), head.getMessageId()
-//                        , body.isSuccess() ? "通过" : "失败("+body.getErrCode().getDesc()+")");
-//
-//                return null;
-//            });
-//
-//            new ModbusStatusProtocol(ModbusCode.Write05).request(protocol -> {
-//                Message.MessageHead head = protocol.requestMessage().getHead();
-//                ModbusTcpBody body = (ModbusTcpBody)protocol.responseMessage().getBody();
-//                logger.info(TestConst.LOGGER_PROTOCOL_DESC, modbusTestComponent.getName()
-//                        , "Write05", head.getEquipCode(), head.getMessageId()
-//                        , body.isSuccess() ? "通过" : "失败("+body.getErrCode().getDesc()+")");
-//
-//                return null;
-//            });
+            new ModbusStatusProtocol(ModbusCode.Read01).request(protocol -> {
+                Message.MessageHead head = protocol.requestMessage().getHead();
+                ModbusTcpBody body = (ModbusTcpBody)protocol.responseMessage().getBody();
+                logger.info(TestConst.LOGGER_PROTOCOL_DESC, modbusTestComponent.getName()
+                        , "Read01", head.getEquipCode(), head.getMessageId()
+                        , body.isSuccess() ? "通过" : "失败("+body.getErrCode().getDesc()+")");
 
-//            new ModbusStatusProtocol(ModbusCode.Write06).request(protocol -> {
-//                Message.MessageHead head = protocol.requestMessage().getHead();
-//                ModbusTcpBody body = (ModbusTcpBody)protocol.responseMessage().getBody();
-//                logger.info(TestConst.LOGGER_PROTOCOL_DESC, modbusTestComponent.getName()
-//                        , "Write06", head.getEquipCode(), head.getMessageId()
-//                        , body.isSuccess() ? "通过" : "失败("+body.getErrCode().getDesc()+")");
-//
-//                return null;
-//            });
+                return null;
+            });
+            new ModbusStatusProtocol(ModbusCode.Read02).request(protocol -> {
+                Message.MessageHead head = protocol.requestMessage().getHead();
+                ModbusTcpBody body = (ModbusTcpBody)protocol.responseMessage().getBody();
+                logger.info(TestConst.LOGGER_PROTOCOL_DESC, modbusTestComponent.getName()
+                        , "Read02", head.getEquipCode(), head.getMessageId()
+                        , body.isSuccess() ? "通过" : "失败("+body.getErrCode().getDesc()+")");
+
+                return null;
+            });
+            new ModbusStatusProtocol(ModbusCode.Read03).request(protocol -> {
+                Message.MessageHead head = protocol.requestMessage().getHead();
+                ModbusTcpBody body = (ModbusTcpBody)protocol.responseMessage().getBody();
+                logger.info(TestConst.LOGGER_PROTOCOL_DESC, modbusTestComponent.getName()
+                        , "Read03", head.getEquipCode(), head.getMessageId()
+                        , body.isSuccess() ? "通过" : "失败("+body.getErrCode().getDesc()+")");
+
+                return null;
+            });
+            new ModbusStatusProtocol(ModbusCode.Read04).request(protocol -> {
+                Message.MessageHead head = protocol.requestMessage().getHead();
+                ModbusTcpBody body = (ModbusTcpBody)protocol.responseMessage().getBody();
+                logger.info(TestConst.LOGGER_PROTOCOL_DESC, modbusTestComponent.getName()
+                        , "Read04", head.getEquipCode(), head.getMessageId()
+                        , body.isSuccess() ? "通过" : "失败("+body.getErrCode().getDesc()+")");
+
+                return null;
+            });
+            new ModbusStatusProtocol(ModbusCode.Write05).request(protocol -> {
+                Message.MessageHead head = protocol.requestMessage().getHead();
+                ModbusTcpBody body = (ModbusTcpBody)protocol.responseMessage().getBody();
+                logger.info(TestConst.LOGGER_PROTOCOL_DESC, modbusTestComponent.getName()
+                        , "Write05", head.getEquipCode(), head.getMessageId()
+                        , body.isSuccess() ? "通过" : "失败("+body.getErrCode().getDesc()+")");
+
+                return null;
+            });
+
+            new ModbusStatusProtocol(ModbusCode.Write06).request(protocol -> {
+                Message.MessageHead head = protocol.requestMessage().getHead();
+                ModbusTcpBody body = (ModbusTcpBody)protocol.responseMessage().getBody();
+                logger.info(TestConst.LOGGER_PROTOCOL_DESC, modbusTestComponent.getName()
+                        , "Write06", head.getEquipCode(), head.getMessageId()
+                        , body.isSuccess() ? "通过" : "失败("+body.getErrCode().getDesc()+")");
+
+                return null;
+            });
 
             new ModbusStatusProtocol(ModbusCode.Write0F).request(protocol -> {
                 Message.MessageHead head = protocol.requestMessage().getHead();
@@ -70,15 +96,15 @@ public class ModbusTestHandle implements ClientProtocolHandle<ModbusStatusProtoc
                 return null;
             });
 
-//            new ModbusStatusProtocol(ModbusCode.Write10).request(protocol -> {
-//                Message.MessageHead head = protocol.requestMessage().getHead();
-//                ModbusTcpBody body = (ModbusTcpBody)protocol.responseMessage().getBody();
-//                logger.info(TestConst.LOGGER_PROTOCOL_DESC, modbusTestComponent.getName()
-//                        , "Write10", head.getEquipCode(), head.getMessageId()
-//                        , body.isSuccess() ? "通过" : "失败("+body.getErrCode().getDesc()+")");
-//
-//                return null;
-//            });
-        }, Instant.now().plusSeconds(10), Duration.ofMillis(100));
+            new ModbusStatusProtocol(ModbusCode.Write10).request(protocol -> {
+                Message.MessageHead head = protocol.requestMessage().getHead();
+                ModbusTcpBody body = (ModbusTcpBody)protocol.responseMessage().getBody();
+                logger.info(TestConst.LOGGER_PROTOCOL_DESC, modbusTestComponent.getName()
+                        , "Write10", head.getEquipCode(), head.getMessageId()
+                        , body.isSuccess() ? "通过" : "失败("+body.getErrCode().getDesc()+")");
+
+                return null;
+            });
+        }, Instant.now().plusSeconds(10), Duration.ofMillis(10000));
     }
 }

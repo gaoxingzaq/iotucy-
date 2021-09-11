@@ -19,10 +19,13 @@ public class ModbusStatusProtocol extends ClientInitiativeProtocol<ModbusTestMes
     protected ModbusTestMessage doBuildRequestMessage() {
         switch (code) {
             case Read01:
+                return ModbusTcpMessageBuilder.buildRead01Message(ModbusTestMessage.class,1, 0, 17);
             case Read02:
+                return ModbusTcpMessageBuilder.buildRead02Message(ModbusTestMessage.class,1, 0, 18);
             case Read03:
+                return ModbusTcpMessageBuilder.buildRead03Message(ModbusTestMessage.class,1, 0, 1);
             case Read04:
-                return ModbusTcpMessageBuilder.buildReadMessage(ModbusTestMessage.class, this.code, 1, 0, 1);
+                return ModbusTcpMessageBuilder.buildRead04Message(ModbusTestMessage.class,1, 0, 1);
             case Write05:
                 return ModbusTcpMessageBuilder.buildWrite05Message(ModbusTestMessage.class, 1, 0, ModbusCoilStatus.ON);
             case Write06:
