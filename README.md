@@ -192,7 +192,7 @@ public class FixedLengthClientRequestProtocol extends ClientInitiativeProtocol<F
 </dependency>
 ```
 ##### 使用modbus客户端组件
-##### 网关教程(透传)
+#### 网关教程(透传)
 ### 2. 架构图
 ![iot架构图](https://images.gitee.com/uploads/images/2021/0303/210010_da7cfaa4_1230742.png "iot.png")
 1. 设备端和设备管理端同步和异步如线3、4所示
