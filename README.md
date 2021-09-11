@@ -25,7 +25,7 @@
 ### 使用教程
 首先创建一个springboot应用
 #### 服务端教程
-##### 引入服务端 iot-server jar包
+##### 引入服务端jar包
 ```
 //在maven文件里面引入服务端jar包
 <dependency>
@@ -173,16 +173,7 @@ public class FixedLengthClientRequestProtocol extends ClientInitiativeProtocol<F
 // 2. 服务端主动请求客户端(继承 ServerInitiativeProtocol)比如：[服务端下发开指令到客户端 -> 客户端响应服务端开状态]
 ```
 #### 客户端教程
-##### 创建mqtt客户端
-```
-//在maven文件里面引入iot-mqtt jar包
-<dependency>
-    <version>version</version>
-    <groupId>com.iteaj</groupId>
-    <artifactId>iot-mqtt</artifactId>
-</dependency>
-```
-##### 创建modbus tcp
+##### 引入客户端jar包
 ```
 //在maven文件里面引入iot-client jar包
 <dependency>
@@ -191,6 +182,17 @@ public class FixedLengthClientRequestProtocol extends ClientInitiativeProtocol<F
     <artifactId>iot-client</artifactId>
 </dependency>
 ```
+#####使用mqtt客户端组件
+```
+//在maven文件里面引入iot-mqtt jar包
+<dependency>
+    <version>version</version>
+    <groupId>com.iteaj</groupId>
+    <artifactId>iot-mqtt</artifactId>
+</dependency>
+```
+#####使用modbus tcp组件
+
 ### 2. 架构图
 ![iot架构图](https://images.gitee.com/uploads/images/2021/0303/210010_da7cfaa4_1230742.png "iot.png")
 1. 设备端和设备管理端同步和异步如线3、4所示
