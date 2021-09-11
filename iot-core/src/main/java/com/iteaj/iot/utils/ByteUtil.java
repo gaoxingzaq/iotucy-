@@ -479,4 +479,13 @@ public class ByteUtil {
 		return src;
 	}
 
+	/**
+	 * 获取字节的指定位值 0 or 1
+	 * @param value
+	 * @param index
+	 * @return
+	 */
+	public static byte bitAtByte(byte value, int index) {
+		return (byte) ((value & (1 << index)) > 0 ? 1 : 0);
+	}
 }

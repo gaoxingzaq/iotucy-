@@ -123,7 +123,7 @@ public class ModbusTcpMessageBuilder {
      * @param device 访问的设备
      * @param start 从哪个寄存器开始写
      * @param num 写几个寄存器
-     * @param write 写内容
+     * @param write 写到设备的内容
      * @param <T>
      * @return
      */
@@ -132,33 +132,23 @@ public class ModbusTcpMessageBuilder {
     }
 
     protected static <T extends ModbusTcpMessage> T doBuildReadMessage(Class<T> tClass, ModbusCode code, int device, int start, int num) {
-        T t = null;
         try {
-            t = BeanUtils.instantiateClass(tClass.getConstructor(byte[].class), Message.EMPTY);
-            t.setMessage(null);
+            T t = BeanUtils.instantiateClass(tClass.getConstructor(byte[].class), Message.EMPTY);
             ModbusTcpClientComponent byClass = (ModbusTcpClientComponent)IotClientBootstrap.getClientComponentFactory().getByClass(tClass);
 
-            ModbusTcpBody body;
-            switch (code) {
-                case Read01:
-                case Read02:
-                    body = ModbusTcpBody.read(code, (short) start, (short) num); break;
-                case Read03:
-                    body = ModbusTcpBody.read(code, (short) start, (short)num); break;
-                case Read04:
-                    body = ModbusTcpBody.read(code, (short) start, (short)num); break;
+            ModbusTcpBody body = ModbusTcpBody.read(code, (short) start, (short)num);
+            ModbusTcpHeader header = ModbusTcpHeader.buildRequestHeader((byte) device, byClass.nextId(), (short) body.getLength());
 
-                default: throw new IllegalStateException("不支持写功能码["+code+"]");
-            }
-
-            ModbusTcpHeader header = ModbusTcpHeader.write((byte) device, byClass.nextId(), (short) body.getLength());
-            t.setHead(header);
             t.setBody(body);
+            t.setHead(header);
+            t.setMessage(null);
+
+            return t;
         } catch (NoSuchMethodException e) {
             e.printStackTrace();
         }
 
-        return t;
+        return null;
     }
 
     protected static <T extends ModbusTcpMessage> T doBuildWriteMessage(Class<T> tClass, ModbusCode code, int device, int start, int num, byte[] write) {
@@ -181,7 +171,7 @@ public class ModbusTcpMessageBuilder {
                 default: throw new IllegalStateException("不支持写功能码["+code+"]");
             }
 
-            ModbusTcpHeader header = ModbusTcpHeader.write((byte) device, byClass.nextId(), (short) body.getLength());
+            ModbusTcpHeader header = ModbusTcpHeader.buildRequestHeader((byte) device, byClass.nextId(), (short) body.getLength());
             t.setHead(header);
             t.setBody(body);
         } catch (NoSuchMethodException e) {

@@ -28,13 +28,14 @@ public interface IotMessageDecoder extends ChannelInboundHandler {
         if(decode != null) {
             AbstractMessage message = doDecode(ctx, decode);
             if(message != null) {
-                return message.build();
-            } else {
-                return null;
+                message.build();
             }
+
+            return message;
         } else {
             return null;
         }
+
     }
 
     /**

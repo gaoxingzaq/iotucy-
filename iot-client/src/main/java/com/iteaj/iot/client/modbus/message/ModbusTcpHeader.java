@@ -23,33 +23,13 @@ public class ModbusTcpHeader implements Message.MessageHead{
     protected ModbusTcpHeader() {}
 
     /**
-     * 构建读指令报文头
+     * 构建请求头报文头
      * @param unitId 设备地址
-     * @param rtuLength
+     * @param messageId 递增的报文id
+     * @param rtuLength rtu长度
      * @return
      */
-    public static ModbusTcpHeader read(byte unitId, short messageId, short rtuLength) {
-        ModbusTcpHeader modbusTcpHeader = new ModbusTcpHeader();
-        modbusTcpHeader.messageId = messageId;
-        modbusTcpHeader.length = (short) (1 + rtuLength); // unitId(1) + rtuLength
-        modbusTcpHeader.unitId = unitId;
-
-        modbusTcpHeader.message = new byte[2 + 2 + 2 + 1]; // messageId(2) + protocolId(2) + length(2) + unitId(1)
-        ByteUtil.addBytes(modbusTcpHeader.message, ByteUtil.shortToBytes(messageId), 0); // transactionId
-        ByteUtil.addBytes(modbusTcpHeader.message, ByteUtil.shortToBytes(modbusTcpHeader.protocolId), 2); // protocolId
-        ByteUtil.addBytes(modbusTcpHeader.message, ByteUtil.shortToBytes(modbusTcpHeader.length), 4); // length
-        ByteUtil.addBytes(modbusTcpHeader.message, new byte[]{modbusTcpHeader.unitId}, 6); // unitId(deviceSn)
-
-        return modbusTcpHeader;
-    }
-
-    /**
-     * 构建写指令报文头
-     * @param unitId 设备地址
-     * @param rtuLength
-     * @return
-     */
-    public static ModbusTcpHeader write(byte unitId, short messageId, short rtuLength) {
+    public static ModbusTcpHeader buildRequestHeader(byte unitId, short messageId, short rtuLength) {
         ModbusTcpHeader modbusTcpHeader = new ModbusTcpHeader();
         modbusTcpHeader.messageId = messageId;
         modbusTcpHeader.length = (short) (1+ rtuLength); // unitId(1) + rtuLength
@@ -68,11 +48,13 @@ public class ModbusTcpHeader implements Message.MessageHead{
         short messageId = ByteUtil.bytesToShort(message, 0);
         short length = ByteUtil.bytesToShort(message, 4);
         byte deviceId = ByteUtil.getByte(message, 6);
+
         ModbusTcpHeader header = new ModbusTcpHeader();
         header.message = ByteUtil.subBytes(message, 0, 7);
         header.unitId = deviceId;
         header.length = length;
         header.messageId = messageId;
+
         return header;
     }
 
