@@ -182,7 +182,7 @@ public class FixedLengthClientRequestProtocol extends ClientInitiativeProtocol<F
     <artifactId>iot-client</artifactId>
 </dependency>
 ```
-#####使用mqtt客户端组件
+##### 使用mqtt客户端组件
 ```
 //在maven文件里面引入iot-mqtt jar包
 <dependency>
@@ -191,7 +191,7 @@ public class FixedLengthClientRequestProtocol extends ClientInitiativeProtocol<F
     <artifactId>iot-mqtt</artifactId>
 </dependency>
 ```
-#####使用modbus tcp组件
+##### 使用modbus客户端组件
 
 ### 2. 架构图
 ![iot架构图](https://images.gitee.com/uploads/images/2021/0303/210010_da7cfaa4_1230742.png "iot.png")
