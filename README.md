@@ -35,7 +35,7 @@
 </dependency>
 ```
 ##### 新增监听端口
-1. 创建解码器组件(以固定长度解码器为例) 
+1. 创建固定长度解码器组件(以固定长度解码器为例) 
 ```
 package com.iteaj.iot.test.server.fixed;
 
@@ -74,11 +74,11 @@ public class TestFixedLengthDecoderComponent extends FixedLengthFrameDecoderComp
         if(protocolType == TestProtocolType.Heart) {
             return HeartProtocol.getInstance(message);
             
-        // 客户端主动请求服务器类型 - new一个协议对象    
+        // 对于客户端主动请求服务器的协议类型 - new一个协议对象    
         } else if(protocolType == TestProtocolType.CIReq) {
             return new FixedLengthClientRequestProtocol(message);
         } else {
-            // 客户端响应服务器协议类型 - 移除保存在服务端的协议
+            // 对于客户端响应服务器的协议类型 - 必须移除保存在服务端的协议
             return remove(message.getHead().getMessageId());
         }
 
@@ -97,7 +97,7 @@ public class TestFixedLengthDecoderComponent extends FixedLengthFrameDecoderComp
 // 5. ByteToMessageDecoderComponent 自定义字节到报文解码器组件
 ```
 
-2. 创建服务端组件使用的报文类（一个组件对应一个报文）
+2. 创建固定长度解码报文类（一个组件对应一个报文）
 ```
 package com.iteaj.iot.test.server.fixed;
 
