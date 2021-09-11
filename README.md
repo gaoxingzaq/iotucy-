@@ -24,15 +24,17 @@
 3. 为厂家提供专门的设备交互sdk(java)
 ### 使用教程
 #### 服务端教程
-##### 启用新端口
- **1. 创建一个springboot应用, 在maven文件里面引入服务端jar包** 
+##### 引入服务端jar包
 ```
+//创建一个springboot应用, 在maven文件里面引入服务端jar包
 <dependency>
     <version>2.0.0</version>
     <groupId>com.iteaj</groupId>
     <artifactId>iot-server</artifactId>
 </dependency>
 ```
+##### 新增监听端口
+
  **2. 创建组件报文类** 
 以固定长度解码器为例
 ```
