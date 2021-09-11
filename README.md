@@ -34,9 +34,69 @@
 </dependency>
 ```
 ##### 新增监听端口
+1. 创建解码器组件(以固定长度解码器为例) 
+```
+package com.iteaj.iot.test.server.fixed;
 
- **2. 创建组件报文类** 
-以固定长度解码器为例
+import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.server.component.FixedLengthFrameDecoderComponent;
+import com.iteaj.iot.server.protocol.HeartProtocol;
+import com.iteaj.iot.test.TestProtocolType;
+
+/**
+ * 固定长度解码器组件测试
+ *  _注意：此组件必须交由spring容器管理_ 
+ *  _注意：此处必须指定此组件使用的报文类型<FixedLengthServerMessage>_ 
+ */
+@Component
+public class TestFixedLengthDecoderComponent extends FixedLengthFrameDecoderComponent<FixedLengthServerMessage> {
+
+    // 构造函数指定要监听的端口 8080
+    // 指定固定长度28
+    public TestFixedLengthDecoderComponent() {
+        super(new ConnectProperties(8080), 28);
+    }
+
+    @Override
+    public String getDesc() {
+        return "用于测试服务端固定长度字段解码器[FixedLengthFrameDecoder]";
+    }
+
+    /**
+     * 通过报文头获取对应的协议
+     */
+    @Override
+    public AbstractProtocol getProtocol(FixedLengthServerMessage message) {
+        TestProtocolType protocolType = message.getHead().getType();
+        // 心跳类型返回心跳协议
+        if(protocolType == TestProtocolType.Heart) {
+            return HeartProtocol.getInstance(message);
+            
+        // 客户端主动请求服务器类型 - new一个协议对象    
+        } else if(protocolType == TestProtocolType.CIReq) {
+            return new FixedLengthClientRequestProtocol(message);
+        } else {
+            // 客户端响应服务器协议类型 - 移除保存在服务端的协议
+            return remove(message.getHead().getMessageId());
+        }
+
+    }
+
+    @Override
+    public String getName() {
+        return "固定长度字段解码组件";
+    }
+}
+// 说明：以下是已经适配好的常用的解码器组件
+// 1. DelimiterBasedFrameDecoderComponent 自定义分隔符解码器组件
+// 2. FixedLengthFrameDecoderComponent 固定长度解码器组件
+// 3. LengthFieldBasedFrameDecoderComponent 长度字段解码器组件
+// 4. LineBasedFrameDecoderComponent 换行符解码器组件
+// 5. ByteToMessageDecoderComponent 自定义字节到报文解码器组件
+```
+
+2. 创建服务端组件使用的报文类（一个组件对应一个报文）
 ```
 package com.iteaj.iot.test.server.fixed;
 
@@ -71,73 +131,9 @@ public class FixedLengthServerMessage extends ServerMessage {
     }
 }
 ```
-
- **3. 创建固定长度解码器组件** 
+3. 创建交互协议对象(交互协议包含两种)
 ```
-package com.iteaj.iot.test.server.fixed;
-
-import com.iteaj.iot.AbstractProtocol;
-import com.iteaj.iot.config.ConnectProperties;
-import com.iteaj.iot.server.component.FixedLengthFrameDecoderComponent;
-import com.iteaj.iot.server.protocol.HeartProtocol;
-import com.iteaj.iot.test.TestProtocolType;
-
-/**
- * 固定长度解码器组件测试
- *  _注意：此组件必须交由spring容器管理_ 
- *  _注意：此处必须指定此组件使用的报文类型<FixedLengthServerMessage>_ 
- */
-@Component
-public class TestFixedLengthDecoderComponent extends FixedLengthFrameDecoderComponent<FixedLengthServerMessage> {
-
-    // 构造函数需要指定要监听的端口
-    public TestFixedLengthDecoderComponent(ConnectProperties connectProperties) {
-        super(connectProperties, 28);
-    }
-
-    @Override
-    public String getDesc() {
-        return "用于测试服务端固定长度字段解码器[FixedLengthFrameDecoder]";
-    }
-
-    /**
-     * 通过报文头获取对应的协议
-     */
-    @Override
-    public AbstractProtocol getProtocol(FixedLengthServerMessage message) {
-        TestProtocolType protocolType = message.getHead().getType();
-        // 心跳类型返回心跳协议
-        if(protocolType == TestProtocolType.Heart) {
-            return HeartProtocol.getInstance(message);
-            
-        // 客户端主动请求服务器类型 - new一个协议对象    
-        } else if(protocolType == TestProtocolType.CIReq) {
-            return new FixedLengthClientRequestProtocol(message);
-        } else {
-            // 客户端响应服务器协议类型 - 移除保存在服务端的协议
-            return remove(message.getHead().getMessageId());
-        }
-
-    }
-
-    @Override
-    public String getName() {
-        return "固定长度字段解码组件";
-    }
-}
-```
-```
-// 说明：以下是已经适配好的常用的解码器组件
-1. DelimiterBasedFrameDecoderComponent 自定义分隔符解码器组件
-2. FixedLengthFrameDecoderComponent 固定长度解码器组件
-3. LengthFieldBasedFrameDecoderComponent 长度字段解码器组件
-4. LineBasedFrameDecoderComponent 换行符解码器组件
-5. ByteToMessageDecoderComponent 自定义字节到报文解码器组件
-```
-4. 创建交互协议对象
-交互协议包含两种 
-```
-// 1. 客户端主动请求服务端，然后服务端响应客户端(比如设备要获取服务器的当前时间)
+// 1. 客户端主动请求服务端(继承 ClientInitiativeProtocol) 比如：[设备获取服务器的当前时间 -> 服务器响应当前时间给客户端]
 package com.iteaj.iot.test.server.fixed;
 
 import com.iteaj.iot.Message;
@@ -173,7 +169,7 @@ public class FixedLengthClientRequestProtocol extends ClientInitiativeProtocol<F
         return TestProtocolType.CIReq;
     }
 }
-// 2. 服务端主动请求客户端, 然后客户端响应服务端(比如服务端控制设备的开关状态)
+// 2. 服务端主动请求客户端(继承 ServerInitiativeProtocol)比如：[服务端下发开指令到客户端 -> 客户端响应服务端开状态]
 ```
 #### 客户端教程
 ##### 创建mqtt客户端
