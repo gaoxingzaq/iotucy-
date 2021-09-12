@@ -10,7 +10,7 @@ import org.slf4j.LoggerFactory;
  * @author iteaj
  * @since 1.7
  */
-public abstract class ProtocolFactory<T extends AbstractMessage> implements IotProtocolFactory<T> {
+public abstract class ProtocolFactory<T extends SocketMessage> implements IotProtocolFactory<T> {
 
     /*报文管理器*/
     private ProtocolTimeoutStorage delegation;

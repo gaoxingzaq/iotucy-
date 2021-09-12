@@ -10,7 +10,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <artifactId>iot-mqtt</artifactId>
-    <description>基于iot框架架构实现的mqtt客户端</description>
+    <description>基于iot框架实现的mqtt协议客户端</description>
 
     <dependencies>
         <dependency>

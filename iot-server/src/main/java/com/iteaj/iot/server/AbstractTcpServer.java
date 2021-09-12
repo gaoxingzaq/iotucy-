@@ -37,22 +37,4 @@ public abstract class AbstractTcpServer implements IotSocketServer {
         return this.config;
     }
 
-    @Override
-    public void initChannelPipeline(ChannelPipeline p) {
-        ChannelInboundHandlerAdapter adapter = getMessageDecoder();
-
-        if(adapter == null) {
-            throw new ProtocolException("未指定设备报文解码器");
-        }
-
-        p.addFirst("decoder", adapter);
-
-        // 有一个值设定, 就启用
-        if(config.getReaderIdleTime() > 0 || config.getAllIdleTime() > 0
-                || config.getWriterIdleTime() > 0) {
-            p.addLast("idleState", new IdleStateHandler(config.getReaderIdleTime()
-                    , config.getWriterIdleTime(), config.getAllIdleTime(), TimeUnit.SECONDS));
-        }
-    }
-
 }

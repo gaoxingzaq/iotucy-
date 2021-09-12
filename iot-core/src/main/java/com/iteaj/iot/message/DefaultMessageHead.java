@@ -29,7 +29,7 @@ public class DefaultMessageHead implements Message.MessageHead {
     /**
      * 协议类型, 用来区分各自的协议
      * @see Protocol#protocolType()
-     * @see com.iteaj.iot.ProtocolFactory#getProtocol(AbstractMessage) 通过此类型获取不同的协议
+     * @see com.iteaj.iot.ProtocolFactory#getProtocol(SocketMessage) 通过此类型获取不同的协议
      */
     @NonNull
     private ProtocolType type;

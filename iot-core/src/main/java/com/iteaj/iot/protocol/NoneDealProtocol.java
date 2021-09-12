@@ -1,13 +1,13 @@
 package com.iteaj.iot.protocol;
 
-import com.iteaj.iot.AbstractMessage;
+import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.server.ServerMessage;
 
 /**
  * 此协议将不做任何处理
  */
-public class NoneDealProtocol extends AbstractProtocol<AbstractMessage> {
+public class NoneDealProtocol extends AbstractProtocol<SocketMessage> {
 
     private static NoneDealProtocol instance;
 

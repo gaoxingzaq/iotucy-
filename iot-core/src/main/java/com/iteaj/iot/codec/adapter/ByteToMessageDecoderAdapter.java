@@ -1,6 +1,6 @@
 package com.iteaj.iot.codec.adapter;
 
-import com.iteaj.iot.AbstractMessage;
+import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.codec.IotMessageDecoder;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
@@ -10,9 +10,9 @@ import java.util.List;
 
 public abstract class ByteToMessageDecoderAdapter extends ByteToMessageDecoder implements IotMessageDecoder {
 
-    private Class<? extends AbstractMessage> messageClass;
+    private Class<? extends SocketMessage> messageClass;
 
-    public ByteToMessageDecoderAdapter(Class<? extends AbstractMessage> messageClass) {
+    public ByteToMessageDecoderAdapter(Class<? extends SocketMessage> messageClass) {
         this.messageClass = messageClass;
     }
 
@@ -22,15 +22,15 @@ public abstract class ByteToMessageDecoderAdapter extends ByteToMessageDecoder i
     }
 
     @Override
-    public abstract AbstractMessage doDecode(ChannelHandlerContext ctx, ByteBuf in);
+    public abstract SocketMessage doDecode(ChannelHandlerContext ctx, ByteBuf in);
 
     @Override
-    public Class<? extends AbstractMessage> getMessageClass() {
+    public Class<? extends SocketMessage> getMessageClass() {
         return this.messageClass;
     }
 
     @Override
-    public IotMessageDecoder setMessageClass(Class<? extends AbstractMessage> messageClass) {
+    public IotMessageDecoder setMessageClass(Class<? extends SocketMessage> messageClass) {
         this.messageClass = messageClass;
         return this;
     }

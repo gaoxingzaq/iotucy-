@@ -1,14 +1,15 @@
 package com.iteaj.iot.server.component;
 
-import com.iteaj.iot.*;
+import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.IotProtocolFactory;
+import com.iteaj.iot.Protocol;
+import com.iteaj.iot.ProtocolFactoryDelegation;
 import com.iteaj.iot.codec.SocketMessageDecoder;
 import com.iteaj.iot.config.ConnectProperties;
-import com.iteaj.iot.server.AbstractTcpServer;
 import com.iteaj.iot.server.DeviceServerComponent;
 import com.iteaj.iot.server.IotSocketServer;
 import com.iteaj.iot.server.ServerMessage;
 import io.netty.buffer.ByteBuf;
-import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.channel.ChannelPipeline;
 import org.springframework.core.GenericTypeResolver;
 
@@ -21,13 +22,12 @@ import org.springframework.core.GenericTypeResolver;
 public abstract class SocketDecoderComponent<M extends ServerMessage> extends DeviceServerComponent
         implements IotSocketServer, IotProtocolFactory<M>, SocketMessageDecoder<M, ByteBuf> {
 
+//    private
     private ConnectProperties connectProperties;
-    private TcpServerWrapper deviceServerWrapper;
     private ProtocolFactoryDelegation delegation;
 
     public SocketDecoderComponent(ConnectProperties connectProperties) {
         this.connectProperties = connectProperties;
-        this.deviceServerWrapper = new TcpServerWrapper(connectProperties);
         this.delegation = new ProtocolFactoryDelegation(this);
     }
 
@@ -46,7 +46,7 @@ public abstract class SocketDecoderComponent<M extends ServerMessage> extends De
 
     @Override
     protected IotSocketServer createDeviceServer() {
-        return this.deviceServerWrapper;
+        return this;
     }
 
     @Override
@@ -56,12 +56,7 @@ public abstract class SocketDecoderComponent<M extends ServerMessage> extends De
 
     @Override
     public void init(Object... args) {
-        initChannelPipeline((ChannelPipeline) args[0]);
-    }
-
-    @Override
-    public void initChannelPipeline(ChannelPipeline pipeline) {
-        deviceServerWrapper.initChannelPipeline(pipeline);
+        this.doInitChannel((ChannelPipeline) args[0]);
     }
 
     @Override
@@ -99,23 +94,6 @@ public abstract class SocketDecoderComponent<M extends ServerMessage> extends De
     @Override
     public Object getStorage() {
         return this.delegation.getStorage();
-    }
-
-    protected class TcpServerWrapper extends AbstractTcpServer {
-
-        @Deprecated
-        public TcpServerWrapper(int port) {
-            super(port);
-        }
-
-        public TcpServerWrapper(ConnectProperties serverConfig) {
-            super(serverConfig);
-        }
-
-        @Override
-        public ChannelInboundHandlerAdapter getMessageDecoder() {
-            return SocketDecoderComponent.this.getMessageDecoder();
-        }
     }
 
 }

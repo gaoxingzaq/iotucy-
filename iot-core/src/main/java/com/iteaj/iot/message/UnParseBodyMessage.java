@@ -1,15 +1,12 @@
 package com.iteaj.iot.message;
 
-import com.iteaj.iot.AbstractMessage;
-import com.iteaj.iot.ProtocolException;
+import com.iteaj.iot.SocketMessage;
 import org.springframework.lang.NonNull;
-
-import java.io.IOException;
 
 /**
  * 未解析报文体
  */
-public abstract class UnParseBodyMessage extends AbstractMessage {
+public abstract class UnParseBodyMessage extends SocketMessage {
 
     public UnParseBodyMessage(byte[] message) {
         super(message);

@@ -1,6 +1,6 @@
 package com.iteaj.iot;
 
-public class ProtocolFactoryDelegation<M extends AbstractMessage> extends ProtocolFactory<M> {
+public class ProtocolFactoryDelegation<M extends SocketMessage> extends ProtocolFactory<M> {
 
     private IotProtocolFactory iotProtocolFactory;
 

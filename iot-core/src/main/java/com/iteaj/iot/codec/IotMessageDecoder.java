@@ -1,6 +1,6 @@
 package com.iteaj.iot.codec;
 
-import com.iteaj.iot.AbstractMessage;
+import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.ProtocolException;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
@@ -8,25 +8,25 @@ import io.netty.channel.ChannelInboundHandler;
 import org.springframework.beans.BeanUtils;
 
 /**
- * 报文{@link AbstractMessage}解码器
- * 使用此解码器务必保留默认的报文构造函数{@link AbstractMessage#AbstractMessage(byte[])}
+ * 报文{@link SocketMessage}解码器
+ * 使用此解码器务必保留默认的报文构造函数{@link SocketMessage#SocketMessage(byte[])}
  */
 public interface IotMessageDecoder extends ChannelInboundHandler {
 
-    Class<? extends AbstractMessage> getMessageClass();
+    Class<? extends SocketMessage> getMessageClass();
 
-    IotMessageDecoder setMessageClass(Class<? extends AbstractMessage> messageClass);
+    IotMessageDecoder setMessageClass(Class<? extends SocketMessage> messageClass);
 
     /**
-     * 使用默认的构造函数 {@link AbstractMessage#AbstractMessage(byte[])} 构造实体报文
+     * 使用默认的构造函数 {@link SocketMessage#SocketMessage(byte[])} 构造实体报文
      * @param ctx
-     * @param decode 可以是类型 ByteBuf、AbstractMessage、null
-     * @return AbstractMessage 使用默认的构造函数 {@link AbstractMessage#AbstractMessage(byte[])}
+     * @param decode 可以是类型 ByteBuf、SocketMessage、null
+     * @return SocketMessage 使用默认的构造函数 {@link SocketMessage#SocketMessage(byte[])}
      * @throws Exception
      */
-    default AbstractMessage proxy(ChannelHandlerContext ctx, ByteBuf decode) throws Exception {
+    default SocketMessage proxy(ChannelHandlerContext ctx, ByteBuf decode) throws Exception {
         if(decode != null) {
-            AbstractMessage message = doDecode(ctx, decode);
+            SocketMessage message = doDecode(ctx, decode);
             if(message != null) {
                 message.build();
             }
@@ -40,12 +40,12 @@ public interface IotMessageDecoder extends ChannelInboundHandler {
 
     /**
      * 默认的解码
-     * 使用默认构造器创建报文 {@link AbstractMessage#AbstractMessage(byte[])}
+     * 使用默认构造器创建报文 {@link SocketMessage#SocketMessage(byte[])}
      * @param ctx
      * @param decode
      * @return
      */
-    default AbstractMessage doDecode(ChannelHandlerContext ctx, ByteBuf decode) {
+    default SocketMessage doDecode(ChannelHandlerContext ctx, ByteBuf decode) {
         int readableBytes = (decode).readableBytes();
         if(readableBytes <= 0) return null;
 

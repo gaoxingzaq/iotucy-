@@ -18,7 +18,32 @@ public interface CoreConst {
     /**
      * 客户端业务处理器
      */
-    String CLIENT_SERVICE_HANDLER = "clientServiceHandler";
+    String CLIENT_SERVICE_HANDLER = "ClientServiceHandler";
+
+    /**
+     * 服务端解码器
+     */
+    String SERVER_DECODER_HANDLER = "ServerProtocolDecoder";
+
+    /**
+     * 服务端编码器
+     */
+    String SERVER_ENCODER_HANDLER = "ServerProtocolEncoder";
+
+    /**
+     * 服务端业务处理器
+     */
+    String SERVER_SERVICE_HANDLER = "ServerServiceHandler";
+
+    /**
+     * 存活状态事件处理器
+     */
+    String IDLE_STATE_EVENT_HANDLER = "IdleStateEventHandler";
+
+    /**
+     * 客户端上下线、存活等事件处理器
+     */
+    String EVENT_MANAGER_HANDLER = "EventManagerHandler";
 
     /**
      * 设备编号的KEY

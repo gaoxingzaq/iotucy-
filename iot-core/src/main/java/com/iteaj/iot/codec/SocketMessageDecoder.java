@@ -1,6 +1,6 @@
 package com.iteaj.iot.codec;
 
-import com.iteaj.iot.AbstractMessage;
+import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.message.UnParseBodyMessage;
 import io.netty.buffer.ByteBuf;
@@ -18,7 +18,7 @@ import java.util.List;
  * @author iteaj
  * @since 1.0
  */
-public interface SocketMessageDecoder<M extends AbstractMessage, R extends ReferenceCounted> {
+public interface SocketMessageDecoder<M extends SocketMessage, R extends ReferenceCounted> {
 
     /**
      *

@@ -27,6 +27,12 @@
 
         <dependency>
             <groupId>com.iteaj</groupId>
+            <artifactId>iot-gateway</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.iteaj</groupId>
             <artifactId>iot-server</artifactId>
             <version>${project.version}</version>
         </dependency>

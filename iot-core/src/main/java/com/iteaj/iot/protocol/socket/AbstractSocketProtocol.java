@@ -1,6 +1,6 @@
 package com.iteaj.iot.protocol.socket;
 
-import com.iteaj.iot.AbstractMessage;
+import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.BusinessAction;
 
@@ -10,7 +10,7 @@ import com.iteaj.iot.BusinessAction;
  * @author iteaj
  * @since 1.0
  */
-public abstract class AbstractSocketProtocol<M extends AbstractMessage>
+public abstract class AbstractSocketProtocol<M extends SocketMessage>
         extends AbstractProtocol<M> implements BusinessAction {
 
 }

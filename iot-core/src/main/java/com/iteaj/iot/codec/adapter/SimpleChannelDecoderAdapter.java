@@ -1,6 +1,6 @@
 package com.iteaj.iot.codec.adapter;
 
-import com.iteaj.iot.AbstractMessage;
+import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.codec.SocketMessageDecoder;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
@@ -34,7 +34,7 @@ public class SimpleChannelDecoderAdapter extends SimpleChannelInboundHandler<Byt
 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, ByteBuf msg) throws Exception {
-        final AbstractMessage proxy = socketMessageDecoder.proxy(ctx, msg);
+        final SocketMessage proxy = socketMessageDecoder.proxy(ctx, msg);
         if(proxy != null) {
             ctx.fireChannelRead(proxy);
         }

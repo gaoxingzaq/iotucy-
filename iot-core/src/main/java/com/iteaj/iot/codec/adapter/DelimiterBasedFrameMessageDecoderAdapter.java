@@ -1,6 +1,6 @@
 package com.iteaj.iot.codec.adapter;
 
-import com.iteaj.iot.AbstractMessage;
+import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.codec.IotMessageDecoder;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
@@ -8,7 +8,7 @@ import io.netty.handler.codec.DelimiterBasedFrameDecoder;
 
 public class DelimiterBasedFrameMessageDecoderAdapter extends DelimiterBasedFrameDecoder implements IotMessageDecoder {
 
-    private Class<? extends AbstractMessage> messageClass;
+    private Class<? extends SocketMessage> messageClass;
 
     public DelimiterBasedFrameMessageDecoderAdapter(int maxFrameLength, ByteBuf delimiter) {
         super(maxFrameLength, delimiter);
@@ -35,17 +35,17 @@ public class DelimiterBasedFrameMessageDecoderAdapter extends DelimiterBasedFram
     }
 
     @Override
-    protected AbstractMessage decode(ChannelHandlerContext ctx, ByteBuf buffer) throws Exception {
+    protected SocketMessage decode(ChannelHandlerContext ctx, ByteBuf buffer) throws Exception {
         return this.proxy(ctx, (ByteBuf) super.decode(ctx, buffer));
     }
 
     @Override
-    public Class<? extends AbstractMessage> getMessageClass() {
+    public Class<? extends SocketMessage> getMessageClass() {
         return this.messageClass;
     }
 
     @Override
-    public IotMessageDecoder setMessageClass(Class<? extends AbstractMessage> messageClass) {
+    public IotMessageDecoder setMessageClass(Class<? extends SocketMessage> messageClass) {
         this.messageClass = messageClass;
         return this;
     }

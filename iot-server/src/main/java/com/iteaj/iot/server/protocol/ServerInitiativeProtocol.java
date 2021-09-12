@@ -68,7 +68,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
     /**
      * 对于平台主动向外请求的协议 由于构建响应报文必须等到响应报文的到来<br>
      *     所以此方法不能使用,请使用以下方法
-     * @see #setResponseMessage(AbstractMessage) 为响应的报文
+     * @see #setResponseMessage(SocketMessage) 为响应的报文
      * @return
      */
     @Override

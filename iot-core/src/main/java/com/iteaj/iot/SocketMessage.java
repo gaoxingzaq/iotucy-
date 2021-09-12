@@ -9,16 +9,17 @@ import org.springframework.lang.NonNull;
 import java.io.IOException;
 
 /**
+ * Socket报文
  * <p>此报文未进行报文体解析, 将在如下两个地方解析对应的报文体(不进行严格限制, 对于简单的设备也可以在报文{@link #build()}直接解析)</p>
  * @see AbstractProtocol#buildRequestMessage() 在协议里面解析对应的报文体
  * @see AbstractProtocol#buildResponseMessage() 在协议里面解析对应的报文体
  * 要求一种设备类型需要对应一种报文 如下：
- * {@code ServerComponentFactory#getByClass(AbstractMessage)} 通过不同的报文获取相应的组件
+ * {@code ServerComponentFactory#getByClass(SocketMessage)} 通过不同的报文获取相应的组件
  * Create Date By 2017-09-11
  * @author iteaj
  * @since 1.7
  */
-public abstract class AbstractMessage implements Message {
+public abstract class SocketMessage implements Message {
 
     /**
      * 二进制报文
@@ -51,7 +52,7 @@ public abstract class AbstractMessage implements Message {
      * @see #doBuild(byte[])
      * @param message
      */
-    public AbstractMessage(byte[] message) {
+    public SocketMessage(byte[] message) {
         if(null == message)
             throw new IllegalArgumentException("参数不能为空");
         this.message = message;
@@ -63,7 +64,7 @@ public abstract class AbstractMessage implements Message {
      * @see #doBuild(MessageHead, MessageBody)
      * @param messageHead
      */
-    public AbstractMessage(@NonNull MessageHead messageHead) {
+    public SocketMessage(@NonNull MessageHead messageHead) {
         this(messageHead, VOID_MESSAGE_BODY);
     }
 
@@ -73,7 +74,7 @@ public abstract class AbstractMessage implements Message {
      * @param messageHead
      * @param messageBody
      */
-    public AbstractMessage(@NonNull MessageHead messageHead, @NonNull MessageBody messageBody) {
+    public SocketMessage(@NonNull MessageHead messageHead, @NonNull MessageBody messageBody) {
         this.messageBody = messageBody;
         this.messageHead = messageHead;
     }
@@ -86,7 +87,7 @@ public abstract class AbstractMessage implements Message {
      * @return 解析后的报文 or this
      * @throws IOException
      */
-    public AbstractMessage build() throws ProtocolException {
+    public SocketMessage build() throws ProtocolException {
         // 如果{@code message}不为空默认是客户端请求的报文, 将二进制报文转成实体报文
         if(this.message != null) {
             this.messageHead = doBuild(this.message);
@@ -95,7 +96,7 @@ public abstract class AbstractMessage implements Message {
         }
 
         // 如果实体报文头和报文体存在默认将报文头和报文体的实体报文合并到二进制报文
-        // 如果不需要{@like MessageBody} 请设置{@code AbstractMessage#VOID_MESSAGE_BODY}
+        // 如果不需要{@like MessageBody} 请设置{@code SocketMessage#VOID_MESSAGE_BODY}
         if(this.getHead() != null && this.getBody() != null) {
             this.message = doBuild(this.getHead(), this.getBody());
             return this;

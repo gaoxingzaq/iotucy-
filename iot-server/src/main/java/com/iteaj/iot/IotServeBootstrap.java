@@ -5,6 +5,7 @@ import com.iteaj.iot.client.ClientProxyServerComponent;
 import com.iteaj.iot.client.ClientProxyServerHandle;
 import com.iteaj.iot.client.ClientHandleFactory;
 import com.iteaj.iot.client.handle.ClientHandleBeanPostProcessor;
+import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.*;
 import com.iteaj.iot.server.codec.DeviceProtocolEncoder;
 import com.iteaj.iot.server.handle.EventManagerHandler;
@@ -20,6 +21,7 @@ import io.netty.channel.socket.SocketChannel;
 import io.netty.channel.socket.nio.NioDatagramChannel;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 import io.netty.handler.logging.LoggingHandler;
+import io.netty.handler.timeout.IdleStateHandler;
 import io.netty.util.concurrent.DefaultThreadFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,7 +41,10 @@ import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.util.CollectionUtils;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
+
+import static com.iteaj.iot.CoreConst.*;
 
 /**
  * Create Date By 2017-09-06
@@ -154,15 +159,34 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
 
             serverComponent.init(p, ch);
 
-            // 新增事件管理处理
-            if(p.get("idleState") != null) { // 如果有启用超时处理
-                p.addAfter("idleState", "eventManager", EventManagerHandler.getInstance(deviceManager, COMPONENT_FACTORY));
-            } else {
-                p.addLast("eventManager", EventManagerHandler.getInstance(deviceManager, COMPONENT_FACTORY));
+            // 设置编码器
+            p.addFirst(SERVER_ENCODER_HANDLER, protocolEncoder);
+
+            // 设置解码器
+            final ChannelInboundHandlerAdapter decoder = iotSocketServer.getMessageDecoder();
+            if(decoder == null) {
+                throw new ProtocolException("未指定设备报文解码器：" + serverComponent.getName());
+            }
+            p.addFirst(SERVER_DECODER_HANDLER, decoder);
+
+            // 有一个值设定, 就启用
+            final ConnectProperties config = iotSocketServer.config();
+            if(config.getReaderIdleTime() > 0 || config.getAllIdleTime() > 0
+                    || config.getWriterIdleTime() > 0) {
+                p.addLast(IDLE_STATE_EVENT_HANDLER, new IdleStateHandler(config.getReaderIdleTime()
+                        , config.getWriterIdleTime(), config.getAllIdleTime(), TimeUnit.SECONDS));
             }
 
-            p.addFirst("encode", protocolEncoder); // 设备协议编码通用
-            p.addLast("protocolHandle", protocolHandler);
+            // 新增事件管理处理
+            final EventManagerHandler instance = EventManagerHandler.getInstance(deviceManager, COMPONENT_FACTORY);
+            if(p.get(IDLE_STATE_EVENT_HANDLER) != null) { // 如果有启用超时处理
+                p.addAfter(IDLE_STATE_EVENT_HANDLER, EVENT_MANAGER_HANDLER, instance);
+            } else {
+                p.addLast(EVENT_MANAGER_HANDLER, instance);
+            }
+
+            // 最后设置业务处理器
+            p.addLast(SERVER_SERVICE_HANDLER, protocolHandler);
         } else {
             logger.error("查无与端口: {}匹配的服务组件: {}, 所有与此端口连接的设备都无法处理", port, DeviceServerComponent.class.getSimpleName());
         }
@@ -176,7 +200,7 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
         COMPONENT_FACTORY.getUdpServerComponents().forEach(item -> item.deviceServer().doBind(getUdpBootstrap(item), context));
     }
 
-    private AbstractBootstrap getUdpBootstrap(DeviceUdpServerComponent component) {
+    private AbstractBootstrap getUdpBootstrap(UdpServerComponent serverComponent) {
         return new Bootstrap().group(workerGroup).channel(NioDatagramChannel.class)
                 // 设置读缓冲区为2M
                 .option(ChannelOption.SO_RCVBUF, 1024 * 1024)
@@ -187,8 +211,19 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
                 .handler(new ChannelInitializer<NioDatagramChannel>() {
                     @Override
                     protected void initChannel(NioDatagramChannel ch) throws Exception {
-                        component.deviceServer().initChannelPipeline(ch.pipeline());
-                        ch.pipeline().addLast("protocolHandle", new ProtocolBusinessHandler(COMPONENT_FACTORY, BUSINESS_FACTORY));
+                        IotSocketServer iotSocketServer = serverComponent.deviceServer();
+
+                        serverComponent.init(ch.pipeline(), ch);
+
+                        // 新增解码器到处理链第一个位置
+                        final ChannelInboundHandlerAdapter decoder = iotSocketServer.getMessageDecoder();
+                        if(decoder == null) {
+                            throw new ProtocolException("未指定设备报文解码器：" + serverComponent.getName());
+                        }
+                        ch.pipeline().addFirst(SERVER_DECODER_HANDLER, decoder);
+
+                        // 新增业务处理器到处理链到最后一个位置
+                        ch.pipeline().addLast(SERVER_SERVICE_HANDLER, new ProtocolBusinessHandler(COMPONENT_FACTORY, BUSINESS_FACTORY));
                     }
                 });
     }
@@ -201,7 +236,7 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
         return BEAN_FACTORY.getBean(requiredClass);
     }
 
-    public static ServerComponent getServerComponent(Class<? extends AbstractMessage> messageClass) {
+    public static ServerComponent getServerComponent(Class<? extends SocketMessage> messageClass) {
         return COMPONENT_FACTORY.getByClass(messageClass);
     }
 
@@ -243,7 +278,7 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
      * 设备协议编码器
      * 此编码器用于所有的设备
      * @see ChannelHandler.Sharable 单例处理器
-     * @see AbstractMessage#getMessage()
+     * @see SocketMessage#getMessage()
      * @param componentFactory
      * @return
      */

@@ -1,16 +1,24 @@
 package com.iteaj.iot.server;
 
 import com.iteaj.iot.IotServeBootstrap;
+import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.config.ConnectProperties;
 import io.netty.bootstrap.AbstractBootstrap;
+import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.channel.ChannelPipeline;
+import io.netty.handler.timeout.IdleStateHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.util.StringUtils;
+
+import java.util.concurrent.TimeUnit;
+
+import static com.iteaj.iot.CoreConst.IDLE_STATE_EVENT_HANDLER;
+import static com.iteaj.iot.CoreConst.SERVER_DECODER_HANDLER;
 
 /**
  * 服务端套接字
@@ -68,9 +76,10 @@ public interface IotSocketServer {
     }
 
     /**
-     * @param pipeline
+     * 自定义Handler
+     * @param p
      */
-    void initChannelPipeline(ChannelPipeline pipeline);
+    default void doInitChannel(ChannelPipeline p) { }
 
     /**
      * 返回设备解码器

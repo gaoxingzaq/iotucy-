@@ -1,6 +1,6 @@
 package com.iteaj.iot.codec.adapter;
 
-import com.iteaj.iot.AbstractMessage;
+import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.codec.IotMessageDecoder;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
@@ -42,12 +42,12 @@ public class FixedLengthFrameDecoderAdapter extends FixedLengthFrameDecoder impl
     }
 
     @Override
-    public Class<? extends AbstractMessage> getMessageClass() {
-        return (Class<? extends AbstractMessage>) this.messageClass;
+    public Class<? extends SocketMessage> getMessageClass() {
+        return (Class<? extends SocketMessage>) this.messageClass;
     }
 
     @Override
-    public IotMessageDecoder setMessageClass(Class<? extends AbstractMessage> messageClass) {
+    public IotMessageDecoder setMessageClass(Class<? extends SocketMessage> messageClass) {
         this.messageClass = messageClass;
         return this;
     }

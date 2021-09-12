@@ -2,7 +2,7 @@ package com.iteaj.iot.client.component;
 
 import com.iteaj.iot.client.ClientFactory;
 import com.iteaj.iot.client.SocketClient;
-import com.iteaj.iot.AbstractMessage;
+import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.IotProtocolFactory;
 import com.iteaj.iot.client.ClientMessage;
@@ -112,7 +112,7 @@ public class DefaultClientComponent extends SocketClientComponent {
     }
 
     @Override
-    public AbstractProtocol getProtocol(AbstractMessage message) {
+    public AbstractProtocol getProtocol(SocketMessage message) {
         throw new UnsupportedOperationException("不支持此方法");
     }
 }

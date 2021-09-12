@@ -89,7 +89,7 @@ public abstract class MqttClientMessage extends ClientMessage {
         }
 
         // 如果实体报文头和报文体存在默认将报文头和报文体的实体报文合并到二进制报文
-        // 如果不需要{@like MessageBody} 请设置{@code AbstractMessage#VOID_MESSAGE_BODY}
+        // 如果不需要{@like MessageBody} 请设置{@code SocketMessage#VOID_MESSAGE_BODY}
         if(this.getHead() != null && this.getBody() != null) {
             this.message = doBuild(this.getHead(), this.getBody());
             return this;

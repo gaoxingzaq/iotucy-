@@ -1,6 +1,6 @@
 package com.iteaj.iot.server;
 
-import com.iteaj.iot.AbstractMessage;
+import com.iteaj.iot.SocketMessage;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.*;
 
@@ -12,7 +12,7 @@ import java.util.Map;
 /**
  * 用来存储和获取设备组件{@link ServerComponent}
  * @see #getByPort(Integer) 通过端口获取
- * @see #getByClass(Class) 通过报文类型{@link AbstractMessage}获取
+ * @see #getByClass(Class) 通过报文类型{@link SocketMessage}获取
  * @see #getServerComponents() 获取TCP端口的设备组件列表
  * @see #getUdpServerComponents() 获取UDP端口的设备组件列表
  */
@@ -20,15 +20,15 @@ public class ServerComponentFactory implements InitializingBean, BeanFactoryAwar
 
     private BeanFactory beanFactory;
     private List<DeviceServerComponent> serverComponents = new ArrayList<>();
-    private List<DeviceUdpServerComponent> udpServerComponents = new ArrayList<>();
+    private List<UdpServerComponent> udpServerComponents = new ArrayList<>();
     private Map<Integer, ServerComponent> componentMap = new HashMap<>(8);
-    private Map<Class<? extends AbstractMessage>, ServerComponent> messageComponentMap = new HashMap(8);
+    private Map<Class<? extends SocketMessage>, ServerComponent> messageComponentMap = new HashMap(8);
 
     public List<DeviceServerComponent> getServerComponents() {
         return this.serverComponents;
     }
 
-    public List<DeviceUdpServerComponent> getUdpServerComponents() {
+    public List<UdpServerComponent> getUdpServerComponents() {
         return this.udpServerComponents;
     }
 
@@ -36,7 +36,7 @@ public class ServerComponentFactory implements InitializingBean, BeanFactoryAwar
         return componentMap.get(port);
     }
 
-    public ServerComponent getByClass(Class<? extends AbstractMessage> messageClass) {
+    public ServerComponent getByClass(Class<? extends SocketMessage> messageClass) {
         return messageComponentMap.get(messageClass);
     }
 
@@ -54,8 +54,8 @@ public class ServerComponentFactory implements InitializingBean, BeanFactoryAwar
                 serverComponents.add((DeviceServerComponent) component);
             }
 
-            if(component instanceof DeviceUdpServerComponent) {
-                udpServerComponents.add((DeviceUdpServerComponent) component);
+            if(component instanceof UdpServerComponent) {
+                udpServerComponents.add((UdpServerComponent) component);
             }
 
             int port = deviceServer.port();
@@ -70,7 +70,7 @@ public class ServerComponentFactory implements InitializingBean, BeanFactoryAwar
             }
 
             // 每种设备组件的报文类型不能为空, 且不能和其他的设备组件的报文相同
-            Class<? extends AbstractMessage> messageClass = component.getMessageClass();
+            Class<? extends SocketMessage> messageClass = component.getMessageClass();
             if(messageClass == null) {
                 throw new BeanInitializationException("请指定组件的报文类型："
                         + component.getClass().getSimpleName()+"<M extend ServerMessage>");

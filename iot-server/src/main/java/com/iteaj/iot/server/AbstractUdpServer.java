@@ -27,7 +27,7 @@ public abstract class AbstractUdpServer implements IotSocketServer {
     }
 
     @Override
-    public void initChannelPipeline(ChannelPipeline pipeline) {
+    public void doInitChannel(ChannelPipeline pipeline) {
         pipeline.addFirst(getMessageDecoder());
     }
 

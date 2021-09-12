@@ -30,8 +30,8 @@ public interface FrameworkComponent {
 
     /**
      * 对应设备的报文Class对象
-     * @see AbstractMessage
+     * @see SocketMessage
      * @return
      */
-    Class<? extends AbstractMessage> getMessageClass();
+    Class<? extends SocketMessage> getMessageClass();
 }

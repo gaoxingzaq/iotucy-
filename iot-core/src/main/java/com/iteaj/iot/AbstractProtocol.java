@@ -12,7 +12,7 @@ import java.util.Map;
  * @author iteaj
  * @since 1.7
  */
-public abstract class AbstractProtocol<M extends AbstractMessage> implements Protocol {
+public abstract class AbstractProtocol<M extends SocketMessage> implements Protocol {
 
     /** 请求报文(客户端请求平台或者是平台请求客户端) */
     protected M requestMessage;
