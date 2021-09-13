@@ -1,6 +1,7 @@
 package com.iteaj.iot.test.client.line;
 
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
+import com.iteaj.iot.test.ClientSnGen;
 import com.iteaj.iot.test.TestProtocolType;
 import com.iteaj.iot.test.message.line.LineMessageBody;
 import com.iteaj.iot.test.message.line.LineMessageHead;
@@ -11,7 +12,7 @@ public class LineClientRequestProtocol extends ClientInitiativeProtocol<LineClie
 
     @Override
     protected LineClientMessage doBuildRequestMessage() {
-        String uuid = UUID.randomUUID().toString();
+        String uuid = ClientSnGen.getMessageId();
         LineMessageHead messageHead = LineMessageHead.build(uuid, uuid, TestProtocolType.CIReq);
         return new LineClientMessage(messageHead, LineMessageBody.build());
     }

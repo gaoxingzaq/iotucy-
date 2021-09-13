@@ -1,5 +1,7 @@
 package com.iteaj.iot.client;
 
+import com.iteaj.iot.client.component.SingleTcpClientComponent;
+import com.iteaj.iot.client.component.SocketClientComponent;
 import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.client.http.HttpManager;
 import com.iteaj.iot.client.http.okhttp.OkHttpManager;
@@ -52,13 +54,12 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
         }
 
         // 连接所有的客户端
-        clientComponentFactory.getComponents().forEach(item -> item.getClient().connect(null, 5000));
+        clientComponentFactory.getComponents().forEach(item -> item.connect());
     }
 
     @Override
     public void afterPropertiesSet() throws Exception {
         httpManager = applicationContext.getBean(HttpManager.class);
-//        taskExecutor = applicationContext.getBean(ThreadPoolTaskExecutor.class);
         clientComponentFactory = applicationContext.getBean(ClientComponentFactory.class);
 
         // 初始化所有客户端
@@ -66,8 +67,9 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
             // ICW = Iot Client Worker
             clientGroup = new NioEventLoopGroup(properties.getThreadNum(), new DefaultThreadFactory("ICW"));
             clientComponentFactory.getComponents().forEach(item -> {
-                IotClient client = item.getClient();
-                if(client instanceof SocketClient) {
+                if(item instanceof SocketClientComponent) {
+                    item.init(clientGroup);
+                } else if(item instanceof SingleTcpClientComponent) {
                     item.init(clientGroup);
                 } else {
                     item.init();

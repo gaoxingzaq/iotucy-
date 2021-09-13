@@ -16,6 +16,6 @@ public interface GatewayComponent extends FrameworkComponent {
      * @see GatewayConfig#getCode() 每个网关类型类型码不能重复
      * @return
      */
-    GatewayConfig getGatewayType();
+    GatewayConfig getGatewayConfig();
 
 }

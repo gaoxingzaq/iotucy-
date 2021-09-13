@@ -33,9 +33,9 @@ public class ProxyClientCase implements InitializingBean {
             new ProxyClientProtocol(sync).request(protocol -> null);
 
             // 多客户端测试
-            ProxyClientMessage multi = new ProxyClientMessage(new ProxyClientMessageHead()
-                    , new ProxyClientJsonMessageBody("123456", "ctrl.test.multi")
-                    .add("status", "offline"));
+//            ProxyClientMessage multi = new ProxyClientMessage(new ProxyClientMessageHead()
+//                    , new ProxyClientJsonMessageBody("123456", "ctrl.test.multi")
+//                    .add("status", "offline"));
 
 //            Integer port = properties.getProxy().getPort();
 //            new ProxyClientProtocol(multi).request("192.168.1.158", port);

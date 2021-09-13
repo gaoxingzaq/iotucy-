@@ -50,6 +50,11 @@ public abstract class SingleTcpClientComponent<M extends ClientMessage> extends 
         super.init(clientGroup);
     }
 
+    @Override
+    public void connect() {
+        this.getClient().connect(null, 3000);
+    }
+
     /**
      * 默认使用单客户端, 需要多客户端请自行覆写实现
      * @param config

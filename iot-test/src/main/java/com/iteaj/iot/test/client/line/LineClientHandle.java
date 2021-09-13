@@ -8,15 +8,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
-import org.springframework.stereotype.Component;
 
 import java.time.Duration;
 import java.time.Instant;
 
-@Component
-@ConditionalOnBean(LineClientComponent.class)
 public class LineClientHandle implements InitializingBean, ClientProtocolHandle<LineClientRequestProtocol> {
 
     private Logger logger = LoggerFactory.getLogger(getClass());

@@ -5,6 +5,7 @@ import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.test.client.fixed.FixedLengthClientComponent;
 import com.iteaj.iot.test.client.fixed.FixedLengthRequestHandle;
 import com.iteaj.iot.test.client.line.LineClientComponent;
+import com.iteaj.iot.test.client.line.LineClientHandle;
 import com.iteaj.iot.test.modbus.ModbusTestComponent;
 import com.iteaj.iot.test.modbus.ModbusTestHandle;
 import com.iteaj.iot.test.mqtt.MqttClientTestComponent;
@@ -42,6 +43,12 @@ public class IotTestAutoConfiguration {
     public LineClientComponent lineClientComponent() {
         IotTestProperties.TestConnectConfig line = properties.getLine();
         return new LineClientComponent(new ConnectProperties(line.getHost(), line.getPort()));
+    }
+
+    @Bean
+    @ConditionalOnBean(LineClientComponent.class)
+    public LineClientHandle lineClientHandle() {
+        return new LineClientHandle();
     }
 
     /**

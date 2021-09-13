@@ -7,10 +7,21 @@ import org.springframework.core.GenericTypeResolver;
 public interface ClientComponent<M extends ClientMessage> extends FrameworkComponent, MultiClientManager {
 
     /**
+     * 获取默认客户端配置
+     * @return
+     */
+    ConnectProperties getConfig();
+
+    /**
      * 获取默认客户端
      * @return
      */
     IotClient getClient();
+
+    /**
+     * 连接服务器
+     */
+    void connect();
 
     /**
      * 获取指定的客户端

@@ -16,12 +16,27 @@ import java.util.List;
 public class GatewayProperties {
 
     /**
-     * tcp服务器配置(支持负载均衡)
+     * 是否是反向代理服务器(提供代理服务)
+     */
+    private boolean proxy;
+
+    /**
+     * 是否是目标服务器(代理目标服务)
+     */
+    private boolean target;
+
+    /**
+     * Tcp最大帧长度(默认：1024)
+     */
+    private int maxFrameLength = 1024;
+
+    /**
+     * tcp代理目标服务器配置(支持负载均衡)
      */
     private List<GatewayConnectProperties> tcp;
 
     /**
-     * mqtt broker配置(支持负载均衡)
+     * mqtt broker代理目标服务器配置(支持负载均衡)
      */
     private List<GatewayMqttConnectProperties> mqtt;
 
@@ -75,5 +90,29 @@ public class GatewayProperties {
     public GatewayProperties setMqtt(List<GatewayMqttConnectProperties> mqtt) {
         this.mqtt = mqtt;
         return this;
+    }
+
+    public boolean isProxy() {
+        return proxy;
+    }
+
+    public void setProxy(boolean proxy) {
+        this.proxy = proxy;
+    }
+
+    public boolean isTarget() {
+        return target;
+    }
+
+    public void setTarget(boolean target) {
+        this.target = target;
+    }
+
+    public int getMaxFrameLength() {
+        return maxFrameLength;
+    }
+
+    public void setMaxFrameLength(int maxFrameLength) {
+        this.maxFrameLength = maxFrameLength;
     }
 }

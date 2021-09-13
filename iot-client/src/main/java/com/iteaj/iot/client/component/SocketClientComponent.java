@@ -41,6 +41,11 @@ public abstract class SocketClientComponent<M extends ClientMessage> extends Pro
     }
 
     @Override
+    public void connect() {
+        this.getClient().connect(null, 3000);
+    }
+
+    @Override
     public void addClient(Object clientKey, IotClient value) {
         this.clientManager.addClient(clientKey, value);
     }

@@ -1,9 +1,15 @@
 package com.iteaj.iot.gateway.mqtt.client;
 
 import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.client.mqtt.MqttClient;
 import com.iteaj.iot.client.mqtt.MqttClientComponent;
 import com.iteaj.iot.client.mqtt.MqttConnectProperties;
+import com.iteaj.iot.gateway.GatewayProperties;
+import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.handler.codec.mqtt.MqttMessageBuilders;
+import org.springframework.util.CollectionUtils;
+
+import java.util.List;
 
 /**
  * create time: 2021/9/12
@@ -13,9 +19,30 @@ import io.netty.handler.codec.mqtt.MqttMessageBuilders;
  */
 public class GatewayMqttClientComponent extends MqttClientComponent<GatewayMqttClientMessage> {
 
-    public GatewayMqttClientComponent(MqttConnectProperties config) {
-        super(config);
+    private List<GatewayProperties.GatewayMqttConnectProperties> properties;
+
+    public GatewayMqttClientComponent(List<GatewayProperties.GatewayMqttConnectProperties> properties) {
+        super(null);
+        this.properties = properties;
     }
+
+    @Override
+    public void init(Object... args) {
+        if(!CollectionUtils.isEmpty(properties)) {
+            properties.forEach(item -> {
+                if(item != null) {
+                    MqttClient newClient = createNewClient(item);
+                    newClient.init((NioEventLoopGroup) args[0]);
+                    newClient.connect(null, 3000);
+                }
+            });
+
+            // 定时重发处理
+            resendMsgSchedule((NioEventLoopGroup) args[0]);
+        }
+    }
+
+
 
     @Override
     public String getName() {
@@ -36,4 +63,7 @@ public class GatewayMqttClientComponent extends MqttClientComponent<GatewayMqttC
     protected void doSubscribe(MqttMessageBuilders.SubscribeBuilder subscribe, MqttConnectProperties client) {
 
     }
+
+    @Override
+    public void afterPropertiesSet() throws Exception { }
 }

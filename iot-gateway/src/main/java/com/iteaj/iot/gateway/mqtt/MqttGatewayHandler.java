@@ -25,7 +25,7 @@ public class MqttGatewayHandler extends SimpleChannelInboundHandler<SocketMessag
     protected void channelRead0(ChannelHandlerContext ctx, SocketMessage msg) throws Exception {
         final ServerComponent component = IotServeBootstrap.getServerComponent(msg.getClass());
         if(component instanceof MqttGatewayComponent) {
-            final GatewayConfig type = ((MqttGatewayComponent) component).getGatewayType();
+            final GatewayConfig type = ((MqttGatewayComponent) component).getGatewayConfig();
             if(type != null) {
 
             }

@@ -1,6 +1,8 @@
 package com.iteaj.iot.gateway.tcp.client;
 
 import com.iteaj.iot.client.ClientMessage;
+import com.iteaj.iot.gateway.message.GatewayMessageBody;
+import com.iteaj.iot.gateway.message.GatewayMessageHead;
 
 /**
  * create time: 2021/9/12
@@ -14,11 +16,11 @@ public class GatewayTcpClientMessage extends ClientMessage {
         super(message);
     }
 
-    public GatewayTcpClientMessage(MessageHead head) {
+    public GatewayTcpClientMessage(GatewayMessageHead head) {
         super(head);
     }
 
-    public GatewayTcpClientMessage(MessageHead head, MessageBody body) {
+    public GatewayTcpClientMessage(GatewayMessageHead head, GatewayMessageBody body) {
         super(head, body);
     }
 

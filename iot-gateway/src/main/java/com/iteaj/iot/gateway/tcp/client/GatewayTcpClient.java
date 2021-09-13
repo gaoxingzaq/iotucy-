@@ -14,7 +14,9 @@ import io.netty.channel.ChannelInboundHandler;
  */
 public class GatewayTcpClient extends TcpSocketClient {
 
-    public GatewayTcpClient(ClientComponent clientComponent, ConnectProperties config) {
+    private int maxFrameLength;
+
+    public GatewayTcpClient(GatewayTcpClientComponent clientComponent, ConnectProperties config) {
         super(clientComponent, config);
     }
 

@@ -2,6 +2,8 @@ package com.iteaj.iot.test.server.fixed;
 
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.gateway.GatewayConfig;
+import com.iteaj.iot.gateway.tcp.DefaultGatewayComponent;
 import com.iteaj.iot.server.component.FixedLengthFrameDecoderComponent;
 import com.iteaj.iot.server.protocol.HeartProtocol;
 import com.iteaj.iot.test.TestProtocolType;
@@ -9,7 +11,7 @@ import com.iteaj.iot.test.TestProtocolType;
 /**
  * 固定长度解码器组件测试
  */
-public class TestFixedLengthDecoderComponent extends FixedLengthFrameDecoderComponent<FixedLengthServerMessage> {
+public class TestFixedLengthDecoderComponent extends FixedLengthFrameDecoderComponent<FixedLengthServerMessage> implements DefaultGatewayComponent {
 
     public TestFixedLengthDecoderComponent(ConnectProperties connectProperties) {
         super(connectProperties, 28);
@@ -36,5 +38,10 @@ public class TestFixedLengthDecoderComponent extends FixedLengthFrameDecoderComp
     @Override
     public String getName() {
         return "固定长度字段解码组件";
+    }
+
+    @Override
+    public GatewayConfig getGatewayConfig() {
+        return new GatewayConfig((short) 1, "网关测试");
     }
 }

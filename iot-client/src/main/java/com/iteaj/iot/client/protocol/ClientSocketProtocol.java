@@ -73,8 +73,7 @@ public abstract class ClientSocketProtocol<C extends ClientMessage> extends Abst
                 return client;
             }
         } else {
-            SocketClientComponent component = (SocketClientComponent) clientComponent;
-            return (SocketClient) clientComponent.getClient(component.getConfig());
+            return (SocketClient) clientComponent.getClient(clientComponent.getConfig());
         }
     }
 
