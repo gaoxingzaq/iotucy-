@@ -98,6 +98,7 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
         this.channel.disconnect().addListener(future -> {
             if(future.isSuccess()) {
                 getClientComponent().removeClient(getConfig());
+                doRemove(); // 移除客户端处理
                 if(logger.isInfoEnabled()) {
                     logger.info("客户端({}) 关闭客户端(成功) - 远程地址：{}", getName(), getConfig());
                 }
@@ -106,6 +107,11 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
             }
         });
     }
+
+    /**
+     * 移除当前客户端后的处理
+     */
+    protected void doRemove() {}
 
     protected void doInitOptions(Bootstrap bootstrap) {
         bootstrap.option(ChannelOption.SO_KEEPALIVE, true);

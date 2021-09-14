@@ -8,6 +8,7 @@ import com.iteaj.iot.proxy.ProxyClientMessage;
 import com.iteaj.iot.utils.UniqueIdGen;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelInboundHandler;
+import io.netty.util.concurrent.ScheduledFuture;
 
 import java.nio.ByteOrder;
 import java.util.UUID;
@@ -16,6 +17,7 @@ import java.util.concurrent.TimeUnit;
 public class ProxyClient extends TcpSocketClient {
 
     private String deviceSn;
+    private ScheduledFuture<?> scheduledFuture;
 
     public ProxyClient(ClientComponent clientComponent, ClientProperties.ClientProxy config) {
         super(clientComponent, config);
@@ -38,14 +40,25 @@ public class ProxyClient extends TcpSocketClient {
     public void successCallback(ChannelFuture future) {
         ClientProperties.ClientProxy config = (ClientProperties.ClientProxy) getConfig();
         // 心跳周期大于0则启用心跳
-        if(config.getHeart() > 0) {
-            future.channel().eventLoop().scheduleAtFixedRate(() -> {
+        if(config.getHeart() > 0 && this.scheduledFuture == null) {
+            this.scheduledFuture = future.channel().eventLoop().scheduleAtFixedRate(() -> {
                 try {
                     new ProxyClientProtocol(ProxyClientMessage.heart()).timeout(0).request();
                 } catch (Exception e) {
                     logger.error("代理客户端心跳请求异常", e);
                 }
-            }, 30, config.getHeart(), TimeUnit.SECONDS);
+            }, 10, config.getHeart(), TimeUnit.SECONDS);
+        }
+    }
+
+    /**
+     * 客户端移除的时候移除心跳任务
+     */
+    @Override
+    protected void doRemove() {
+        if(this.scheduledFuture != null && !this.scheduledFuture.isCancelled()) {
+            this.scheduledFuture.cancel(true);
+            this.scheduledFuture = null;
         }
     }
 
