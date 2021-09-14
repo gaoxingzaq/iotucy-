@@ -1,5 +1,5 @@
 ### iot网络中间件(2.0)
-使用java语言且基于netty, spring boot, redis等开源项目开发来的物联网网络中间件, 支持udp, tcp底层协议和http, mqtt, modbus等上层协议、支持网关透传. 主打工业物联网底层网络交互、设备管理、数据存储、大数据处理
+使用java语言且基于netty, spring boot, redis等开源项目开发来的物联网网络中间件, 支持udp, tcp底层协议和http, mqtt, modbus等上层协议. 主打工业物联网底层网络交互、设备管理、数据存储、大数据处理
 #### 主要特性
 - 支持服务端启动监听多个端口, 统一所有协议可使用的api接口
 - 包含一套代理客户端通信协议，支持调用：客户端 -> 服务端 -> 设备 -> 服务端 -> 客户端
@@ -192,7 +192,6 @@ public class FixedLengthClientRequestProtocol extends ClientInitiativeProtocol<F
 </dependency>
 ```
 ##### 使用modbus客户端组件
-#### 网关教程(透传)
 ### 2. 架构图
 ![iot架构图](https://images.gitee.com/uploads/images/2021/0303/210010_da7cfaa4_1230742.png "iot.png")
 1. 设备端和设备管理端同步和异步如线3、4所示
