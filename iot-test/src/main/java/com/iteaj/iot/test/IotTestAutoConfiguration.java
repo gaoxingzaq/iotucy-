@@ -12,6 +12,7 @@ import com.iteaj.iot.test.mqtt.MqttClientTestComponent;
 import com.iteaj.iot.test.mqtt.MqttClientTestHandle;
 import com.iteaj.iot.test.proxy.ProxyClientCase;
 import com.iteaj.iot.test.server.fixed.TestFixedLengthDecoderComponent;
+import com.iteaj.iot.test.server.line.ServerLineBasedHandle;
 import com.iteaj.iot.test.server.line.TestLineBasedFrameDecoderComponent;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
@@ -36,6 +37,12 @@ public class IotTestAutoConfiguration {
     @ConditionalOnExpression("${iot.test.line.port:null}!=null and ${iot.test.server:false} != false")
     public TestLineBasedFrameDecoderComponent lineBasedFrameDecoderComponent() {
         return new TestLineBasedFrameDecoderComponent(properties.getLine());
+    }
+
+    @Bean
+    @ConditionalOnBean(TestLineBasedFrameDecoderComponent.class)
+    public ServerLineBasedHandle serverLineBasedHandle() {
+        return new ServerLineBasedHandle();
     }
 
     @Bean
