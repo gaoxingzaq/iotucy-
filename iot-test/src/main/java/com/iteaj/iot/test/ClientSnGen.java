@@ -21,4 +21,5 @@ public class ClientSnGen {
     public static String getMessageId() {
         return worker.nextId() + "";
     }
+
 }

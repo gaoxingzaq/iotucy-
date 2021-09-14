@@ -31,11 +31,10 @@ public class ProxyClientMessage<T extends ProxyClientMessageBody> extends Client
 
     /**
      * 心跳报文
-     * @param deviceSn
      * @return
      */
-    public static ProxyClientMessage heart(String deviceSn) {
-        ProxyClientMessageHead head = new ProxyClientMessageHead(Proxy_Client_Heart, deviceSn);
+    public static ProxyClientMessage heart() {
+        ProxyClientMessageHead head = new ProxyClientMessageHead(Proxy_Client_Heart, -1);
         return new ProxyClientMessage(head, new ProxyClientJsonMessageBody());
     }
 

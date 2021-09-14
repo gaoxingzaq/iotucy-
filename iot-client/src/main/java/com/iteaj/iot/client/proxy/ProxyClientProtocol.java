@@ -22,11 +22,9 @@ public class ProxyClientProtocol extends ClientInitiativeProtocol<ProxyClientMes
 
     @Override
     protected ProxyClientMessage doBuildRequestMessage() {
-        // 使用默认的设备编号
-        if(this.requestMessage.getHead().getEquipCode() == null) {
-            ProxyClient iotClient = (ProxyClient) getIotClient();
-            this.requestMessage.getHead().setEquipCode(iotClient.getDeviceSn());
-        }
+        // 设置客户端编号
+        ProxyClient iotClient = (ProxyClient) getIotClient();
+        this.requestMessage.getHead().setEquipCode(iotClient.getDeviceSn());
 
         return ProxyClientMessageUtil.encoder(this.requestMessage);
     }

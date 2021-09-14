@@ -5,6 +5,7 @@ import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.codec.adapter.LengthFieldBasedFrameMessageDecoderAdapter;
 import com.iteaj.iot.proxy.ProxyClientMessage;
+import com.iteaj.iot.utils.UniqueIdGen;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelInboundHandler;
 
@@ -19,7 +20,7 @@ public class ProxyClient extends TcpSocketClient {
     public ProxyClient(ClientComponent clientComponent, ClientProperties.ClientProxy config) {
         super(clientComponent, config);
         final String deviceSn = config.getDeviceSn();
-        this.deviceSn = deviceSn != null ? deviceSn : UUID.randomUUID().toString();
+        this.deviceSn = deviceSn != null ? deviceSn : UniqueIdGen.deviceSn();
     }
 
     @Override
@@ -40,7 +41,7 @@ public class ProxyClient extends TcpSocketClient {
         if(config.getHeart() > 0) {
             future.channel().eventLoop().scheduleAtFixedRate(() -> {
                 try {
-                    new ProxyClientProtocol(ProxyClientMessage.heart(this.deviceSn)).timeout(0).request();
+                    new ProxyClientProtocol(ProxyClientMessage.heart()).timeout(0).request();
                 } catch (Exception e) {
                     logger.error("代理客户端心跳请求异常", e);
                 }

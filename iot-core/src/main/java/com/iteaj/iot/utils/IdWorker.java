@@ -5,9 +5,7 @@ import java.net.InetAddress;
 import java.net.NetworkInterface;
 
 /**
- * @author ben
- * @Title: basic
- * @Description:
+ * 雪花算法
  **/
 public class IdWorker {
 

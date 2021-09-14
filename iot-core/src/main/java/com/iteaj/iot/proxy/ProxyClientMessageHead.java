@@ -2,6 +2,7 @@ package com.iteaj.iot.proxy;
 
 import com.alibaba.fastjson.annotation.JSONType;
 import com.iteaj.iot.Message;
+import com.iteaj.iot.utils.UniqueIdGen;
 import org.springframework.util.StringUtils;
 
 import java.beans.Transient;
@@ -26,37 +27,20 @@ public class ProxyClientMessageHead implements Message.MessageHead {
 
     private String messageId;
 
-    private ProxyClientType tradeType;
+    private ProxyClientType type;
 
     public ProxyClientMessageHead() {
         this(0);
     }
 
     public ProxyClientMessageHead(long timeout) {
-        this(ProxyClientType.Proxy_Client_Server, null, null, timeout);
+        this(ProxyClientType.Proxy_Client_Server, timeout);
     }
 
-    public ProxyClientMessageHead(long timeout, String equipCode) {
-        this(ProxyClientType.Proxy_Client_Server, equipCode, null, timeout);
-    }
-
-    public ProxyClientMessageHead(ProxyClientType tradeType, String equipCode) {
-        this(tradeType, equipCode, null);
-    }
-
-    public ProxyClientMessageHead(ProxyClientType tradeType, String equipCode, String messageId) {
-        this(tradeType, equipCode, messageId, 0);
-    }
-
-    public ProxyClientMessageHead(ProxyClientType tradeType, String equipCode, String messageId, long timeout) {
+    public ProxyClientMessageHead(ProxyClientType type, long timeout) {
+        this.type = type;
         this.timeout = timeout;
-        this.equipCode = equipCode;
-        this.messageId = messageId;
-        this.tradeType = tradeType;
-
-        if(!StringUtils.hasText(messageId)) {
-            this.messageId = UUID.randomUUID().toString();
-        }
+        this.messageId = UniqueIdGen.messageId();
     }
 
     @Override
@@ -71,7 +55,7 @@ public class ProxyClientMessageHead implements Message.MessageHead {
 
     @Override
     public ProxyClientType getType() {
-        return this.tradeType;
+        return this.type;
     }
 
 
@@ -99,8 +83,8 @@ public class ProxyClientMessageHead implements Message.MessageHead {
         this.messageId = messageId;
     }
 
-    public void setTradeType(ProxyClientType tradeType) {
-        this.tradeType = tradeType;
+    public void setType(ProxyClientType type) {
+        this.type = type;
     }
 
     public long getTimeout() {
@@ -122,7 +106,7 @@ public class ProxyClientMessageHead implements Message.MessageHead {
                 "timeout=" + timeout +
                 ", equipCode='" + equipCode + '\'' +
                 ", messageId='" + messageId + '\'' +
-                ", tradeType=" + tradeType +
+                ", type=" + type +
                 '}';
     }
 }

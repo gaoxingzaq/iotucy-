@@ -24,7 +24,7 @@ public class ClientProperties {
         private int heart = 60;
 
         /**
-         * 代理客户端编号(默认uuid)
+         * 代理客户端编号(默认随机生成)
          */
         private String deviceSn;
 
