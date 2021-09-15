@@ -7,6 +7,7 @@ import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.handler.codec.DelimiterBasedFrameDecoder;
+import io.netty.util.ReferenceCountUtil;
 
 import java.util.List;
 
@@ -63,8 +64,8 @@ public abstract class DelimiterBasedFrameDecoderComponent<M extends ServerMessag
                     M message = DelimiterBasedFrameDecoderComponent.this.proxy(ctx, (ByteBuf) decode);
 
                     return message != null ? message : decode;
-                } catch (Exception e) {
-                    ctx.fireExceptionCaught(e);
+                } finally {
+                    ReferenceCountUtil.release(decode);
                 }
             }
 

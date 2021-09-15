@@ -74,8 +74,8 @@ public abstract class LengthFieldBasedFrameDecoderComponent<M extends ServerMess
                     M message = LengthFieldBasedFrameDecoderComponent.this.proxy(ctx, (ByteBuf) decode);
 
                     return message != null ? message : decode;
-                } catch (Exception e) {
-                    ctx.fireExceptionCaught(e);
+                } finally {
+                    ((ByteBuf) decode).release();
                 }
             }
 

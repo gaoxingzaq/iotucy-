@@ -7,6 +7,7 @@ import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.handler.codec.LineBasedFrameDecoder;
+import io.netty.util.ReferenceCountUtil;
 
 /**
  * 基于换行符的解码器组件
@@ -49,8 +50,8 @@ public abstract class LineBasedFrameDecoderComponent<M extends ServerMessage> ex
                 try {
                     final M proxy = LineBasedFrameDecoderComponent.this.proxy(ctx, (ByteBuf) decode);
                     return proxy != null ? proxy : decode;
-                } catch (Exception e) {
-                    ctx.fireExceptionCaught(e);
+                } finally {
+                    ReferenceCountUtil.release(decode);
                 }
             }
 

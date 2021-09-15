@@ -69,6 +69,6 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
             });
 
 
-        }, Instant.now().plusSeconds(30), Duration.ofSeconds(15));
+        }, Instant.now().plusSeconds(30), Duration.ofMillis(10 * 1000));
     }
 }
