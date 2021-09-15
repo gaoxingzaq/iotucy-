@@ -18,6 +18,8 @@
 #### 更新日志
 1. 完成和测试通过modbus tcp客户端协议实现(2021/9/11)
 2. 完成和测试通过mqtt协议的客户端实现(2021/9/7)
+#### 模拟工具
+1. [QtSwissArmyKnife](https://gitee.com/qsaker/QtSwissArmyKnife) 支持udp、tcp、modbus、websocket、串口等调试
 #### 合作方式(qq: 97235681)
 1. 设备对接(不包括业务, 只负责设备协议部分,按设备协议数量收费)[500+]
 2. 物联网系统开发(包括设备和业务完整系统)[价格详谈]
@@ -96,7 +98,6 @@ public class TestFixedLengthDecoderComponent extends FixedLengthFrameDecoderComp
 // 4. LineBasedFrameDecoderComponent 换行符解码器组件
 // 5. ByteToMessageDecoderComponent 自定义字节到报文解码器组件
 ```
-
 2. 创建固定长度解码报文类（一个组件对应一个报文）
 ```
 package com.iteaj.iot.test.server.fixed;
@@ -132,9 +133,10 @@ public class FixedLengthServerMessage extends ServerMessage {
     }
 }
 ```
-3. 创建交互协议对象(交互协议包含两种)
+##### 创建和设备交互协议
 ```
-// 1. 客户端主动请求服务端(继承 ClientInitiativeProtocol) 比如：[设备获取服务器的当前时间 -> 服务器响应当前时间给客户端]
+// 交互协议包含两种
+// 1. 客户端主动请求服务端(继承 ClientInitiativeProtocol) 比如：[设备获取服务器的当前时间(请求) -> 服务器响应当前时间给客户端(响应)]
 package com.iteaj.iot.test.server.fixed;
 
 import com.iteaj.iot.Message;
@@ -170,7 +172,7 @@ public class FixedLengthClientRequestProtocol extends ClientInitiativeProtocol<F
         return TestProtocolType.CIReq;
     }
 }
-// 2. 服务端主动请求客户端(继承 ServerInitiativeProtocol)比如：[服务端下发开指令到客户端 -> 客户端响应服务端开状态]
+// 2. 服务端主动请求客户端(继承 ServerInitiativeProtocol)比如：[服务端下发开指令到客户端(请求) -> 客户端响应服务端操作是否成功的状态(响应)]
 ```
 #### 客户端教程
 ##### 引入客户端jar包
