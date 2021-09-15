@@ -133,10 +133,10 @@ public class FixedLengthServerMessage extends ServerMessage {
     }
 }
 ```
-#### 创建和设备交互协议
+##### 创建和设备交互协议
 ```
 // 交互协议包含两种
-// 1. 客户端主动请求服务端(继承 ClientInitiativeProtocol) 比如：[设备获取服务器的当前时间 -> 服务器响应当前时间给客户端]
+// 1. 客户端主动请求服务端(继承 ClientInitiativeProtocol) 比如：[设备获取服务器的当前时间(请求) -> 服务器响应当前时间给客户端(响应)]
 package com.iteaj.iot.test.server.fixed;
 
 import com.iteaj.iot.Message;
@@ -172,7 +172,7 @@ public class FixedLengthClientRequestProtocol extends ClientInitiativeProtocol<F
         return TestProtocolType.CIReq;
     }
 }
-// 2. 服务端主动请求客户端(继承 ServerInitiativeProtocol)比如：[服务端下发开指令到客户端 -> 客户端响应服务端开状态]
+// 2. 服务端主动请求客户端(继承 ServerInitiativeProtocol)比如：[服务端下发开指令到客户端(请求) -> 客户端响应服务端操作是否成功的状态(响应)]
 ```
 #### 客户端教程
 ##### 引入客户端jar包
