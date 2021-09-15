@@ -23,7 +23,7 @@
 2. 物联网系统开发(包括设备和业务完整系统)[价格详谈]
 3. 为厂家提供专门的设备交互sdk(java)[价格详谈]
 #### 模拟工具
-1. [QtSwissArmyKnife](https://gitee.com/qsaker/QtSwissArmyKnife)
+1. [QtSwissArmyKnife](https://gitee.com/qsaker/QtSwissArmyKnife) 支持udp、tcp、modbus、websocket、串口等调试
 ### 使用教程
 首先创建一个springboot应用
 #### 服务端教程
