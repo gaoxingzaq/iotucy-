@@ -83,7 +83,8 @@ public abstract class SocketMessage implements Message {
      * 用于将{@link #message} 解析成报文头和报文体
      * @see #messageHead 解析的报文头必须不为空, 需要包含 type、messageId等
      * @see #messageBody 可空
-     * {@code DeviceProtocolEncoder} {@code ClientRequestEncoder}
+     * 在报文编解码的时候会被调用 {@code DeviceProtocolEncoder} or {@code ClientRequestEncoder}
+     * @see Message#getMessage() 报文编码的时候如果此方法返回{@code null}才会被调用
      * @return 解析后的报文 or this
      * @throws IOException
      */

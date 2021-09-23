@@ -3,7 +3,10 @@ package com.iteaj.iot.test.proxy;
 import com.iteaj.iot.client.ClientProxySync;
 import com.iteaj.iot.client.handle.IotBody;
 import com.iteaj.iot.client.handle.IotCtrl;
+import com.iteaj.iot.consts.ExecStatus;
+import com.iteaj.iot.proxy.ProxyClientJsonMessageBody;
 import com.iteaj.iot.proxy.ProxyClientMessageBody;
+import com.iteaj.iot.proxy.ProxyClientResponseBody;
 import com.iteaj.iot.server.protocol.LocalLoopProtocol;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,9 +24,12 @@ public class ProxyCtrl {
 
     @IotCtrl("sync")
     public ClientProxySync sync(String deviceSn) {
+        // 返回控制设备协议
         return new LocalLoopProtocol().setFreeProtocolHandle(protocol -> {
             logger.info("代理客户端测试 类型：代理测试 - 设备编号：{} - 状态：{}", deviceSn, "通过");
-            return null;
+
+            // 响应给应用客户端操作设备的一些状态
+            return new ProxyClientResponseBody("控制设备成功", ExecStatus.success);
         });
     }
 
