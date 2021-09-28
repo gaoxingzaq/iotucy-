@@ -36,7 +36,7 @@
     <artifactId>iot-server</artifactId>
 </dependency>
 ```
-##### 新增监听端口
+##### 创建报文解码组件
 1. 创建固定长度解码器组件(以固定长度解码器为例) 
 ```
 package com.iteaj.iot.test.server.fixed;
@@ -91,12 +91,7 @@ public class TestFixedLengthDecoderComponent extends FixedLengthFrameDecoderComp
         return "固定长度字段解码组件";
     }
 }
-// 说明：以下是已经适配好的常用的解码器组件
-// 1. DelimiterBasedFrameDecoderComponent 自定义分隔符解码器组件
-// 2. FixedLengthFrameDecoderComponent 固定长度解码器组件
-// 3. LengthFieldBasedFrameDecoderComponent 长度字段解码器组件
-// 4. LineBasedFrameDecoderComponent 换行符解码器组件
-// 5. ByteToMessageDecoderComponent 自定义字节到报文解码器组件
+
 ```
 2. 创建固定长度解码报文类（一个组件对应一个报文）
 ```
@@ -133,7 +128,7 @@ public class FixedLengthServerMessage extends ServerMessage {
     }
 }
 ```
-##### 创建和设备交互协议
+##### 创建和设备交互的协议
 ```
 // 交互协议包含两种
 // 1. 客户端主动请求服务端(继承 ClientInitiativeProtocol) 比如：[设备获取服务器的当前时间(请求) -> 服务器响应当前时间给客户端(响应)]
@@ -174,6 +169,13 @@ public class FixedLengthClientRequestProtocol extends ClientInitiativeProtocol<F
 }
 // 2. 服务端主动请求客户端(继承 ServerInitiativeProtocol)比如：[服务端下发开指令到客户端(请求) -> 客户端响应服务端操作是否成功的状态(响应)]
 ```
+##### 常用的解码组件
+说明：以下是已经适配好的常用的解码器组件
+1. DelimiterBasedFrameDecoderComponent 自定义分隔符解码器组件
+2. FixedLengthFrameDecoderComponent 固定长度解码器组件
+3. LengthFieldBasedFrameDecoderComponent 长度字段解码器组件
+4. LineBasedFrameDecoderComponent 换行符解码器组件
+5. ByteToMessageDecoderComponent 自定义字节到报文解码器组件
 #### 客户端教程
 ##### 引入客户端jar包
 ```
