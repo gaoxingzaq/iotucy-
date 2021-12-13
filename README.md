@@ -20,7 +20,7 @@
 2. 完成和测试通过mqtt协议的客户端实现(2021/9/7)
 #### 模拟工具
 1. [QtSwissArmyKnife](https://gitee.com/qsaker/QtSwissArmyKnife) 支持udp、tcp、modbus、websocket、串口等调试
-2. [IotClient](https://github.com/zhaopeiym/IoTClient) 支持plc(西门子，欧姆龙，三菱，modbus，串口，mqtt)等模拟和调试
+2. [IotClient](https://github.com/zhaopeiym/IoTClient) 支持plc(西门子，欧姆龙，三菱)，modbus，串口，mqtt，tcp, udp等模拟和调试
 #### 合作方式(qq: 97235681)
 1. 设备对接(不包括业务, 只负责设备协议部分,按设备协议数量收费)[500+]
 2. 物联网系统开发(包括设备和业务完整系统)[价格详谈]
