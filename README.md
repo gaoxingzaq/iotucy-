@@ -23,6 +23,7 @@
 #### 更新日志
 1. 完成和测试通过modbus tcp客户端协议实现(2021/9/11)
 2. 完成和测试通过mqtt协议的客户端实现(2021/9/7)
+3. 完成西门子plc的开发和模拟调试(2021/12/17)
 #### 模拟工具
 1. [QtSwissArmyKnife](https://gitee.com/qsaker/QtSwissArmyKnife) 支持udp、tcp、modbus、websocket、串口等调试
 2. [IotClient](https://github.com/zhaopeiym/IoTClient) 支持plc(西门子，欧姆龙，三菱)，modbus，串口，mqtt，tcp, udp等模拟和调试
