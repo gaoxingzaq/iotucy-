@@ -1,5 +1,6 @@
 package com.iteaj.iot.client.component;
 
+import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.UdpSocketClient;
 import com.iteaj.iot.client.ClientMessage;
 import com.iteaj.iot.client.MultiClientManager;
@@ -10,11 +11,11 @@ import com.iteaj.iot.config.ConnectProperties;
  */
 public abstract class UdpClientComponent<M extends ClientMessage> extends SocketClientComponent<M> {
 
-    public UdpClientComponent(ConnectProperties config) {
+    public UdpClientComponent(ClientConnectProperties config) {
         super(config);
     }
 
-    public UdpClientComponent(ConnectProperties config, MultiClientManager clientManager) {
+    public UdpClientComponent(ClientConnectProperties config, MultiClientManager clientManager) {
         super(config, clientManager);
     }
 
@@ -23,14 +24,6 @@ public abstract class UdpClientComponent<M extends ClientMessage> extends Socket
         this.getClient().init(args[0]);
     }
 
-    public abstract UdpSocketClient createNewClient(ConnectProperties config);
-
-    /**
-     * 短线重连时间间隔(秒)
-     * @return 0 udp不需要重连功能
-     */
-    public long getReconnectTime() {
-        return 0;
-    }
+    public abstract UdpSocketClient createNewClient(ClientConnectProperties config);
 
 }

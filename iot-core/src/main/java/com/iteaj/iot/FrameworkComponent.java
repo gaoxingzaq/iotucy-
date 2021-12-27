@@ -23,6 +23,12 @@ public interface FrameworkComponent {
     void init(Object ...args);
 
     /**
+     * 组件初始化完成
+     * 在spring容器启动完成并且netty和框架的组件都加载和初始化完成之后调用
+     */
+    default void finished() {}
+
+    /**
      * 设备相关协议的协议工厂
      * @return
      */

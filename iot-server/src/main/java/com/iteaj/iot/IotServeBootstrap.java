@@ -123,6 +123,9 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
             final List<DeviceServerComponent> serverComponents = COMPONENT_FACTORY.getServerComponents();
             if(!CollectionUtils.isEmpty(serverComponents)) {
                 initTcpServe();
+
+                // 所有组件初始化完成
+                serverComponents.forEach(item -> item.finished());
             }
 
         } catch (Exception e) {

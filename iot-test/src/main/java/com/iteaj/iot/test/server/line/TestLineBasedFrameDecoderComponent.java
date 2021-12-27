@@ -43,7 +43,7 @@ public class TestLineBasedFrameDecoderComponent extends LineBasedFrameDecoderCom
 
     @Override
     public String getName() {
-        return "换行符解码组件";
+        return "换行符解码";
     }
 
 }

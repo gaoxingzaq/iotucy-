@@ -11,7 +11,6 @@ import io.netty.channel.ChannelInboundHandler;
 import io.netty.util.concurrent.ScheduledFuture;
 
 import java.nio.ByteOrder;
-import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 public class ProxyClient extends TcpSocketClient {
@@ -19,7 +18,7 @@ public class ProxyClient extends TcpSocketClient {
     private String deviceSn;
     private ScheduledFuture<?> scheduledFuture;
 
-    public ProxyClient(ClientComponent clientComponent, ClientProperties.ClientProxy config) {
+    public ProxyClient(ClientComponent clientComponent, ClientProperties.ClientProxyConnectProperties config) {
         super(clientComponent, config);
         final String deviceSn = config.getDeviceSn();
         this.deviceSn = deviceSn != null ? deviceSn : UniqueIdGen.deviceSn();
@@ -27,7 +26,7 @@ public class ProxyClient extends TcpSocketClient {
 
     @Override
     protected ChannelInboundHandler createProtocolDecoder() {
-        ClientProperties.ClientProxy config = (ClientProperties.ClientProxy) getConfig();
+        ClientProperties.ClientProxyConnectProperties config = (ClientProperties.ClientProxyConnectProperties) getConfig();
         return new LengthFieldBasedFrameMessageDecoderAdapter(ByteOrder.LITTLE_ENDIAN, config.getMaxFrameLength()
                 , 0, 4, 0, 4, true);
     }
@@ -38,7 +37,7 @@ public class ProxyClient extends TcpSocketClient {
      */
     @Override
     public void successCallback(ChannelFuture future) {
-        ClientProperties.ClientProxy config = (ClientProperties.ClientProxy) getConfig();
+        ClientProperties.ClientProxyConnectProperties config = (ClientProperties.ClientProxyConnectProperties) getConfig();
         // 心跳周期大于0则启用心跳
         if(config.getHeart() > 0 && this.scheduledFuture == null) {
             this.scheduledFuture = future.channel().eventLoop().scheduleAtFixedRate(() -> {
@@ -53,6 +52,7 @@ public class ProxyClient extends TcpSocketClient {
 
     /**
      * 客户端移除的时候移除心跳任务
+     * todo 优化
      */
     @Override
     protected void doRemove() {

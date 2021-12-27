@@ -83,7 +83,6 @@ public abstract class ServerComponent implements FrameworkComponent, Initializin
     public void afterPropertiesSet() throws Exception {
         deviceServer();
         protocolFactory();
-        protocolTimeoutStorage();
     }
 
 }

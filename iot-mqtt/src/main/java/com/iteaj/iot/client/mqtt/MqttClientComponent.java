@@ -1,5 +1,6 @@
 package com.iteaj.iot.client.mqtt;
 
+import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.MultiClientManager;
 import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.client.mqtt.message.MqttClientMessage;
@@ -34,7 +35,7 @@ public abstract class MqttClientComponent<M extends MqttClientMessage> extends T
     }
 
     @Override
-    public MqttClient createNewClient(ConnectProperties config) {
+    public MqttClient createNewClient(ClientConnectProperties config) {
         return new MqttClient(this, config);
     }
 
@@ -50,7 +51,7 @@ public abstract class MqttClientComponent<M extends MqttClientMessage> extends T
         // 十秒处理一次
         arg.scheduleAtFixedRate(() -> {
             try {
-                getClientComponent().clients().forEach(item -> {
+                this.clients().forEach(item -> {
                     MqttClient mqttClient = (MqttClient) item;
                     // 对所有还在线的客户端进行报文重发和移除处理
                     if(mqttClient.getChannel().isActive()) {

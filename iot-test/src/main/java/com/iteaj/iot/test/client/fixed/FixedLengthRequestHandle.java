@@ -1,6 +1,7 @@
 package com.iteaj.iot.test.client.fixed;
 
 import com.iteaj.iot.Message;
+import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.ClientProtocolHandle;
 import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.config.ConnectProperties;
@@ -30,14 +31,14 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
     public Object handle(FixedLengthRequestProtocol protocol) {
         Message.MessageHead head = protocol.requestMessage().getHead();
         String equipCode = head.getEquipCode();
-        String desc = "固定长度解码组件测试";
+        String desc = "客户端测试";
 
         if(protocol.getExecStatus() == ExecStatus.success) {
-            logger.info(TestConst.LOGGER_PROTOCOL_CON_DESC, component.getName()
-                    , desc, protocol.getClientNum(), equipCode, head.getMessageId(), "通过");
+            logger.info(TestConst.LOGGER_PROTOCOL_DESC, component.getName()
+                    , desc, equipCode, head.getMessageId(), "通过");
         } else {
-            logger.warn(TestConst.LOGGER_PROTOCOL_CON_DESC, component.getName()
-                    , desc, protocol.getClientNum(), equipCode, head.getMessageId(), "不通过(" + protocol.getExecStatus().desc + ")");
+            logger.warn(TestConst.LOGGER_PROTOCOL_DESC, component.getName()
+                    , desc, equipCode, head.getMessageId(), "不通过(" + protocol.getExecStatus().desc + ")");
         }
         return null;
     }
@@ -50,16 +51,12 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
                 int clientNum = ((IotTestProperties.TestConnectConfig) config).getNum();
                 if(clientNum > 0) {
                     for(int i=0; i< clientNum; i++) {
-                        ConnectProperties properties = new ConnectProperties();
+                        ClientConnectProperties properties = new ClientConnectProperties();
                         BeanUtils.copyProperties(config, properties);
-                        FixedLengthClient client = new FixedLengthClient(component, properties);
-                        client.init(IotClientBootstrap.clientGroup);
-                        client.connect(null, 0);
+                        component.createNewClientAndConnect(properties);
                     }
                 }
             }
-
-
         }, Instant.now().plusSeconds(20));
         scheduler.scheduleAtFixedRate(() -> {
             component.clients().forEach(item -> {

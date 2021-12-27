@@ -1,5 +1,6 @@
 package com.iteaj.iot.client.proxy;
 
+import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.ClientProperties;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.component.TcpClientComponent;
@@ -9,15 +10,15 @@ import com.iteaj.iot.proxy.ProxyClientMessage;
 
 public class ProxyClientComponent extends TcpClientComponent<ProxyClientMessage> {
 
-    public ProxyClientComponent(ClientProperties.ClientProxy config) {
+    public ProxyClientComponent(ClientProperties.ClientProxyConnectProperties config) {
         super(config);
     }
 
     @Override
-    public TcpSocketClient createNewClient(ConnectProperties config) {
-        ClientProperties.ClientProxy clientProxy;
-        if(config instanceof ClientProperties.ClientProxy) {
-            clientProxy = (ClientProperties.ClientProxy) config;
+    public TcpSocketClient createNewClient(ClientConnectProperties config) {
+        ClientProperties.ClientProxyConnectProperties clientProxy;
+        if(config instanceof ClientProperties.ClientProxyConnectProperties) {
+            clientProxy = (ClientProperties.ClientProxyConnectProperties) config;
         } else {
             throw new IllegalArgumentException("请使用代理客户端配置对象[ClientProperties.ClientProxy]");
         }

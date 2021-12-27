@@ -1,0 +1,44 @@
+package com.iteaj.iot.plc.siemens;
+
+import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.client.ClientConnectProperties;
+import com.iteaj.iot.client.TcpSocketClient;
+import com.iteaj.iot.client.component.TcpClientComponent;
+import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.plc.PlcException;
+
+public class SiemensS7Component extends TcpClientComponent<SiemensS7Message> {
+
+    public SiemensS7Component(SiemensConnectProperties config) {
+        super(config);
+    }
+
+    @Override
+    public TcpSocketClient createNewClient(ClientConnectProperties config) {
+        if(config instanceof SiemensConnectProperties) {
+            return new SiemensS7Client(this, (SiemensConnectProperties) config);
+        } else {
+            throw new PlcException("不支持的西门子PLC连接配置 - 请使用[SiemensConnectProperties]");
+        }
+    }
+
+    @Override
+    public Class<SiemensS7Message> getMessageClass() {
+        return SiemensS7Message.class;
+    }
+
+    @Override
+    public String getName() {
+        return "西门子S7序列";
+    }
+
+    @Override
+    public String getDesc() {
+        return getName();
+    }
+
+    @Override
+    public AbstractProtocol getProtocol(SiemensS7Message message) {
+        return remove(message.getMessageId());
+    }
+}

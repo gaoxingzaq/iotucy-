@@ -1,6 +1,7 @@
 package com.iteaj.iot.test.client.line;
 
 import com.iteaj.iot.client.ClientMessage;
+import com.iteaj.iot.test.message.line.LineMessageBody;
 import com.iteaj.iot.test.message.line.LineMessageHead;
 
 public class LineClientMessage extends ClientMessage {
@@ -16,5 +17,15 @@ public class LineClientMessage extends ClientMessage {
     @Override
     protected MessageHead doBuild(byte[] message) {
         return LineMessageHead.build(message);
+    }
+
+    @Override
+    public LineMessageHead getHead() {
+        return (LineMessageHead) super.getHead();
+    }
+
+    @Override
+    public LineMessageBody getBody() {
+        return (LineMessageBody) super.getBody();
     }
 }

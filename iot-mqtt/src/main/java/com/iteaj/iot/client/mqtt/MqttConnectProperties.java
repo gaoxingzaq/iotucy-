@@ -1,13 +1,13 @@
 package com.iteaj.iot.client.mqtt;
 
-import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.client.ClientConnectProperties;
 import io.netty.handler.codec.mqtt.MqttQoS;
 import io.netty.handler.codec.mqtt.MqttVersion;
 
 /**
  * mqtt客户端连接配置
  */
-public class MqttConnectProperties extends ConnectProperties {
+public class MqttConnectProperties extends ClientConnectProperties {
 
     /**
      * clientId 默认随机生成
@@ -53,14 +53,40 @@ public class MqttConnectProperties extends ConnectProperties {
      */
     private MqttVersion version = MqttVersion.MQTT_3_1_1;
 
+    /**
+     * 使用本地和默认端口已经默认客户端id创建
+     */
     public MqttConnectProperties() {
         this("127.0.0.1", 1883);
     }
 
+    /**
+     * 使用默认的客户端id创建
+     * @param host
+     * @param port
+     */
     public MqttConnectProperties(String host, Integer port) {
+        this(host, port, ClientIdGen.genClientId());
+    }
+
+    /**
+     * 使用指定的客户端id创建
+     * @param host
+     * @param port
+     * @param clientId
+     */
+    public MqttConnectProperties(String host, Integer port, String clientId) {
         super(host, port);
-        // 默认生成一个 clientId
-        this.clientId = ClientIdGen.genClientId();
+        this.clientId = clientId;
+    }
+
+    /**
+     * 使用mqtt的clientId作为连接唯一标识
+     * @return
+     */
+    @Override
+    public String connectKey() {
+        return this.getClientId();
     }
 
     public String getClientId() {

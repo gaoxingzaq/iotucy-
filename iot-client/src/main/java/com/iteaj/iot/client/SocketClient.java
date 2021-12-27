@@ -28,16 +28,12 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
 
     private Channel channel;
     private Bootstrap bootstrap;
-    private ConnectProperties config;
+    private ClientConnectProperties config;
     private ClientComponent clientComponent;
 
     protected Logger logger = LoggerFactory.getLogger(getClass());
 
-//    public SocketClient(ConnectProperties config) {
-//        this.config = config;
-//    }
-
-    public SocketClient(ClientComponent clientComponent, ConnectProperties config) {
+    public SocketClient(ClientComponent clientComponent, ClientConnectProperties config) {
         this.config = config;
         this.clientComponent = clientComponent;
         if(this.config == null) {
@@ -83,7 +79,7 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
     @Override
     public void connect(Consumer<Boolean> consumer, long timeout) {
         this.doConnect(consumer == null ? (status) -> {
-            ConnectProperties config = this.channel.attr(CLIENT_KEY).get();
+            ClientConnectProperties config = this.channel.attr(CLIENT_KEY).get();
             if(status && config != null) {
                 // 连接成功必须保存, 否则会出现获取不到客户端的情况
                 clientComponent.addClient(config, this);
@@ -103,7 +99,7 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
                     logger.info("客户端({}) 关闭客户端(成功) - 远程地址：{}", getName(), getConfig());
                 }
             } else {
-                logger.info("客户端({}) 关闭客户端(失败) - 远程地址：{}", getName(), getConfig(), future.cause());
+                logger.error("客户端({}) 关闭客户端(失败) - 远程地址：{}", getName(), getConfig(), future.cause());
             }
         });
     }
@@ -123,7 +119,7 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
      * 连接配置
      * @return
      */
-    public ConnectProperties getConfig() {
+    public ClientConnectProperties getConfig() {
         return this.config;
     }
 
@@ -161,7 +157,7 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
         } else {
             Throwable cause = future.cause();
             logger.error("客户端({}) 连接服务器失败, {}秒后重新连接 - 远程主机 {}:{}", getClientComponent().getName()
-                    , getClientComponent().getReconnectTime(), this.getHost(), this.getPort(), cause);
+                    , getConfig().getReconnect(), this.getHost(), this.getPort(), cause);
 
             this.reconnection(future.channel());
         }
@@ -169,14 +165,14 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
 
     /**
      * 断线重连
-     * @see ClientComponent#getReconnectTime() 重连时间
+     * @see ClientConnectProperties#getReconnect() 重连时间
      * @param channel
      */
     public void reconnection(Channel channel) {
-        long reconnectTime = getClientComponent().getReconnectTime();
+        long reconnectTime = getConfig().getReconnect();
         if(reconnectTime > 0) {
             channel.eventLoop().schedule(()->{
-                logger.warn("客户端({}) 再次尝试重连 - 远程主机 {}:{} - 重连时间：{}s"
+                logger.warn("客户端({}) 再次尝试重连 - 远程主机 {}:{} - 重连时间：{}(s)"
                         , getClientComponent().getName(), this.getHost(), this.getPort(), reconnectTime);
 
                 this.connect(status -> {

@@ -1,14 +1,11 @@
 package com.iteaj.iot.client.protocol;
 
 import com.iteaj.iot.ProtocolType;
-import com.iteaj.iot.client.IotClientBootstrap;
-import com.iteaj.iot.client.SocketClient;
-import com.iteaj.iot.client.component.SingleTcpClientComponent;
 import com.iteaj.iot.client.*;
-import com.iteaj.iot.client.component.SocketClientComponent;
-import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.client.component.SingleTcpClientComponent;
 import com.iteaj.iot.protocol.socket.AbstractSocketProtocol;
 import io.netty.channel.socket.DatagramPacket;
+import org.springframework.core.GenericTypeResolver;
 
 /**
  * create time: 2021/8/6
@@ -19,15 +16,16 @@ import io.netty.channel.socket.DatagramPacket;
 public abstract class ClientSocketProtocol<C extends ClientMessage> extends AbstractSocketProtocol<C> implements ClientProtocol<C> {
 
     /**
+     * udp协议报文
+     */
+    private DatagramPacket packet;
+
+    /**
      * 用来获取客户端
      * @see SocketClient
      * @see #getIotClient()
      */
-    private ConnectProperties clientKey;
-    /**
-     * udp协议报文
-     */
-    private DatagramPacket packet;
+    private ClientConnectProperties clientKey;
 
     private ClientProtocolHandle defaultProtocolHandle; // 默认协议处理器
 
@@ -49,7 +47,7 @@ public abstract class ClientSocketProtocol<C extends ClientMessage> extends Abst
      * @return
      */
     public SocketClient getIotClient() {
-        ClientComponent clientComponent = IotClientBootstrap.getClientComponentFactory().getByClass(requestMessage.getClass());
+        ClientComponent clientComponent = IotClientBootstrap.getClientComponentFactory().getByClass(this.getMessageClass());
         if(clientComponent instanceof SingleTcpClientComponent && getClientKey() != null) {
             throw new IllegalStateException("组件["+clientComponent.getName()+"]属于单客户端组件, 不支持使用方法 #request(host, port)");
         }
@@ -77,6 +75,14 @@ public abstract class ClientSocketProtocol<C extends ClientMessage> extends Abst
         }
     }
 
+    protected Class<C> getMessageClass() {
+        if(requestMessage() != null) {
+            return (Class<C>) requestMessage().getClass();
+        } else {
+            return (Class<C>) GenericTypeResolver.resolveTypeArgument(getClass(), ClientSocketProtocol.class);
+        }
+    }
+
     protected String getMessageId() {
         ClientMessage message = requestMessage();
         return message.getMessageId();
@@ -99,11 +105,11 @@ public abstract class ClientSocketProtocol<C extends ClientMessage> extends Abst
         this.packet = packet;
     }
 
-    public ConnectProperties getClientKey() {
+    public ClientConnectProperties getClientKey() {
         return clientKey;
     }
 
-    public ClientSocketProtocol setClientKey(ConnectProperties clientKey) {
+    public ClientSocketProtocol setClientKey(ClientConnectProperties clientKey) {
         this.clientKey = clientKey;
         return this;
     }

@@ -41,6 +41,11 @@ public class ClientProxyServerComponent extends LengthFieldBasedFrameDecoderComp
     }
 
     @Override
+    public ProxyServerMessage createMessage(byte[] message) {
+        return new ProxyServerMessage(message);
+    }
+
+    @Override
     public String getDesc() {
         return "用来代理应用客户端操作设备";
     }

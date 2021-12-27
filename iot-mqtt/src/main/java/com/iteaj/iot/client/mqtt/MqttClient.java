@@ -4,6 +4,7 @@ import com.iteaj.iot.CoreConst;
 import com.iteaj.iot.Protocol;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.ProtocolPreservable;
+import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.ClientMessage;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.mqtt.message.MqttClientMessage;
@@ -40,12 +41,12 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
         this(clientComponent, clientComponent.getConfig());
     }
 
-    public MqttClient(MqttClientComponent clientComponent, ConnectProperties config) {
+    public MqttClient(MqttClientComponent clientComponent, ClientConnectProperties config) {
         super(clientComponent, config);
         this.messageIdManager = new SimpleMessageIdManager(this, clientComponent);
     }
 
-    public MqttClient(MqttClientComponent clientComponent, ConnectProperties config, MessageIdManager messageIdManager) {
+    public MqttClient(MqttClientComponent clientComponent, ClientConnectProperties config, MessageIdManager messageIdManager) {
         super(clientComponent, config);
         this.messageIdManager = messageIdManager;
     }

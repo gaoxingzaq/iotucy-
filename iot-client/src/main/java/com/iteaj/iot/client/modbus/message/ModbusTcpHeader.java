@@ -36,9 +36,9 @@ public class ModbusTcpHeader implements Message.MessageHead{
         modbusTcpHeader.unitId = unitId;
 
         modbusTcpHeader.message = new byte[2 + 2 + 2 + 1]; // messageId(2) + protocolId(2) + length(2) + unitId(1)
-        ByteUtil.addBytes(modbusTcpHeader.message, ByteUtil.shortToBytes(messageId), 0); // transactionId
-        ByteUtil.addBytes(modbusTcpHeader.message, ByteUtil.shortToBytes(modbusTcpHeader.protocolId), 2); // protocolId
-        ByteUtil.addBytes(modbusTcpHeader.message, ByteUtil.shortToBytes(modbusTcpHeader.length), 4); // length
+        ByteUtil.addBytes(modbusTcpHeader.message, ByteUtil.getBytes(messageId), 0); // transactionId
+        ByteUtil.addBytes(modbusTcpHeader.message, ByteUtil.getBytes(modbusTcpHeader.protocolId), 2); // protocolId
+        ByteUtil.addBytes(modbusTcpHeader.message, ByteUtil.getBytes(modbusTcpHeader.length), 4); // length
         ByteUtil.addBytes(modbusTcpHeader.message, new byte[]{modbusTcpHeader.unitId}, 6); // unitId(deviceSn)
 
         return modbusTcpHeader;

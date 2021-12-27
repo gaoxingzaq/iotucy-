@@ -1,5 +1,6 @@
 package com.iteaj.iot.test.client.fixed;
 
+import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.codec.adapter.FixedLengthFrameDecoderAdapter;
@@ -13,7 +14,7 @@ public class FixedLengthClient extends TcpSocketClient {
 
     private long deviceSn;
 
-    public FixedLengthClient(ClientComponent clientComponent, ConnectProperties config) {
+    public FixedLengthClient(ClientComponent clientComponent, ClientConnectProperties config) {
         super(clientComponent, config);
         this.deviceSn = ClientSnGen.getClientSn();
     }

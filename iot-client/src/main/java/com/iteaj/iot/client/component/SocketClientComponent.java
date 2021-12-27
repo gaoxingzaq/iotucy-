@@ -1,11 +1,7 @@
 package com.iteaj.iot.client.component;
 
-import com.iteaj.iot.client.SocketClient;
+import com.iteaj.iot.client.*;
 import com.iteaj.iot.*;
-import com.iteaj.iot.client.ClientComponent;
-import com.iteaj.iot.client.ClientMessage;
-import com.iteaj.iot.client.IotClient;
-import com.iteaj.iot.client.MultiClientManager;
 import com.iteaj.iot.config.ConnectProperties;
 import org.springframework.beans.factory.InitializingBean;
 
@@ -18,17 +14,18 @@ import java.util.Collection;
 public abstract class SocketClientComponent<M extends ClientMessage> extends ProtocolFactory<M> implements ClientComponent<M>, IotProtocolFactory<M>, InitializingBean {
 
     private IotClient iotClient;
-    private ConnectProperties config;
+    private Class<M> messageClass;
+    private ClientConnectProperties config;
     private MultiClientManager clientManager;
 
-    public SocketClientComponent(ConnectProperties config) {
+    public SocketClientComponent(ClientConnectProperties config) {
         this(config, new SimpleMultiClientManager(null));
     }
 
-    public SocketClientComponent(ConnectProperties config, MultiClientManager clientManager) {
+    public SocketClientComponent(ClientConnectProperties config, MultiClientManager clientManager) {
         this.config = config;
         this.clientManager = clientManager;
-        this.setDelegation(new ProtocolTimeoutStorage(this.getDesc()));
+        this.setDelegation(createProtocolTimeoutStorage());
 
         if(this.clientManager.getClientComponent() == null) {
             this.clientManager.setClientComponent(this);
@@ -55,8 +52,12 @@ public abstract class SocketClientComponent<M extends ClientMessage> extends Pro
         if(this.iotClient != null) {
             return this.iotClient;
         } else {
-            return this.iotClient = createNewClient(this.config);
+            if(this.getConfig() != null) {
+                return this.iotClient = createNewClient(this.config);
+            }
         }
+
+        return null;
     }
 
     @Override
@@ -79,12 +80,32 @@ public abstract class SocketClientComponent<M extends ClientMessage> extends Pro
         this.clientManager.setClientComponent(component);
     }
 
+    @Override
+    public Class<M> getMessageClass() {
+        if(this.messageClass == null) {
+            // @since 2.3.0 只解析一次报文类
+            this.messageClass = ClientComponent.super.getMessageClass();
+        }
+
+        return this.messageClass;
+    }
+
     /**
      * 创建一个新客户端
      * @param config
      * @return
      */
-    public abstract SocketClient createNewClient(ConnectProperties config);
+    public abstract SocketClient createNewClient(ClientConnectProperties config);
+
+    /**
+     * 创建新的客户端并连接
+     * @param config
+     */
+    public void createNewClientAndConnect(ClientConnectProperties config) {
+        SocketClient newClient = createNewClient(config);
+        newClient.init(IotClientBootstrap.clientGroup);
+        newClient.connect(null, 3000);
+    }
 
     @Override
     public IotProtocolFactory protocolFactory() {
@@ -99,25 +120,14 @@ public abstract class SocketClientComponent<M extends ClientMessage> extends Pro
         return new ProtocolTimeoutStorage(getName());
     }
 
-    /**
-     * 短线重连时间间隔(秒)
-     * @return
-     */
-    public long getReconnectTime() {
-        return getConfig().getReconnect();
-    }
-
-    public ConnectProperties getConfig() {
+    public ClientConnectProperties getConfig() {
         return config;
     }
 
-    public void setConfig(ConnectProperties config) {
+    public void setConfig(ClientConnectProperties config) {
         this.config = config;
     }
 
     @Override
-    public void afterPropertiesSet() throws Exception {
-        getClient();
-        protocolFactory();
-    }
+    public void afterPropertiesSet() throws Exception { }
 }

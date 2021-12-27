@@ -1,5 +1,6 @@
 package com.iteaj.iot;
 
+import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.config.ConnectProperties;
 import io.netty.util.AttributeKey;
 
@@ -48,10 +49,10 @@ public interface CoreConst {
     /**
      * 设备编号的KEY
      */
-    AttributeKey EQUIP_CODE = AttributeKey.newInstance("EquipCode");
+    AttributeKey EQUIP_CODE = AttributeKey.newInstance("IOT:EquipCode");
 
     /**
      * 客户端key
      */
-    AttributeKey<ConnectProperties> CLIENT_KEY = AttributeKey.newInstance("ClientKey");
+    AttributeKey<ClientConnectProperties> CLIENT_KEY = AttributeKey.newInstance("IOT:ClientKey");
 }

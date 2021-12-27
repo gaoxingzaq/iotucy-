@@ -3,6 +3,7 @@ package com.iteaj.iot.test.server.line.protocol;
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.server.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.test.ServerInfoUtil;
+import com.iteaj.iot.test.SystemInfo;
 import com.iteaj.iot.test.TestProtocolType;
 import com.iteaj.iot.test.message.line.LineMessage;
 import com.iteaj.iot.test.message.line.LineMessageBody;
@@ -21,8 +22,9 @@ public class LineServerInitiativeProtocol extends ServerInitiativeProtocol<LineM
     @Override
     protected LineMessage doBuildRequestMessage() throws IOException {
         String messageId = ServerInfoUtil.getMessageId();
+        SystemInfo systemInfo = ServerInfoUtil.getSystemInfo();
         return new LineMessage(LineMessageHead.build(this.equipCode
-                , messageId, protocolType()), LineMessageBody.build());
+                , messageId, protocolType(), systemInfo), LineMessageBody.build());
     }
 
     @Override

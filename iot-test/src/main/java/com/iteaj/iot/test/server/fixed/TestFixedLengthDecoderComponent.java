@@ -35,7 +35,7 @@ public class TestFixedLengthDecoderComponent extends FixedLengthFrameDecoderComp
 
     @Override
     public String getName() {
-        return "固定长度字段解码组件";
+        return "固定长度字段解码";
     }
 
 }

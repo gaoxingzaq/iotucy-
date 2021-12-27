@@ -63,28 +63,26 @@ public abstract class AbstractProtocolTimeoutManager implements InitializingBean
      * 超时任务
      */
     class TimeoutTask implements Runnable {
+
         @Override
         public void run() {
-            try {
-                while (true) {
+            while (true) {
+                try {
                     AbstractProtocolTimeoutManager.this.totalSize = 0;
                     for(int i=0; i < timeoutStorages.size(); i++) {
                         protocolTimeoutValidate(timeoutStorages.get(i));
                     }
+
                     if(AbstractProtocolTimeoutManager.this.totalSize < 1000) {
-                        Thread.sleep(1500);
-                    } else if(AbstractProtocolTimeoutManager.this.totalSize < 5000) {
-                        Thread.sleep(800);
-                    } else if(AbstractProtocolTimeoutManager.this.totalSize < 10000) {
-                        Thread.sleep(500);
+                        Thread.sleep(100);
                     }
 
                     if(logger.isTraceEnabled()) {
                         logger.trace("协议超时管理 待校验协议数量({})", AbstractProtocolTimeoutManager.this.totalSize);
                     }
+                } catch (Exception e) {
+                    logger.error("协议超时管理 超时校验异常: {}", e.getMessage(), e);
                 }
-            } catch (Exception e) {
-                logger.error("协议超时管理 超时校验异常: {}", e.getMessage(), e);
             }
         }
     }
@@ -94,19 +92,20 @@ public abstract class AbstractProtocolTimeoutManager implements InitializingBean
      * @param protocolTimeoutStorage
      */
     protected void protocolTimeoutValidate(ProtocolTimeoutStorage protocolTimeoutStorage) {
-        int count = 0; //超时移除的个数
-
         Iterator<Map.Entry<String, Protocol>> iterator = protocolTimeoutStorage.getMapper().entrySet().iterator();
         while (iterator.hasNext()){
             Map.Entry<String, Protocol> next = iterator.next();
             ProtocolWrap protocol = (ProtocolWrap)next.getValue();
             if((System.currentTimeMillis() - protocol.getStartTime()) > protocol.getTimeout()){
 
-                iterator.remove(); count++;
+                // 移除掉超时得协议
+                iterator.remove();
 
                 String equipCode = protocolRemoveHandle(protocol.getProtocol());
-                logger.warn(REMOVE_DESC, protocolTimeoutStorage.getDesc(), protocol.getTimeout()
-                        , equipCode, next.getKey(), protocol.protocolType());
+                if(logger.isWarnEnabled()) {
+                    logger.warn(REMOVE_DESC, protocolTimeoutStorage.getDesc(), protocol.getTimeout()
+                            , equipCode, next.getKey(), protocol.protocolType());
+                }
             }
         }
 

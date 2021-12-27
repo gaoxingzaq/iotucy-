@@ -46,7 +46,7 @@
         <module>iot-redis</module>
         <module>iot-test</module>
         <module>iot-mqtt</module>
-        <!--        <module>iot-plc</module>-->
+        <module>iot-plc</module>
     </modules>
 
     <properties>

@@ -13,12 +13,6 @@ public class ConnectProperties {
     private Integer port;
 
     /**
-     * 断开重连时间周期(秒)
-     * 用于客户端
-     */
-    private long reconnect = 30;
-
-    /**
      * 没读和没写多长时间判断失活
      */
     private long allIdleTime;
@@ -71,14 +65,6 @@ public class ConnectProperties {
 
     public void setHost(String host) {
         this.host = host;
-    }
-
-    public long getReconnect() {
-        return reconnect;
-    }
-
-    public void setReconnect(long reconnect) {
-        this.reconnect = reconnect;
     }
 
     public long getAllIdleTime() {

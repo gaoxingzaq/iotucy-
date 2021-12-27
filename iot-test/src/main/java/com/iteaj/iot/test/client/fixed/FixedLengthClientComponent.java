@@ -1,5 +1,6 @@
 package com.iteaj.iot.test.client.fixed;
 
+import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.AbstractProtocol;
@@ -9,18 +10,18 @@ import com.iteaj.iot.test.TestProtocolType;
 
 public class FixedLengthClientComponent extends TcpClientComponent<FixedLengthClientMessage> {
 
-    public FixedLengthClientComponent(ConnectProperties config) {
+    public FixedLengthClientComponent(ClientConnectProperties config) {
         super(config, new TestMultiClientManager());
     }
 
     @Override
-    public TcpSocketClient createNewClient(ConnectProperties config) {
+    public TcpSocketClient createNewClient(ClientConnectProperties config) {
         return new FixedLengthClient(this, config);
     }
 
     @Override
     public String getName() {
-        return "固定长度解码器组件";
+        return "固定长度字段解码";
     }
 
     @Override

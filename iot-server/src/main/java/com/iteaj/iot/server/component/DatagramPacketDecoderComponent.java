@@ -35,7 +35,7 @@ public abstract class DatagramPacketDecoderComponent<M extends UnParseBodyMessag
         this.config = config;
         this.udpServerWrapper = new UdpServerWrapper(config);
         this.datagramPacketSimpleHandle = new DatagramPacketSimpleHandle();
-        this.delegation = new ProtocolFactoryDelegation(this);
+        this.delegation = new ProtocolFactoryDelegation(this, protocolTimeoutStorage());
     }
 
     @Override

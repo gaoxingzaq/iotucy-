@@ -18,7 +18,7 @@ import java.util.function.Consumer;
 
 public abstract class UdpSocketClient extends SocketClient {
 
-    public UdpSocketClient(UdpClientComponent clientComponent, ConnectProperties config) {
+    public UdpSocketClient(UdpClientComponent clientComponent, ClientConnectProperties config) {
         super(clientComponent, config);
     }
 

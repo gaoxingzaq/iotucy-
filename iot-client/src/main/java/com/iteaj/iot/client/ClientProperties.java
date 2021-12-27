@@ -14,9 +14,9 @@ public class ClientProperties {
     /**
      * 应用程序客户端代理配置
      */
-    private ClientProxy proxy;
+    private ClientProxyConnectProperties proxy;
 
-    public static class ClientProxy extends ConnectProperties {
+    public static class ClientProxyConnectProperties extends ClientConnectProperties {
 
         /**
          * 心跳周期(秒)
@@ -58,11 +58,11 @@ public class ClientProperties {
         }
     }
 
-    public ClientProxy getProxy() {
+    public ClientProxyConnectProperties getProxy() {
         return proxy;
     }
 
-    public void setProxy(ClientProxy proxy) {
+    public void setProxy(ClientProxyConnectProperties proxy) {
         this.proxy = proxy;
     }
 

@@ -1,9 +1,10 @@
 package com.iteaj.iot.test.client.line;
 
-import com.iteaj.iot.Message;
 import com.iteaj.iot.client.ClientProtocolHandle;
 import com.iteaj.iot.consts.ExecStatus;
+import com.iteaj.iot.test.ServerInfoUtil;
 import com.iteaj.iot.test.TestConst;
+import com.iteaj.iot.test.message.line.LineMessageHead;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
@@ -23,22 +24,26 @@ public class LineClientHandle implements InitializingBean, ClientProtocolHandle<
     private LineClientComponent clientComponent;
     @Override
     public void afterPropertiesSet() throws Exception {
+        String deviceSn = "Line:Test:Device";
         scheduler.scheduleAtFixedRate(() -> {
-            new LineClientRequestProtocol().request();
-        }, Instant.now().plusSeconds(10), Duration.ofSeconds(30));
+            new LineClientRequestProtocol(deviceSn).request();
+        }, Instant.now().plusSeconds(20), Duration.ofSeconds(5));
     }
 
     @Override
     public Object handle(LineClientRequestProtocol protocol) {
-        Message.MessageHead head = protocol.responseMessage().getHead();
-        String equipCode = head.getEquipCode();
-        String desc = "客户端换行符解码组件测试";
+        String desc = "客户端测试";
+        LineMessageHead messageHead = protocol.requestMessage().getHead();
+        String equipCode = messageHead.getEquipCode();
+
         if(protocol.getExecStatus() == ExecStatus.success) {
+            LineMessageHead head = protocol.responseMessage().getHead();
             logger.info(TestConst.LOGGER_PROTOCOL_DESC, clientComponent.getName()
-                    , desc, equipCode, head.getMessageId(), "通过");
+                    , desc, equipCode, messageHead.getMessageId()
+                    , ServerInfoUtil.compare(head.getPayload(), messageHead.getPayload()) ? "通过" : "不通过");
         } else {
             logger.warn(TestConst.LOGGER_PROTOCOL_DESC, clientComponent.getName()
-                    , desc, equipCode, head.getMessageId(), "不通过(" + protocol.getExecStatus().desc + ")");
+                    , desc, equipCode, messageHead.getMessageId(), "失败(" + protocol.getExecStatus().desc + ")");
         }
 
         return null;

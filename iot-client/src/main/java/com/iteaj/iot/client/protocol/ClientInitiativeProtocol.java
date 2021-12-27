@@ -1,5 +1,6 @@
 package com.iteaj.iot.client.protocol;
 
+import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.SocketClient;
 import com.iteaj.iot.*;
 import com.iteaj.iot.business.BusinessFactory;
@@ -130,7 +131,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
 
             if(request != null) {
                 if(getTimeout() > 0) {
-                    request.get(getTimeout(), TimeUnit.SECONDS); // 此处用来等待报文发送成功
+                    request.get(getTimeout(), TimeUnit.MILLISECONDS); // 此处用来等待报文发送成功
                 }
             } else {
                 throw new ProtocolException("请求失败");
@@ -141,7 +142,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
              */
             if(isSyncRequest()) {
 
-                boolean await = getDownLatch().await(getTimeout(), TimeUnit.SECONDS);// 如果发送成功等待报文响应
+                boolean await = getDownLatch().await(getTimeout(), TimeUnit.MILLISECONDS);// 如果发送成功等待报文响应
 
                 if(!await) {
                     setExecStatus(ExecStatus.timeout);
@@ -208,7 +209,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
             throw new IllegalArgumentException("未指定请求服务器的[host or port]");
         }
 
-        this.setClientKey(new ConnectProperties(host, port));
+        this.setClientKey(new ClientConnectProperties(host, port));
         return request();
     }
 
@@ -217,7 +218,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
      * @param server 远程主机
      * @return
      */
-    public ClientInitiativeProtocol request(ConnectProperties server) {
+    public ClientInitiativeProtocol request(ClientConnectProperties server) {
         if(server == null) {
             throw new IllegalArgumentException("未指定请求服务器的参数[server]");
         }
@@ -232,7 +233,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
      * @param handle 自定义处理器
      * @return
      */
-    public <T extends ClientInitiativeProtocol> T request(ConnectProperties server, FreeProtocolHandle<T> handle) {
+    public <T extends ClientInitiativeProtocol> T request(ClientConnectProperties server, FreeProtocolHandle<T> handle) {
         if(server == null) {
             throw new IllegalArgumentException("未指定请求服务器的参数[server]");
         }

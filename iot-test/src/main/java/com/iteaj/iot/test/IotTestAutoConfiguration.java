@@ -1,7 +1,11 @@
 package com.iteaj.iot.test;
 
+import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.proxy.ProxyClientComponent;
-import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.plc.omron.OmronComponent;
+import com.iteaj.iot.plc.siemens.SiemensConnectProperties;
+import com.iteaj.iot.plc.siemens.SiemensModel;
+import com.iteaj.iot.plc.siemens.SiemensS7Component;
 import com.iteaj.iot.test.client.fixed.FixedLengthClientComponent;
 import com.iteaj.iot.test.client.fixed.FixedLengthRequestHandle;
 import com.iteaj.iot.test.client.line.LineClientComponent;
@@ -10,6 +14,8 @@ import com.iteaj.iot.test.modbus.ModbusTestComponent;
 import com.iteaj.iot.test.modbus.ModbusTestHandle;
 import com.iteaj.iot.test.mqtt.MqttClientTestComponent;
 import com.iteaj.iot.test.mqtt.MqttClientTestHandle;
+import com.iteaj.iot.test.plc.omron.OmronTcpTestHandle;
+import com.iteaj.iot.test.plc.siemens.SiemensS7TestHandle;
 import com.iteaj.iot.test.proxy.ProxyClientCase;
 import com.iteaj.iot.test.server.fixed.TestFixedLengthDecoderComponent;
 import com.iteaj.iot.test.server.line.ServerLineBasedHandle;
@@ -28,7 +34,6 @@ import org.springframework.context.annotation.Bean;
  */
 @EnableConfigurationProperties(IotTestProperties.class)
 public class IotTestAutoConfiguration {
-
 
     @Autowired
     private IotTestProperties properties;
@@ -49,7 +54,7 @@ public class IotTestAutoConfiguration {
     @ConditionalOnExpression("${iot.test.client} == true and ${iot.test.line.port:null}!=null")
     public LineClientComponent lineClientComponent() {
         IotTestProperties.TestConnectConfig line = properties.getLine();
-        return new LineClientComponent(new ConnectProperties(line.getHost(), line.getPort()));
+        return new LineClientComponent(new ClientConnectProperties(line.getHost(), line.getPort()));
     }
 
     @Bean
@@ -108,6 +113,34 @@ public class IotTestAutoConfiguration {
     @ConditionalOnExpression("${iot.test.client} == true and ${iot.test.modbus.port:null}!=null")
     public ModbusTestComponent modbusTestComponent() {
         return new ModbusTestComponent(properties.getModbus());
+    }
+
+    /**
+     * 西门子S7-200组件
+     * @return
+     */
+    @Bean
+    @ConditionalOnExpression("${iot.test.client} and ${iot.test.siemens.start:false}")
+    public SiemensS7Component siemensS7Component() {
+        return new SiemensS7Component(properties.getSiemens());
+    }
+
+    @Bean
+    @ConditionalOnBean(SiemensS7Component.class)
+    public SiemensS7TestHandle siemensS7TestHandle() {
+        return new SiemensS7TestHandle();
+    }
+
+    @Bean
+    @ConditionalOnExpression("${iot.test.client} and ${iot.test.omron.start:false}")
+    public OmronComponent omronComponent() {
+        return new OmronComponent(properties.getOmron());
+    }
+
+    @Bean
+    @ConditionalOnBean(OmronComponent.class)
+    public OmronTcpTestHandle omronTcpTestHandle() {
+        return new OmronTcpTestHandle();
     }
 
     @Bean

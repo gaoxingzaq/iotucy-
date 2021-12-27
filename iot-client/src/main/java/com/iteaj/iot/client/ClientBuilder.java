@@ -232,9 +232,9 @@ public class ClientBuilder {
     public static class CommonConfig {
 
         private String name;
-        private ConnectProperties config;
         private IotProtocolFactory factory;
         private ClientFactory clientFactory;
+        private ClientConnectProperties config;
         private Class<? extends ClientMessage> messageClass;
 
         private ClientBuilder builder;
@@ -253,13 +253,13 @@ public class ClientBuilder {
             return this;
         }
 
-        public CommonConfig connect(ConnectProperties config) {
+        public CommonConfig connect(ClientConnectProperties config) {
             this.config = config;
             return this;
         }
 
         public CommonConfig connect(String host, int port) {
-            this.config = new ConnectProperties(host, port);
+            this.config = new ClientConnectProperties(host, port);
             return this;
         }
 

@@ -1,11 +1,7 @@
 package com.iteaj.iot.client.component;
 
-import com.iteaj.iot.client.TcpSocketClient;
+import com.iteaj.iot.client.*;
 import com.iteaj.iot.*;
-import com.iteaj.iot.client.ClientComponent;
-import com.iteaj.iot.client.ClientMessage;
-import com.iteaj.iot.client.IotClient;
-import com.iteaj.iot.client.MultiClientManager;
 import com.iteaj.iot.codec.IotMessageDecoder;
 import com.iteaj.iot.config.ConnectProperties;
 import io.netty.channel.nio.NioEventLoopGroup;
@@ -23,7 +19,7 @@ public abstract class SingleTcpClientComponent<M extends ClientMessage> extends 
 
     private ProtocolFactory<M> delegation;
 
-    public SingleTcpClientComponent(ConnectProperties config) {
+    public SingleTcpClientComponent(ClientConnectProperties config) {
         super(null, config);
         this.setClientComponent(this);
         this.delegation = new ProtocolFactoryDelegation(this, new ProtocolTimeoutStorage(getDesc()));
@@ -61,7 +57,7 @@ public abstract class SingleTcpClientComponent<M extends ClientMessage> extends 
      * @return
      */
     @Override
-    public TcpSocketClient createNewClient(ConnectProperties config) {
+    public TcpSocketClient createNewClient(ClientConnectProperties config) {
         return this;
     }
 

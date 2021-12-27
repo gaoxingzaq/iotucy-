@@ -1,5 +1,6 @@
 package com.iteaj.iot.client.modbus;
 
+import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.MultiClientManager;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.component.TcpClientComponent;
@@ -12,23 +13,23 @@ public abstract class ModbusTcpClientComponent<M extends ModbusTcpMessage> exten
 
     private ModbusIdManager modbusIdManager;
 
-    public ModbusTcpClientComponent(ConnectProperties config) {
+    public ModbusTcpClientComponent(ClientConnectProperties config) {
         super(config);
         this.modbusIdManager = new SimpleModbusIdManager();
     }
 
-    public ModbusTcpClientComponent(ConnectProperties config, ModbusIdManager modbusIdManager) {
+    public ModbusTcpClientComponent(ClientConnectProperties config, ModbusIdManager modbusIdManager) {
         super(config);
         this.modbusIdManager = modbusIdManager;
     }
 
-    public ModbusTcpClientComponent(ConnectProperties config, MultiClientManager clientManager, ModbusIdManager modbusIdManager) {
+    public ModbusTcpClientComponent(ClientConnectProperties config, MultiClientManager clientManager, ModbusIdManager modbusIdManager) {
         super(config, clientManager);
         this.modbusIdManager = modbusIdManager;
     }
 
     @Override
-    public TcpSocketClient createNewClient(ConnectProperties config) {
+    public TcpSocketClient createNewClient(ClientConnectProperties config) {
         return new ModbusTcpClient(this, config);
     }
 

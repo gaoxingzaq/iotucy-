@@ -33,8 +33,8 @@ public class ProxyClientMessageUtil {
 
         // 总长度字段 = 头长度字段(4) + 报文头长度 + 报文体长度
         int totalLength = headLength + bodyMsg.length - 4;
-        ByteUtil.addBytes(headTotalMessage, ByteUtil.intToBytes(totalLength), 0);
-        ByteUtil.addBytes(headTotalMessage, ByteUtil.intToBytes(headMsg.length), 4);
+        ByteUtil.addBytes(headTotalMessage, ByteUtil.getBytes(totalLength), 0);
+        ByteUtil.addBytes(headTotalMessage, ByteUtil.getBytes(headMsg.length), 4);
         ByteUtil.addBytes(headTotalMessage, headMsg, 8);
 
         head.setMessage(headTotalMessage);

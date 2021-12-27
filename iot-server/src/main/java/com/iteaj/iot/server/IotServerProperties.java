@@ -15,11 +15,6 @@ public class IotServerProperties {
     private LogLevel level = WARN;
 
     /**
-     * 应用程序客户端配置信息, 默认启用8088端口
-     */
-    private ClientProxy proxy = new ClientProxy();
-
-    /**
      * netty Selector boss组线程数量
      */
     private short bossThreadNum = 1;
@@ -28,6 +23,11 @@ public class IotServerProperties {
      * netty 工作组线程数量
      */
     private short workerThreadNum = 3;
+
+    /**
+     * 应用程序客户端配置信息, 默认启用8088端口
+     */
+    private ProxyServerConnectProperties proxy = new ProxyServerConnectProperties();
 
     public short getBossThreadNum() {
         return bossThreadNum;
@@ -53,23 +53,23 @@ public class IotServerProperties {
         this.level = level;
     }
 
-    public ClientProxy getProxy() {
+    public ProxyServerConnectProperties getProxy() {
         return proxy;
     }
 
-    public IotServerProperties setProxy(ClientProxy proxy) {
+    public IotServerProperties setProxy(ProxyServerConnectProperties proxy) {
         this.proxy = proxy;
         return this;
     }
 
-    public static class ClientProxy extends ConnectProperties {
+    public static class ProxyServerConnectProperties extends ConnectProperties {
 
         /**
          * 是否启用客户端端口监听
          */
         private boolean start = true;
 
-        public ClientProxy() {
+        public ProxyServerConnectProperties() {
             super(30168);
         }
 

@@ -14,7 +14,7 @@ import io.netty.channel.socket.nio.NioSocketChannel;
  */
 public abstract class TcpSocketClient extends SocketClient {
 
-    public TcpSocketClient(ClientComponent clientComponent, ConnectProperties config) {
+    public TcpSocketClient(ClientComponent clientComponent, ClientConnectProperties config) {
         super(clientComponent, config);
     }
 

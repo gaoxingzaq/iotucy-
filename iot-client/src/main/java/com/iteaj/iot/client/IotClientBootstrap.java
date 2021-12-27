@@ -53,8 +53,11 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
             IotClientBootstrap.deviceManager = applicationContext.getBean(DeviceManager.class);
         }
 
-        // 连接所有的客户端
+        // 连接组件默认的客户端
         clientComponentFactory.getComponents().forEach(item -> item.connect());
+
+        // 连接完成回调
+        clientComponentFactory.getComponents().forEach(item -> item.finished());
     }
 
     @Override

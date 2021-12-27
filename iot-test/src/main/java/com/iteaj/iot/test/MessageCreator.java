@@ -50,10 +50,10 @@ public class MessageCreator {
         DefaultMessageHead messageHead = new DefaultMessageHead(deviceSn + "", messageId, TestProtocolType.Heart);
 
         int ordinal = protocolType.ordinal();
-        byte[] type = ByteUtil.intToBytes(ordinal); // 协议类型
-        byte[] inc = ByteUtil.longToBytes(incVal); // 递增值 心跳默认0
-        byte[] bytes = ByteUtil.longToBytes(deviceSn); // 设备编号
-        byte[] msgId = ByteUtil.longToBytes(Long.valueOf(messageId)); // msgId
+        byte[] type = ByteUtil.getBytes(ordinal); // 协议类型
+        byte[] inc = ByteUtil.getBytes(incVal); // 递增值 心跳默认0
+        byte[] bytes = ByteUtil.getBytes(deviceSn); // 设备编号
+        byte[] msgId = ByteUtil.getBytes(Long.valueOf(messageId)); // msgId
 
         byte[] message = new byte[bytes.length + msgId.length + type.length + inc.length];
 

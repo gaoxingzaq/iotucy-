@@ -1,11 +1,9 @@
 package com.iteaj.iot.client.component;
 
-import com.iteaj.iot.client.ClientFactory;
-import com.iteaj.iot.client.SocketClient;
+import com.iteaj.iot.client.*;
 import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.IotProtocolFactory;
-import com.iteaj.iot.client.ClientMessage;
 import com.iteaj.iot.config.ConnectProperties;
 
 /**
@@ -61,7 +59,7 @@ public class DefaultClientComponent extends SocketClientComponent {
      * @param protocolFactory
      * @param messageClass
      */
-    public DefaultClientComponent(String name, String desc, ConnectProperties config
+    public DefaultClientComponent(String name, String desc, ClientConnectProperties config
             , ClientFactory clientFactory, IotProtocolFactory protocolFactory
             , Class<? extends ClientMessage> messageClass) {
         super(config);
@@ -73,7 +71,7 @@ public class DefaultClientComponent extends SocketClientComponent {
     }
 
     @Override
-    public SocketClient createNewClient(ConnectProperties config) {
+    public SocketClient createNewClient(ClientConnectProperties config) {
         if(this.clientFactory != null) {
             return (SocketClient) this.clientFactory.createNewClient(config);
         }
@@ -115,4 +113,5 @@ public class DefaultClientComponent extends SocketClientComponent {
     public AbstractProtocol getProtocol(SocketMessage message) {
         throw new UnsupportedOperationException("不支持此方法");
     }
+
 }

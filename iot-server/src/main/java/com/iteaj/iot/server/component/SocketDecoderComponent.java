@@ -1,9 +1,6 @@
 package com.iteaj.iot.server.component;
 
-import com.iteaj.iot.AbstractProtocol;
-import com.iteaj.iot.IotProtocolFactory;
-import com.iteaj.iot.Protocol;
-import com.iteaj.iot.ProtocolFactoryDelegation;
+import com.iteaj.iot.*;
 import com.iteaj.iot.codec.SocketMessageDecoder;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.DeviceServerComponent;
@@ -11,7 +8,10 @@ import com.iteaj.iot.server.IotSocketServer;
 import com.iteaj.iot.server.ServerMessage;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelPipeline;
+import org.springframework.beans.BeanUtils;
 import org.springframework.core.GenericTypeResolver;
+
+import java.lang.reflect.Constructor;
 
 /**
  * create time: 2021/2/20
@@ -22,13 +22,14 @@ import org.springframework.core.GenericTypeResolver;
 public abstract class SocketDecoderComponent<M extends ServerMessage> extends DeviceServerComponent
         implements IotSocketServer, IotProtocolFactory<M>, SocketMessageDecoder<M, ByteBuf> {
 
-//    private
+    private Class<M> messageClass;
+    private Constructor<M> constructor;
     private ConnectProperties connectProperties;
     private ProtocolFactoryDelegation delegation;
 
     public SocketDecoderComponent(ConnectProperties connectProperties) {
         this.connectProperties = connectProperties;
-        this.delegation = new ProtocolFactoryDelegation(this);
+        this.delegation = new ProtocolFactoryDelegation(this, protocolTimeoutStorage());
     }
 
     @Override
@@ -51,7 +52,7 @@ public abstract class SocketDecoderComponent<M extends ServerMessage> extends De
 
     @Override
     protected IotProtocolFactory createProtocolFactory() {
-        return this.delegation;
+        return this;
     }
 
     @Override
@@ -60,10 +61,26 @@ public abstract class SocketDecoderComponent<M extends ServerMessage> extends De
     }
 
     @Override
+    public M createMessage(byte[] message) {
+        try {
+            if(this.constructor == null) {
+                this.constructor = this.messageClass.getConstructor(byte[].class);
+            }
+
+            return BeanUtils.instantiateClass(this.constructor, message);
+        } catch (NoSuchMethodException e) {
+            throw new ProtocolException("没有匹配的构造函数", e);
+        }
+    }
+
+    @Override
     public Class<M> getMessageClass() {
-        Class<?> aClass = GenericTypeResolver.resolveTypeArgument(getClass()
-                , SocketDecoderComponent.class);
-        return (Class<M>) aClass;
+        if(this.messageClass == null) {
+            this.messageClass = (Class<M>) GenericTypeResolver
+                    .resolveTypeArgument(getClass(), SocketDecoderComponent.class);
+        }
+
+        return this.messageClass;
     }
 
     @Override

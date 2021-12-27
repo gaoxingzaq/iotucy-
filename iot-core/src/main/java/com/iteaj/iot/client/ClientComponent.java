@@ -8,13 +8,13 @@ public interface ClientComponent<M extends ClientMessage> extends FrameworkCompo
 
     /**
      * 获取默认客户端配置
-     * @return
+     * @return {ClientConnectProperties or null}
      */
-    ConnectProperties getConfig();
+    ClientConnectProperties getConfig();
 
     /**
      * 获取默认客户端
-     * @return
+     * @return {IotClient or null}
      */
     IotClient getClient();
 
@@ -41,15 +41,7 @@ public interface ClientComponent<M extends ClientMessage> extends FrameworkCompo
      * @param config
      * @return
      */
-    IotClient createNewClient(ConnectProperties config);
-
-    /**
-     * 断线重连时间(秒)
-     * 如果值<=0, 则不进行重连
-     */
-    default long getReconnectTime() {
-        return 30;
-    }
+    IotClient createNewClient(ClientConnectProperties config);
 
     @Override
     default Class<M> getMessageClass() {

@@ -49,15 +49,24 @@ public interface SocketMessageDecoder<M extends SocketMessage, R extends Referen
             final int readableBytes = ((ByteBuf) in).readableBytes();
             byte[] message = new byte[readableBytes];
             ((ByteBuf) in).readBytes(message);
-
-            try {
-                Constructor<M> constructor = getMessageClass().getConstructor(byte[].class);
-                return BeanUtils.instantiateClass(constructor, message);
-            } catch (Exception e) {
-                throw new ProtocolException("找不到构造函数["+getMessageClass().getSimpleName()+"(byte[].class)], 请增加对应的构造函数或者自定义解码", e.getCause());
-            }
+            return createMessage(message);
         } else {
             throw new IllegalStateException("不支持的报文["+in.getClass().getSimpleName()+"]");
+        }
+    }
+
+    /**
+     * 创建报文, 默认使用带有参数{@link byte[]}的构造函数创建
+     * @since 2.3.0 方便使用者覆写此方法
+     * @param message
+     * @return
+     */
+    default M createMessage(byte[] message) {
+        try {
+            Constructor<M> constructor = getMessageClass().getConstructor(byte[].class);
+            return BeanUtils.instantiateClass(constructor, message);
+        } catch (Exception e) {
+            throw new ProtocolException("找不到构造函数["+getMessageClass().getSimpleName()+"(byte[].class)], 请增加对应的构造函数或者自定义解码", e.getCause());
         }
     }
 

@@ -2,6 +2,7 @@ package com.iteaj.iot.client.component;
 
 import com.iteaj.iot.ConcurrentStorageManager;
 import com.iteaj.iot.client.ClientComponent;
+import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.IotClient;
 import com.iteaj.iot.client.MultiClientManager;
 import com.iteaj.iot.config.ConnectProperties;
@@ -21,9 +22,11 @@ public class SimpleMultiClientManager extends ConcurrentStorageManager<String, I
 
     @Override
     public void addClient(Object clientKey, IotClient value) {
-        String clientKeyStr = null;
-        if(clientKey instanceof ConnectProperties) {
-            clientKeyStr = ((ConnectProperties) clientKey).getHost()+":" + ((ConnectProperties) clientKey).getPort();
+        String clientKeyStr;
+        if(clientKey instanceof ClientConnectProperties) {
+            clientKeyStr = ((ClientConnectProperties) clientKey).connectKey();
+        } else {
+            clientKeyStr = clientKey.toString();
         }
 
         add(clientKeyStr, value);
@@ -31,9 +34,11 @@ public class SimpleMultiClientManager extends ConcurrentStorageManager<String, I
 
     @Override
     public IotClient getClient(Object clientKey) {
-        String clientKeyStr = null;
-        if(clientKey instanceof ConnectProperties) {
-            clientKeyStr = ((ConnectProperties) clientKey).getHost()+":" + ((ConnectProperties) clientKey).getPort();
+        String clientKeyStr;
+        if(clientKey instanceof ClientConnectProperties) {
+            clientKeyStr = ((ClientConnectProperties) clientKey).connectKey();
+        } else {
+            clientKeyStr = clientKey.toString();
         }
 
         return get(clientKeyStr);
@@ -41,9 +46,11 @@ public class SimpleMultiClientManager extends ConcurrentStorageManager<String, I
 
     @Override
     public IotClient removeClient(Object clientKey) {
-        String clientKeyStr = null;
-        if(clientKey instanceof ConnectProperties) {
-            clientKeyStr = ((ConnectProperties) clientKey).getHost()+":" + ((ConnectProperties) clientKey).getPort();
+        String clientKeyStr;
+        if(clientKey instanceof ClientConnectProperties) {
+            clientKeyStr = ((ClientConnectProperties) clientKey).connectKey();
+        } else {
+            clientKeyStr = clientKey.toString();
         }
 
         return remove(clientKeyStr);

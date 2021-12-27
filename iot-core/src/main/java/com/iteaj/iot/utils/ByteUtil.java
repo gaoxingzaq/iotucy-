@@ -5,13 +5,176 @@ import io.netty.buffer.ByteBuf;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 
+import java.io.ByteArrayOutputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.UUID;
 
 /**
  * @author iteaj
  */
 public class ByteUtil {
+
+	/**
+	 * 字节转成字节数组
+	 * @param data
+	 * @return
+	 */
+	public static byte[] getBytes(byte data) {
+		return new byte[] {data};
+	}
+
+	/**
+	 * 将short数据类型转化成Byte数组
+	 * @param data short值
+	 * @return byte[]数组
+	 */
+	public static byte[] getBytes(short data) {
+		byte[] bytes = new byte[2];
+		bytes[0] = (byte) (data & 0xff);
+		bytes[1] = (byte) ((data & 0xff00) >> 8);
+		return bytes;
+	}
+
+	/**
+	 * 将short数据类型转化成Byte数组 倒序
+	 * @param data short值
+	 * @return byte[]数组
+	 */
+	public static byte[] getBytesOfReverse(short data) {
+		byte[] bytes = new byte[2];
+		bytes[1] = (byte) (data & 0xff);
+		bytes[0] = (byte) ((data & 0xff00) >> 8);
+		return bytes;
+	}
+
+	/**
+	 * 将int数据类型转化成Byte数组
+	 * @param data int值
+	 * @return byte[]数组
+	 */
+	public static byte[] getBytes(int data) {
+		byte[] bytes = new byte[4];
+		bytes[0] = (byte) (data & 0xff);
+		bytes[1] = (byte) ((data >> 8) & 0xff);
+		bytes[2] = (byte) ((data >> 16) & 0xff);
+		bytes[3] = (byte) ((data >> 24) & 0xff);
+		return bytes;
+	}
+
+	/**
+	 * 将int数据类型转化成Byte数组 倒序
+	 * @param data int值
+	 * @return byte[]数组
+	 */
+	public static byte[] getBytesOfReverse(int data) {
+		byte[] src = new byte[4];
+		src[0] = (byte) ((data >> 24) & 0xFF);
+		src[1] = (byte) ((data >> 16) & 0xFF);
+		src[2] = (byte) ((data >> 8) & 0xFF);
+		src[3] = (byte) (data & 0xFF);
+		return src;
+	}
+
+	/**
+	 * 将long数据类型转化成Byte数组
+	 * @param data long值
+	 * @return byte[]数组
+	 */
+	public static byte[] getBytes(long data) {
+		byte[] bytes = new byte[8];
+		bytes[0] = (byte) (data & 0xff);
+		bytes[1] = (byte) ((data >> 8) & 0xff);
+		bytes[2] = (byte) ((data >> 16) & 0xff);
+		bytes[3] = (byte) ((data >> 24) & 0xff);
+		bytes[4] = (byte) ((data >> 32) & 0xff);
+		bytes[5] = (byte) ((data >> 40) & 0xff);
+		bytes[6] = (byte) ((data >> 48) & 0xff);
+		bytes[7] = (byte) ((data >> 56) & 0xff);
+		return bytes;
+	}
+
+	/**
+	 * 将long数据类型转化成Byte数组 倒序
+	 * @param data long值
+	 * @return byte[]数组
+	 */
+	public static byte[] getBytesOfReverse(long data) {
+		byte[] bytes = new byte[8];
+		bytes[7] = (byte) (data & 0xff);
+		bytes[6] = (byte) ((data >> 8) & 0xff);
+		bytes[5] = (byte) ((data >> 16) & 0xff);
+		bytes[4] = (byte) ((data >> 24) & 0xff);
+		bytes[3] = (byte) ((data >> 32) & 0xff);
+		bytes[2] = (byte) ((data >> 40) & 0xff);
+		bytes[1] = (byte) ((data >> 48) & 0xff);
+		bytes[0] = (byte) ((data >> 56) & 0xff);
+		return bytes;
+	}
+
+	/**
+	 * 将float数据类型转化成Byte数组
+	 * @param data float值
+	 * @return byte[]数组
+	 */
+	public static byte[] getBytes(float data) {
+		int intBits = Float.floatToIntBits(data);
+		return getBytes(intBits);
+	}
+
+	/**
+	 * 将float数据类型转化成Byte数组 倒序
+	 * @param data float值
+	 * @return byte[]数组
+	 */
+	public static byte[] getBytesOfReverse(float data) {
+		int intBits = Float.floatToIntBits(data);
+		return getBytesOfReverse(intBits);
+	}
+
+	/**
+	 * 将double数据类型转化成Byte数组
+	 * @param data double值
+	 * @return byte[]数组
+	 */
+	public static byte[] getBytes(double data) {
+		long intBits = Double.doubleToLongBits(data);
+		return getBytes(intBits);
+	}
+
+	/**
+	 * 将double数据类型转化成Byte数组 倒序
+	 * @param data double值
+	 * @return byte[]数组
+	 */
+	public static byte[] getBytesOfReverse(double data) {
+		long intBits = Double.doubleToLongBits(data);
+		return getBytesOfReverse(intBits);
+	}
+
+	/**
+	 * 字符串转字节数组(UTF-8)
+	 * @param data
+	 * @return
+	 */
+	public static byte[] getBytes(String data) {
+		return data.getBytes(StandardCharsets.UTF_8);
+	}
+
+	/**
+	 * 将字符串转换成byte[]数组
+	 * @param data 字符串值
+	 * @param charsetName 编码方式
+	 * @return 字节数组
+	 */
+	public static byte[] getBytes(String data, String charsetName) {
+		Charset charset = Charset.forName(charsetName);
+		return data.getBytes(charset);
+	}
+
 	public static byte[] readableBytes(ByteBuf byteBuf) {
 		final byte[] bytes = new byte[byteBuf.readableBytes()];
 		byteBuf.readBytes(bytes);
@@ -57,7 +220,7 @@ public class ByteUtil {
 		for (int i = 0; i < bArray.length; i++) {
 			sTemp = Integer.toHexString(0xFF & bArray[i]);
 			if (sTemp.length() < 2) sb.append(0);
-			sb.append(sTemp.toUpperCase());
+			sb.append(sTemp.toUpperCase()).append(' ');
 		}
 		return sb.toString();
 	}
@@ -70,12 +233,6 @@ public class ByteUtil {
 	public static final String bytesToHex(byte[] src, int offset, int length) {
 		byte[] bArray = ArrayUtils.subarray(src, offset, offset + length);
 		return bytesToHex(bArray);
-	}
-
-	public static final String intToHex(int value) {
-		String s = Integer.toHexString(value);
-		if(s.length() == 1) return "0"+s;
-		else return s;
 	}
 
 	public static final String byteToHex(byte value) {
@@ -92,6 +249,12 @@ public class ByteUtil {
 			case 3: return "0" + s;
 			default: return s;
 		}
+	}
+
+	public static final String intToHex(int value) {
+		String s = Integer.toHexString(value);
+		if(s.length() == 1) return "0"+s;
+		else return s;
 	}
 
 	/**
@@ -165,42 +328,65 @@ public class ByteUtil {
 	}
 
 	private static byte toByte(char c) {
-		byte b = (byte) "0123456789ABCDEF".indexOf(c);
-		return b;
+		return (byte) c;
 	}
 
 	/**
-	 * 将int数值转换为占四个字节的byte数组，本方法适用于(低位在前，高位在后)的顺序
-	 *
-	 * @see #bytesToInt(byte[])
-	 * @param value
-	 *            要转换的int值
-	 * @return byte数组
+	 * 低位在前, 高位在后
+	 * @param bytes
+	 * @param offset
+	 * @return
 	 */
-	public static byte[] intToBytes(int value) {
-		byte[] src = new byte[4];
-		src[3] = (byte) ((value >> 24) & 0xFF);
-		src[2] = (byte) ((value >> 16) & 0xFF);
-		src[1] = (byte) ((value >> 8) & 0xFF);
-		src[0] = (byte) (value & 0xFF);
-		return src;
+	public static short bytesToShort(byte[] bytes, int offset) {
+		return (short) ((0xff & bytes[0 + offset]) | (0xff00 & (bytes[1 + offset] << 8)));
 	}
 
 	/**
-	 * 将int数值转换为占四个字节的byte数组，本方法适用于(高位在前，地位在后)的顺序
-	 *
-	 * @see #bytesToIntOfNegate(byte[])
-	 * @param value
-	 *            要转换的int值
-	 * @return byte数组
+	 * 将字节数组转换成short数据，采用倒序的表达方式
+	 * @param bytes 字节数组
+	 * @return short值
 	 */
-	public static byte[] intToBytesOfNegate(int value) {
-		byte[] src = new byte[4];
-		src[0] = (byte) ((value >> 24) & 0xFF);
-		src[1] = (byte) ((value >> 16) & 0xFF);
-		src[2] = (byte) ((value >> 8) & 0xFF);
-		src[3] = (byte) (value & 0xFF);
-		return src;
+	public static short bytesToShortOfReverse(byte[] bytes) {
+		return ByteUtil.bytesToShortOfReverse(bytes, 0);
+	}
+
+	/**
+	 * 将字节数组转换成short数据，采用倒序的表达方式
+	 * @param bytes 字节数组
+	 * @param offset 起始位置
+	 * @return short值
+	 */
+	public static short bytesToShortOfReverse(byte[] bytes, int offset) {
+		return (short) ((0xff & bytes[1 + offset]) | (0xff00 & (bytes[0 + offset] << 8)));
+	}
+
+	/**
+	 * 将字节数组转换成 ushort 数据
+	 * @param bytes 字节数组
+	 * @param offset 起始位置
+	 * @return short值
+	 */
+	public static int bytesToUShort(byte[] bytes, int offset) {
+		return ((0xff & bytes[0 + offset]) | (0xff00 & (bytes[1 + offset] << 8)));
+	}
+
+	/**
+	 * 将字节数组转换成 ushort 数据，采用倒序的方式
+	 * @param bytes 字节数组
+	 * @return short值
+	 */
+	public static int bytesToUShortOfReverse(byte[] bytes) {
+		return ByteUtil.bytesToShortOfReverse(bytes, 0);
+	}
+
+	/**
+	 * 将字节数组转换成 ushort 数据，采用倒序的方式
+	 * @param bytes 字节数组
+	 * @param offset 起始位置
+	 * @return short值
+	 */
+	public static int bytesToUShortOfReverse(byte[] bytes, int offset) {
+		return ((0xff & bytes[1 + offset]) | (0xff00 & (bytes[0 + offset] << 8)));
 	}
 
 	/**
@@ -213,64 +399,159 @@ public class ByteUtil {
 	 * @return int数值
 	 */
 	public static int bytesToInt(byte[] src, int offset) {
-		int value;
-		value = ((src[offset] & 0xFF) | ((src[offset + 1] & 0xFF) << 8)
+		return ((src[offset] & 0xFF) | ((src[offset + 1] & 0xFF) << 8)
 				| ((src[offset + 2] & 0xFF) << 16) | ((src[offset + 3] & 0xFF) << 24));
-		return value;
 	}
 
 	/**
 	 * byte数组中取int数值，本方法适用于(低位在前，高位在后)的顺序，和intToBytes配套使用
-	 *
-	 * @param src
-	 *            byte数组
+	 * @param src byte数组
 	 * @return int数值
 	 */
 	public static int bytesToInt(byte[] src) {
-		int value;
-		value = ((src[0] & 0xFF) | ((src[1] & 0xFF) << 8)
-				| ((src[2] & 0xFF) << 16) | ((src[3] & 0xFF) << 24));
-		return value;
+		return ByteUtil.bytesToInt(src, 0);
 	}
 
 	/**
-	 * byte数组中取int数值，本方法适用于(高位在前，低位在后)的顺序
-	 * @param src
-	 * @return
+	 * 将字节数组转换成int数据，采用倒序的方式
+	 * @param bytes 字节数组
+	 * @param offset 起始位置
+	 * @return int值
 	 */
-	public static int bytesToIntOfNegate(byte[] src) {
-		return ((src[3] & 0xFF) | ((src[2] & 0xFF) << 8)
-				| ((src[1] & 0xFF) << 16) | ((src[0] & 0xFF) << 24));
+		public static int byteToIntOfReverse(byte[] bytes, int offset) {
+		return (0xff &         bytes[3 + offset]) |
+				(0xff00 &     (bytes[2 + offset] << 8)) |
+				(0xff0000 &   (bytes[1 + offset] << 16)) |
+				(0xff000000 & (bytes[0 + offset] << 24));
 	}
 
 	/**
-	 * byte数组中取int数值，本方法适用于(高位在前，低位在后)的顺序
-	 * @param src
-	 * @return
+	 * 将字节数组转换成int数据，采用倒序的方式
+	 * @param bytes 字节数组
+	 * @return int值
 	 */
-	public static int bytesToIntOfNegate(byte[] src, int offset) {
-		src = subBytes(src, offset, offset + 4);
-		return ((src[3] & 0xFF) | ((src[2] & 0xFF) << 8)
-				| ((src[1] & 0xFF) << 16) | ((src[0] & 0xFF) << 24));
+	public static int byteToIntOfReverse(byte[] bytes) {
+		return ByteUtil.byteToIntOfReverse(bytes, 0);
 	}
 
 	/**
-	 * byte数组中取double数值，本方法适用于(低位在前，高位在后)的顺序
-	 *
-	 * @param src
-	 *            byte数组
-	 * @param offset
-	 *            从数组的第offset位开始
+	 * 将字节数组转换成uint数据
+	 * @param bytes 字节数组
+	 * @param offset 起始位置
+	 * @return int值
+	 */
+	public static long bytesToUInt(byte[] bytes, int offset) {
+		int value = bytesToInt(bytes, offset);
+		if (value >= 0) return value;
+		return 65536L * 65536L + value;
+	}
+
+	/**
+	 * 将字节数组转换成uint数据
+	 * @param bytes 字节数组
+	 * @return int值
+	 */
+	public static long bytesToUInt(byte[] bytes) {
+		return ByteUtil.bytesToUInt(bytes, 0);
+	}
+
+	/**
+	 * 将字节数组转换成uint数据
+	 * @param bytes 字节数组
+	 * @param offset 起始位置
+	 * @return int值
+	 */
+	public static long byteToUIntOfReverse(byte[] bytes, int offset) {
+		int value = byteToIntOfReverse(bytes, offset);
+		if (value >= 0) return value;
+		return 65536L * 65536L + value;
+	}
+
+	/**
+	 * 将字节数组转换成uint数据 倒序
+	 * @param bytes 字节数组
+	 * @return int值
+	 */
+	public static long byteToUIntOfReverse(byte[] bytes) {
+		return ByteUtil.byteToUIntOfReverse(bytes, 0);
+	}
+
+	/**
+	 * 将字节数组转换成float数据
+	 * @param bytes 字节数组
+	 * @return float值
+	 */
+	public static float bytesToFloat(byte[] bytes) {
+		return Float.intBitsToFloat(bytesToInt(bytes, 0));
+	}
+
+	/**
+	 * 将字节数组转换成float数据
+	 * @param bytes 字节数组
+	 * @param offset 起始位置
+	 * @return float值
+	 */
+	public static float bytesToFloat(byte[] bytes, int offset) {
+		return Float.intBitsToFloat(bytesToInt(bytes,offset));
+	}
+
+	/**
+	 * 将字节数组转换成float数据
+	 * @param bytes 字节数组
+	 * @return float值
+	 */
+	public static float bytesToFloatOfReverse(byte[] bytes) {
+		return bytesToFloatOfReverse(bytes, 0);
+	}
+
+	/**
+	 * 将字节数组转换成float数据
+	 * @param bytes 字节数组
+	 * @param offset 偏移量
+	 * @return float值
+	 */
+	public static float bytesToFloatOfReverse(byte[] bytes, int offset) {
+		return Float.intBitsToFloat(byteToIntOfReverse(bytes, offset));
+	}
+
+
+	/**
+	 * byte数组中取double数值
+	 * @param src byte数组
+	 * @return double数值
+	 */
+	public static double bytesToDouble(byte[] src) {
+		return Double.longBitsToDouble(bytesToLong(src));
+	}
+
+	/**
+	 * byte数组中取double数值
+	 * @param src byte数组
+	 * @param offset 从数组的第offset位开始
 	 * @return double数值
 	 */
 	public static double bytesToDouble(byte[] src, int offset) {
-		long value = 0;
-		for (int i = 0; i < 8; i++) {
-			value |= ((long) (src[offset+i] & 0xff)) << (8 * i);
-		}
-
-		return Double.longBitsToDouble(value);
+		return Double.longBitsToDouble(bytesToLong(src, offset));
 	}
+
+	/**
+	 * byte数组中取double数值
+	 * @param src byte数组
+	 * @return double数值
+	 */
+	public static double bytesToDoubleOfReverse(byte[] src) {
+		return bytesToDoubleOfReverse(src, 0);
+	}
+
+    /**
+     * byte数组中取double数值
+     * @param src byte数组
+     * @param offset 从数组的第offset位开始
+     * @return double数值
+     */
+    public static double bytesToDoubleOfReverse(byte[] src, int offset) {
+        return Double.longBitsToDouble(bytesToLongOfReverse(src));
+    }
 
 	/**
 	 * 去掉字节数组尾数为零的字节,并将其转成字符串
@@ -302,6 +583,21 @@ public class ByteUtil {
 	}
 
 	/**
+	 * 将byte[]数组的数据进行翻转
+	 * @param reverse 等待反转的字符串
+	 */
+	public static void bytesReverse(byte[] reverse) {
+		if (reverse != null) {
+			byte tmp = 0;
+			for (int i = 0; i < reverse.length / 2; i++) {
+				tmp = reverse[i];
+				reverse[i] = reverse[reverse.length - 1 - i];
+				reverse[reverse.length - 1 - i] = tmp;
+			}
+		}
+	}
+
+	/**
 	 * 去除包含0的字节
 	 * @param src
 	 * @return
@@ -319,66 +615,77 @@ public class ByteUtil {
 		return subBytes(src, 0, index);
 	}
 
-	public static byte[] longToBytes(long num) {
-		byte[] byteNum = new byte[8];
-		for (int ix = 0; ix < 8; ++ix) {
-			int offset = 64 - (ix + 1) * 8;
-			byteNum[ix] = (byte) ((num >> offset) & 0xff);
-		}
-		return byteNum;
+	/**
+	 * 字节转为long, 偏移位从0开始
+	 * @param bytes
+	 * @return
+	 */
+	public static long bytesToLong(byte[] bytes) {
+		return ByteUtil.bytesToLong(bytes, 0);
 	}
 
-	public static long bytesToLong(byte[] byteNum) {
+	/**
+	 * 字节转为long
+	 * @param bytes
+	 * @param offset 偏移位置
+	 * @return
+	 */
+	public static long bytesToLong(byte[] bytes, int offset) {
 		long num = 0;
 		for (int ix = 0; ix < 8; ++ix) {
 			num <<= 8;
-			num |= (byteNum[ix] & 0xff);
-		}
-		return num;
-	}
-
-	public static long bytesToLong(byte[] byteNum, int offset) {
-		long num = 0;
-		for (int ix = 0; ix < 8; ++ix) {
-			num <<= 8;
-			num |= (byteNum[ix+offset] & 0xff);
+			num |= (bytes[ix+offset] & 0xff);
 		}
 		return num;
 	}
 
 	/**
+	 * 将字节数组转换成long数据 倒序
+	 * @param bytes 字节数组
+	 * @return long值
+	 */
+	public static long bytesToLongOfReverse(byte[] bytes) {
+		return ByteUtil.bytesToLongOfReverse(bytes, 0);
+	}
+
+	/**
+	 * 将字节数组转换成long数据 倒序
+	 * @param bytes 字节数组
+	 * @param offset 起始位置
+	 * @return long值
+	 */
+	public static long bytesToLongOfReverse(byte[] bytes, int offset) {
+		return (0xffL & (long) bytes[7 + offset]) |
+				(0xff00L & ((long) bytes[6 + offset] << 8)) |
+				(0xff0000L & ((long) bytes[5 + offset] << 16)) |
+				(0xff000000L & ((long) bytes[4 + offset] << 24)) |
+				(0xff00000000L & ((long) bytes[3 + offset] << 32)) |
+				(0xff0000000000L & ((long) bytes[2 + offset] << 40)) |
+				(0xff000000000000L & ((long) bytes[1 + offset] << 48)) |
+				(0xff00000000000000L & ((long) bytes[0 + offset] << 56));
+	}
+
+	/**
 	 * 字符数组 切割
-	 *
-	 * @param bytes
-	 *            字节数组
-	 * @param beginIndex
-	 *            开始索引
-	 * @param endIndex
-	 *            结束索引
+	 * @param bytes 字节数组
+	 * @param beginIndex 开始索引
+	 * @param endIndex 结束索引
 	 * @return
 	 */
 	public static byte[] subBytes(byte[] bytes, int beginIndex, int endIndex) {
-		if (bytes == null) {
-			return new byte[0];
-		}
-		int size = bytes.length;
-		if (beginIndex < 0 || beginIndex > endIndex || size < endIndex) {
-			return new byte[0];
-		}
-		int newSize = endIndex - beginIndex;
-		byte[] newBytes = new byte[newSize];
-		int loop = 0;
-		for (int i = beginIndex; i < endIndex; i++) {
-			newBytes[loop] = bytes[i];
-			loop++;
-		}
-		return newBytes;
+		byte[] result = new byte[endIndex - beginIndex];
+		System.arraycopy(bytes, beginIndex, result, 0, result.length);
+		return result;
 	}
 
+	/**
+	 * 子字节 从开始位置{beginIndex} 到结束
+	 * @param bytes
+	 * @param beginIndex
+	 * @return
+	 */
 	public static byte[] subBytes(byte[] bytes, int beginIndex) {
-		int size = bytes.length;
-		int endIndex = size;
-		return subBytes(bytes, beginIndex, endIndex);
+		return ByteUtil.subBytes(bytes, beginIndex, bytes.length);
 	}
 
 	/**
@@ -424,59 +731,42 @@ public class ByteUtil {
 
 	}
 
-
-	public static String ByteToString(byte b){
-		String s = Integer.toHexString(b & 0xFF);
-		while (s.length()<2){
-			s = "0"+ s;
+	/**
+	 * 将一个uuid对象转化成byte[]
+	 * @param uuid uuid对象
+	 * @return 字节数组
+	 */
+	public static byte[] UUID2Byte(UUID uuid) {
+		ByteArrayOutputStream ba = new ByteArrayOutputStream(16);
+		DataOutputStream da = new DataOutputStream(ba);
+		try {
+			da.writeLong(uuid.getMostSignificantBits());
+			da.writeLong(uuid.getLeastSignificantBits());
+			ba.close();
+			da.close();
 		}
-		return s.toUpperCase();
-	}
+		catch (IOException e) {
+			e.printStackTrace();
+		}
 
-	/**
-	 * 低位在前, 高位在后
-	 * @param message
-	 * @param offset
-	 * @return
-	 */
-	public static short bytesToShort(byte[] message, int offset) {
-		byte[] src = subBytes(message, offset, offset + 2);
-		return (short) (((src[0] & 0xFF) << 8) | ((src[1] & 0xFF)));
-	}
+		byte[] buffer = ba.toByteArray();
+		// 进行错位
+		byte temp=buffer[0];
+		buffer[0] = buffer[3];
+		buffer[3] =temp;
+		temp=buffer[1];
+		buffer[1]=buffer[2];
+		buffer[2]=temp;
 
-	/**
-	 * 高位在前, 低位在后
-	 * @param message
-	 * @param offset
-	 * @return
-	 */
-	public static short bytesToShortOfNegate(byte[] message, int offset) {
-		byte[] src = subBytes(message, offset, offset + 2);
-		return (short) (((src[1] & 0xFF) << 8) | ((src[0] & 0xFF)));
-	}
+		temp = buffer[4];
+		buffer[4]=buffer[5];
+		buffer[5] =temp;
 
-	/**
-	 *	低位在前 高位在后
-	 * @param value 要转换的short值
-	 * @return byte数组
-	 */
-	public static byte[] shortToBytes(short value) {
-		byte[] src = new byte[2];
-		src[0] = (byte) ((value >> 8) & 0xFF);
-		src[1] = (byte) (value & 0xFF);
-		return src;
-	}
+		temp = buffer[6];
+		buffer[6]=buffer[7];
+		buffer[7] =temp;
 
-	/**
-	 *	高位在前 低位在后
-	 * @param value 要转换的short值
-	 * @return byte数组
-	 */
-	public static byte[] shortToBytesOfNegate(short value) {
-		byte[] src = new byte[2];
-		src[0] = (byte) (value & 0xFF);
-		src[1] = (byte) ((value >> 8) & 0xFF);
-		return src;
+		return buffer;
 	}
 
 	/**
@@ -488,4 +778,25 @@ public class ByteUtil {
 	public static byte bitAtByte(byte value, int index) {
 		return (byte) ((value & (1 << index)) > 0 ? 1 : 0);
 	}
+
+	/**
+	 *将bool数组转换到byte数组<br />
+	 * @param array bool数组
+	 * @return 字节数组
+	 */
+	public static byte[] boolArrayToByte(boolean[] array) {
+		if (array == null) return null;
+
+		int length = array.length % 8 == 0 ? array.length / 8 : array.length / 8 + 1;
+		byte[] buffer = new byte[length];
+
+		for (int i = 0; i < array.length; i++) {
+			if (array[i]) {
+				buffer[i / 8] += (1 << i % 8);
+			}
+		}
+
+		return buffer;
+	}
+
 }

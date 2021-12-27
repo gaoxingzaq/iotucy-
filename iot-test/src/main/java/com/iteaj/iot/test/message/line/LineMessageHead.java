@@ -1,12 +1,18 @@
 package com.iteaj.iot.test.message.line;
 
 import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson.annotation.JSONField;
+import com.alibaba.fastjson.annotation.JSONType;
 import com.iteaj.iot.ProtocolType;
+import com.iteaj.iot.test.ProtocolTypeDeserialize;
+import com.iteaj.iot.test.SystemInfo;
 import com.iteaj.iot.test.TestProtocolType;
 import com.iteaj.iot.test.message.TMessageHead;
-import com.iteaj.iot.utils.ByteUtil;
 
+@JSONType(ignores = {"message"})
 public class LineMessageHead extends TMessageHead {
+
+    private SystemInfo payload;
 
     protected LineMessageHead() {
         super(null, null, null);
@@ -21,13 +27,15 @@ public class LineMessageHead extends TMessageHead {
     }
 
     public static LineMessageHead build(byte[] message) {
-        JSONObject jsonObject = JSONObject.parseObject(new String(message));
-        return new LineMessageHead(jsonObject.getString("equipCode"),
-                jsonObject.getString("messageId"), jsonObject.getObject("type", TestProtocolType.class));
+        JSONObject object = JSONObject.parseObject(new String(message));
+        LineMessageHead messageHead = object.toJavaObject(LineMessageHead.class);
+        messageHead.setType(object.getObject("type", TestProtocolType.class));
+        return messageHead;
     }
 
-    public static LineMessageHead build(String equipCode, String messageId, ProtocolType type) {
+    public static LineMessageHead build(String equipCode, String messageId, ProtocolType type, SystemInfo payload) {
         LineMessageHead lineMessageHead = new LineMessageHead(equipCode, messageId, type);
+        lineMessageHead.setPayload(payload);
         byte[] bytes = JSONObject.toJSONBytes(lineMessageHead);
 
         lineMessageHead.setMessage(bytes);
@@ -35,7 +43,16 @@ public class LineMessageHead extends TMessageHead {
     }
 
     @Override
-    public TestProtocolType getType() {
-        return super.getType();
+    @JSONField(deserialize = false)
+    public void setType(ProtocolType type) {
+        super.setType(type);
+    }
+
+    public SystemInfo getPayload() {
+        return payload;
+    }
+
+    public void setPayload(SystemInfo payload) {
+        this.payload = payload;
     }
 }

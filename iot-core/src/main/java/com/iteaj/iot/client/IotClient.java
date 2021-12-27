@@ -10,8 +10,6 @@ public interface IotClient<T> {
 
     void init(T arg);
 
-    ClientComponent getClientComponent();
-
     /**
      * 连接远程服务器
      * @param consumer 连接回调
@@ -23,4 +21,10 @@ public interface IotClient<T> {
      * 断开连接
      */
     void disconnect();
+
+    /**
+     * 返回此客户端对应的组件
+     * @return
+     */
+    ClientComponent getClientComponent();
 }

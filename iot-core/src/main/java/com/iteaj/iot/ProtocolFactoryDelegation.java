@@ -4,10 +4,6 @@ public class ProtocolFactoryDelegation<M extends SocketMessage> extends Protocol
 
     private IotProtocolFactory iotProtocolFactory;
 
-    public ProtocolFactoryDelegation(IotProtocolFactory iotProtocolFactory) {
-       this(iotProtocolFactory, null);
-    }
-
     public ProtocolFactoryDelegation(IotProtocolFactory iotProtocolFactory,ProtocolTimeoutStorage delegation) {
         super(delegation);
         this.iotProtocolFactory = iotProtocolFactory;

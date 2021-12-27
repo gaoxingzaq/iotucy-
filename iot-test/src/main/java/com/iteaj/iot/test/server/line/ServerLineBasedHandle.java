@@ -1,5 +1,6 @@
 package com.iteaj.iot.test.server.line;
 
+import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.server.ServerProtocolHandle;
 import com.iteaj.iot.test.TestConst;
 import com.iteaj.iot.test.message.line.LineMessage;
@@ -23,9 +24,17 @@ public class ServerLineBasedHandle implements ServerProtocolHandle<LineClientIni
         LineMessageHead head = lineMessage.getHead();
 
         new LineServerInitiativeProtocol(head.getEquipCode()).request(protocol -> {
-            String messageId = protocol.requestMessage().getHead().getMessageId();
-            logger.info(TestConst.LOGGER_PROTOCOL_DESC, component.getName(), "服务端换行符测试",
-                    head.getEquipCode(), messageId, protocol.getExecStatus().desc);
+            LineMessageHead request = protocol.requestMessage().getHead();
+            LineMessageHead response = protocol.responseMessage().getHead();
+
+            String messageId = request.getMessageId();
+            if(protocol.getExecStatus() == ExecStatus.success) {
+                logger.info(TestConst.LOGGER_PROTOCOL_DESC, component.getName(), "服务端测试",
+                        head.getEquipCode(), messageId, "通过");
+            } else {
+                logger.error(TestConst.LOGGER_PROTOCOL_DESC, component.getName(), "服务端测试",
+                        head.getEquipCode(), messageId, "失败("+protocol.getExecStatus().desc+")");
+            }
 
             return null;
         });
