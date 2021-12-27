@@ -1,5 +1,5 @@
 ### iot网络中间件(2.0)
-使用java语言且基于netty, spring boot, redis等开源项目开发来的物联网网络中间件, 支持udp, tcp底层协议和http, mqtt, modbus等上层协议. 主打工业物联网底层网络交互、设备管理、数据存储、大数据处理
+使用java语言且基于netty, spring boot, redis等开源项目开发来的物联网网络中间件, 支持udp, tcp底层协议和http, mqtt, modbus,plc等上层协议. 主打工业物联网底层网络交互、设备管理、数据存储、大数据处理. (其中plc包括西门子S7系列，欧姆龙Fins,罗克韦尔CIP,三菱MC)
 #### 主要特性
 - 支持服务端启动监听多个端口, 统一所有协议可使用的api接口
 - 包含一套代理客户端通信协议，支持调用：客户端 -> 服务端 -> 设备 -> 服务端 -> 客户端
@@ -14,17 +14,19 @@
 1. tcp(固定长度解码, 长度字段解码, 换行符解码，自定义分隔符解码，自定义字节到报文解码)[已完成/v2.0.0]
 2. mqtt协议客户端，支持连接标准mqtt broker服务器[已完成/v2.1.0]
 3. 提供modbus支持[已完成/v2.2.0]
-4. 新增plc支持(待开发)
-#### 更新日志
-1. 完成和测试通过modbus tcp客户端协议实现(2021/9/11)
-2. 完成和测试通过mqtt协议的客户端实现(2021/9/7)
-#### 模拟工具
-1. [QtSwissArmyKnife](https://gitee.com/qsaker/QtSwissArmyKnife) 支持udp、tcp、modbus、websocket、串口等调试
-2. [IotClient](https://github.com/zhaopeiym/IoTClient) 支持plc(西门子，欧姆龙，三菱)，modbus，串口，mqtt，tcp, udp等模拟和调试
+4. 新增plc支持(开发中/v2.3.0)  
+ a). 西门子协议开发和模拟调试(已完成)
 #### 合作方式(qq: 97235681)
 1. 设备对接(不包括业务, 只负责设备协议部分,按设备协议数量收费)[500+]
 2. 物联网系统开发(包括设备和业务完整系统)[价格详谈]
 3. 为厂家提供专门的设备交互sdk(java)[价格详谈]
+#### 更新日志
+1. 完成和测试通过modbus tcp客户端协议实现(2021/9/11)
+2. 完成和测试通过mqtt协议的客户端实现(2021/9/7)
+3. 完成西门子plc的开发和模拟调试(2021/12/17)
+#### 模拟工具
+1. [QtSwissArmyKnife](https://gitee.com/qsaker/QtSwissArmyKnife) 支持udp、tcp、modbus、websocket、串口等调试
+2. [IotClient](https://github.com/zhaopeiym/IoTClient) 支持plc(西门子，欧姆龙，三菱)，modbus，串口，mqtt，tcp, udp等模拟和调试
 ### 使用教程
 首先创建一个springboot应用
 #### 服务端教程
