@@ -62,7 +62,7 @@ public class TestPlcUtils {
     public static boolean arrayEquals(Object arr, Object arr1) {
         if(arr.getClass().isArray() && arr1.getClass().isArray()) {
            Object[] arrO = ArrayUtil.wrap(arr);
-           Object[] arr11 = ArrayUtil.wrap(arr);
+           Object[] arr11 = ArrayUtil.wrap(arr1);
            for (int i=0; i< arrO.length; i++) {
                if(!arrO[i].equals(arr11[i])) {
                    return false;

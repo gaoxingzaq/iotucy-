@@ -175,14 +175,7 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
                 logger.warn("客户端({}) 再次尝试重连 - 远程主机 {}:{} - 重连时间：{}(s)"
                         , getClientComponent().getName(), this.getHost(), this.getPort(), reconnectTime);
 
-                this.connect(status -> {
-                    if(status) {
-                        // 如果成功保存客户端
-                        clientComponent.addClient(config, this);
-                    } else { // 如果失败再次重连
-                        this.reconnection(this.channel);
-                    }
-                }, 0);
+                this.connect(null, 2000);
             }, reconnectTime, TimeUnit.SECONDS);
         }
     }

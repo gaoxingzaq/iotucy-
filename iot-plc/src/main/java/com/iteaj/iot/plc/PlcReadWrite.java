@@ -15,28 +15,24 @@ public interface PlcReadWrite {
      * 批量读取字节数组信息，需要指定地址和长度，返回原始的字节数组<br />
      * @param address 数据地址
      * @param length 数据长度
-     * @return 带有成功标识的byte[]数组
      */
     byte[] read(String address, short length);
 
     /**
      * 批量读取地位信息
      * @param batchAddress
-     * @return
      */
     List<byte[]> batchRead(List<ReadAddress> batchAddress);
 
     /**
-     * 读取单个的 {@link Boolean} 数据信息<br />
+     * 读取单个的bool数据信息<br />
      * @param address 数据地址
-     * @return 带有成功标识的boolean值
      */
     Boolean readBool(String address);
 
     /**
      * 读取16位的有符号的整型数据<br />
      * @param address 起始地址
-     * @return 带有成功标识的short数据
      */
     Short readInt16(String address);
 
@@ -44,14 +40,12 @@ public interface PlcReadWrite {
      * 读取16位的有符号整型数组<br />
      * @param address 起始地址
      * @param length 读取的数组长度
-     * @return 带有成功标识的short数组
      */
     short[] readInt16(String address, short length);
 
     /**
      * 读取16位的无符号整型<br />
      * @param address 起始地址
-     * @return 带有成功标识的 ushort 数据
      */
     Integer readUInt16(String address);
 
@@ -59,14 +53,12 @@ public interface PlcReadWrite {
      * 读取16位的无符号整型数组<br />
      * @param address 起始地址
      * @param length 读取的数组长度
-     * @return 带有成功标识的 ushort 数组
      */
     int[] readUInt16(String address, short length);
 
     /**
      * 读取32位的有符号整型<br />
      * @param address 起始地址
-     * @return 带有成功标识的int数据
      */
     Integer readInt32(String address);
 
@@ -74,14 +66,12 @@ public interface PlcReadWrite {
      * 读取32位有符号整型数组<br />
      * @param address 起始地址
      * @param length 数组长度
-     * @return 带有成功标识的int数组
      */
     int[] readInt32(String address, short length);
 
     /**
      * 读取32位的无符号整型<br />
      * @param address 起始地址
-     * @return 带有成功标识的uint数据
      */
     Long readUInt32(String address);
 
@@ -89,14 +79,12 @@ public interface PlcReadWrite {
      * 读取32位的无符号整型数组<br />
      * @param address 起始地址
      * @param length 数组长度
-     * @return 带有成功标识的uint数组
      */
     long[] readUInt32(String address, short length);
 
     /**
      * 读取64位的有符号整型<br />
      * @param address 起始地址
-     * @return 带有成功标识的long数据
      */
     Long readInt64(String address);
 
@@ -104,14 +92,12 @@ public interface PlcReadWrite {
      * 读取64位的有符号整型数组<br />
      * @param address 起始地址
      * @param length 数组长度
-     * @return 带有成功标识的long数组
      */
     long[] readInt64(String address, short length);
 
     /**
      * 读取单浮点数据<br />
      * @param address 起始地址
-     * @return 带有成功标识的float数据
      */
     Float readFloat(String address);
 
@@ -119,14 +105,12 @@ public interface PlcReadWrite {
      * 读取单浮点精度的数组<br />
      * @param address 起始地址
      * @param length 数组长度
-     * @return 带有成功标识的float数组
      */
     float[] readFloat(String address, short length);
 
     /**
      * 读取双浮点的数据<br />
      * @param address 起始地址
-     * @return 带有成功标识的double数据
      */
     Double readDouble(String address);
 
@@ -134,7 +118,6 @@ public interface PlcReadWrite {
      * 读取双浮点数据的数组<br />
      * @param address 起始地址
      * @param length 数组长度
-     * @return 带有成功标识的double数组
      */
     double[] readDouble(String address, short length);
 
@@ -142,7 +125,6 @@ public interface PlcReadWrite {
      * 读取字符串数据，默认为最常见的ASCII编码<br />
      * @param address 起始地址
      * @param length 数据长度
-     * @return 带有成功标识的string数据
      */
     String readString(String address, short length);
 
@@ -151,7 +133,6 @@ public interface PlcReadWrite {
      * @param address 起始地址
      * @param length 数据长度
      * @param encoding 指定的自定义的编码
-     * @return 带有成功标识的string数据
      */
     String readString(String address, short length, String encoding);
 
@@ -161,7 +142,6 @@ public interface PlcReadWrite {
      * @param length 读取的长度
      * @param function 处理函数
      * @param <R> 返回值
-     * @return
      */
     <R> R read(String address, short length, Function<byte[], R> function);
 
@@ -169,7 +149,6 @@ public interface PlcReadWrite {
      * 写入原始的byte数组数据到指定的地址，返回是否写入成功<br />
      * @param address 起始地址
      * @param value 写入值
-     * @return 带有成功标识的结果类对象
      */
     void write(String address, byte[] value);
 
@@ -177,7 +156,6 @@ public interface PlcReadWrite {
      * 批量写入 {@link Boolean} 数组数据，返回是否成功<br />
      * @param address 起始地址
      * @param value 要写入的数据 长度为8的倍数
-     * @return 是否写入成功
      */
     void write(String address, boolean[] value);
 
@@ -185,7 +163,6 @@ public interface PlcReadWrite {
      * 写入单个的 {@link Boolean} 数据，返回是否成功<br />
      * @param address 起始地址
      * @param value 写入值
-     * @return 是否写入成功
      */
     void write(String address, boolean value);
 
@@ -193,7 +170,6 @@ public interface PlcReadWrite {
      * 写入short数据，返回是否成功<br />
      * @param address 起始地址
      * @param value 写入值
-     * @return 带有成功标识的结果类对象
      */
     void write(String address, short value);
 
@@ -201,7 +177,6 @@ public interface PlcReadWrite {
      * 写入short数组，返回是否成功<br />
      * @param address 起始地址
      * @param values 写入值
-     * @return 带有成功标识的结果类对象
      */
     void write(String address, short[] values);
 
@@ -209,7 +184,6 @@ public interface PlcReadWrite {
      * 写入int数据，返回是否成功<br />
      * @param address 起始地址
      * @param value 写入值
-     * @return 带有成功标识的结果类对象
      */
     void write(String address, int value);
 
@@ -217,7 +191,6 @@ public interface PlcReadWrite {
      * 写入int[]数组，返回是否成功<br />
      * @param address 起始地址
      * @param values 写入值
-     * @return 带有成功标识的结果类对象
      */
     void write(String address, int[] values);
 
@@ -225,7 +198,6 @@ public interface PlcReadWrite {
      * 写入long数据，返回是否成功<br />
      * @param address 起始地址
      * @param value 写入值
-     * @return 带有成功标识的结果类对象
      */
     void write(String address, long value);
 
@@ -233,7 +205,6 @@ public interface PlcReadWrite {
      * 写入long数组，返回是否成功<br />
      * @param address 起始地址
      * @param values 写入值
-     * @return 带有成功标识的结果类对象
      */
     void write(String address, long[] values);
 
@@ -241,7 +212,6 @@ public interface PlcReadWrite {
      * 写入float数据，返回是否成功<br />
      * @param address 起始地址
      * @param value 写入值
-     * @return 带有成功标识的结果类对象
      */
     void write(String address, float value);
 
@@ -249,7 +219,6 @@ public interface PlcReadWrite {
      * 写入float数组，返回是否成功<br />
      * @param address 起始地址
      * @param values 写入值
-     * @return 带有成功标识的结果类对象
      */
     void write(String address, float[] values);
 
@@ -257,7 +226,6 @@ public interface PlcReadWrite {
      * 写入double数据，返回是否成功<br />
      * @param address 起始地址
      * @param value 写入值
-     * @return 带有成功标识的结果类对象
      */
     void write(String address, double value);
 
@@ -265,7 +233,6 @@ public interface PlcReadWrite {
      * 写入double数组，返回是否成功<br />
      * @param address 起始地址
      * @param values 写入值
-     * @return 带有成功标识的结果类对象
      */
     void write(String address, double[] values);
 
@@ -273,7 +240,6 @@ public interface PlcReadWrite {
      * 写入字符串信息，编码为ASCII<br />
      * @param address 起始地址
      * @param value 写入值
-     * @return 带有成功标识的结果类对象
      */
     void write(String address, String value);
 
@@ -282,7 +248,6 @@ public interface PlcReadWrite {
      * @param address 起始地址
      * @param value 写入值
      * @param encoding 指定的编码信息
-     * @return 带有成功标识的结果类对象
      */
     void write(String address, String value, String encoding);
 

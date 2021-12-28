@@ -377,4 +377,5 @@ public abstract class PlcClientProtocol<M extends PlcClientMessage> extends Clie
 
     @Override
     protected abstract Class<M> getMessageClass();
+
 }

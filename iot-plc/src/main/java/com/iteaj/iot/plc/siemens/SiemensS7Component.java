@@ -7,6 +7,9 @@ import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.plc.PlcException;
 
+/**
+ * 西门子S7编解码组件
+ */
 public class SiemensS7Component extends TcpClientComponent<SiemensS7Message> {
 
     public SiemensS7Component(SiemensConnectProperties config) {

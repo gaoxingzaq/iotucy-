@@ -47,4 +47,9 @@ public class ClientConnectProperties extends ConnectProperties {
     public void setReconnect(long reconnect) {
         this.reconnect = reconnect;
     }
+
+    @Override
+    public String toString() {
+        return this.connectKey();
+    }
 }

@@ -14,8 +14,6 @@ public class SiemensS7Protocol extends PlcClientProtocol<SiemensS7Message> {
 
     private byte[] data;
 
-    private static DataTransfer dataTransfer = new ReverseDataTransfer();
-
     /**
      * 使用默认的客户端
      */
@@ -101,7 +99,7 @@ public class SiemensS7Protocol extends PlcClientProtocol<SiemensS7Message> {
 
     @Override
     public DataTransfer getDataTransfer() {
-        return dataTransfer;
+        return SiemensDataTransfer.getInstance();
     }
 
     public byte[] getData() {

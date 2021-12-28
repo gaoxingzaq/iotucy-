@@ -1,8 +1,10 @@
 package com.iteaj.iot.client.protocol;
 
+import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.client.*;
 import com.iteaj.iot.client.component.SingleTcpClientComponent;
+import com.iteaj.iot.client.component.SocketClientComponent;
 import com.iteaj.iot.protocol.socket.AbstractSocketProtocol;
 import io.netty.channel.socket.DatagramPacket;
 import org.springframework.core.GenericTypeResolver;
@@ -49,29 +51,15 @@ public abstract class ClientSocketProtocol<C extends ClientMessage> extends Abst
     public SocketClient getIotClient() {
         ClientComponent clientComponent = IotClientBootstrap.getClientComponentFactory().getByClass(this.getMessageClass());
         if(clientComponent instanceof SingleTcpClientComponent && getClientKey() != null) {
-            throw new IllegalStateException("组件["+clientComponent.getName()+"]属于单客户端组件, 不支持使用方法 #request(host, port)");
+            throw new ProtocolException("组件["+clientComponent.getName()+"]属于单客户端组件, 不支持使用方法 #request(host, port)");
         }
 
-        if(this.getClientKey() != null) {
-            SocketClient client = (SocketClient) clientComponent.getClient(getClientKey());
-
-            if(client != null) {
-                return client;
-            }
-
-            synchronized (clientComponent) {
-                client = (SocketClient) clientComponent.getClient(getClientKey());
-                if(client != null) {
-                    return client;
-                }
-
-                client = (SocketClient) clientComponent.createNewClient(this.getClientKey());
-                client.init(IotClientBootstrap.clientGroup);
-                client.connect(null, 5000);
-                return client;
-            }
+        Object clientKey = this.getClientKey() != null ? this.getClientKey() : clientComponent.getConfig();
+        IotClient socketClient = clientComponent.getClient(clientKey);
+        if(socketClient instanceof SocketClient) {
+            return (SocketClient) socketClient;
         } else {
-            return (SocketClient) clientComponent.getClient(clientComponent.getConfig());
+            throw new ProtocolException("客户端["+clientKey.toString()+"]不存在或者类型错误");
         }
     }
 

@@ -8,7 +8,7 @@ public interface DataTransfer {
 
     int toUShort(byte[] bytes, int offset);
 
-    byte[] fromUShort(int value);
+    byte[] fromUShort(short value);
 
     int toInt(byte[] bytes, int offset);
 
@@ -16,7 +16,7 @@ public interface DataTransfer {
 
     long toUInt(byte[] bytes, int offset);
 
-    byte[] fromUInt(long value);
+    byte[] fromUInt(int value);
 
     long toLong(byte[] bytes, int offset);
 
@@ -29,4 +29,20 @@ public interface DataTransfer {
     double toDouble(byte[] bytes, int offset);
 
     byte[] fromDouble(double value);
+
+    /**
+     * 四个字节的转换
+     * @param data
+     * @param offset
+     * @return
+     */
+    byte[] byte4Transform(byte[] data, int offset);
+
+    /**
+     * 8个字节的转换
+     * @param data
+     * @param offset
+     * @return
+     */
+    byte[] byte8Transform(byte[] data, int offset);
 }

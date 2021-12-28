@@ -1,11 +1,8 @@
 package com.iteaj.iot.client.protocol;
 
-import com.iteaj.iot.client.ClientConnectProperties;
-import com.iteaj.iot.client.SocketClient;
+import com.iteaj.iot.client.*;
 import com.iteaj.iot.*;
 import com.iteaj.iot.business.BusinessFactory;
-import com.iteaj.iot.client.ClientComponent;
-import com.iteaj.iot.client.ClientMessage;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.consts.ExecStatus;
 import io.netty.channel.ChannelFuture;
@@ -119,9 +116,6 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
             buildRequestMessage();
 
             SocketClient client = getIotClient();
-            if(null == client) {
-                throw new ProtocolException("获取客户端失败");
-            }
 
             if(!client.getChannel().isActive()) {
                 throw new ProtocolException("请求异常 - 已和远程主机断开连接["+client.getConfig()+"]");
@@ -141,11 +135,19 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
              * 是同步请求
              */
             if(isSyncRequest()) {
+                // 如果发送成功等待报文响应
+                boolean await = getDownLatch().await(getTimeout(), TimeUnit.MILLISECONDS);
 
-                boolean await = getDownLatch().await(getTimeout(), TimeUnit.MILLISECONDS);// 如果发送成功等待报文响应
-
-                if(!await) {
+                if(!await) { // 响应超时
                     setExecStatus(ExecStatus.timeout);
+                    if(isRelation()) { // 超时了移除掉对应的协议
+                        ClientComponent component = IotClientBootstrap.getClientComponentFactory()
+                                .getByClass(responseMessage().getClass());
+                        component.protocolFactory().remove(getMessageId());
+
+                        // 释放锁
+                        releaseLock();
+                    }
                 }
 
                 // 同步执行业务
@@ -190,8 +192,9 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
     }
 
     /**
-     * 请求默认的远程主机 {@link ClientComponent#getClient()}
-     * @return
+     * 请求默认的远程主机
+     * @see ClientComponent#getClient()
+     * @return 同步请求时返回当前对象 否则不返回
      * @throws ProtocolException
      */
     public ClientInitiativeProtocol request() throws ProtocolException {
@@ -199,10 +202,11 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
     }
 
     /**
-     *  请求指定的远程主机, 如果主机不存在则会先创建{@link #getIotClient()}
+     *  请求指定的远程主机
+     * @see com.iteaj.iot.client.component.SocketClientComponent#createNewClientAndConnect(ClientConnectProperties)
      * @param host 远程主机
      * @param port 远程端口
-     * @return
+     * @return 同步请求时返回当前对象 否则不返回
      */
     public ClientInitiativeProtocol request(String host, int port) {
         if(!StringUtils.hasText(host) || port<0) {
@@ -214,9 +218,10 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
     }
 
     /**
-     *  请求指定的远程主机, 如果主机不存在则会先创建{@link #getIotClient()}
-     * @param server 远程主机
-     * @return
+     *  请求指定的远程主机, 对应的连接需要先创建
+     * @see com.iteaj.iot.client.component.SocketClientComponent#createNewClientAndConnect(ClientConnectProperties)
+     * @param server 远程主机配置
+     * @return 同步请求时返回当前对象 否则不返回
      */
     public ClientInitiativeProtocol request(ClientConnectProperties server) {
         if(server == null) {

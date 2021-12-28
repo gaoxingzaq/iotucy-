@@ -93,7 +93,8 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
             scheduler.scheduleAtFixedRate(() -> {
                 component.clients().forEach(item -> {
                     // 测试最多发送一次报文
-                    new MqttPublishTestProtocol(MqttQoS.AT_MOST_ONCE, "most").timeout(0).request(((MqttClient) item).getConfig(), protocol -> {
+                    new MqttPublishTestProtocol(MqttQoS.AT_MOST_ONCE, "most").timeout(0).
+                            request(((MqttClient) item).getConfig(), protocol -> {
                         final Message.MessageHead head = protocol.requestMessage().getHead();
                         logger.info(TestConst.LOGGER_PROTOCOL_DESC, "mqtt协议", MqttQoS.AT_MOST_ONCE
                                 , head.getEquipCode(), head.getMessageId(), protocol.getExecStatus().desc);

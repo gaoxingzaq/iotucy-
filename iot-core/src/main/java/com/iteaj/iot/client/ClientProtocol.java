@@ -1,6 +1,7 @@
 package com.iteaj.iot.client;
 
 import com.iteaj.iot.Protocol;
+import com.iteaj.iot.ProtocolException;
 
 /**
  * create time: 2021/8/8
@@ -20,5 +21,5 @@ public interface ClientProtocol<M extends ClientMessage> extends Protocol {
      * 获取组件默认的客户端
      * @return
      */
-    IotClient getIotClient();
+    IotClient getIotClient() throws ProtocolException;
 }

@@ -4,7 +4,7 @@ import cn.hutool.core.util.RandomUtil;
 import com.iteaj.iot.client.ClientProtocolHandle;
 import com.iteaj.iot.plc.DataTransfer;
 import com.iteaj.iot.plc.ReadAddress;
-import com.iteaj.iot.plc.ReverseDataTransfer;
+import com.iteaj.iot.plc.siemens.SiemensDataTransfer;
 import com.iteaj.iot.plc.siemens.SiemensS7Protocol;
 import com.iteaj.iot.test.plc.TestPlcUtils;
 import org.slf4j.Logger;
@@ -22,7 +22,7 @@ public class SiemensS7TestHandle implements ClientProtocolHandle<SiemensS7Protoc
 
     @Autowired
     private ThreadPoolTaskScheduler scheduler;
-    private DataTransfer dataTransfer = new ReverseDataTransfer();
+    private DataTransfer dataTransfer = SiemensDataTransfer.getInstance();
     private Logger logger = LoggerFactory.getLogger(getClass());
 
     @Override
@@ -115,7 +115,7 @@ public class SiemensS7TestHandle implements ClientProtocolHandle<SiemensS7Protoc
             double[] doubles = TestPlcUtils.randomDoubles(2);
             new SiemensS7Protocol().write("DB1.900", doubles);
             double[] readDouble = new SiemensS7Protocol().readDouble("DB1.900", (short) 2);
-            logger.info("读写连续的float - 地址：{} - 写：{} - 读：{} - 状态：{}", "DB1.900", doubles, readDouble, TestPlcUtils.arrayEquals(doubles, readDouble));
+            logger.info("读写连续的Double - 地址：{} - 写：{} - 读：{} - 状态：{}", "DB1.900", doubles, readDouble, TestPlcUtils.arrayEquals(doubles, readDouble));
 
             System.out.println("总测试时间：" + (System.currentTimeMillis() - currentTimeMillis) + " (ms)");
         }, Instant.now().plusSeconds(5));

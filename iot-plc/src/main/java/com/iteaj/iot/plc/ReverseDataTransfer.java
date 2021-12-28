@@ -5,7 +5,7 @@ import com.iteaj.iot.utils.ByteUtil;
 /**
  * 倒序的数据
  */
-public class ReverseDataTransfer implements DataTransfer {
+public abstract class ReverseDataTransfer implements DataTransfer {
 
     @Override
     public short toShort(byte[] bytes, int offset) {
@@ -23,7 +23,7 @@ public class ReverseDataTransfer implements DataTransfer {
     }
 
     @Override
-    public byte[] fromUShort(int value) {
+    public byte[] fromUShort(short value) {
         return ByteUtil.getBytesOfReverse(value);
     }
 
@@ -43,7 +43,7 @@ public class ReverseDataTransfer implements DataTransfer {
     }
 
     @Override
-    public byte[] fromUInt(long value) {
+    public byte[] fromUInt(int value) {
         return ByteUtil.getBytesOfReverse(value);
     }
 

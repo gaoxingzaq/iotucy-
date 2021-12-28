@@ -1,16 +1,14 @@
 package com.iteaj.iot.client.component;
 
 import com.iteaj.iot.ConcurrentStorageManager;
-import com.iteaj.iot.client.ClientComponent;
-import com.iteaj.iot.client.ClientConnectProperties;
-import com.iteaj.iot.client.IotClient;
-import com.iteaj.iot.client.MultiClientManager;
+import com.iteaj.iot.ProtocolException;
+import com.iteaj.iot.client.*;
 import com.iteaj.iot.config.ConnectProperties;
 
 import java.util.Collection;
 
 /**
- * 简单的客户端管理
+ * 默认的客户端管理实现
  */
 public class SimpleMultiClientManager extends ConcurrentStorageManager<String, IotClient> implements MultiClientManager {
 
@@ -29,7 +27,11 @@ public class SimpleMultiClientManager extends ConcurrentStorageManager<String, I
             clientKeyStr = clientKey.toString();
         }
 
-        add(clientKeyStr, value);
+        if(!isExists(clientKeyStr)) {
+            add(clientKeyStr, value);
+        } else {
+            throw new ClientProtocolException("客户端已存在["+clientKeyStr+"]");
+        }
     }
 
     @Override

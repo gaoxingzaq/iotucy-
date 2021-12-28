@@ -550,7 +550,7 @@ public class ByteUtil {
      * @return double数值
      */
     public static double bytesToDoubleOfReverse(byte[] src, int offset) {
-        return Double.longBitsToDouble(bytesToLongOfReverse(src));
+        return Double.longBitsToDouble(bytesToLongOfReverse(src, offset));
     }
 
 	/**
@@ -631,12 +631,14 @@ public class ByteUtil {
 	 * @return
 	 */
 	public static long bytesToLong(byte[] bytes, int offset) {
-		long num = 0;
-		for (int ix = 0; ix < 8; ++ix) {
-			num <<= 8;
-			num |= (bytes[ix+offset] & 0xff);
-		}
-		return num;
+		return (0xffL & (long) bytes[0 + offset]) |
+				(0xff00L & ((long) bytes[1 + offset] << 8)) |
+				(0xff0000L & ((long) bytes[2 + offset] << 16)) |
+				(0xff000000L & ((long) bytes[3 + offset] << 24)) |
+				(0xff00000000L & ((long) bytes[4 + offset] << 32)) |
+				(0xff0000000000L & ((long) bytes[5 + offset] << 40)) |
+				(0xff000000000000L & ((long) bytes[6 + offset] << 48)) |
+				(0xff00000000000000L & ((long) bytes[7 + offset] << 56));
 	}
 
 	/**

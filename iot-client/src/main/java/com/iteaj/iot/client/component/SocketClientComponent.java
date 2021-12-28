@@ -101,10 +101,11 @@ public abstract class SocketClientComponent<M extends ClientMessage> extends Pro
      * 创建新的客户端并连接
      * @param config
      */
-    public void createNewClientAndConnect(ClientConnectProperties config) {
+    public SocketClient createNewClientAndConnect(ClientConnectProperties config) {
         SocketClient newClient = createNewClient(config);
         newClient.init(IotClientBootstrap.clientGroup);
         newClient.connect(null, 3000);
+        return newClient;
     }
 
     @Override

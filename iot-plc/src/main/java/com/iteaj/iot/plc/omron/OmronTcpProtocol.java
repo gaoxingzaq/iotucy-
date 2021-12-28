@@ -14,8 +14,6 @@ public class OmronTcpProtocol extends PlcClientProtocol<OmronMessage> {
 
     private byte[] data;
 
-    private DataTransfer dataTransfer = new ReverseDataTransfer();
-
     /**
      * 使用默认的客户端
      */
@@ -46,8 +44,6 @@ public class OmronTcpProtocol extends PlcClientProtocol<OmronMessage> {
         OmronMessageHeader requestHeader = new OmronMessageHeader(config.connectKey());
 
         requestHeader.buildRequestHeader(config.getSA1(), config.getDA1(), requestBody.getLength());
-//        System.out.println("报文头：" + ByteUtil.bytesToHex(requestHeader.getMessage()));
-//        System.out.println("报文体：" + ByteUtil.bytesToHex(requestBody.getMessage()));
         return new OmronMessage(requestHeader, requestBody);
     }
 
@@ -55,13 +51,18 @@ public class OmronTcpProtocol extends PlcClientProtocol<OmronMessage> {
     public void doBuildResponseMessage(OmronMessage responseMessage) {
         OmronMessage requestMessage = requestMessage();
         byte[] message = responseMessage.getMessage();
-//        System.out.println("响应报文：" + ByteUtil.bytesToHex(message));
+
         // 读
         if(requestMessage.getMessage()[27] == 0x01) {
             this.data = OmronUtils.responseValidAnalysis(message, true);
         } else { // 写
             OmronUtils.responseValidAnalysis(message, false);
         }
+    }
+
+    @Override
+    public DataTransfer getDataTransfer() {
+        return OmronDataTransfer.getInstance();
     }
 
     @Override
@@ -98,8 +99,4 @@ public class OmronTcpProtocol extends PlcClientProtocol<OmronMessage> {
         return Arrays.asList(this.data);
     }
 
-    @Override
-    public DataTransfer getDataTransfer() {
-        return dataTransfer;
-    }
 }
