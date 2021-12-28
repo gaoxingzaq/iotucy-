@@ -8,6 +8,7 @@ import com.iteaj.iot.event.DeviceEventType;
 import com.iteaj.iot.message.UnParseBodyMessage;
 import com.iteaj.iot.server.ServerComponent;
 import com.iteaj.iot.server.ServerComponentFactory;
+import com.iteaj.iot.server.manager.DevicePipelineManager;
 import io.netty.channel.*;
 import io.netty.handler.timeout.IdleState;
 import io.netty.handler.timeout.IdleStateEvent;
@@ -82,11 +83,11 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
                 //链接关闭的时候移除对应的设备
                 if(StringUtils.isNotBlank(equipCode)) {
                     deviceManager.remove(equipCode);
-                    logger.warn("客户端下线({}) - 设备编号: {} - 客户端地址: {} - 状态: 下线成功", desc, equipCode, target);
                 }
 
+                logger.warn("客户端超时导致下线({}) - 客户端编号: {} - 客户端地址: {} - 状态: 下线成功", desc, equipCode, target);
             } else {
-                logger.warn("客户端下线({}) - 设备编号: {} - 客户端地址: {} - 状态: 下线失败", desc, equipCode, target);
+                logger.warn("客户端超时导致下线({}) - 客户端编号: {} - 客户端地址: {} - 状态: 下线失败", desc, equipCode, target);
             }
         });
 
@@ -147,8 +148,16 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
     }
 
     @Override
+    public void channelActive(ChannelHandlerContext ctx) throws Exception {
+        ((DevicePipelineManager) deviceManager).incrementActive();
+        super.channelActive(ctx);
+    }
+
+    @Override
     public void channelInactive(ChannelHandlerContext ctx) throws Exception {
         try {
+            ((DevicePipelineManager) deviceManager).decrementActive();
+
             Attribute attribute = ctx.channel().attr(CoreConst.EQUIP_CODE);
             InetSocketAddress address = (InetSocketAddress)ctx.channel().localAddress();
             ServerComponent serverComponent = componentFactory.getByPort(address.getPort());
@@ -156,24 +165,25 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
             Object equipCode = attribute.get();
             if(equipCode != null) {
                 // 断线后移除设备
-                Object remove = deviceManager.remove(equipCode);
+                deviceManager.remove(equipCode);
 
                 //触发设备下线事件
                 InetSocketAddress remoteAddress = (InetSocketAddress) ctx.channel().remoteAddress();
                 IotServeBootstrap.publishApplicationEvent(new DeviceEvent((String) equipCode, DeviceEventType.offline));
 
-                logger.warn("客户端断线({}) - 客户端编号: {} - 客户端地址: {} - 状态：{} - 说明: 移除从设备管理里面"
-                        , serverComponent.getName(), equipCode, remoteAddress.getHostName()+":"+remoteAddress.getPort()
-                        , remove != null ? "移除成功" : "移除失败");
+                logger.warn("客户端断线({}) 客户端编号: {} - 客户端地址: {} - 说明: 移除从设备管理里面"
+                        , serverComponent.getName(), equipCode, remoteAddress.getHostName()+":"+remoteAddress.getPort());
 
                 return;
             } else if(logger.isWarnEnabled()) {
+                InetSocketAddress remoteAddress = (InetSocketAddress) ctx.channel().remoteAddress();
                 // 一般没有设备编号也不会保存到设备管理器
-                logger.warn("客户端断线({}) - 说明：此客户端读写超时导致断线", serverComponent.getName());
+                logger.warn("客户端断线({}) 客户端异常 - 客户端地址: {}", serverComponent.getName()
+                        , remoteAddress.getHostName()+":"+remoteAddress.getPort());
             }
 
         } finally {
-            ctx.fireChannelInactive();
+            super.channelInactive(ctx);
         }
 
     }

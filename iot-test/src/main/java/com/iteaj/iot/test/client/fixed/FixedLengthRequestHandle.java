@@ -1,5 +1,6 @@
 package com.iteaj.iot.test.client.fixed;
 
+import cn.hutool.core.util.RandomUtil;
 import com.iteaj.iot.Message;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.ClientProtocolHandle;
@@ -58,14 +59,18 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
                 }
             }
         }, Instant.now().plusSeconds(20));
+
         scheduler.scheduleAtFixedRate(() -> {
             component.clients().forEach(item -> {
-                FixedLengthClient client = (FixedLengthClient) item;
-                FixedLengthClientMessage build = FixedLengthClientMessage.build(client.getDeviceSn(), TestProtocolType.CIReq);
-                new FixedLengthRequestProtocol(build).request(client.getConfig());
+                int i = RandomUtil.randomInt(0, 100);
+                if(i % 10 == 8) {
+                    FixedLengthClient client = (FixedLengthClient) item;
+                    FixedLengthClientMessage build = FixedLengthClientMessage.build(client.getDeviceSn(), TestProtocolType.CIReq);
+                    new FixedLengthRequestProtocol(build).request(client.getConfig());
+                }
             });
 
 
-        }, Instant.now().plusSeconds(30), Duration.ofMillis(10 * 1000));
+        }, Instant.now().plusSeconds(32), Duration.ofSeconds(30));
     }
 }

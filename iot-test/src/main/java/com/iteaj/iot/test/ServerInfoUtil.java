@@ -27,9 +27,9 @@ public class ServerInfoUtil {
                 .setOs(system.getName())
                 .setArch(system.getArch())
                 .setVersion(system.getVersion())
-                .setTcpLinkCount(deviceManager.size())
                 .setProcessCpuLoad(system.getSystemCpuLoad())
                 .setProcessCpuTime(system.getProcessCpuTime())
+                .setTcpLinkCount(deviceManager.getActiveCount())
                 .setFreePhysicalMemorySize(system.getFreePhysicalMemorySize())
                 .setTotalPhysicalMemorySize(system.getTotalPhysicalMemorySize());
     }

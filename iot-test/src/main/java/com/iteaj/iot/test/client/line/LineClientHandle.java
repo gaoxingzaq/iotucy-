@@ -5,6 +5,7 @@ import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.test.ServerInfoUtil;
 import com.iteaj.iot.test.TestConst;
 import com.iteaj.iot.test.message.line.LineMessageHead;
+import com.iteaj.iot.utils.UniqueIdGen;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
@@ -24,7 +25,7 @@ public class LineClientHandle implements InitializingBean, ClientProtocolHandle<
     private LineClientComponent clientComponent;
     @Override
     public void afterPropertiesSet() throws Exception {
-        String deviceSn = "Line:Test:Device";
+        String deviceSn = "LTD:"+ UniqueIdGen.deviceSn();
         scheduler.scheduleAtFixedRate(() -> {
             new LineClientRequestProtocol(deviceSn).request();
         }, Instant.now().plusSeconds(20), Duration.ofSeconds(5));

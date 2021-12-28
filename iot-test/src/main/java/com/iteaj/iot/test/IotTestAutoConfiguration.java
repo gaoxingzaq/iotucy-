@@ -2,6 +2,7 @@ package com.iteaj.iot.test;
 
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.proxy.ProxyClientComponent;
+import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.plc.omron.OmronComponent;
 import com.iteaj.iot.plc.siemens.SiemensConnectProperties;
 import com.iteaj.iot.plc.siemens.SiemensModel;
@@ -39,9 +40,10 @@ public class IotTestAutoConfiguration {
     private IotTestProperties properties;
 
     @Bean
-    @ConditionalOnExpression("${iot.test.line.port:null}!=null and ${iot.test.server:false} != false")
+    @ConditionalOnExpression("${iot.test.line.port:null}!=null and ${iot.test.server:false}")
     public TestLineBasedFrameDecoderComponent lineBasedFrameDecoderComponent() {
-        return new TestLineBasedFrameDecoderComponent(properties.getLine());
+        IotTestProperties.TestConnectConfig line = properties.getLine();
+        return new TestLineBasedFrameDecoderComponent(new ConnectProperties(line.getPort()));
     }
 
     @Bean
@@ -51,10 +53,9 @@ public class IotTestAutoConfiguration {
     }
 
     @Bean
-    @ConditionalOnExpression("${iot.test.client} == true and ${iot.test.line.port:null}!=null")
+    @ConditionalOnExpression("${iot.test.client:false} and ${iot.test.line.port:null}!=null")
     public LineClientComponent lineClientComponent() {
-        IotTestProperties.TestConnectConfig line = properties.getLine();
-        return new LineClientComponent(new ClientConnectProperties(line.getHost(), line.getPort()));
+        return new LineClientComponent(properties.getLine());
     }
 
     @Bean
@@ -68,9 +69,10 @@ public class IotTestAutoConfiguration {
      * @return
      */
     @Bean
-    @ConditionalOnExpression("${iot.test.fixed.port:null}!=null and ${iot.test.server:false} != false")
-    public TestFixedLengthDecoderComponent lengthClientComponent() {
-        return new TestFixedLengthDecoderComponent(properties.getFixed());
+    @ConditionalOnExpression("${iot.test.fixed.port:null}!=null and ${iot.test.server:false}")
+    public TestFixedLengthDecoderComponent fixedLengthDecoderComponent() {
+        ConnectProperties connectProperties = new ConnectProperties(properties.getFixed().getPort());
+        return new TestFixedLengthDecoderComponent(connectProperties);
     }
 
     /**
@@ -78,7 +80,7 @@ public class IotTestAutoConfiguration {
      * @return
      */
     @Bean
-    @ConditionalOnExpression("${iot.test.client} == true and ${iot.test.fixed.port:null}!=null")
+    @ConditionalOnExpression("${iot.test.client:false} and ${iot.test.fixed.port:null}!=null")
     public FixedLengthClientComponent fixedLengthClientComponent() {
         return new FixedLengthClientComponent(properties.getFixed());
     }
@@ -94,7 +96,7 @@ public class IotTestAutoConfiguration {
      * @return
      */
     @Bean
-    @ConditionalOnExpression("${iot.test.client} == true and ${iot.test.mqtt.port:null}!=null")
+    @ConditionalOnExpression("${iot.test.client:false} and ${iot.test.mqtt.port:null}!=null")
     public MqttClientTestComponent mqttClientTestComponent() {
         return new MqttClientTestComponent(properties.getMqtt());
     }
@@ -110,7 +112,7 @@ public class IotTestAutoConfiguration {
      * @return
      */
     @Bean
-    @ConditionalOnExpression("${iot.test.client} == true and ${iot.test.modbus.port:null}!=null")
+    @ConditionalOnExpression("${iot.test.client:false} and ${iot.test.modbus.port:null}!=null")
     public ModbusTestComponent modbusTestComponent() {
         return new ModbusTestComponent(properties.getModbus());
     }
@@ -120,7 +122,7 @@ public class IotTestAutoConfiguration {
      * @return
      */
     @Bean
-    @ConditionalOnExpression("${iot.test.client} and ${iot.test.siemens.start:false}")
+    @ConditionalOnExpression("${iot.test.client:false} and ${iot.test.siemens.start:false}")
     public SiemensS7Component siemensS7Component() {
         return new SiemensS7Component(properties.getSiemens());
     }
@@ -132,7 +134,7 @@ public class IotTestAutoConfiguration {
     }
 
     @Bean
-    @ConditionalOnExpression("${iot.test.client} and ${iot.test.omron.start:false}")
+    @ConditionalOnExpression("${iot.test.client:false} and ${iot.test.omron.start:false}")
     public OmronComponent omronComponent() {
         return new OmronComponent(properties.getOmron());
     }

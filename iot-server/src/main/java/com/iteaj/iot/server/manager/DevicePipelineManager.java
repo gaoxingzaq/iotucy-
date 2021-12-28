@@ -8,9 +8,9 @@ import io.netty.channel.ChannelPipeline;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.InitializingBean;
 
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * <p>通过设备编号获取以设备关联的链接信息{@link ChannelPipeline}</p>
@@ -20,14 +20,14 @@ import java.util.concurrent.ConcurrentHashMap;
  * @since 1.7
  */
 public class DevicePipelineManager extends ConcurrentStorageManager<String, ChannelPipeline>
-        implements DeviceManager<String, ChannelPipeline>, InitializingBean {
+        implements DeviceManager<String, ChannelPipeline> {
 
-    private int initialCapacity; //初始化大小
-    private static DevicePipelineManager mapperManager;
+    private AtomicInteger activeCount = new AtomicInteger(0);
+    private static DevicePipelineManager mapperManager = new DevicePipelineManager();
     private static Logger logger = LoggerFactory.getLogger(DevicePipelineManager.class);
 
     private DevicePipelineManager() {
-        super(null);
+        super(new ConcurrentHashMap<>(1000));
     }
 
     /**
@@ -35,28 +35,29 @@ public class DevicePipelineManager extends ConcurrentStorageManager<String, Chan
      * @return
      */
     public static DevicePipelineManager getInstance(){
-        if(null != mapperManager)
-            return mapperManager;
-
-        synchronized (DevicePipelineManager.class){
-            mapperManager = new DevicePipelineManager();
-        }
-
         return mapperManager;
     }
 
-    @Override
-    public void afterPropertiesSet() throws Exception {
-        setMapper(new ConcurrentHashMap<>(initialCapacity));
-        mapperManager = this;
+    /**
+     * 返回当前激活的连接数
+     * @return
+     */
+    public Integer getActiveCount() {
+        return activeCount.get();
     }
 
-    public int getInitialCapacity() {
-        return initialCapacity;
+    /**
+     * 递增
+     */
+    public void incrementActive() {
+        activeCount.incrementAndGet();
     }
 
-    public void setInitialCapacity(int initialCapacity) {
-        this.initialCapacity = initialCapacity;
+    /**
+     * 递减
+     */
+    public void decrementActive() {
+        activeCount.decrementAndGet();
     }
 
     @Override
@@ -74,7 +75,7 @@ public class DevicePipelineManager extends ConcurrentStorageManager<String, Chan
                     , this.size(), equipCode, protocol.protocolType());
 
             return null;
-        } else if(!entries.channel().isRegistered()) { // 设备已经取消注册, 删除设备
+        } else if(!entries.channel().isActive()) { // 设备已经取消注册, 删除设备
             remove(equipCode);
             logger.warn("设备在线管理({}) 设备断线 - 设备编号: {} - 协议: {}"
                     , this.size(), equipCode, protocol.protocolType());
