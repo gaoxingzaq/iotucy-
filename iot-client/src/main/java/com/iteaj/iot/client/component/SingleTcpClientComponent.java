@@ -7,6 +7,7 @@ import com.iteaj.iot.config.ConnectProperties;
 import io.netty.channel.nio.NioEventLoopGroup;
 
 import java.util.Collection;
+import java.util.List;
 
 /**
  * 此适配器可以自定义实现各个组件的实现细节
@@ -37,7 +38,7 @@ public abstract class SingleTcpClientComponent<M extends ClientMessage> extends 
     public IotClient removeClient(Object clientKey) { return null; }
 
     @Override
-    public Collection<IotClient> clients() {
+    public List<IotClient> clients() {
         return null;
     }
 

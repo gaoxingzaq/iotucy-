@@ -6,6 +6,7 @@ import com.iteaj.iot.config.ConnectProperties;
 import org.springframework.beans.factory.InitializingBean;
 
 import java.util.Collection;
+import java.util.List;
 
 /**
  * 基于socket的客户端组件 主要tcp, upd等
@@ -61,7 +62,7 @@ public abstract class SocketClientComponent<M extends ClientMessage> extends Pro
     }
 
     @Override
-    public Collection<IotClient> clients() {
+    public List<IotClient> clients() {
         return clientManager.clients();
     }
 

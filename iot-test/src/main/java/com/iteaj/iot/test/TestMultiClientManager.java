@@ -6,7 +6,9 @@ import com.iteaj.iot.client.IotClient;
 import com.iteaj.iot.client.MultiClientManager;
 import com.iteaj.iot.config.ConnectProperties;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 
 /**
  * 用来做多客户端测试(多客户端)
@@ -31,8 +33,9 @@ public class TestMultiClientManager extends ConcurrentStorageManager<String, Iot
     }
 
     @Override
-    public Collection<IotClient> clients() {
-        return this.getMapper().values();
+    public List<IotClient> clients() {
+        Collection<IotClient> values = this.getMapper().values();
+        return new ArrayList<>(values);
     }
 
     @Override

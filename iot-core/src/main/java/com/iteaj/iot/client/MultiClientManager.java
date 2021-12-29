@@ -1,6 +1,7 @@
 package com.iteaj.iot.client;
 
 import java.util.Collection;
+import java.util.List;
 
 /**
  * 多客户端管理, 比如使用在分布式集群
@@ -31,7 +32,7 @@ public interface MultiClientManager {
      * 获取客户端列表
      * @return
      */
-    Collection<IotClient> clients();
+    List<IotClient> clients();
 
     ClientComponent getClientComponent();
 

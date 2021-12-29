@@ -5,7 +5,10 @@ import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.client.*;
 import com.iteaj.iot.config.ConnectProperties;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * 默认的客户端管理实现
@@ -59,8 +62,8 @@ public class SimpleMultiClientManager extends ConcurrentStorageManager<String, I
     }
 
     @Override
-    public Collection<IotClient> clients() {
-        return getMapper().values();
+    public List<IotClient> clients() {
+        return new ArrayList<>(getMapper().values());
     }
 
     @Override

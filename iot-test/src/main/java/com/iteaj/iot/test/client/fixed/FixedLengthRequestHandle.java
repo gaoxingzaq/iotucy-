@@ -4,6 +4,7 @@ import cn.hutool.core.util.RandomUtil;
 import com.iteaj.iot.Message;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.ClientProtocolHandle;
+import com.iteaj.iot.client.IotClient;
 import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.consts.ExecStatus;
@@ -19,6 +20,8 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
 
 public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengthRequestProtocol>, InitializingBean {
 
@@ -35,8 +38,9 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
         String desc = "客户端测试";
 
         if(protocol.getExecStatus() == ExecStatus.success) {
-            logger.info(TestConst.LOGGER_PROTOCOL_DESC, component.getName()
-                    , desc, equipCode, head.getMessageId(), "通过");
+            // 上线数量是值有发送过报文的客户端数量
+            logger.info(TestConst.LOGGER_PROTOCOL_DESC+" - 上线数量：{}", component.getName()
+                    , desc, equipCode, head.getMessageId(), "通过", protocol.getClientNum());
         } else {
             logger.warn(TestConst.LOGGER_PROTOCOL_DESC, component.getName()
                     , desc, equipCode, head.getMessageId(), "不通过(" + protocol.getExecStatus().desc + ")");
@@ -51,26 +55,36 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
             if(config instanceof IotTestProperties.TestConnectConfig) {
                 int clientNum = ((IotTestProperties.TestConnectConfig) config).getNum();
                 if(clientNum > 0) {
-                    for(int i=0; i< clientNum; i++) {
-                        ClientConnectProperties properties = new ClientConnectProperties();
-                        BeanUtils.copyProperties(config, properties);
-                        component.createNewClientAndConnect(properties);
-                    }
+                    int spiltNum = 1000;
+                    do {
+                        if(clientNum > spiltNum) {
+                            clientNum = clientNum - spiltNum;
+                        } else {
+                            spiltNum = clientNum;
+                            clientNum = 0;
+                        }
+                        for(int i=0; i< spiltNum; i++) {
+                            ClientConnectProperties properties = new ClientConnectProperties();
+                            BeanUtils.copyProperties(config, properties);
+                            component.createNewClientAndConnect(properties);
+                        }
+                        try {
+                            Thread.sleep(RandomUtil.randomInt(1000, 3000));
+                        } catch (InterruptedException e) {
+                            e.printStackTrace();
+                        }
+                    } while (clientNum != 0);
                 }
             }
         }, Instant.now().plusSeconds(20));
 
-//        scheduler.scheduleAtFixedRate(() -> {
-//            component.clients().forEach(item -> {
-//                int i = RandomUtil.randomInt(0, 100);
-//                if(i % 10 == 8) {
-//                    FixedLengthClient client = (FixedLengthClient) item;
-//                    FixedLengthClientMessage build = FixedLengthClientMessage.build(client.getDeviceSn(), TestProtocolType.CIReq);
-//                    new FixedLengthRequestProtocol(build).request(client.getConfig());
-//                }
-//            });
-//
-//
-//        }, Instant.now().plusSeconds(32), Duration.ofSeconds(60));
+        scheduler.scheduleAtFixedRate(() -> {
+            List<IotClient> clients = component.clients();
+
+            int i = RandomUtil.randomInt(0, clients.size());
+            FixedLengthClient client = (FixedLengthClient) clients.get(i);
+            FixedLengthClientMessage build = FixedLengthClientMessage.build(client.getDeviceSn(), TestProtocolType.CIReq);
+            new FixedLengthRequestProtocol(build).request(client.getConfig());
+        }, Instant.now().plusSeconds(32), Duration.ofSeconds(3));
     }
 }
