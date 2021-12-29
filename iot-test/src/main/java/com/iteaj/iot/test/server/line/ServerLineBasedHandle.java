@@ -25,7 +25,6 @@ public class ServerLineBasedHandle implements ServerProtocolHandle<LineClientIni
 
         new LineServerInitiativeProtocol(head.getEquipCode()).request(protocol -> {
             LineMessageHead request = protocol.requestMessage().getHead();
-            LineMessageHead response = protocol.responseMessage().getHead();
 
             String messageId = request.getMessageId();
             if(protocol.getExecStatus() == ExecStatus.success) {

@@ -49,14 +49,14 @@ public class DevicePipelineManager extends ConcurrentStorageManager<String, Chan
     /**
      * 递增
      */
-    public void incrementActive() {
+    public synchronized void incrementActive() {
         activeCount.incrementAndGet();
     }
 
     /**
      * 递减
      */
-    public void decrementActive() {
+    public synchronized void decrementActive() {
         activeCount.decrementAndGet();
     }
 

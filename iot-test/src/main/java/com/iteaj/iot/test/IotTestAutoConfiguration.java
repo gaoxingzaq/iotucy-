@@ -21,6 +21,7 @@ import com.iteaj.iot.test.proxy.ProxyClientCase;
 import com.iteaj.iot.test.server.fixed.TestFixedLengthDecoderComponent;
 import com.iteaj.iot.test.server.line.ServerLineBasedHandle;
 import com.iteaj.iot.test.server.line.TestLineBasedFrameDecoderComponent;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
@@ -42,8 +43,9 @@ public class IotTestAutoConfiguration {
     @Bean
     @ConditionalOnExpression("${iot.test.line.port:null}!=null and ${iot.test.server:false}")
     public TestLineBasedFrameDecoderComponent lineBasedFrameDecoderComponent() {
-        IotTestProperties.TestConnectConfig line = properties.getLine();
-        return new TestLineBasedFrameDecoderComponent(new ConnectProperties(line.getPort()));
+        ConnectProperties connectProperties = new ConnectProperties();
+        BeanUtils.copyProperties(properties.getLine(), connectProperties, "host");
+        return new TestLineBasedFrameDecoderComponent(connectProperties);
     }
 
     @Bean
@@ -71,7 +73,8 @@ public class IotTestAutoConfiguration {
     @Bean
     @ConditionalOnExpression("${iot.test.fixed.port:null}!=null and ${iot.test.server:false}")
     public TestFixedLengthDecoderComponent fixedLengthDecoderComponent() {
-        ConnectProperties connectProperties = new ConnectProperties(properties.getFixed().getPort());
+        ConnectProperties connectProperties = new ConnectProperties();
+        BeanUtils.copyProperties(properties.getFixed(), connectProperties, "host");
         return new TestFixedLengthDecoderComponent(connectProperties);
     }
 

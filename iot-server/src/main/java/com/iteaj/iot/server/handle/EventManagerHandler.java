@@ -92,7 +92,6 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
         });
 
         return;
-
     }
 
     @Override
@@ -149,7 +148,15 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
 
     @Override
     public void channelActive(ChannelHandlerContext ctx) throws Exception {
-        ((DevicePipelineManager) deviceManager).incrementActive();
+        int activeCount = 0;
+        if(deviceManager instanceof DevicePipelineManager) {
+            ((DevicePipelineManager) deviceManager).incrementActive();
+            activeCount = ((DevicePipelineManager) deviceManager).getActiveCount();
+        }
+        if(logger.isTraceEnabled()) {
+            InetSocketAddress address = (InetSocketAddress) ctx.channel().remoteAddress();
+            logger.trace("客户端激活 客户端地址：{} - 当前连接数： {}", address.getHostName()+":"+address.getPort(), activeCount);
+        }
         super.channelActive(ctx);
     }
 

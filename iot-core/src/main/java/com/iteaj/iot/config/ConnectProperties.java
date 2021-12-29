@@ -36,7 +36,7 @@ public class ConnectProperties {
     }
 
     public ConnectProperties(String host, Integer port) {
-        this(host, port, 60, 0, 0);
+        this(host, port, 0, 0, 0);
     }
 
     public ConnectProperties(Integer port, long allIdleTime, long readerIdleTime, long writerIdleTime) {
