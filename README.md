@@ -20,8 +20,10 @@
 2. 物联网系统开发(包括设备和业务完整系统)[价格详谈]
 3. 为厂家提供专门的设备交互sdk(java)[价格详谈]
 #### 并发测试
-[测试包下载地址](https://gitee.com/iteaj/iot/attach_files/929239/download)
-使用方法：测试包是一个springboot应用，需要安装jdk环境，下载下来后在控制台输入运行命令：java -jar -Diot.num=5000 iot-test-2.3.0.jar。 其中iot.num参数用来指定要创建的连接。此测试应用是用iot-test打包的
+1. [测试包下载地址](https://gitee.com/iteaj/iot/attach_files/929239/download)
+2. 使用方法：测试包是一个springboot应用，需要安装jdk环境，下载下来后在控制台输入运行命令：`java -jar -Diot.num=5000 iot-test-2.3.0.jar`。 其中iot.num参数用来指定要创建的连接数。此测试应用是用iot-test打包的源码请看iot-test模块
+3. 测试方式：首先会快速创建iot.num指定的连接数量, 然后会定时(3秒)从这些数量的连接中随机取出一台并且发送报文。其中包含有一个获取服务器实时配置数据的连接，用来实时报告测试服务器的运行状态。整个测试服务端会开启两个监听端口(15800, 15811)
+4. 测试环境的配置：2核8G centos8.0 带宽2M
 #### 更新日志
 1. 完成和测试通过modbus tcp客户端协议实现(2021/9/11)
 2. 完成和测试通过mqtt协议的客户端实现(2021/9/7)
