@@ -3,7 +3,7 @@ package com.iteaj.iot.plc.omron;
 import com.iteaj.iot.plc.PlcException;
 import com.iteaj.iot.plc.PlcProtocolType;
 import com.iteaj.iot.utils.ByteUtil;
-import com.iteaj.plc.utils.I18n;
+import com.iteaj.iot.plc.I18n;
 
 public final class OmronUtils {
 

@@ -213,7 +213,15 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
      * @return
      */
     public ChannelFuture writeAndFlush(ClientSocketProtocol clientProtocol) {
-        return this.channel.writeAndFlush(clientProtocol);
+        if(!this.getChannel().isActive()) {
+            throw new ProtocolException("请求异常 - 已和远程主机断开连接["+getConfig()+"]");
+        }
+
+        if(this.channel.isWritable()) {
+            return this.channel.writeAndFlush(clientProtocol);
+        } else {
+            return this.channel.newFailedFuture(new UnWritableProtocolException(clientProtocol));
+        }
     }
 
     public void successCallback(ChannelFuture future) { }

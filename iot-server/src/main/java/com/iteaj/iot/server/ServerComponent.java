@@ -1,6 +1,7 @@
 package com.iteaj.iot.server;
 
 import com.iteaj.iot.*;
+import com.iteaj.iot.server.manager.DevicePipelineManager;
 import org.springframework.beans.factory.BeanInitializationException;
 import org.springframework.beans.factory.InitializingBean;
 
@@ -9,6 +10,7 @@ import org.springframework.beans.factory.InitializingBean;
  */
 public abstract class ServerComponent implements FrameworkComponent, InitializingBean {
 
+    private DeviceManager deviceManager;
     private IotSocketServer iotSocketServer;
     private IotProtocolFactory protocolFactory;
     private ProtocolTimeoutStorage protocolTimeoutManager;
@@ -29,6 +31,10 @@ public abstract class ServerComponent implements FrameworkComponent, Initializin
     }
 
     protected abstract IotSocketServer createDeviceServer();
+
+    public DeviceManager getDeviceManager() {
+        return this.deviceManager;
+    }
 
     /**
      * 创建协议工厂
@@ -83,6 +89,7 @@ public abstract class ServerComponent implements FrameworkComponent, Initializin
     public void afterPropertiesSet() throws Exception {
         deviceServer();
         protocolFactory();
+        this.deviceManager = new DevicePipelineManager(getName(), null);
     }
 
 }

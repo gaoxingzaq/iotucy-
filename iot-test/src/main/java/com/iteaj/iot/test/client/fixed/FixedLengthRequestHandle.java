@@ -55,7 +55,7 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
             if(config instanceof IotTestProperties.TestConnectConfig) {
                 int clientNum = ((IotTestProperties.TestConnectConfig) config).getNum();
                 if(clientNum > 0) {
-                    int spiltNum = 1000;
+                    int spiltNum = 200;
                     do {
                         if(clientNum > spiltNum) {
                             clientNum = clientNum - spiltNum;
@@ -69,22 +69,29 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
                             component.createNewClientAndConnect(properties);
                         }
                         try {
-                            Thread.sleep(RandomUtil.randomInt(1000, 3000));
+                            Thread.sleep(RandomUtil.randomInt(300, 1500));
                         } catch (InterruptedException e) {
                             e.printStackTrace();
                         }
                     } while (clientNum != 0);
                 }
             }
-        }, Instant.now().plusSeconds(20));
+        }, Instant.now().plusSeconds(18));
 
         scheduler.scheduleAtFixedRate(() -> {
             List<IotClient> clients = component.clients();
+            if(clients.isEmpty()) return;
 
             int i = RandomUtil.randomInt(0, clients.size());
             FixedLengthClient client = (FixedLengthClient) clients.get(i);
             FixedLengthClientMessage build = FixedLengthClientMessage.build(client.getDeviceSn(), TestProtocolType.CIReq);
             new FixedLengthRequestProtocol(build).request(client.getConfig());
-        }, Instant.now().plusSeconds(32), Duration.ofSeconds(3));
+        }, Instant.now().plusSeconds(58), Duration.ofSeconds(5));
+
+//        scheduler.scheduleAtFixedRate(() -> {
+//            List<IotClient> clients = component.clients();
+//
+//            clients.forEach(item -> item.disconnect());
+//        }, Instant.now().plusSeconds(60), Duration.ofSeconds(3));
     }
 }

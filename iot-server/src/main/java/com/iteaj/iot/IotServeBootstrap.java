@@ -1,5 +1,6 @@
 package com.iteaj.iot;
 
+import cn.hutool.json.JSONUtil;
 import com.iteaj.iot.business.BusinessFactory;
 import com.iteaj.iot.client.ClientProxyServerComponent;
 import com.iteaj.iot.client.ClientProxyServerHandle;
@@ -73,8 +74,8 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
     @Autowired
     private ProtocolBusinessHandler protocolHandler;
 
-    public static ServerProtocolHandleFactory BUSINESS_FACTORY;
     private static ServerComponentFactory COMPONENT_FACTORY;
+    public static ServerProtocolHandleFactory BUSINESS_FACTORY;
 
     private static Logger logger = LoggerFactory.getLogger(IotServeBootstrap.class);
 
@@ -88,7 +89,6 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
 
     @Override
     public void onApplicationEvent(ContextRefreshedEvent event) {
-        logger.info("Spring容器启动完成, 正在开启Iot Netty服务...");
         IotServeBootstrap.applicationContext = event.getApplicationContext();
 
         try {
@@ -99,6 +99,9 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
 
             doBind(applicationContext);
 
+            System.out.println("--------------------------------------------------------------------------------");
+            System.out.println("                     STARTED IOT FRAMEWORK OF NETTY (V2.3.0)                    ");
+            System.out.println("--------------------------------------------------------------------------------");
         } catch (Exception exception) {
 
             // 异常关闭应用上下文

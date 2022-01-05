@@ -13,17 +13,17 @@ public class ConnectProperties {
     private Integer port;
 
     /**
-     * 没读和没写多长时间判断失活
+     * 没读和没写多长时间判断失活(秒)
      */
     private long allIdleTime;
 
     /**
-     * 多久没读判断失活的时间
+     * 多久没读判断失活的时间(秒)
      */
     private long readerIdleTime;
 
     /**
-     * 多久没写判断失活的时间
+     * 多久没写判断失活的时间(秒)
      */
     private long writerIdleTime;
 

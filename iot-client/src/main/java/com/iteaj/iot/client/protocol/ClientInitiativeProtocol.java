@@ -117,10 +117,6 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
 
             SocketClient client = getIotClient();
 
-            if(!client.getChannel().isActive()) {
-                throw new ProtocolException("请求异常 - 已和远程主机断开连接["+client.getConfig()+"]");
-            }
-
             ChannelFuture request = client.writeAndFlush(this);
 
             if(request != null) {
