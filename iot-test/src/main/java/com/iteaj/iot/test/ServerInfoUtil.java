@@ -1,6 +1,8 @@
 package com.iteaj.iot.test;
 
+import com.iteaj.iot.DeviceManager;
 import com.iteaj.iot.server.manager.DevicePipelineManager;
+import com.iteaj.iot.test.server.fixed.FixedLengthServerMessage;
 import com.iteaj.iot.utils.UniqueIdGen;
 import com.sun.management.OperatingSystemMXBean;
 
@@ -11,7 +13,7 @@ import java.lang.management.ManagementFactory;
  */
 public class ServerInfoUtil {
 
-    private static DevicePipelineManager deviceManager = DevicePipelineManager.getInstance();
+    private static DeviceManager deviceManager = DevicePipelineManager.getInstance(FixedLengthServerMessage.class);
 
     public static OperatingSystemMXBean system() {
         OperatingSystemMXBean operatingSystemMXBean =
@@ -29,7 +31,7 @@ public class ServerInfoUtil {
                 .setVersion(system.getVersion())
                 .setProcessCpuLoad(system.getSystemCpuLoad())
                 .setProcessCpuTime(system.getProcessCpuTime())
-                .setTcpLinkCount(deviceManager.getActiveCount())
+                .setTcpLinkCount(deviceManager.size())
                 .setFreePhysicalMemorySize(system.getFreePhysicalMemorySize())
                 .setTotalPhysicalMemorySize(system.getTotalPhysicalMemorySize());
     }

@@ -82,7 +82,7 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
      * @param future
      */
     @Override
-    public void successCallback(ChannelFuture future) {
+    protected void successCallback(ChannelFuture future) {
         boolean willFlag = getConfig().getWillMessage() != null && getConfig().getWillTopic() != null;
         // 写超时作为保活时间
         long seconds = TimeUnit.MILLISECONDS.toSeconds(getConfig().getWriterIdleTime());
@@ -107,17 +107,17 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
             if(future1.isSuccess()) {
                 if(logger.isTraceEnabled()) {
                     logger.trace("mqtt({}) {} - 远程主机：{} - 状态：成功 - 报文：{}"
-                            , getName(), MqttMessageType.CONNECT, getConfig(), connectMessage);
+                            , getName(), MqttMessageType.CONNECT, remoteKey(), connectMessage);
                 }
             } else {
                 logger.warn("mqtt({}) {} - 远程主机：{} - 状态：失败 - 报文：{}"
-                        , getName(), MqttMessageType.CONNECT, getConfig(), connectMessage, future1.cause());
+                        , getName(), MqttMessageType.CONNECT, remoteKey(), connectMessage, future1.cause());
             }
         });
     }
 
     @Override
-    public void disconnect() {
+    public void disconnect(boolean remove) {
         MqttFixedHeader header = new MqttFixedHeader(MqttMessageType.DISCONNECT
                 ,false, MqttQoS.AT_LEAST_ONCE, false, 0);
         MqttMessage disconnectMqttMessage = new MqttMessage(header);
@@ -127,28 +127,23 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
             if(future.isSuccess()) {
                 getChannel().close().addListener(disFuture -> {
                     if(disFuture.isSuccess()) {
-                        /**
-                         * 移除客户端, 将不会重连
-                         * @see com.iteaj.iot.client.handle.ClientServiceHandler#channelInactive(ChannelHandlerContext)
-                         */
-                        getClientComponent().removeClient(getConfig());
-
+                        disconnectSuccessCall(remove);
                         if(logger.isTraceEnabled()) {
                             logger.trace("mqtt({}) 关闭客户端({}) - 远程主机：{} - 状态：成功"
-                                    , getName(), MqttMessageType.DISCONNECT, getConfig());
+                                    , getName(), MqttMessageType.DISCONNECT, remoteKey());
                         }
                     } else {
                         logger.warn("mqtt({}) 关闭客户端({}) - 远程主机：{} - 状态：失败"
-                                , getName(), MqttMessageType.DISCONNECT, getConfig(), disFuture.cause());
+                                , getName(), MqttMessageType.DISCONNECT, remoteKey(), disFuture.cause());
                     }
                 });
                 if(logger.isTraceEnabled()) {
                     logger.trace("mqtt({}) {} - 远程主机：{} - 状态：成功"
-                            , getName(), MqttMessageType.DISCONNECT, getConfig());
+                            , getName(), MqttMessageType.DISCONNECT, remoteKey());
                 }
             } else {
                 logger.warn("mqtt({}) {} - 远程主机：{} - 状态：失败"
-                        , getName(), MqttMessageType.DISCONNECT, getConfig(), future.cause());
+                        , getName(), MqttMessageType.DISCONNECT, remoteKey(), future.cause());
             }
         });
     }
@@ -217,6 +212,10 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
                 , message.getQos(), message.isRetained(), 0);
         MqttPublishVariableHeader mqttVariableHeader = new MqttPublishVariableHeader(message.getTopic(), packetId);
         return new MqttPublishMessage(mqttFixedHeader, mqttVariableHeader, Unpooled.buffer().writeBytes(message.getMessage()));
+    }
+
+    protected String remoteKey() {
+        return getConfig().getHost() + ":" + getConfig().connectKey();
     }
 
     @Override
@@ -410,11 +409,11 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
 
                         if(logger.isTraceEnabled()) {
                             logger.trace("mqtt({}) {}(CLIENT) - PacketId：{} - 远程主机：{}"
-                                    , getName(), MqttMessageType.PUBACK, packetId, getConfig());
+                                    , getName(), MqttMessageType.PUBACK, packetId, remoteKey());
                         }
                     } else {
                         logger.warn("mqtt({}) {}(CLIENT) - PacketId：{} - 远程主机：{}"
-                                , getName(), MqttMessageType.PUBACK, packetId, getConfig(), future.cause());
+                                , getName(), MqttMessageType.PUBACK, packetId, remoteKey(), future.cause());
                     }
                 });
 
@@ -434,11 +433,11 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
                     if(future.isSuccess()) {
                         if(logger.isTraceEnabled()) {
                             logger.trace("mqtt({}) {}(CLIENT) - PacketId：{} - 远程主机：{}"
-                                    , getName(), MqttMessageType.PUBREC, packetId, getConfig());
+                                    , getName(), MqttMessageType.PUBREC, packetId, remoteKey());
                         }
                     } else {
                         logger.warn("mqtt({}) {}(CLIENT) - PacketId：{} - 远程主机：{}"
-                                , getName(), MqttMessageType.PUBREC, packetId, getConfig(), future.cause());
+                                , getName(), MqttMessageType.PUBREC, packetId, remoteKey(), future.cause());
                     }
                 });
             }
@@ -474,7 +473,7 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
         final int packetId = idVariableHeader.messageId();
         if(logger.isTraceEnabled()) {
             logger.trace("mqtt({}) {}(SERVER) - PacketId：{} - 远程主机：{}"
-                    , getName(), MqttMessageType.PUBREC, packetId, getConfig());
+                    , getName(), MqttMessageType.PUBREC, packetId, remoteKey());
         }
 
         // 向服务端发送Rel报文, 告诉服务端可以删除对应的MsgId报文
@@ -485,11 +484,11 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
             if(future.isSuccess()) {
                 if(logger.isTraceEnabled()) {
                     logger.trace("mqtt({}) {}(CLIENT) - PacketId：{} - 远程主机：{}"
-                            , getName(), MqttMessageType.PUBREL, packetId, getConfig());
+                            , getName(), MqttMessageType.PUBREL, packetId, remoteKey());
                 }
             } else {
                 logger.warn("mqtt({}) {}(CLIENT) - PacketId：{} - 远程主机：{}"
-                        , getName(), MqttMessageType.PUBREL, packetId, getConfig(), future.cause());
+                        , getName(), MqttMessageType.PUBREL, packetId, remoteKey(), future.cause());
             }
         });
     }
@@ -506,7 +505,7 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
         final MqttFixedHeader header = new MqttFixedHeader(MqttMessageType.PUBCOMP, false, MqttQoS.AT_MOST_ONCE, false, 0);
         if(logger.isTraceEnabled()) {
             logger.trace("mqtt({}) {}(SERVER) - PacketId：{} - 远程主机：{}"
-                    , getName(), MqttMessageType.PUBREL, packetId, getConfig());
+                    , getName(), MqttMessageType.PUBREL, packetId, remoteKey());
         }
 
         getChannel().writeAndFlush(new MqttMessage(header, idVariableHeader)).addListener(future -> {
@@ -516,7 +515,7 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
                 final MessageMapper mapper = getMessageIdManager().removeServer(packetId);
                 if(logger.isTraceEnabled()) {
                     logger.trace("mqtt({}) {}(CLIENT) - PacketId：{} - 远程主机：{}"
-                            , getName(), MqttMessageType.PUBCOMP, packetId, getConfig());
+                            , getName(), MqttMessageType.PUBCOMP, packetId, remoteKey());
                 }
 
                 // 将报文上报给业务层处理器处理
@@ -525,7 +524,7 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
                 }
             } else {
                 logger.warn("mqtt({}) {}(CLIENT) - PacketId：{} - 远程主机：{}"
-                        , getName(), MqttMessageType.PUBCOMP, packetId, getConfig(), future.cause());
+                        , getName(), MqttMessageType.PUBCOMP, packetId, remoteKey(), future.cause());
             }
         });
     }
@@ -542,7 +541,7 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
         final int messageId = variableHeader.messageId();
         if(logger.isTraceEnabled()) {
             logger.trace("mqtt({}) {}(SERVER) - PacketId：{} - 远程主机：{}"
-                    , getName(), MqttMessageType.PUBCOMP, messageId, getConfig());
+                    , getName(), MqttMessageType.PUBCOMP, messageId, remoteKey());
         }
 
         // 服务端通知客户端可以删除MsgId对应的报文了
@@ -597,7 +596,7 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
                 }
             } else {
                 logger.warn("mqtt({}) {}(未完成) - PacketId: {} - 远程主机：{} - msg：{}"
-                        , getName(), MqttMessageType.UNSUBACK, i, getConfig(), msg, result.cause());
+                        , getName(), MqttMessageType.UNSUBACK, i, remoteKey(), msg, result.cause());
             }
         }
     }
@@ -621,18 +620,18 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
                 if(messageId != null) {
                     if(logger.isTraceEnabled()) {
                         logger.trace("mqtt({}) {} - PacketId: {} - 远程主机：{}"
-                                , getName(), messageType, messageId, getConfig());
+                                , getName(), messageType, messageId, remoteKey());
                     }
 
                 } else {
                     if(logger.isTraceEnabled()) {
                         logger.trace("mqtt({}) {} - 远程主机：{}"
-                                , getName(),  messageType, getConfig());
+                                , getName(),  messageType, remoteKey());
                     }
                 }
             } else if(future.cause() != null) {
                 logger.error("mqtt({}) {} - 远程主机：{} - 报文：{}"
-                        , getName(), messageType, getConfig(), message, future.cause());
+                        , getName(), messageType, remoteKey(), message, future.cause());
             }
         });
     }

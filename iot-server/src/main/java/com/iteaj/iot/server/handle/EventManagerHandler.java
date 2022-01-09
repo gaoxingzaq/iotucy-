@@ -29,20 +29,18 @@ import java.net.InetSocketAddress;
 @ChannelHandler.Sharable
 public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBodyMessage> {
 
-    private static DeviceManager deviceManager; //设备管理器
     private static EventManagerHandler managerHandler;
     private ServerComponentFactory componentFactory;
     private Logger logger = LoggerFactory.getLogger(getClass());
 
-    public static EventManagerHandler getInstance(DeviceManager deviceManager, ServerComponentFactory componentFactory) {
+    public static EventManagerHandler getInstance(ServerComponentFactory componentFactory) {
         if(managerHandler == null) {
-            managerHandler = new EventManagerHandler(deviceManager, componentFactory);
+            managerHandler = new EventManagerHandler(componentFactory);
         }
         return managerHandler;
     }
 
-    protected EventManagerHandler(DeviceManager deviceManager, ServerComponentFactory componentFactory) {
-        this.deviceManager = deviceManager;
+    protected EventManagerHandler(ServerComponentFactory componentFactory) {
         this.componentFactory = componentFactory;
     }
 
@@ -57,11 +55,11 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
         if(evt instanceof IdleStateEvent){ //心跳事件
             IdleState state = ((IdleStateEvent) evt).state();
             switch (state){
-                case READER_IDLE: readerHandle(ctx, "读超时");
+                case READER_IDLE: timeoutHandle(ctx, "读超时");
                     break;
-                case WRITER_IDLE: readerHandle(ctx, "写超时");
+                case WRITER_IDLE: timeoutHandle(ctx, "写超时");
                     break;
-                case ALL_IDLE: readerHandle(ctx, "读写超时");
+                case ALL_IDLE: timeoutHandle(ctx, "读写超时");
                     break;
             }
 
@@ -69,25 +67,26 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
     }
 
     /**
-     * 读
+     * 读写超时处理
      * @param ctx
      */
-    protected void readerHandle(final ChannelHandlerContext ctx, String desc){
-
-        String equipCode = (String) ctx.channel().attr(CoreConst.EQUIP_CODE).get();
-        InetSocketAddress address = (InetSocketAddress) ctx.channel().remoteAddress();
-        final String target = address.getHostString()+":"+address.getPort();
-
+    protected void timeoutHandle(final ChannelHandlerContext ctx, String desc){
         ctx.channel().close().addListener((ChannelFutureListener) future -> {
+            String equipCode = (String) ctx.channel().attr(CoreConst.EQUIP_CODE).get();
+            InetSocketAddress address = (InetSocketAddress) ctx.channel().remoteAddress();
+            final String target = address.getHostString()+":"+address.getPort();
+
             if(future.isSuccess()){
                 //链接关闭的时候移除对应的设备
                 if(StringUtils.isNotBlank(equipCode)) {
+                    InetSocketAddress localAddress = (InetSocketAddress) ctx.channel().localAddress();
+                    DeviceManager deviceManager = componentFactory.getByPort(localAddress.getPort()).getDeviceManager();
                     deviceManager.remove(equipCode);
                 }
 
-                logger.warn("客户端超时导致下线({}) - 客户端编号: {} - 客户端地址: {} - 状态: 下线成功", desc, equipCode, target);
+                logger.warn("客户端超时下线({}) - 客户端编号: {} - 客户端地址: {} - 状态: 下线成功", desc, equipCode, target);
             } else {
-                logger.warn("客户端超时导致下线({}) - 客户端编号: {} - 客户端地址: {} - 状态: 下线失败", desc, equipCode, target);
+                logger.warn("客户端超时下线({}) - 客户端编号: {} - 客户端地址: {} - 状态: 下线失败", desc, equipCode, target);
             }
         });
 
@@ -110,16 +109,18 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
             ctx.channel().attr(CoreConst.EQUIP_CODE).setIfAbsent(equipCode);
         }
 
-        ChannelPipeline pipeline = (ChannelPipeline) deviceManager.get(equipCode);
+        ServerComponent component = componentFactory.getByClass(msg.getClass());
+        DeviceManager deviceManager = component.getDeviceManager();
+        Channel channel = deviceManager.find(equipCode);
         //设备还没有注册到设备管理器,则注册
-        if(null == pipeline){
-            deviceManager.add(equipCode, ctx.pipeline());
+        if(null == channel){
+            deviceManager.add(equipCode, ctx.pipeline().channel());
 
             //触发设备上线事件
             IotServeBootstrap.publishApplicationEvent(new DeviceEvent(equipCode, DeviceEventType.online));
 
             if(logger.isDebugEnabled()) {
-                ServerComponent serverComponent = componentFactory.getByClass(msg.getClass());
+                ServerComponent serverComponent = component;
                 logger.debug("客户端上线({}) - 客户端编号: {} - 服务描述: {}", serverComponent.getName()
                         , equipCode, serverComponent.getDesc());
             }
@@ -127,8 +128,8 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
 
             final String deviceSn = equipCode;
             //不是同一台设备则关闭早期一台
-            if(pipeline != ctx.pipeline()){
-                pipeline.close().addListener((ChannelFutureListener) future -> {
+            if(channel != ctx.pipeline().channel()){
+                channel.close().addListener((ChannelFutureListener) future -> {
                     String status = future.isSuccess() ? "成功" : "失败";
                     logger.warn("客户端编号冲突 - 客户端编号: {} - 处理方案: 移除早期的一台 - 关闭状态：{}", deviceSn, status);
                 });
@@ -136,7 +137,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
                 // 先移除早期的一台
                 deviceManager.remove(equipCode);
                 // 新增最新的设备
-                deviceManager.add(equipCode, ctx.pipeline());
+                deviceManager.add(equipCode, ctx.pipeline().channel());
 
                 //触发设备上线事件
                 IotServeBootstrap.publishApplicationEvent(new DeviceEvent(equipCode, DeviceEventType.online));
@@ -148,14 +149,14 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
 
     @Override
     public void channelActive(ChannelHandlerContext ctx) throws Exception {
-        int activeCount = 0;
-        if(deviceManager instanceof DevicePipelineManager) {
-            ((DevicePipelineManager) deviceManager).incrementActive();
-            activeCount = ((DevicePipelineManager) deviceManager).getActiveCount();
-        }
-        if(logger.isTraceEnabled()) {
+        InetSocketAddress localAddress = (InetSocketAddress) ctx.channel().localAddress();
+        DeviceManager deviceManager = componentFactory.getByPort(localAddress.getPort()).getDeviceManager();
+        deviceManager.add(ctx.channel());
+        int activeCount = deviceManager.size();
+
+        if(logger.isDebugEnabled()) {
             InetSocketAddress address = (InetSocketAddress) ctx.channel().remoteAddress();
-            logger.trace("客户端激活 客户端地址：{} - 当前连接数： {}", address.getHostName()+":"+address.getPort(), activeCount);
+            logger.debug("客户端激活 客户端地址：{} - 当前连接数： {}", address.getHostName()+":"+address.getPort(), activeCount);
         }
         super.channelActive(ctx);
     }
@@ -163,7 +164,6 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
     @Override
     public void channelInactive(ChannelHandlerContext ctx) throws Exception {
         try {
-            ((DevicePipelineManager) deviceManager).decrementActive();
 
             Attribute attribute = ctx.channel().attr(CoreConst.EQUIP_CODE);
             InetSocketAddress address = (InetSocketAddress)ctx.channel().localAddress();
@@ -171,9 +171,6 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
 
             Object equipCode = attribute.get();
             if(equipCode != null) {
-                // 断线后移除设备
-                deviceManager.remove(equipCode);
-
                 //触发设备下线事件
                 InetSocketAddress remoteAddress = (InetSocketAddress) ctx.channel().remoteAddress();
                 IotServeBootstrap.publishApplicationEvent(new DeviceEvent((String) equipCode, DeviceEventType.offline));

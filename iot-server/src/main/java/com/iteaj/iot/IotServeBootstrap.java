@@ -64,10 +64,9 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
     protected static ApplicationContext applicationContext;
     private EventLoopGroup bossGroup;
     private EventLoopGroup workerGroup;
-    @Autowired
-    private DeviceManager deviceManager;
-
     private ServerBootstrap tcpBootstrap;
+    // 用于设备管理器
+    public static EventLoopGroup DEVICE_MANAGE_LOOP_GROUP;
 
     @Autowired
     public DeviceProtocolEncoder protocolEncoder;
@@ -184,7 +183,7 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
             }
 
             // 新增事件管理处理
-            final EventManagerHandler instance = EventManagerHandler.getInstance(deviceManager, COMPONENT_FACTORY);
+            final EventManagerHandler instance = EventManagerHandler.getInstance(COMPONENT_FACTORY);
             if(p.get(IDLE_STATE_EVENT_HANDLER) != null) { // 如果有启用超时处理
                 p.addAfter(IDLE_STATE_EVENT_HANDLER, EVENT_MANAGER_HANDLER, instance);
             } else {
@@ -257,12 +256,6 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
     @Bean
     public ServerProtocolHandleFactory deviceRequestBusinessFactory() {
         return new ServerProtocolHandleFactory();
-    }
-
-    @Bean({"deviceManager", "devicePipelineManager"})
-    @ConditionalOnMissingBean(name = {"devicePipelineManager", "deviceManager"})
-    public DevicePipelineManager devicePipelineManager() {
-        return DevicePipelineManager.getInstance();
     }
 
     @Bean

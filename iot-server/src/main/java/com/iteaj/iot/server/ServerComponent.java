@@ -63,6 +63,14 @@ public abstract class ServerComponent implements FrameworkComponent, Initializin
     protected abstract IotProtocolFactory createProtocolFactory();
 
     /**
+     * 创建设备管理器
+     * @return
+     */
+    protected DeviceManager createDeviceManager() {
+        return new DevicePipelineManager(getName(), null);
+    }
+
+    /**
      * 设备服务端使用的报文类
      * 此类将用来标识唯一的设备服务组件
      * @return
@@ -89,7 +97,7 @@ public abstract class ServerComponent implements FrameworkComponent, Initializin
     public void afterPropertiesSet() throws Exception {
         deviceServer();
         protocolFactory();
-        this.deviceManager = new DevicePipelineManager(getName(), null);
+        this.deviceManager = createDeviceManager();
     }
 
 }

@@ -1,16 +1,16 @@
 package com.iteaj.iot.server.manager;
 
-import com.iteaj.iot.ConcurrentStorageManager;
-import com.iteaj.iot.DeviceManager;
-import com.iteaj.iot.Protocol;
-import io.netty.channel.ChannelFuture;
-import io.netty.channel.ChannelPipeline;
+import com.iteaj.iot.*;
+import com.iteaj.iot.server.ServerMessage;
+import io.netty.channel.*;
+import io.netty.channel.group.DefaultChannelGroup;
+import io.netty.util.concurrent.EventExecutor;
+import io.netty.util.internal.PlatformDependent;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.ConcurrentMap;
 
 /**
  * <p>通过设备编号获取以设备关联的链接信息{@link ChannelPipeline}</p>
@@ -19,69 +19,124 @@ import java.util.concurrent.atomic.AtomicInteger;
  * @author iteaj
  * @since 1.7
  */
-public class DevicePipelineManager extends ConcurrentStorageManager<String, ChannelPipeline>
-        implements DeviceManager<String, ChannelPipeline> {
+public class DevicePipelineManager extends DefaultChannelGroup implements DeviceManager {
 
-    private AtomicInteger activeCount = new AtomicInteger(0);
-    private static DevicePipelineManager mapperManager = new DevicePipelineManager();
+    /**
+     * 存储客户端编号和对应的连接
+     */
+    private final ConcurrentMap<String, Channel> clientChannels = PlatformDependent.newConcurrentHashMap();
     private static Logger logger = LoggerFactory.getLogger(DevicePipelineManager.class);
 
-    private DevicePipelineManager() {
-        super(new ConcurrentHashMap<>(1000));
+    public DevicePipelineManager(String name, EventExecutor executor) {
+        super(name, executor);
+    }
+
+    public DevicePipelineManager(String name, EventExecutor executor, boolean stayClosed) {
+        super(name, executor, stayClosed);
     }
 
     /**
      * 获取一个设备管理实例
      * @return
      */
-    public static DevicePipelineManager getInstance(){
-        return mapperManager;
-    }
-
-    /**
-     * 返回当前激活的连接数
-     * @return
-     */
-    public Integer getActiveCount() {
-        return activeCount.get();
-    }
-
-    /**
-     * 递增
-     */
-    public synchronized void incrementActive() {
-        activeCount.incrementAndGet();
-    }
-
-    /**
-     * 递减
-     */
-    public synchronized void decrementActive() {
-        activeCount.decrementAndGet();
+    public static DeviceManager getInstance(Class<? extends ServerMessage> clazz){
+        return IotServeBootstrap.getServerComponent(clazz).getDeviceManager();
     }
 
     @Override
-    public ChannelFuture writeAndFlush(String equipCode, Object msg, Object... objects) {
+    public boolean add(String equipCode, Channel channel) {
+        return clientChannels.putIfAbsent(equipCode, channel) == null;
+    }
+
+    @Override
+    public int useSize() {
+        return clientChannels.size();
+    }
+
+    @Override
+    public Channel find(String equipCode) {
+        return clientChannels.get(equipCode);
+    }
+
+    @Override
+    public boolean isEmpty() {
+        return clientChannels.isEmpty();
+    }
+
+    @Override
+    public boolean contains(Object o) {
+        if(o instanceof String) {
+            return clientChannels.containsKey(o);
+        }
+
+        return super.contains(o);
+    }
+
+    @Override
+    public boolean remove(Object o) {
+        if(o instanceof Channel) {
+            // 移除对应的客户端
+            Object deviceSn = ((Channel) o).attr(CoreConst.EQUIP_CODE).get();
+            if(deviceSn instanceof String) {
+                clientChannels.remove(deviceSn);
+            }
+        }
+
+        return super.remove(o);
+    }
+
+    @Override
+    public void clear() {
+        super.clear();
+        clientChannels.clear();
+    }
+
+    @Override
+    public ChannelFuture writeAndFlush(String equipCode, Object msg, Object... args) {
         if(StringUtils.isBlank(equipCode))
             throw new IllegalArgumentException("设备编号不能为空");
         if(null == msg) {
             throw new IllegalArgumentException("请传入要发送的协议报文");
         }
 
-        ChannelPipeline entries = get(equipCode);
+        Channel channel = find(equipCode);
         Protocol protocol = (Protocol) msg;
-        if(null == entries) {
+        if(null == channel) {
             logger.warn("设备在线管理({}) 无此设备或设备断线 - 设备编号: {} - 协议: {}"
                     , this.size(), equipCode, protocol.protocolType());
 
             return null;
-        } else if(!entries.channel().isActive()) { // 设备已经取消注册, 删除设备
+        } else if(!channel.isActive()) { // 设备已经取消注册, 删除设备
             remove(equipCode);
             logger.warn("设备在线管理({}) 设备断线 - 设备编号: {} - 协议: {}"
                     , this.size(), equipCode, protocol.protocolType());
             return null;
         }
 
-        return entries.writeAndFlush(msg);
+        return channel.writeAndFlush(msg);
+    }
+
+    @Override
+    public ChannelFuture writeAndFlush(String equipCode, Protocol protocol) {
+        if(StringUtils.isBlank(equipCode))
+            throw new IllegalArgumentException("设备编号不能为空");
+        if(null == protocol) {
+            throw new IllegalArgumentException("请传入要发送的协议报文");
+        }
+        Channel channel = find(equipCode);
+
+        if(null == channel) {
+            logger.warn("设备在线管理({}) 无此设备或设备断线 - 设备编号: {} - 协议: {}"
+                    , this.size(), equipCode, protocol.protocolType());
+
+            return null;
+        } else if(!channel.isActive()) { // 设备已经取消注册, 删除设备
+            remove(equipCode);
+            logger.warn("设备在线管理({}) 设备断线 - 设备编号: {} - 协议: {}"
+                    , this.size(), equipCode, protocol.protocolType());
+            return null;
+        }
+
+        return channel.writeAndFlush(protocol);
     }
 }

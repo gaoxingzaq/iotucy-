@@ -1,5 +1,6 @@
 package com.iteaj.iot.test.server.fixed;
 
+import com.iteaj.iot.DeviceManager;
 import com.iteaj.iot.Message;
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.server.manager.DevicePipelineManager;
@@ -18,8 +19,8 @@ public class FixedLengthClientRequestProtocol extends ClientInitiativeProtocol<F
         Message.MessageHead head = requestMessage().getHead();
         String equipCode = head.getEquipCode();
         String messageId = head.getMessageId();
-        DevicePipelineManager instance = DevicePipelineManager.getInstance();
-        return MessageCreator.buildFixedLengthServerMessage(equipCode, messageId, instance.size(), head.getType());
+        DeviceManager instance = DevicePipelineManager.getInstance(FixedLengthServerMessage.class);
+        return MessageCreator.buildFixedLengthServerMessage(equipCode, messageId, instance.useSize(), head.getType());
     }
 
     @Override

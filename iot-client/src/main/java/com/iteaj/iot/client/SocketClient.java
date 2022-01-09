@@ -5,7 +5,6 @@ import com.iteaj.iot.client.handle.ClientServiceHandler;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.codec.IotMessageDecoder;
-import com.iteaj.iot.config.ConnectProperties;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.*;
 import io.netty.channel.nio.NioEventLoopGroup;
@@ -90,11 +89,10 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
     /**
      * 断开连接
      */
-    public void disconnect() {
+    public void disconnect(boolean remove) {
         this.channel.disconnect().addListener(future -> {
             if(future.isSuccess()) {
-                getClientComponent().removeClient(getConfig());
-                doRemove(); // 移除客户端处理
+                disconnectSuccessCall(remove); // 移除客户端处理
                 if(logger.isInfoEnabled()) {
                     logger.info("客户端({}) 关闭客户端(成功) - 远程地址：{}", getName(), getConfig());
                 }
@@ -105,9 +103,16 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
     }
 
     /**
-     * 移除当前客户端后的处理
+     * 断线成功后的处理
+     * 默认的处理方式：remove=true 移除 remove=false 重连
      */
-    protected void doRemove() {}
+    protected void disconnectSuccessCall(boolean remove) {
+        if(remove) { // 移除
+            getClientComponent().removeClient(getConfig());
+        } else { // 重连
+            reconnection(this.channel);
+        }
+    }
 
     protected void doInitOptions(Bootstrap bootstrap) {
         bootstrap.option(ChannelOption.SO_KEEPALIVE, true);
@@ -224,7 +229,11 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
         }
     }
 
-    public void successCallback(ChannelFuture future) { }
+    /**
+     * 连接成功后的回调
+     * @param future
+     */
+    protected void successCallback(ChannelFuture future) { }
 
     protected void doInitChannel(Channel channel) { }
 

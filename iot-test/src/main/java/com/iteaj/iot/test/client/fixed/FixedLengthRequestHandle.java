@@ -22,6 +22,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
+import java.util.concurrent.ScheduledFuture;
 
 public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengthRequestProtocol>, InitializingBean {
 
@@ -78,20 +79,36 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
             }
         }, Instant.now().plusSeconds(18));
 
-        scheduler.scheduleAtFixedRate(() -> {
+        // 定时发送报文
+        ScheduledFuture<?> scheduledFuture = scheduler.scheduleAtFixedRate(() -> {
             List<IotClient> clients = component.clients();
-            if(clients.isEmpty()) return;
+            if (clients.isEmpty()) return;
 
             int i = RandomUtil.randomInt(0, clients.size());
+            // 对于第三条从不发送报文, 用于测试断线重连
+            if (clients.size() >= 2 && i == 2) {
+                return;
+            }
+
             FixedLengthClient client = (FixedLengthClient) clients.get(i);
-            FixedLengthClientMessage build = FixedLengthClientMessage.build(client.getDeviceSn(), TestProtocolType.CIReq);
-            new FixedLengthRequestProtocol(build).request(client.getConfig());
+            if (client.getChannel().isActive()) {
+                FixedLengthClientMessage build = FixedLengthClientMessage.build(client.getDeviceSn(), TestProtocolType.CIReq);
+                new FixedLengthRequestProtocol(build).request(client.getConfig());
+            }
         }, Instant.now().plusSeconds(58), Duration.ofSeconds(5));
 
-//        scheduler.scheduleAtFixedRate(() -> {
-//            List<IotClient> clients = component.clients();
-//
-//            clients.forEach(item -> item.disconnect());
-//        }, Instant.now().plusSeconds(60), Duration.ofSeconds(3));
+        // 断线重连测试
+        ScheduledFuture<?> scheduledFuture1 = scheduler.scheduleAtFixedRate(() -> {
+            List<IotClient> clients = component.clients();
+            if (clients.isEmpty()) return;
+
+            int i = RandomUtil.randomInt(0, clients.size());
+            if (clients.size() >= 2 && i == 2) {
+                clients.get(i).disconnect(false); // 测试断线重连
+            } else if (i == 5) {
+                clients.get(i).disconnect(true); // 移除客户端
+            }
+
+        }, Instant.now().plusSeconds(60), Duration.ofSeconds(60));
     }
 }

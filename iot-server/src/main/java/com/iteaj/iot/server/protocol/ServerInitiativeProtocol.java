@@ -8,6 +8,7 @@ import com.iteaj.iot.proxy.ProxyClientMessageUtil;
 import com.iteaj.iot.proxy.ProxyServerMessage;
 import com.iteaj.iot.proxy.ProxyClientResponseBody;
 import com.iteaj.iot.consts.ExecStatus;
+import com.iteaj.iot.server.ServerComponent;
 import com.iteaj.iot.server.ServerSocketProtocol;
 import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.manager.DevicePipelineManager;
@@ -131,10 +132,14 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
             }
 
             //获取客户端管理器
-            DeviceManager deviceManager = DevicePipelineManager.getInstance();
+            ServerComponent component = IotServeBootstrap.getServerComponent(requestMessage().getClass());
+            if(component == null) {
+                throw new ProtocolException("获取不到["+responseMessage().getClass().getSimpleName()+"]对应的组件");
+            }
 
+            DeviceManager deviceManager = component.getDeviceManager();
             if(null == deviceManager) {
-                throw new IllegalStateException("找不到客户端管理器: " + DeviceManager.class.getName());
+                throw new IllegalStateException("找不到客户端设备管理器[" + DeviceManager.class.getSimpleName()+"]");
             }
 
             //向客户端写出协议信息
@@ -265,7 +270,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
             clientProxyServerProtocol.setResponseMessage(responseMessage);
 
             // 写出报文到客户端
-            ChannelFuture channelFuture = DevicePipelineManager.getInstance()
+            ChannelFuture channelFuture = DevicePipelineManager.getInstance(ProxyServerMessage.class)
                     .writeAndFlush(clientProxyServerProtocol.getEquipCode(), clientProxyServerProtocol);
             channelFuture.addListener(future -> {
                 String msg = future.isSuccess() ? "成功" : "失败";
