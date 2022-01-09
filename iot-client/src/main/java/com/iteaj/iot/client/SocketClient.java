@@ -229,13 +229,13 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
         }
     }
 
+    protected void doInitChannel(Channel channel) { }
+
     /**
      * 连接成功后的回调
      * @param future
      */
     protected void successCallback(ChannelFuture future) { }
-
-    protected void doInitChannel(Channel channel) { }
 
     /**
      * 创建客户端socket解码器

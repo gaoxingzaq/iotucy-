@@ -108,17 +108,19 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
 
     /**
      * 平台主动向外发起请求
-     * @return 只有在同步的时候{@link #sync(long)}会返回对象, 如果是异步返回 Null
      */
-    protected <T extends ClientInitiativeProtocol> T sendRequest() throws ProtocolException {
+    protected void sendRequest() throws ProtocolException {
         try {
-            // 构建报文
+            // 构建请求报文
             buildRequestMessage();
 
+            /**
+             * 获取对应的客户端 {@link #getClientKey()}
+             */
             SocketClient client = getIotClient();
 
+            // 发起请求, 写出请求报文
             ChannelFuture request = client.writeAndFlush(this);
-
             if(request != null) {
                 if(getTimeout() > 0) {
                     request.get(getTimeout(), TimeUnit.MILLISECONDS); // 此处用来等待报文发送成功
@@ -133,16 +135,15 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
             if(isSyncRequest()) {
                 // 如果发送成功等待报文响应
                 boolean await = getDownLatch().await(getTimeout(), TimeUnit.MILLISECONDS);
-
                 if(!await) { // 响应超时
                     setExecStatus(ExecStatus.timeout);
-                    if(isRelation()) { // 超时了移除掉对应的协议
-                        ClientComponent component = IotClientBootstrap.getClientComponentFactory()
-                                .getByClass(responseMessage().getClass());
-                        component.protocolFactory().remove(getMessageId());
-
-                        // 释放锁
-                        releaseLock();
+                    if(isRelation()) { // 移除掉对应的协议
+                        try {
+                            removeTimeoutProtocol();
+                        } finally {
+                            // 释放锁
+                            releaseLock();
+                        }
                     }
                 }
 
@@ -151,8 +152,6 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
                 if(protocolHandle != null) {
                     protocolHandle.handle(this);
                 }
-
-                return (T) this;
             }
 
         } catch (InterruptedException e) {
@@ -166,16 +165,22 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
         } catch (TimeoutException e) {
             throw new ProtocolException("网络异常, 请求超时", e);
         }
+    }
 
-        return null; // 只有同步请求的时候才有返回值
+    protected void removeTimeoutProtocol() {
+        ClientComponent component = IotClientBootstrap.getClientComponentFactory()
+                .getByClass(responseMessage().getClass());
+        Object protocol = component.protocolFactory().remove(getMessageId());
+        if(protocol != null && protocol != this) {
+            throw new ProtocolException("协议对象状态异常[已被修改]");
+        }
     }
 
     /**
      * 平台主动发起请求
      * @param handle 需要处理的业务
-     * @return 只有在同步的时候{@link #sync(long)}会返回对象, 如果是异步返回 Null
      */
-    public <T extends ClientInitiativeProtocol> T request(FreeProtocolHandle<T> handle) throws ProtocolException{
+    public <T extends ClientInitiativeProtocol> void request(FreeProtocolHandle<T> handle) throws ProtocolException{
         this.freeProtocolHandle = handle;
         if(this.getFreeProtocolHandle() == null) {
             throw new ProtocolException("[handle]不能为Null");
@@ -184,17 +189,16 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
         // 指定要执行的业务后, 必须指定超时时间
         validateTimeout(getTimeout());
 
-        return (T) this.request();
+        this.request();
     }
 
     /**
      * 请求默认的远程主机
      * @see ClientComponent#getClient()
-     * @return 同步请求时返回当前对象 否则不返回
      * @throws ProtocolException
      */
-    public ClientInitiativeProtocol request() throws ProtocolException {
-        return this.sendRequest();
+    public void request() throws ProtocolException {
+        this.sendRequest();
     }
 
     /**
@@ -202,15 +206,14 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
      * @see com.iteaj.iot.client.component.SocketClientComponent#createNewClientAndConnect(ClientConnectProperties)
      * @param host 远程主机
      * @param port 远程端口
-     * @return 同步请求时返回当前对象 否则不返回
      */
-    public ClientInitiativeProtocol request(String host, int port) {
+    public void request(String host, int port) {
         if(!StringUtils.hasText(host) || port<0) {
             throw new IllegalArgumentException("未指定请求服务器的[host or port]");
         }
 
         this.setClientKey(new ClientConnectProperties(host, port));
-        return request();
+        request();
     }
 
     /**
@@ -219,13 +222,13 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
      * @param server 远程主机配置
      * @return 同步请求时返回当前对象 否则不返回
      */
-    public ClientInitiativeProtocol request(ClientConnectProperties server) {
+    public void request(ClientConnectProperties server) {
         if(server == null) {
             throw new IllegalArgumentException("未指定请求服务器的参数[server]");
         }
 
         this.setClientKey(server);
-        return request();
+        request();
     }
 
     /**
@@ -234,12 +237,12 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
      * @param handle 自定义处理器
      * @return
      */
-    public <T extends ClientInitiativeProtocol> T request(ClientConnectProperties server, FreeProtocolHandle<T> handle) {
+    public <T extends ClientInitiativeProtocol> void request(ClientConnectProperties server, FreeProtocolHandle<T> handle) {
         if(server == null) {
             throw new IllegalArgumentException("未指定请求服务器的参数[server]");
         }
         this.setClientKey(server);
-        return request(handle);
+        request(handle);
     }
 
     protected ProtocolHandle getProtocolHandle() {
