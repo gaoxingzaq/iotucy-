@@ -30,7 +30,8 @@
 3. 测试方式：首先会快速创建iot.num指定的连接数量, 然后会定时(3秒)从这些数量的连接中随机取出一台并且发送报文。其中包含有一个获取服务器实时配置数据的连接，用来实时报告测试服务器的运行状态。整个测试服务端会开启两个监听端口(15800, 15811)
 4. 测试环境的配置：2核8G centos8.0 带宽2M
 5. 服务启动前资源详情：可用内存：5634MB  启动后(客户端连接还没创建)：5418MB
-
+#### QQ群二维码
+![qq交流群](docs/qq_qrcode.png)
 #### 模拟工具
 1. [QtSwissArmyKnife](https://gitee.com/qsaker/QtSwissArmyKnife) 支持udp、tcp、modbus、websocket、串口等调试
 2. [IotClient](https://github.com/zhaopeiym/IoTClient) 支持plc(西门子，欧姆龙，三菱)，modbus，串口，mqtt，tcp, udp等模拟和调试
