@@ -18,7 +18,10 @@ public abstract class ByteToMessageDecoderAdapter extends ByteToMessageDecoder i
 
     @Override
     protected final void decode(ChannelHandlerContext ctx, ByteBuf in, List<Object> out) throws Exception {
-        out.add(proxy(ctx, in));
+        SocketMessage message = proxy(ctx, in);
+        if (message != null) {
+            out.add(message);
+        }
     }
 
     @Override
