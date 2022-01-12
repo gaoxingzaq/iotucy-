@@ -3,14 +3,13 @@ package com.iteaj.iot.test.mqtt;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.iteaj.iot.client.mqtt.message.MqttClientMessage;
-import com.iteaj.iot.message.DefaultMessageHead;
+import com.iteaj.iot.client.mqtt.message.MqttMessageHead;
 import com.iteaj.iot.test.TestProtocolType;
 import com.iteaj.iot.test.TestStatus;
 import com.iteaj.iot.test.TestStatusHeader;
 import com.iteaj.iot.utils.ByteUtil;
 import io.netty.handler.codec.mqtt.MqttPublishMessage;
 import io.netty.handler.codec.mqtt.MqttQoS;
-import org.aspectj.weaver.ast.Test;
 
 public class MqttClientTestMessage extends MqttClientMessage {
 
@@ -22,30 +21,36 @@ public class MqttClientTestMessage extends MqttClientMessage {
         super(message);
     }
 
-    public MqttClientTestMessage(MessageHead head, String topic) {
+    public MqttClientTestMessage(MqttMessageHead head, String topic) {
         super(head, topic);
     }
 
-    public MqttClientTestMessage(MessageHead head, MqttQoS qos, String topic) {
+    public MqttClientTestMessage(MqttMessageHead head, MqttQoS qos, String topic) {
         super(head, qos, topic);
     }
 
-    public MqttClientTestMessage(MessageHead head, MessageBody body, String topic) {
+    public MqttClientTestMessage(MqttMessageHead head, MessageBody body, String topic) {
         super(head, body, topic);
     }
 
     @Override
-    protected MessageHead doBuild(byte[] payload) {
-        JSONObject jsonObject = JSONUtil.parseObj(ByteUtil.bytesToString(payload));
-        TestProtocolType type = jsonObject.get("type", TestProtocolType.class);
-        if(type == TestProtocolType.PIReq) {
-            return new TestStatusHeader(jsonObject.getStr("equipCode"),
-                    jsonObject.getStr("messageId"), type, jsonObject.get("status", TestStatus.class));
-        } else if(type == TestProtocolType.WillTop) {
-            return new TestStatusHeader(jsonObject.getStr("equipCode"),
-                    jsonObject.getStr("messageId"), type, jsonObject.get("status", TestStatus.class));
+    protected MqttMessageHead doBuild(byte[] payload) {
+        if(this.getTopic().contains("willTopic")) {
+            String clientId = this.getTopic().split("/")[1];
+            return new MqttMessageHead(clientId, clientId, TestProtocolType.WillTop);
+        } else if(this.getTopic().endsWith("Once")) {
+            JSONObject jsonObject = JSONUtil.parseObj(ByteUtil.bytesToString(payload));
+            return new MqttMessageHead(jsonObject.getStr("equipCode")
+                    , jsonObject.getStr("messageId"), TestProtocolType.PIReq);
         } else {
-            return new DefaultMessageHead(jsonObject.getStr("equipCode"), jsonObject.getStr("messageId"), type);
+            JSONObject jsonObject = JSONUtil.parseObj(ByteUtil.bytesToString(payload));
+            TestProtocolType type = jsonObject.get("type", TestProtocolType.class);
+            if(type == TestProtocolType.PIReq) {
+                return new TestStatusHeader(jsonObject.getStr("equipCode"),
+                        jsonObject.getStr("messageId"), type, jsonObject.get("status", TestStatus.class));
+            } else {
+                return new MqttMessageHead(jsonObject.getStr("equipCode"), jsonObject.getStr("messageId"), type);
+            }
         }
     }
 

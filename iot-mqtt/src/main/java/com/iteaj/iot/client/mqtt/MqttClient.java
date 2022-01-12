@@ -8,6 +8,7 @@ import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.ClientMessage;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.mqtt.message.MqttClientMessage;
+import com.iteaj.iot.client.mqtt.message.MqttMessageHead;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.config.ConnectProperties;
@@ -23,6 +24,7 @@ import org.springframework.beans.BeanUtils;
 import java.io.IOException;
 import java.lang.reflect.Constructor;
 import java.net.SocketAddress;
+import java.nio.channels.ClosedChannelException;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -62,7 +64,7 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
     }
 
     /**
-     * 新增MqttMessage到MqttClientMessage的处理器
+     * 新增MqttMessage到MqttClientMessage的处理器 包括心跳处理器和解码处理器
      * @param channel
      */
     @Override
@@ -119,7 +121,7 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
     @Override
     public void disconnect(boolean remove) {
         MqttFixedHeader header = new MqttFixedHeader(MqttMessageType.DISCONNECT
-                ,false, MqttQoS.AT_LEAST_ONCE, false, 0);
+                ,false, MqttQoS.AT_MOST_ONCE, false, 0);
         MqttMessage disconnectMqttMessage = new MqttMessage(header);
 
         // 发送断开连接报文
@@ -139,6 +141,12 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
                 });
                 if(logger.isTraceEnabled()) {
                     logger.trace("mqtt({}) {} - 远程主机：{} - 状态：成功"
+                            , getName(), MqttMessageType.DISCONNECT, remoteKey());
+                }
+            } else if(future.cause() instanceof ClosedChannelException) { // 服务端已经关闭此连接, 也属于完成
+                disconnectSuccessCall(remove);
+                if(logger.isTraceEnabled()) {
+                    logger.trace("mqtt({}) 关闭客户端({}) - 远程主机：{} - 状态：成功"
                             , getName(), MqttMessageType.DISCONNECT, remoteKey());
                 }
             } else {
@@ -185,7 +193,7 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
 
     protected MqttPublishMessage buildPublishMqttMessage(MqttClientMessage message, Integer packetId) {
         if(message.getMessage() == null) {
-            message.build();
+            message.writeBuild();
         }
 
         return MqttMessageBuilders.publish()
@@ -205,7 +213,7 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
      */
     protected MqttPublishMessage buildPublishDupMessage(MqttClientMessage message, Integer packetId) {
         if(message.getMessage() == null) {
-            message.build();
+            message.writeBuild();
         }
 
         MqttFixedHeader mqttFixedHeader = new MqttFixedHeader(MqttMessageType.PUBLISH, true
@@ -381,7 +389,7 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
              * @see MqttClientMessage#MqttClientMessage(MqttPublishMessage)
              */
             final Constructor<MqttClientMessage> constructor = messageClass.getConstructor(MqttPublishMessage.class);
-            ctx.fireChannelRead(BeanUtils.instantiateClass(constructor, msg).build());
+            ctx.fireChannelRead(BeanUtils.instantiateClass(constructor, msg).readBuild());
             return;
         }
 
@@ -390,7 +398,7 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
              * @see MqttClientMessage#MqttClientMessage(MqttPublishMessage)
              */
             final Constructor<MqttClientMessage> constructor = messageClass.getConstructor(MqttPublishMessage.class);
-            final MqttClientMessage message = (MqttClientMessage) BeanUtils.instantiateClass(constructor, msg).build();
+            final MqttClientMessage message = BeanUtils.instantiateClass(constructor, msg).readBuild();
 
             // 保存当前报文
             final MessageMapper mapper = new MessageMapper((MqttConnectProperties) properties, message, packetId);
@@ -608,8 +616,7 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
      */
     protected void pingResp(MqttMessage msg, ChannelHandlerContext ctx) {
         if(logger.isTraceEnabled()) {
-            ConnectProperties properties = ctx.channel().attr(CoreConst.CLIENT_KEY).get();
-            logger.trace("mqtt({}) {} - 远程主机: {}", getName(), MqttMessageType.PINGRESP, properties);
+            logger.trace("mqtt({}) {} - 远程主机: {}", getName(), MqttMessageType.PINGRESP, remoteKey());
         }
     }
 

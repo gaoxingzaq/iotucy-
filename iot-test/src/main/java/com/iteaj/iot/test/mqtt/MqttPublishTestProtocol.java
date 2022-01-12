@@ -1,6 +1,7 @@
 package com.iteaj.iot.test.mqtt;
 
 import cn.hutool.json.JSONUtil;
+import com.iteaj.iot.client.mqtt.message.MqttMessageHead;
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.message.DefaultMessageHead;
 import com.iteaj.iot.test.ClientSnGen;
@@ -33,13 +34,7 @@ public class MqttPublishTestProtocol extends ClientInitiativeProtocol<MqttClient
 
     @Override
     protected MqttClientTestMessage doBuildRequestMessage() {
-        DefaultMessageHead messageHead = new DefaultMessageHead("MqttTestSn", ClientSnGen.getMessageId(), protocolType());
-
-        // 测试平台主动
-        if("broker".equals(this.topic)) {
-            messageHead = new TestStatusHeader("MqttTestStatus"
-                    , messageHead.getMessageId(), TestProtocolType.PIReq, TestStatus.开启);
-        }
+        MqttMessageHead messageHead = new MqttMessageHead("MqttTestSn", ClientSnGen.getMessageId(), protocolType());
 
         messageHead.setMessage(JSONUtil.toJsonStr(messageHead).getBytes(StandardCharsets.UTF_8));
         return new MqttClientTestMessage(messageHead, this.qoS, this.topic);

@@ -2,6 +2,7 @@ package com.iteaj.iot.client.mqtt;
 
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.MultiClientManager;
+import com.iteaj.iot.client.SocketClient;
 import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.client.mqtt.message.MqttClientMessage;
 import com.iteaj.iot.config.ConnectProperties;
@@ -37,6 +38,11 @@ public abstract class MqttClientComponent<M extends MqttClientMessage> extends T
     @Override
     public MqttClient createNewClient(ClientConnectProperties config) {
         return new MqttClient(this, config);
+    }
+
+    @Override
+    public MqttClient createNewClientAndConnect(ClientConnectProperties config) {
+        return (MqttClient) super.createNewClientAndConnect(config);
     }
 
     @Override
