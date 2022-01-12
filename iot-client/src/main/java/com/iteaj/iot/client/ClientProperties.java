@@ -1,6 +1,5 @@
 package com.iteaj.iot.client;
 
-import com.iteaj.iot.config.ConnectProperties;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @ConfigurationProperties(prefix = "iot.client")
@@ -9,7 +8,7 @@ public class ClientProperties {
     /**
      * netty 线程组数量
      */
-    private short threadNum = 3;
+    private short workerThreadNum = 2;
 
     /**
      * 应用程序客户端代理配置
@@ -66,11 +65,11 @@ public class ClientProperties {
         this.proxy = proxy;
     }
 
-    public short getThreadNum() {
-        return threadNum;
+    public short getWorkerThreadNum() {
+        return workerThreadNum;
     }
 
-    public void setThreadNum(short threadNum) {
-        this.threadNum = threadNum;
+    public void setWorkerThreadNum(short workerThreadNum) {
+        this.workerThreadNum = workerThreadNum;
     }
 }

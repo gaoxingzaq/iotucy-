@@ -1,15 +1,11 @@
 package com.iteaj.iot.client;
 
+import com.iteaj.iot.*;
 import com.iteaj.iot.client.component.SingleTcpClientComponent;
 import com.iteaj.iot.client.component.SocketClientComponent;
-import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.client.http.HttpManager;
 import com.iteaj.iot.client.http.okhttp.OkHttpManager;
 import com.iteaj.iot.client.proxy.ProxyClientComponent;
-import com.iteaj.iot.DeviceManager;
-import com.iteaj.iot.IotProtocolFactory;
-import com.iteaj.iot.ProtocolFactory;
-import com.iteaj.iot.ProtocolTimeoutStorage;
 import com.iteaj.iot.business.BusinessFactory;
 import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.util.concurrent.DefaultThreadFactory;
@@ -41,7 +37,7 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
     private ClientProperties properties;
     public static HttpManager httpManager;
     public static DeviceManager deviceManager;
-    public static NioEventLoopGroup clientGroup;
+    public static IotThreadManager threadManager;
 //    public static ThreadPoolTaskExecutor taskExecutor;
 
     @Override
@@ -63,17 +59,16 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
     @Override
     public void afterPropertiesSet() throws Exception {
         httpManager = applicationContext.getBean(HttpManager.class);
+        threadManager = applicationContext.getBean(IotThreadManager.class);
         clientComponentFactory = applicationContext.getBean(ClientComponentFactory.class);
 
         // 初始化所有客户端
         if(!CollectionUtils.isEmpty(clientComponentFactory.getComponents())) {
-            // ICW = Iot Client Worker
-            clientGroup = new NioEventLoopGroup(properties.getThreadNum(), new DefaultThreadFactory("ICW"));
             clientComponentFactory.getComponents().forEach(item -> {
                 if(item instanceof SocketClientComponent) {
-                    item.init(clientGroup);
+                    item.init(threadManager.getWorkerGroup());
                 } else if(item instanceof SingleTcpClientComponent) {
-                    item.init(clientGroup);
+                    item.init(threadManager.getWorkerGroup());
                 } else {
                     item.init();
                 }
@@ -110,6 +105,12 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
     @ConditionalOnMissingBean(HttpManager.class)
     public HttpManager httpManager() {
         return new OkHttpManager();
+    }
+
+    @Bean("iotThreadManager")
+    @ConditionalOnMissingBean
+    public IotThreadManager iotThreadManager() {
+        return new IotThreadManager();
     }
 
     /**

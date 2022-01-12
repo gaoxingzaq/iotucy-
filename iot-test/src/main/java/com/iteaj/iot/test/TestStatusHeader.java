@@ -1,13 +1,14 @@
 package com.iteaj.iot.test;
 
 import com.iteaj.iot.ProtocolType;
+import com.iteaj.iot.client.mqtt.message.MqttMessageHead;
 import com.iteaj.iot.message.DefaultMessageHead;
 
 import java.beans.Transient;
 
-public class TestStatusHeader extends DefaultMessageHead {
+public class TestStatusHeader extends MqttMessageHead {
 
-    // 操作的接口
+    // 操作的结果
     private boolean result;
     // 设备的开关状态
     private TestStatus status;

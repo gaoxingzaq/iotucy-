@@ -18,7 +18,7 @@ public abstract class DatagramPacketToMessageDecoder extends SimpleChannelInboun
             final byte[] bytes = new byte[readableBytes];
             content.readBytes(bytes);
 
-            ctx.fireChannelRead(channelReadMessage(bytes).build());
+            ctx.fireChannelRead(channelReadMessage(bytes).readBuild());
         }
     }
 

@@ -10,7 +10,7 @@ import java.io.IOException;
 
 /**
  * Socket报文
- * <p>此报文未进行报文体解析, 将在如下两个地方解析对应的报文体(不进行严格限制, 对于简单的设备也可以在报文{@link #build()}直接解析)</p>
+ * <p>此报文未进行报文体解析, 将在如下两个地方解析对应的报文体 包括{@link #readBuild()} 和 {@link #writeBuild()}</p>
  * @see AbstractProtocol#buildRequestMessage() 在协议里面解析对应的报文体
  * @see AbstractProtocol#buildResponseMessage() 在协议里面解析对应的报文体
  * 要求一种设备类型需要对应一种报文 如下：
@@ -61,7 +61,7 @@ public abstract class SocketMessage implements Message {
     /**
      * 通过报文头和报文体构建报文(一般用于平台主动请求或者响应客户端)
      * @see #VOID_MESSAGE_BODY 默认是用空报文体
-     * @see #doBuild(MessageHead, MessageBody)
+     * @see #writeBuild()
      * @param messageHead
      */
     public SocketMessage(@NonNull MessageHead messageHead) {
@@ -70,7 +70,7 @@ public abstract class SocketMessage implements Message {
 
     /**
      * 通过报文头和报文体构建报文(一般用于平台主动请求或者响应客户端)
-     * @see #doBuild(MessageHead, MessageBody)
+     * @see #writeBuild()
      * @param messageHead
      * @param messageBody
      */
@@ -87,24 +87,45 @@ public abstract class SocketMessage implements Message {
      * @see Message#getMessage() 报文编码的时候如果此方法返回{@code null}才会被调用
      * @return 解析后的报文 or this
      * @throws IOException
+     * @deprecated @see {@link #readBuild()} and writeBuild
      */
+    @Deprecated
     public SocketMessage build() throws ProtocolException {
         // 如果{@code message}不为空默认是客户端请求的报文, 将二进制报文转成实体报文
         if(this.message != null) {
-            this.messageHead = doBuild(this.message);
-            this.headValidate(this.messageHead);
+            this.readBuild();
             return this;
         }
 
         // 如果实体报文头和报文体存在默认将报文头和报文体的实体报文合并到二进制报文
         // 如果不需要{@like MessageBody} 请设置{@code SocketMessage#VOID_MESSAGE_BODY}
         if(this.getHead() != null && this.getBody() != null) {
-            this.message = doBuild(this.getHead(), this.getBody());
+            writeBuild();
             return this;
         }
 
         // 其他情况声明异常
         throw new ProtocolException("错误的报文[message == null or head == null or body == null]");
+    }
+
+    /**
+     * 从二进制报文{@link #message}解析出报文头{@link #messageHead}
+     */
+    public SocketMessage readBuild() {
+        this.messageHead = doBuild(this.message);
+        this.headValidate(this.messageHead);
+        return this;
+    }
+
+    /**
+     * 将报文头{@link #messageHead}和报文体{@link #messageBody}的内容合并成二进制{@link #message}报文
+     */
+    public void writeBuild() {
+        // 创建报文对象
+        int length = this.messageHead.getLength() + this.messageBody.getLength();
+        this.message = new byte[length];
+        ByteUtil.addBytes(message, this.messageHead.getMessage(), 0);
+        ByteUtil.addBytes(message, this.messageBody.getMessage(), this.messageHead.getLength());
     }
 
     /**
@@ -118,20 +139,6 @@ public abstract class SocketMessage implements Message {
         }
     }
 
-    /**
-     * 将报文头和报文体的内容合并成二进制{@link #message}报文
-     * @param head
-     * @param body
-     */
-    protected byte[] doBuild(MessageHead head, MessageBody body) {
-        // 创建报文对象
-        int length = head.getLength() + body.getLength();
-        byte[] message = new byte[length];
-        ByteUtil.addBytes(message, head.getMessage(), 0);
-        ByteUtil.addBytes(message, body.getMessage(), head.getLength());
-
-        return message;
-    }
 
     /**
      * 解析出message里面的报文头对象

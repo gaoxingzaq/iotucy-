@@ -73,7 +73,7 @@ public class DeviceProtocolEncoder extends MessageToMessageEncoder<ServerSocketP
 
     protected SocketMessage doBuild(SocketMessage message, String desc) throws IOException {
         if(message.getMessage() == null) {
-            message.build();
+            message.writeBuild();
         }
 
         if(logger.isTraceEnabled()) {

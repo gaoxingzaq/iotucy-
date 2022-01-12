@@ -25,7 +25,7 @@ public class IotServerProperties {
     private short workerThreadNum = 3;
 
     /**
-     * 应用程序客户端配置信息, 默认启用8088端口
+     * 应用程序客户端配置信息
      */
     private ProxyServerConnectProperties proxy = new ProxyServerConnectProperties();
 

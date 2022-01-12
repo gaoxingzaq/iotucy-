@@ -65,7 +65,7 @@ public class ClientProtocolEncoder extends MessageToMessageEncoder<ClientSocketP
 
     private UnParseBodyMessage doBuild(ClientMessage message, String desc) throws IOException {
         if(message.getMessage() == null) {
-            message.build();
+            message.writeBuild();
         }
 
         if(logger.isTraceEnabled()) {

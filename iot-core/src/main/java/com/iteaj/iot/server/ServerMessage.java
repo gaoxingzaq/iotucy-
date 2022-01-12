@@ -2,8 +2,6 @@ package com.iteaj.iot.server;
 
 import com.iteaj.iot.message.UnParseBodyMessage;
 
-import java.io.IOException;
-
 /**
  * create time: 2021/8/8
  *  用于声明此报文是一个服务端报文
@@ -29,7 +27,7 @@ public abstract class ServerMessage extends UnParseBodyMessage {
     }
 
     @Override
-    public ServerMessage build() {
-        return (ServerMessage) super.build();
+    public ServerMessage readBuild() {
+        return (ServerMessage) super.readBuild();
     }
 }

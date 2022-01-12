@@ -58,7 +58,7 @@ public abstract class UdpSocketClient extends SocketClient {
         // 写入Udp报文 DatagramPacket
         ClientMessage message = clientProtocol.requestMessage();
         if(message.getMessage() == null) {
-            message.build();
+            message.writeBuild();
         }
 
         DatagramPacket packet;

@@ -28,7 +28,7 @@ public interface IotMessageDecoder extends ChannelInboundHandler {
         if(decode != null) {
             SocketMessage message = doDecode(ctx, decode);
             if(message != null) {
-                message.build();
+                message.readBuild();
             }
 
             return message;

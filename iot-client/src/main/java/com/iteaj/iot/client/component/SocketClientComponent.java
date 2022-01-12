@@ -3,7 +3,10 @@ package com.iteaj.iot.client.component;
 import com.iteaj.iot.client.*;
 import com.iteaj.iot.*;
 import com.iteaj.iot.config.ConnectProperties;
+import io.netty.channel.EventLoopGroup;
+import io.netty.channel.nio.NioEventLoopGroup;
 import org.springframework.beans.factory.InitializingBean;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.Collection;
 import java.util.List;
@@ -12,13 +15,14 @@ import java.util.List;
  * 基于socket的客户端组件 主要tcp, upd等
  * @param <M>
  */
-public abstract class SocketClientComponent<M extends ClientMessage> extends ProtocolFactory<M> implements ClientComponent<M>, IotProtocolFactory<M>, InitializingBean {
+public abstract class SocketClientComponent<M extends ClientMessage> extends ProtocolFactory<M>
+        implements ClientComponent<M>, IotProtocolFactory<M>, InitializingBean {
 
     private IotClient iotClient;
     private Class<M> messageClass;
+    private IotThreadManager threadManager;
     private ClientConnectProperties config;
     private MultiClientManager clientManager;
-
     public SocketClientComponent(ClientConnectProperties config) {
         this(config, new SimpleMultiClientManager(null));
     }
@@ -104,7 +108,8 @@ public abstract class SocketClientComponent<M extends ClientMessage> extends Pro
      */
     public SocketClient createNewClientAndConnect(ClientConnectProperties config) {
         SocketClient newClient = createNewClient(config);
-        newClient.init(IotClientBootstrap.clientGroup);
+        EventLoopGroup workerGroup = threadManager.getWorkerGroup();
+        newClient.init((NioEventLoopGroup) workerGroup);
         newClient.connect(null, 3000);
         return newClient;
     }
@@ -128,6 +133,11 @@ public abstract class SocketClientComponent<M extends ClientMessage> extends Pro
 
     public void setConfig(ClientConnectProperties config) {
         this.config = config;
+    }
+
+    @Autowired
+    protected void setThreadManager(IotThreadManager threadManager) {
+        this.threadManager = threadManager;
     }
 
     @Override

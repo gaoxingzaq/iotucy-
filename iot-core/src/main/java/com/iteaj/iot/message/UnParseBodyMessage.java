@@ -19,9 +19,4 @@ public abstract class UnParseBodyMessage extends SocketMessage {
     public UnParseBodyMessage(@NonNull MessageHead head, @NonNull MessageBody body) {
         super(head, body);
     }
-
-    @Override
-    public UnParseBodyMessage build() {
-        return (UnParseBodyMessage) super.build();
-    }
 }

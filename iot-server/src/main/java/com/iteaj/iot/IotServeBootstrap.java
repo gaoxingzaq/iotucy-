@@ -1,17 +1,15 @@
 package com.iteaj.iot;
 
-import cn.hutool.json.JSONUtil;
 import com.iteaj.iot.business.BusinessFactory;
+import com.iteaj.iot.client.ClientHandleFactory;
 import com.iteaj.iot.client.ClientProxyServerComponent;
 import com.iteaj.iot.client.ClientProxyServerHandle;
-import com.iteaj.iot.client.ClientHandleFactory;
 import com.iteaj.iot.client.handle.ClientHandleBeanPostProcessor;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.*;
 import com.iteaj.iot.server.codec.DeviceProtocolEncoder;
 import com.iteaj.iot.server.handle.EventManagerHandler;
 import com.iteaj.iot.server.handle.ProtocolBusinessHandler;
-import com.iteaj.iot.server.manager.DevicePipelineManager;
 import io.netty.bootstrap.AbstractBootstrap;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.bootstrap.ServerBootstrap;
@@ -55,24 +53,18 @@ import static com.iteaj.iot.CoreConst.*;
  */
 
 @EnableConfigurationProperties(IotServerProperties.class)
-public class IotServeBootstrap implements InitializingBean,DisposableBean
+public class IotServeBootstrap implements InitializingBean
         , BeanFactoryAware, ApplicationListener<ContextRefreshedEvent> {
 
-    @Autowired
     private IotServerProperties properties;
     public static BeanFactory BEAN_FACTORY; //spring bean factory
-    protected static ApplicationContext applicationContext;
-    private EventLoopGroup bossGroup;
-    private EventLoopGroup workerGroup;
-    private ServerBootstrap tcpBootstrap;
-    // 用于设备管理器
-    public static EventLoopGroup DEVICE_MANAGE_LOOP_GROUP;
 
-    @Autowired
+    private ServerBootstrap tcpBootstrap;
+    private IotThreadManager threadManager;
     public DeviceProtocolEncoder protocolEncoder;
-    @Autowired
     private ProtocolBusinessHandler protocolHandler;
 
+    protected static ApplicationContext applicationContext;
     private static ServerComponentFactory COMPONENT_FACTORY;
     public static ServerProtocolHandleFactory BUSINESS_FACTORY;
 
@@ -80,7 +72,11 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        IotServeBootstrap.COMPONENT_FACTORY = BEAN_FACTORY.getBean(ServerComponentFactory.class);
+        properties = BEAN_FACTORY.getBean(IotServerProperties.class);
+        threadManager = BEAN_FACTORY.getBean(IotThreadManager.class);
+        protocolHandler = BEAN_FACTORY.getBean(ProtocolBusinessHandler.class);
+        protocolEncoder = BEAN_FACTORY.getBean(DeviceProtocolEncoder.class);
+        COMPONENT_FACTORY = BEAN_FACTORY.getBean(ServerComponentFactory.class);
 
         //初始化Netty服务
         initNettyServer();
@@ -115,12 +111,6 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
      */
     protected IotServeBootstrap initNettyServer() {
         try {
-            // Netty框架配置
-            // ISS Iot Server Selector
-            bossGroup = new NioEventLoopGroup(properties.getBossThreadNum(), new DefaultThreadFactory("ISS"));
-            // ISW Iot Server Worker
-            workerGroup = new NioEventLoopGroup(properties.getWorkerThreadNum(), new DefaultThreadFactory("ISW"));
-
             // 初始化tcp服务
             final List<DeviceServerComponent> serverComponents = COMPONENT_FACTORY.getServerComponents();
             if(!CollectionUtils.isEmpty(serverComponents)) {
@@ -138,7 +128,7 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
     }
 
     protected void initTcpServe() {
-        tcpBootstrap = new ServerBootstrap().group(bossGroup, workerGroup)
+        tcpBootstrap = new ServerBootstrap().group(threadManager.getBossGroup(), threadManager.getWorkerGroup())
                 .channel(NioServerSocketChannel.class)
                 .option(ChannelOption.SO_BACKLOG, 128)
                 .childOption(ChannelOption.SO_KEEPALIVE, true)
@@ -148,7 +138,7 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
                     public void initChannel(SocketChannel ch) throws Exception {
                         ChannelPipeline p = ch.pipeline();
 
-                        int port = ch.localAddress().getPort();
+                        int port = ch.parent().localAddress().getPort();
                         IotServeBootstrap.this.doSocketChannelInitializer(ch, p, port);
                     }
                 });
@@ -206,7 +196,7 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
     }
 
     private AbstractBootstrap getUdpBootstrap(UdpServerComponent serverComponent) {
-        return new Bootstrap().group(workerGroup).channel(NioDatagramChannel.class)
+        return new Bootstrap().group(threadManager.getWorkerGroup()).channel(NioDatagramChannel.class)
                 // 设置读缓冲区为2M
                 .option(ChannelOption.SO_RCVBUF, 1024 * 1024)
                 // 设置写缓冲区为1M
@@ -262,6 +252,12 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
     public ProtocolBusinessHandler businessHandler(ServerComponentFactory componentFactory
             , ServerProtocolHandleFactory handleFactory) {
         return new ProtocolBusinessHandler(componentFactory, handleFactory);
+    }
+
+    @Bean("iotThreadManager")
+    @ConditionalOnMissingBean
+    public IotThreadManager iotThreadManager() {
+        return new IotThreadManager();
     }
 
     /**
@@ -330,20 +326,4 @@ public class IotServeBootstrap implements InitializingBean,DisposableBean
         IotServeBootstrap.BEAN_FACTORY = beanFactory;
     }
 
-    public EventLoopGroup getWorkerGroup() {
-        return workerGroup;
-    }
-
-    @Override
-    public void destroy() throws Exception {
-        try {
-            if(bossGroup != null)
-                bossGroup.shutdownGracefully();
-            if(workerGroup != null)
-                workerGroup.shutdownGracefully();
-
-        } catch (Exception e) {
-            logger.error("关闭应用时错误", e);
-        }
-    }
 }

@@ -23,7 +23,7 @@ public abstract class AbstractProtocol<M extends SocketMessage> implements Proto
     /** 自定义参数 */
     private Map<String, Object> param;
 
-    public Logger logger = LoggerFactory.getLogger(getClass());
+    protected Logger logger = LoggerFactory.getLogger(getClass());
 
     public AbstractProtocol() { }
 

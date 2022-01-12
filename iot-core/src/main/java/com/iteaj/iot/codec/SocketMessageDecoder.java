@@ -31,7 +31,7 @@ public interface SocketMessageDecoder<M extends SocketMessage, R extends Referen
     default M proxy(ChannelHandlerContext ctx, R in) throws Exception {
         M message = decode(ctx, in);
         if(message instanceof UnParseBodyMessage) {
-            message = (M) ((UnParseBodyMessage) message).build();
+            message = (M) message.readBuild();
         }
 
         return message;
