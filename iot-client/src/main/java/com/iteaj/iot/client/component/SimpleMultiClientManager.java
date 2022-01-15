@@ -32,8 +32,6 @@ public class SimpleMultiClientManager extends ConcurrentStorageManager<String, I
 
         if(!isExists(clientKeyStr)) {
             add(clientKeyStr, value);
-        } else {
-            throw new ClientProtocolException("客户端已存在["+clientKeyStr+"]");
         }
     }
 
