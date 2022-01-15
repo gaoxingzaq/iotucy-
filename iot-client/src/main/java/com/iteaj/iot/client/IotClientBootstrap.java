@@ -37,7 +37,7 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
     private ClientProperties properties;
     public static HttpManager httpManager;
     public static DeviceManager deviceManager;
-    public static IotThreadManager threadManager;
+    protected static IotThreadManager threadManager;
 //    public static ThreadPoolTaskExecutor taskExecutor;
 
     @Override
