@@ -155,7 +155,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
             }
 
         } catch (InterruptedException e) {
-            throw new ProtocolException("同步中断", e);
+            throw new ProtocolException(e);
         } catch (ExecutionException e) {
             if(e.getCause() instanceof ClosedChannelException) {
                 throw new ProtocolException("连接异常, 通道关闭", e.getCause());
@@ -167,10 +167,16 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
         }
     }
 
+    /**
+     * 这里的移除将比超时管理器早
+     * @see ClientProtocolTimeoutManager#protocolTimeoutValidate(ProtocolTimeoutStorage) 协议超时管理
+     */
     protected void removeTimeoutProtocol() {
         ClientComponent component = IotClientBootstrap.getClientComponentFactory()
                 .getByClass(responseMessage().getClass());
         Object protocol = component.protocolFactory().remove(getMessageId());
+
+        // 当前的协议和移除不是同一个对象(已被修改)
         if(protocol != null && protocol != this) {
             throw new ProtocolException("协议对象状态异常[已被修改]");
         }
@@ -263,7 +269,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
     }
 
     /**
-     * 此客户端是否激活
+     * 客户端是否激活
      * @return
      */
     public boolean isActive() {

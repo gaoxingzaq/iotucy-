@@ -33,10 +33,10 @@ public abstract class UdpSocketClient extends SocketClient {
     }
 
     @Override
-    public void doConnect(Consumer<Boolean> consumer, long timeout) {
+    public void doConnect(Consumer<ChannelFuture> consumer, long timeout) {
         getBootstrap().bind(0).addListener(future -> {
             connectLogger((ChannelFuture) future);
-            consumer.accept(future.isSuccess());
+            consumer.accept((ChannelFuture) future);
         });
     }
 

@@ -3,6 +3,7 @@ package com.iteaj.iot.server;
 import com.iteaj.iot.*;
 import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.server.protocol.ServerInitiativeProtocol;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 import java.util.concurrent.Executor;
@@ -16,6 +17,9 @@ import java.util.concurrent.Executor;
  */
 public class ServerTimeoutProtocolManager extends AbstractProtocolTimeoutManager {
 
+    @Autowired
+    private IotThreadManager iotThreadManager;
+
     public ServerTimeoutProtocolManager(List<ProtocolTimeoutStorage> timeoutStorages) {
         super(timeoutStorages);
     }
@@ -25,22 +29,25 @@ public class ServerTimeoutProtocolManager extends AbstractProtocolTimeoutManager
     }
 
     protected String protocolRemoveHandle(Protocol protocol) {
-        try {
-            if(protocol instanceof ServerInitiativeProtocol) {
-                ((ServerInitiativeProtocol<?>) protocol).setExecStatus(ExecStatus.timeout);
+        if(protocol instanceof ServerInitiativeProtocol) {
+           try {
+               ((ServerInitiativeProtocol<?>) protocol).setExecStatus(ExecStatus.timeout);
 
-                return protocol.getEquipCode();
-            }
-
-            return null;
-        } finally {
-            // 释放锁
-            if(protocol instanceof ServerInitiativeProtocol) {
-                ((ServerInitiativeProtocol) protocol).releaseLock();
-                // 执行业务
-                ((ServerInitiativeProtocol<?>) protocol).exec(IotServeBootstrap.BUSINESS_FACTORY);
-            }
+               return protocol.getEquipCode();
+           } finally {
+               // 同步请求则释放锁 有调用线程执行业务
+               if(((ServerInitiativeProtocol<?>) protocol).isSyncRequest()) {
+                   ((ServerInitiativeProtocol<?>) protocol).releaseLock();
+               } else {
+                   // 异步请求使用工作线程执行业务
+                   iotThreadManager.getWorkerGroup().next().execute(() -> {
+                       // 执行业务
+                       ((ServerInitiativeProtocol<?>) protocol).exec(IotServeBootstrap.BUSINESS_FACTORY);
+                   });
+               }
+           }
         }
 
+        return null;
     }
 }

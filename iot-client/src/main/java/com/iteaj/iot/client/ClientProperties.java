@@ -6,11 +6,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class ClientProperties {
 
     /**
-     * netty 线程组数量
-     */
-    private short workerThreadNum = 2;
-
-    /**
      * 应用程序客户端代理配置
      */
     private ClientProxyConnectProperties proxy;
@@ -65,11 +60,4 @@ public class ClientProperties {
         this.proxy = proxy;
     }
 
-    public short getWorkerThreadNum() {
-        return workerThreadNum;
-    }
-
-    public void setWorkerThreadNum(short workerThreadNum) {
-        this.workerThreadNum = workerThreadNum;
-    }
 }

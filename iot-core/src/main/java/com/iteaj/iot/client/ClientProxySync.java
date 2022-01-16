@@ -12,10 +12,9 @@ public interface ClientProxySync<T extends ClientProxySync> extends ProtocolPres
 
     /**
      * 发起请求
-     * @return T
      * @throws ProtocolException
      */
-    T request() throws ProtocolException;
+    void request() throws ProtocolException;
 
     /**
      * 此次协议是否由客户端协议发起并且调用的

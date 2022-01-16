@@ -59,7 +59,7 @@ public abstract class ClientSocketProtocol<C extends ClientMessage> extends Abst
         if(socketClient instanceof SocketClient) {
             return (SocketClient) socketClient;
         } else {
-            throw new ProtocolException("客户端["+clientKey.toString()+"]不存在或者类型错误");
+            throw new ProtocolException("客户端["+clientKey+"]不存在");
         }
     }
 

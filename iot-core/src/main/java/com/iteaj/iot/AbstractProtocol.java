@@ -51,9 +51,9 @@ public abstract class AbstractProtocol<M extends SocketMessage> implements Proto
 
     @Override
     public String getEquipCode() {
-        if(requestMessage().getHead() != null) {
+        if(requestMessage() != null && requestMessage().getHead() != null) {
             return requestMessage().getHead().getEquipCode();
-        } else if(responseMessage().getHead() != null) {
+        } else if(responseMessage() != null && responseMessage().getHead() != null) {
             return responseMessage().getHead().getEquipCode();
         }
 

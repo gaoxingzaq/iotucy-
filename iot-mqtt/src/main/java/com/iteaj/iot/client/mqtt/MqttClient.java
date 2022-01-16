@@ -163,7 +163,7 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
             throw new ProtocolException("Mqtt报文必须使用类型[MqttClientMessage]");
         }
 
-        return this.getChannel().writeAndFlush(clientProtocol);
+        return super.writeAndFlush(clientProtocol);
     }
 
     private Object debugMessage(ClientMessage message, MqttPublishMessage mqttMessage) {

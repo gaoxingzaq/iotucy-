@@ -40,6 +40,11 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
     public AbstractProtocol exec(BusinessFactory factory) {
         // 先使用自定义处理器
         ProtocolHandle protocolService = getProtocolHandle();
+
+        /**
+         * @see #request()
+         * @see #isSyncRequest() 如果是同步请求 业务将交由调用线程执行
+         */
         if(protocolService != null && !isSyncRequest()) {
             return this.exec(protocolService);
         }
@@ -114,15 +119,15 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
     /**
      * 平台主动向外发起请求
      */
-    public <P extends ServerInitiativeProtocol<M>> P request(FreeProtocolHandle<P> handle) throws ProtocolException {
+    public <P extends ServerInitiativeProtocol<M>> void request(FreeProtocolHandle<P> handle) throws ProtocolException {
         this.freeProtocolHandle = handle;
-        return (P) request();
+        request();
     }
 
     /**
      * 平台主动向外发起请求
      */
-    public ServerInitiativeProtocol request() throws ProtocolException {
+    public void request() throws ProtocolException {
         try {
             this.buildRequestMessage();
 
@@ -142,11 +147,12 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
                 throw new IllegalStateException("找不到客户端设备管理器[" + DeviceManager.class.getSimpleName()+"]");
             }
 
-            //向客户端写出协议信息
+            //向客户端写出协议
             ChannelFuture channelFuture = deviceManager.writeAndFlush(getEquipCode(), this);
-            if(null == channelFuture){
+            if(null == channelFuture){ // 写出失败
                 setExecStatus(ExecStatus.offline);
-                exec(IotServeBootstrap.getBusinessFactory());
+                exec(getProtocolHandle()); // 直接执行业务
+                return;
             } else {
                 if(logger.isDebugEnabled()){
                     channelFuture.addListener((ChannelFutureListener) future -> {
@@ -167,15 +173,9 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
                     setExecStatus(ExecStatus.timeout);
                 }
 
-                ProtocolHandle protocolHandle = getProtocolHandle();
-                if(protocolHandle != null) {
-                    exec(protocolHandle);
-                }
-
-                return this;
+                exec(getProtocolHandle());
             }
 
-            return null;
         } catch (InterruptedException e) {
             throw new ProtocolException("执行中断", e);
         } catch (Exception e) {
@@ -200,7 +200,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
     }
 
     @Override
-    public AbstractProtocol exec(ProtocolHandle handle) {
+    public ServerInitiativeProtocol exec(ProtocolHandle handle) {
         Object respObject = null;
         if(handle != null) {
             respObject = handle.handle(this);

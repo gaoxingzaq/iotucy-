@@ -25,7 +25,7 @@ public class HttpClient implements IotClient<Object> {
     public void init(Object arg) { }
 
     @Override
-    public void connect(Consumer<Boolean> consumer, long timeout) {
+    public void connect(Consumer<?> consumer, long timeout) {
 
     }
 

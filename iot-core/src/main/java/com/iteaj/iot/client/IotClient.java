@@ -15,7 +15,7 @@ public interface IotClient<T> {
      * @param consumer 连接回调
      * @param timeout (毫秒) 连接超时时间 0表示不同步
      */
-    void connect(Consumer<Boolean> consumer, long timeout);
+    void connect(Consumer<?> consumer, long timeout);
 
     /**
      * 断开连接

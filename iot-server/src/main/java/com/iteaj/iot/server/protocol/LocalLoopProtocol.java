@@ -22,14 +22,12 @@ public class LocalLoopProtocol extends ServerInitiativeProtocol<LocalLoopMessage
     private String deviceSn;
 
     @Override
-    public ServerInitiativeProtocol request() throws ProtocolException {
+    public void request() throws ProtocolException {
         this.setExecStatus(ExecStatus.success);
         if(this.isSyncRequest()) {
             this.exec(this.getProtocolHandle());
-            return this;
         } else {
             this.exec(this.getProtocolHandle());
-            return null;
         }
     }
 

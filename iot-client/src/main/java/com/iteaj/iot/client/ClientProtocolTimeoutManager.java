@@ -1,11 +1,13 @@
 package com.iteaj.iot.client;
 
+import com.iteaj.iot.IotThreadManager;
 import com.iteaj.iot.client.proxy.ProxyClientProtocol;
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.AbstractProtocolTimeoutManager;
 import com.iteaj.iot.Protocol;
 import com.iteaj.iot.ProtocolTimeoutStorage;
 import com.iteaj.iot.consts.ExecStatus;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 import java.util.concurrent.Executor;
@@ -14,6 +16,9 @@ import java.util.concurrent.Executor;
  * 用来管理{@link ClientInitiativeProtocol#relationKey()}
  */
 public class ClientProtocolTimeoutManager extends AbstractProtocolTimeoutManager {
+
+    @Autowired
+    private IotThreadManager threadManager;
 
     public ClientProtocolTimeoutManager(List<ProtocolTimeoutStorage> timeoutStorages) {
         super(timeoutStorages);
@@ -41,9 +46,16 @@ public class ClientProtocolTimeoutManager extends AbstractProtocolTimeoutManager
         } finally {
 
             if(protocol instanceof ClientInitiativeProtocol) {
-                ((ClientInitiativeProtocol<?>) protocol).releaseLock(); // 释放锁
-                // 执行业务
-                ((ClientInitiativeProtocol<?>) protocol).exec(IotClientBootstrap.businessFactory);
+                // 同步请求释放锁
+                if(((ClientInitiativeProtocol<?>) protocol).isSyncRequest()) {
+                    ((ClientInitiativeProtocol<?>) protocol).releaseLock(); // 释放锁
+                } else {
+                    // 异步请求则将业务交由工作组线程处理
+                    threadManager.getWorkerGroup().next().execute(() -> {
+                        // 执行业务
+                        ((ClientInitiativeProtocol<?>) protocol).exec(IotClientBootstrap.businessFactory);
+                    });
+                }
             }
         }
     }

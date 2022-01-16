@@ -23,17 +23,25 @@ public class IotThreadManager implements InitializingBean, DisposableBean, Appli
     private EventLoopGroup workerGroup;
     private ApplicationContext applicationContext;
     private EventExecutor deviceManageEventExecutor;
+    private static IotThreadManager threadManager = new IotThreadManager();
     private final static String IOT_SERVER_BOOTSTRAP = "com.iteaj.iot.IotServeBootstrap";
-    private final static String IOT_CLIENT_BOOTSTRAP = "com.iteaj.iot.client.IotClientBootstrap";
+//    private final static String IOT_CLIENT_BOOTSTRAP = "com.iteaj.iot.client.IotClientBootstrap";
+
+    protected IotThreadManager() { }
+
+    public static IotThreadManager instance() {
+        return threadManager;
+    }
 
     @Override
     public void afterPropertiesSet() throws Exception {
         Environment environment = this.applicationContext.getEnvironment();
         int bossThreadNum, workerThreadNum = 0;
+
         // 如果启用服务端
         if(this.applicationContext.containsBeanDefinition(IOT_SERVER_BOOTSTRAP)) {
             bossThreadNum = Integer.valueOf(environment.getProperty("iot.server.boss-thread-num", "1"));
-            workerThreadNum = Integer.valueOf(environment.getProperty("iot.server.worker-thread-num", "0"));
+            workerThreadNum = Integer.valueOf(environment.getProperty("iot.core.worker-thread-num", "0"));
             if(workerThreadNum == 0) { // 服务端工作线程组
                 workerThreadNum = Math.max(1, SystemPropertyUtil.getInt(
                         "io.netty.eventLoopThreads", NettyRuntime.availableProcessors() * 2));
@@ -43,22 +51,12 @@ public class IotThreadManager implements InitializingBean, DisposableBean, Appli
             bossGroup = new NioEventLoopGroup(bossThreadNum, new DefaultThreadFactory("IST"));
         }
 
-        // 如果启用客户端
-        if(this.applicationContext.containsBeanDefinition(IOT_CLIENT_BOOTSTRAP)) {
-            if(workerThreadNum == 0) {
-                int anInt = SystemPropertyUtil.getInt(
-                        "io.netty.eventLoopThreads", NettyRuntime.availableProcessors() * 2);
-                int max = Math.max(anInt, 5); // 单纯客户端的最大线程数5
-                workerThreadNum = Integer.valueOf(environment.getProperty("iot.client.worker-thread-num", max + ""));
-            }
-        }
-
         // IWT = Iot Worker Thread
         workerGroup = new NioEventLoopGroup(workerThreadNum, new DefaultThreadFactory("IWT"));
+
         // IDM = Iot Device Manager
         this.deviceManageEventExecutor = new DefaultEventExecutor(workerGroup, new DefaultThreadFactory("IDM"));
     }
-
 
     @Override
     public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {

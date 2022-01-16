@@ -91,11 +91,9 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
             }
 
             FixedLengthClient client = (FixedLengthClient) clients.get(i);
-            if (client.getChannel().isActive()) {
-                FixedLengthClientMessage build = FixedLengthClientMessage.build(client.getDeviceSn(), TestProtocolType.CIReq);
-                new FixedLengthRequestProtocol(build).request(client.getConfig());
-            }
-        }, Instant.now().plusSeconds(58), Duration.ofSeconds(5));
+            FixedLengthClientMessage build = FixedLengthClientMessage.build(client.getDeviceSn(), TestProtocolType.CIReq);
+            new FixedLengthRequestProtocol(build).request(client.getConfig());
+        }, Instant.now().plusSeconds(28), Duration.ofSeconds(5));
 
         // 断线重连测试
         ScheduledFuture<?> scheduledFuture1 = scheduler.scheduleAtFixedRate(() -> {
@@ -109,6 +107,6 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
                 clients.get(i).disconnect(true); // 移除客户端
             }
 
-        }, Instant.now().plusSeconds(60), Duration.ofSeconds(60));
+        }, Instant.now().plusSeconds(28), Duration.ofSeconds(60));
     }
 }

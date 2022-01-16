@@ -15,18 +15,18 @@ import io.netty.bootstrap.Bootstrap;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.*;
 import io.netty.channel.epoll.EpollChannelOption;
-import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.SocketChannel;
 import io.netty.channel.socket.nio.NioDatagramChannel;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 import io.netty.handler.logging.LoggingHandler;
 import io.netty.handler.timeout.IdleStateHandler;
-import io.netty.util.concurrent.DefaultThreadFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeansException;
-import org.springframework.beans.factory.*;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.BeanFactory;
+import org.springframework.beans.factory.BeanFactoryAware;
+import org.springframework.beans.factory.InitializingBean;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -56,7 +56,8 @@ import static com.iteaj.iot.CoreConst.*;
 public class IotServeBootstrap implements InitializingBean
         , BeanFactoryAware, ApplicationListener<ContextRefreshedEvent> {
 
-    private IotServerProperties properties;
+    private final IotServerProperties properties;
+    private final IotCoreProperties coreProperties;
     public static BeanFactory BEAN_FACTORY; //spring bean factory
 
     private ServerBootstrap tcpBootstrap;
@@ -70,9 +71,13 @@ public class IotServeBootstrap implements InitializingBean
 
     private static Logger logger = LoggerFactory.getLogger(IotServeBootstrap.class);
 
+    public IotServeBootstrap(IotServerProperties properties, IotCoreProperties coreProperties) {
+        this.properties = properties;
+        this.coreProperties = coreProperties;
+    }
+
     @Override
     public void afterPropertiesSet() throws Exception {
-        properties = BEAN_FACTORY.getBean(IotServerProperties.class);
         threadManager = BEAN_FACTORY.getBean(IotThreadManager.class);
         protocolHandler = BEAN_FACTORY.getBean(ProtocolBusinessHandler.class);
         protocolEncoder = BEAN_FACTORY.getBean(DeviceProtocolEncoder.class);
@@ -93,10 +98,6 @@ public class IotServeBootstrap implements InitializingBean
             }
 
             doBind(applicationContext);
-
-            System.out.println("--------------------------------------------------------------------------------");
-            System.out.println("                     STARTED IOT FRAMEWORK OF NETTY (V2.3.0)                    ");
-            System.out.println("--------------------------------------------------------------------------------");
         } catch (Exception exception) {
 
             // 异常关闭应用上下文
@@ -132,7 +133,7 @@ public class IotServeBootstrap implements InitializingBean
                 .channel(NioServerSocketChannel.class)
                 .option(ChannelOption.SO_BACKLOG, 128)
                 .childOption(ChannelOption.SO_KEEPALIVE, true)
-                .handler(new LoggingHandler(properties.getLevel()))
+                .handler(new LoggingHandler(coreProperties.getLevel()))
                 .childHandler(new ChannelInitializer<SocketChannel>() {
                     @Override
                     public void initChannel(SocketChannel ch) throws Exception {
@@ -252,12 +253,6 @@ public class IotServeBootstrap implements InitializingBean
     public ProtocolBusinessHandler businessHandler(ServerComponentFactory componentFactory
             , ServerProtocolHandleFactory handleFactory) {
         return new ProtocolBusinessHandler(componentFactory, handleFactory);
-    }
-
-    @Bean("iotThreadManager")
-    @ConditionalOnMissingBean
-    public IotThreadManager iotThreadManager() {
-        return new IotThreadManager();
     }
 
     /**

@@ -1,14 +1,12 @@
 package com.iteaj.iot.client;
 
 import com.iteaj.iot.*;
+import com.iteaj.iot.business.BusinessFactory;
 import com.iteaj.iot.client.component.SingleTcpClientComponent;
 import com.iteaj.iot.client.component.SocketClientComponent;
 import com.iteaj.iot.client.http.HttpManager;
 import com.iteaj.iot.client.http.okhttp.OkHttpManager;
 import com.iteaj.iot.client.proxy.ProxyClientComponent;
-import com.iteaj.iot.business.BusinessFactory;
-import io.netty.channel.nio.NioEventLoopGroup;
-import io.netty.util.concurrent.DefaultThreadFactory;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -105,12 +103,6 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
     @ConditionalOnMissingBean(HttpManager.class)
     public HttpManager httpManager() {
         return new OkHttpManager();
-    }
-
-    @Bean("iotThreadManager")
-    @ConditionalOnMissingBean
-    public IotThreadManager iotThreadManager() {
-        return new IotThreadManager();
     }
 
     /**

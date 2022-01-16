@@ -11,10 +11,27 @@
 
     <artifactId>iot-core</artifactId>
 
+    <properties>
+        <iot.version>${project.version}</iot.version>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-context-support</artifactId>
         </dependency>
     </dependencies>
+
+    <build>
+        <resources>
+            <resource>
+                <filtering>true</filtering>
+                <includes>
+                    <include>META-INF/*</include>
+                    <include>*.properties</include>
+                </includes>
+                <directory>${project.basedir}/src/main/resources</directory>
+            </resource>
+        </resources>
+    </build>
 </project>
