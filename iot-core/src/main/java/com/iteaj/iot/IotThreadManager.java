@@ -41,16 +41,16 @@ public class IotThreadManager implements InitializingBean, DisposableBean, Appli
         // 如果启用服务端
         if(this.applicationContext.containsBeanDefinition(IOT_SERVER_BOOTSTRAP)) {
             bossThreadNum = Integer.valueOf(environment.getProperty("iot.server.boss-thread-num", "1"));
-            workerThreadNum = Integer.valueOf(environment.getProperty("iot.core.worker-thread-num", "0"));
-            if(workerThreadNum == 0) { // 服务端工作线程组
-                workerThreadNum = Math.max(1, SystemPropertyUtil.getInt(
-                        "io.netty.eventLoopThreads", NettyRuntime.availableProcessors() * 2));
-            }
 
             // IBT = Iot Selector Thread
             bossGroup = new NioEventLoopGroup(bossThreadNum, new DefaultThreadFactory("IST"));
         }
 
+        workerThreadNum = Integer.valueOf(environment.getProperty("iot.core.worker-thread-num", "0"));
+        if(workerThreadNum == 0) { // 服务端工作线程组
+            workerThreadNum = Math.max(1, SystemPropertyUtil.getInt(
+                    "io.netty.eventLoopThreads", NettyRuntime.availableProcessors() * 2));
+        }
         // IWT = Iot Worker Thread
         workerGroup = new NioEventLoopGroup(workerThreadNum, new DefaultThreadFactory("IWT"));
 
