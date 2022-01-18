@@ -20,6 +20,7 @@ public class IotFrameworkListener implements ApplicationListener<ApplicationStar
         System.out.println("--------------------------------------------------------------------------------");
         System.out.println("|                                                                              |");
         System.out.println("|                     STARTED IOT FRAMEWORK BY NETTY (v"+version+")                  |");
+        System.out.println("|                             (welcome to apply IOT)                           |");
         System.out.println("|                                                                              |");
         System.out.println("--------------------------------------------------------------------------------");
     }
