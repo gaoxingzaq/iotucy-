@@ -48,6 +48,7 @@
         <module>iot-mqtt</module>
         <module>iot-plc</module>
         <module>iot-tools</module>
+        <module>iot-boot-starter</module>
     </modules>
 
     <properties>
