@@ -1,37 +1,37 @@
 package com.iteaj.iot.test.server.fixed;
 
-import cn.hutool.core.util.RandomUtil;
 import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.redis.handle.RedisListHandle;
 import com.iteaj.iot.server.ServerProtocolHandle;
+import com.iteaj.iot.taos.TaosHandle;
 import com.iteaj.iot.test.TestConst;
+import com.iteaj.iot.test.TestEntity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.stereotype.Component;
 
-import java.time.Instant;
 import java.util.List;
 
 /**
  * 固定长度+redis测试
  */
 @Component
-public class FixedLengthClientRequestHandle implements ServerProtocolHandle<FixedLengthClientRequestProtocol>, RedisListHandle<FixedLengthClientRequestProtocol, Object> {
+public class FixedLengthClientRequestHandle implements ServerProtocolHandle<FixedLengthClientRequestProtocol>
+        , RedisListHandle<FixedLengthClientRequestProtocol, TestEntity>, TaosHandle<FixedLengthClientRequestProtocol> {
 
+    private boolean testStatus = false;
     @Autowired
     private ThreadPoolTaskScheduler scheduler;
     @Autowired
     private TestFixedLengthDecoderComponent component;
-    private boolean testStatus = false;
 
     private Logger logger = LoggerFactory.getLogger(getClass());
 
     // 从redis消费数据
     @Override
-    public Integer consumer(List<Object> objects) {
+    public Integer consumer(List<TestEntity> objects) {
         return objects.size();
     }
 
@@ -74,7 +74,7 @@ public class FixedLengthClientRequestHandle implements ServerProtocolHandle<Fixe
                                         , "异步超时测试", equipCode, messageId, "通过");
                             } else {
                                 logger.info(TestConst.LOGGER_PROTOCOL_DESC, component.getName()
-                                        , "同步超时测试", equipCode, messageId, "失败");
+                                        , "异步超时测试", equipCode, messageId, "失败");
                             }
                         }
                     }
@@ -83,7 +83,7 @@ public class FixedLengthClientRequestHandle implements ServerProtocolHandle<Fixe
             });
         }
 
-        return new Object(); // 返回的对象将直接存入redis
+        return new TestEntity(); // 返回的对象将直接存入redis
     }
 
     /**

@@ -1,11 +1,8 @@
 package com.iteaj.iot.test;
 
-import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.proxy.ProxyClientComponent;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.plc.omron.OmronComponent;
-import com.iteaj.iot.plc.siemens.SiemensConnectProperties;
-import com.iteaj.iot.plc.siemens.SiemensModel;
 import com.iteaj.iot.plc.siemens.SiemensS7Component;
 import com.iteaj.iot.test.client.fixed.FixedLengthClientComponent;
 import com.iteaj.iot.test.client.fixed.FixedLengthRequestHandle;

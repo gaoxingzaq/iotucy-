@@ -15,15 +15,31 @@
 
     <dependencies>
         <dependency>
+            <groupId>com.iteaj</groupId>
+            <artifactId>iot-core</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!--    只支持jNI版本, 不支持使用restful    -->
+        <dependency>
             <version>${taos.version}</version>
             <groupId>com.taosdata.jdbc</groupId>
             <artifactId>taos-jdbcdriver</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.apache.httpcomponents</groupId>
+                    <artifactId>httpclient</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.alibaba</groupId>
+                    <artifactId>fastjson</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <dependency>
-            <version>3.4.3.4</version>
-            <groupId>com.baomidou</groupId>
-            <artifactId>mybatis-plus-boot-starter</artifactId>
+            <artifactId>spring-jdbc</artifactId>
+            <groupId>org.springframework</groupId>
         </dependency>
     </dependencies>
 </project>
