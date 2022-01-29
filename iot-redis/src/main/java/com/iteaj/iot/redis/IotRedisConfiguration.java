@@ -78,7 +78,9 @@ public class IotRedisConfiguration implements BeanFactoryPostProcessor, Applicat
 
     @Override
     public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) throws BeansException {
-        beanFactory.addBeanPostProcessor(new ProtocolHandleProxyBeanPostProcessor(this.producer));
+        if(this.producer) {
+            beanFactory.addBeanPostProcessor(new ProtocolHandleProxyBeanPostProcessor());
+        }
     }
 
     @Override

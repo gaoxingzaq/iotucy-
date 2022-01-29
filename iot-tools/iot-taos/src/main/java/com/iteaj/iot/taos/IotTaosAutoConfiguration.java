@@ -1,5 +1,6 @@
 package com.iteaj.iot.taos;
 
+import org.springframework.boot.autoconfigure.jdbc.JdbcTemplateAutoConfiguration;
 import org.springframework.context.annotation.Configuration;
 
 /**
@@ -10,6 +11,5 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 public class IotTaosAutoConfiguration {
-
 
 }

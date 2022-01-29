@@ -6,12 +6,7 @@ import org.springframework.beans.factory.config.BeanPostProcessor;
 
 public class ProtocolHandleProxyBeanPostProcessor implements BeanPostProcessor {
 
-    private boolean producer;
     private ProtocolHandleProxy handleProxy = new ProtocolHandleProxy();
-
-    public ProtocolHandleProxyBeanPostProcessor(boolean producer) {
-        this.producer = producer;
-    }
 
     /**
      *
@@ -24,7 +19,7 @@ public class ProtocolHandleProxyBeanPostProcessor implements BeanPostProcessor {
      */
     @Override
     public Object postProcessAfterInitialization(Object bean, String beanName) throws BeansException {
-        if(producer && bean instanceof RedisProducer) {
+        if(bean instanceof RedisProducer) {
             return handleProxy.createProxy((RedisProducer) bean);
         }
 
