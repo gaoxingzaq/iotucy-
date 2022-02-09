@@ -39,6 +39,12 @@
 2. [IotClient](https://github.com/zhaopeiym/IoTClient) 支持plc(西门子，欧姆龙，三菱)，modbus，串口，mqtt，tcp, udp等模拟和调试
 ### 使用教程
 首先创建一个springboot应用
+
+```
+// 注springboot 2.6以上的需要添加一下配置
+spring.main.allow-circular-references=true
+```
+
 #### 服务端教程
 ##### 引入服务端jar包
 ```
