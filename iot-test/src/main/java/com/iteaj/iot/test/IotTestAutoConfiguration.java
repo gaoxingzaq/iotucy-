@@ -15,6 +15,7 @@ import com.iteaj.iot.test.mqtt.MqttClientTestHandle;
 import com.iteaj.iot.test.plc.omron.OmronTcpTestHandle;
 import com.iteaj.iot.test.plc.siemens.SiemensS7TestHandle;
 import com.iteaj.iot.test.proxy.ProxyClientCase;
+import com.iteaj.iot.test.server.fixed.FixedLengthClientRequestHandle;
 import com.iteaj.iot.test.server.fixed.TestFixedLengthDecoderComponent;
 import com.iteaj.iot.test.server.line.ServerLineBasedHandle;
 import com.iteaj.iot.test.server.line.TestLineBasedFrameDecoderComponent;
@@ -73,6 +74,12 @@ public class IotTestAutoConfiguration {
         ConnectProperties connectProperties = new ConnectProperties();
         BeanUtils.copyProperties(properties.getFixed(), connectProperties, "host");
         return new TestFixedLengthDecoderComponent(connectProperties);
+    }
+
+    @Bean
+    @ConditionalOnBean(TestFixedLengthDecoderComponent.class)
+    public FixedLengthClientRequestHandle fixedLengthClientRequestHandle() {
+        return new FixedLengthClientRequestHandle();
     }
 
     /**

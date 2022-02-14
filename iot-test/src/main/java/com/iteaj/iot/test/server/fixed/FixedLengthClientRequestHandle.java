@@ -10,14 +10,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
-import org.springframework.stereotype.Component;
 
 import java.util.List;
 
 /**
  * 固定长度+redis测试
  */
-@Component
 public class FixedLengthClientRequestHandle implements ServerProtocolHandle<FixedLengthClientRequestProtocol>
         , RedisListHandle<FixedLengthClientRequestProtocol, TestEntity>, TaosHandle<FixedLengthClientRequestProtocol> {
 

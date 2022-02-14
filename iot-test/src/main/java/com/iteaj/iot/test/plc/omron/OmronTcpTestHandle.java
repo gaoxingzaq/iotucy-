@@ -107,6 +107,6 @@ public class OmronTcpTestHandle implements ClientProtocolHandle<OmronTcpProtocol
             int[] d263s = new OmronTcpProtocol().readUInt16("D263", (short) 3);
 
             System.out.println("总测试时间：" + (System.currentTimeMillis() - currentTimeMillis) + " (ms)");
-        }, Instant.now().plusSeconds(5));
+        }, Instant.now().plusSeconds(25));
     }
 }
