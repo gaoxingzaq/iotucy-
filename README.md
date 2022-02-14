@@ -1,4 +1,4 @@
-### iot网络中间件(v2.3.0)
+### iot网络中间件
 使用java语言且基于netty, spring boot, redis等开源项目开发来的物联网网络中间件, 支持udp, tcp通讯等底层协议和http, mqtt, modbus,plc等上层协议. 主打工业物联网底层网络交互、设备管理、数据存储、大数据处理. (其中plc包括西门子S7系列，欧姆龙Fins,罗克韦尔CIP,三菱MC). 数据存储将使用taos数据库以及kafka消息队列
 #### 主要特性
 - 支持服务端启动监听多个端口, 统一所有协议可使用的api接口
@@ -21,7 +21,7 @@
 4. 新增plc(西门子、欧姆龙、三菱)支持(开发中/v2.3.0)
 5. taos数据库适配(待开发/v2.4.0)
 6. kafka消息队列适配(待开发/2.5.0)
-#### 更新日志
+#### 更新日志(最新 v2.3.2)
 1. 完成和测试通过modbus tcp客户端协议实现(2021/9/11)
 2. 完成和测试通过mqtt协议的客户端实现(2021/9/7)
 3. 完成西门子plc的开发和模拟调试(2021/12/17)
@@ -39,6 +39,12 @@
 2. [IotClient](https://github.com/zhaopeiym/IoTClient) 支持plc(西门子，欧姆龙，三菱)，modbus，串口，mqtt，tcp, udp等模拟和调试
 ### 使用教程
 首先创建一个springboot应用
+
+```
+// 注springboot 2.6以上的需要添加一下配置
+spring.main.allow-circular-references=true
+```
+
 #### 服务端教程
 ##### 引入服务端jar包
 ```
