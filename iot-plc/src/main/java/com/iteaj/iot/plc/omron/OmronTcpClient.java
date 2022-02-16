@@ -44,7 +44,7 @@ public class OmronTcpClient extends PlcTcpClient {
                 byte[] message = new byte[readableBytes];
                 (decode).readBytes(message);
 
-                if(message[19] != 0x01) {
+                if(message.length != 24) {
                     return new OmronMessage(message);
                 } else {
                     if(logger.isDebugEnabled()) {
