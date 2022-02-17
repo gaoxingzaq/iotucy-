@@ -105,24 +105,55 @@ public final class OmronUtils {
         return result;
     }
 
+    /**
+     * 分析响应数据 并且获取读取的数据
+     * @param response
+     * @param isRead
+     * @return
+     */
     public static byte[] responseValidAnalysis(byte[] response, boolean isRead) {
+        validErrorCode(response);
+
+        byte[] result = new byte[response.length - 16];
+        System.arraycopy(response, 16, result, 0, result.length);
+        return udpResponseValidAnalysis(result, isRead);
+    }
+
+    public static int getErrorCode(byte[] response) {
         if (response.length >= 16) {
-            // 提取错误码 -> Extracting error Codes
+
+            // 提取错误码校验
             byte[] buffer = new byte[4];
             buffer[0] = response[15];
             buffer[1] = response[14];
             buffer[2] = response[13];
             buffer[3] = response[12];
 
-            int err = ByteUtil.bytesToInt(buffer, 0);
-            if (err > 0) throw new PlcException(getStatusDescription(err), PlcProtocolType.Omron);
-
-            byte[] result = new byte[response.length - 16];
-            System.arraycopy(response, 16, result, 0, result.length);
-            return udpResponseValidAnalysis(result, isRead);
+            return ByteUtil.bytesToInt(buffer, 0);
         }
 
         throw new PlcException("数据接收异常", PlcProtocolType.Omron);
+    }
+
+    /**
+     * 返回状态
+     * @param response
+     * @return
+     */
+    public static boolean isSuccess(byte[] response) {
+        return getErrorCode(response) == 0;
+    }
+
+    /**
+     * 校验plc错误码 0.成功 其余的都是错误
+     * @param response
+     * @throws PlcException 失败直接抛出异常
+     */
+    public static void validErrorCode(byte[] response) throws PlcException {
+        int errorCode = getErrorCode(response);
+        if(errorCode > 0) {
+            throw new PlcException(getStatusDescription(errorCode), PlcProtocolType.Omron);
+        }
     }
 
     /**

@@ -11,12 +11,16 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
 
+/**
+ * 注：非线程安全 同一个客户端 {@link PlcTcpClient}不能跨线程调用
+ * @param <M>
+ */
 public abstract class PlcClientProtocol<M extends PlcClientMessage> extends ClientInitiativeProtocol<M> implements PlcReadWrite {
 
     /**
      *  word的长度
      */
-    private int wordLength = 0;
+    private int wordLength;
 
     /**
      * 写地址信息
