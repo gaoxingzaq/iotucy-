@@ -21,7 +21,7 @@ public class ProxyClientCase implements InitializingBean {
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        scheduler.scheduleAtFixedRate(() -> {
+        scheduler.schedule(() -> {
             // 代理客户端参数解析测试
             ProxyClientMessage message = new ProxyClientMessage(new ProxyClientMessageHead()
                     , new ProxyClientJsonMessageBody("123456", "ctrl.test.param").add("status", "online"));
@@ -39,6 +39,6 @@ public class ProxyClientCase implements InitializingBean {
 
 //            Integer port = properties.getProxy().getPort();
 //            new ProxyClientProtocol(multi).request("192.168.1.158", port);
-        }, Instant.now().plusSeconds(10), Duration.ofSeconds(10));
+        }, Instant.now().plusSeconds(10));
     }
 }

@@ -53,7 +53,7 @@ public class OmronTcpClient extends PlcTcpClient {
                     }
                 }
 
-                return super.doDecode(ctx, decode);
+                return null;
             }
         };
     }

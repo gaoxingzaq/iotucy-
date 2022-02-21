@@ -26,12 +26,16 @@ public interface IotMessageDecoder extends ChannelInboundHandler {
      */
     default SocketMessage proxy(ChannelHandlerContext ctx, ByteBuf decode) throws Exception {
         if(decode != null) {
-            SocketMessage message = doDecode(ctx, decode);
-            if(message != null) {
-                message.readBuild();
-            }
+            try {
+                SocketMessage message = doDecode(ctx, decode);
+                if(message != null) {
+                    message.readBuild();
+                }
 
-            return message;
+                return message;
+            } finally {
+                decode.release();
+            }
         } else {
             return null;
         }
