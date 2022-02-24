@@ -1,5 +1,6 @@
 package com.iteaj.iot.plc.omron;
 
+import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.plc.*;
 import com.iteaj.iot.plc.ReverseDataTransfer;
 import com.iteaj.iot.utils.ByteUtil;
@@ -30,6 +31,15 @@ public class OmronTcpProtocol extends PlcClientProtocol<OmronMessage> {
     }
 
     @Override
+    public ClientSocketProtocol buildRequestMessage() {
+        if(this.requestMessage() != null) {
+            return this;
+        }
+
+        return super.buildRequestMessage();
+    }
+
+    @Override
     protected OmronMessage doBuildRequestMessage() {
 
         OmronMessageBody requestBody;
@@ -41,7 +51,7 @@ public class OmronTcpProtocol extends PlcClientProtocol<OmronMessage> {
 
         OmronTcpClient iotClient = (OmronTcpClient) getIotClient();
         OmronConnectProperties config = iotClient.getConfig();
-        OmronMessageHeader requestHeader = new OmronMessageHeader(config.connectKey());
+        OmronMessageHeader requestHeader = new OmronMessageHeader();
 
         requestHeader.buildRequestHeader(config.getSA1(), config.getDA1(), requestBody.getLength());
         return new OmronMessage(requestHeader, requestBody);
@@ -63,6 +73,19 @@ public class OmronTcpProtocol extends PlcClientProtocol<OmronMessage> {
     @Override
     public DataTransfer getDataTransfer() {
         return OmronDataTransfer.getInstance();
+    }
+
+    @Override
+    public void writeFull(byte[] fullMessage) {
+        this.requestMessage = new OmronMessage(new OmronMessageHeader(fullMessage));
+        this.sync(this.getTimeout()).request();
+    }
+
+    @Override
+    public byte[] readFull(byte[] fullMessage) {
+        this.requestMessage = new OmronMessage(new OmronMessageHeader(fullMessage));
+        this.sync(this.getTimeout()).request();
+        return this.data;
     }
 
     @Override

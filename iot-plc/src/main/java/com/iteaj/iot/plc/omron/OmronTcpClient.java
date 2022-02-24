@@ -45,7 +45,8 @@ public class OmronTcpClient extends PlcTcpClient {
                 (decode).readBytes(message);
 
                 if(message.length != 24) {
-                    return new OmronMessage(message);
+                    String channelId = ctx.channel().id().asShortText();
+                    return new OmronMessage(message).setChannelId(channelId);
                 } else {
                     if(logger.isDebugEnabled()) {
                         logger.debug("PLC({}) 握手响应 - 状态：{} - 报文：{}"

@@ -1,6 +1,7 @@
 package com.iteaj.iot.plc.omron;
 
 import com.iteaj.iot.message.DefaultMessageHead;
+import com.iteaj.iot.plc.PlcClientProtocol;
 import com.iteaj.iot.plc.PlcProtocolType;
 import com.iteaj.iot.utils.ByteUtil;
 
@@ -45,10 +46,20 @@ public class OmronMessageHeader extends DefaultMessageHead {
      */
     public byte SID = 0x00;
 
-    private static final String DEFAULT_MESSAGE_ID = "OMRON_MESSAGE_ID";
+    public OmronMessageHeader() {
+        super(null, null, PlcProtocolType.Omron);
+    }
 
-    public OmronMessageHeader(String equipCode) {
-        super(equipCode, DEFAULT_MESSAGE_ID, PlcProtocolType.Omron);
+    protected OmronMessageHeader(byte[] message) {
+        super(message);
+    }
+
+    protected OmronMessageHeader(String messageId) {
+        super(null, messageId, PlcProtocolType.Omron);
+    }
+
+    public OmronMessageHeader(String equipCode, String messageId) {
+        super(equipCode, messageId, PlcProtocolType.Omron);
     }
 
     public OmronMessageHeader buildRequestHeader(byte SA1, byte DA1, int bodyLength) {
@@ -63,8 +74,16 @@ public class OmronMessageHeader extends DefaultMessageHead {
         };
 
         this.setMessage(message);
-        this.setMessageId(DEFAULT_MESSAGE_ID);
         System.arraycopy(length, 0, message, 4, 4);
         return this;
+    }
+
+    /**
+     * @see PlcClientProtocol#sendRequest() 使用channelId作为messageId
+     * @param messageId
+     */
+    @Override
+    public void setMessageId(String messageId) {
+        super.setMessageId(messageId);
     }
 }

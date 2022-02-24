@@ -37,7 +37,8 @@ public class SiemensS7Client extends PlcTcpClient {
 
     @Override
     protected ChannelInboundHandler createProtocolDecoder() {
-        return new LengthFieldBasedFrameMessageDecoderAdapter(ByteOrder.BIG_ENDIAN, 1024, 2, 2, -4, 0, true) {
+        return new LengthFieldBasedFrameMessageDecoderAdapter(ByteOrder.BIG_ENDIAN
+                , 1024, 2, 2, -4, 0, true) {
 
             @Override
             public SocketMessage doDecode(ChannelHandlerContext ctx, ByteBuf decode) {
@@ -45,7 +46,8 @@ public class SiemensS7Client extends PlcTcpClient {
                 byte[] message = new byte[readableBytes];
                 (decode).readBytes(message);
                 if(message[8] == 0x03) { // 0x03 属于读写指令的响应
-                    return new SiemensS7Message(message);
+                    String messageId = ctx.channel().id().asShortText();
+                    return new SiemensS7Message(message).setChannelId(messageId);
                 }
 
                 // 以下是协商报文

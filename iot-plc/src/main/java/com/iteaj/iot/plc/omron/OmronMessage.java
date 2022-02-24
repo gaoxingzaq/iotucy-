@@ -18,6 +18,7 @@ public class OmronMessage extends PlcClientMessage {
 
     @Override
     protected MessageHead doBuild(byte[] message) {
-        return new OmronMessageHeader((String) null);
+        return new OmronMessageHeader(this.getChannelId());
     }
+
 }

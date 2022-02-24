@@ -2,9 +2,14 @@ package com.iteaj.iot.test.plc.omron;
 
 import cn.hutool.core.util.RandomUtil;
 import com.iteaj.iot.client.ClientProtocolHandle;
+import com.iteaj.iot.plc.ReadAddress;
+import com.iteaj.iot.plc.omron.OmronMessage;
+import com.iteaj.iot.plc.omron.OmronMessageBody;
+import com.iteaj.iot.plc.omron.OmronMessageHeader;
 import com.iteaj.iot.plc.omron.OmronTcpProtocol;
 import com.iteaj.iot.plc.siemens.SiemensS7Protocol;
 import com.iteaj.iot.test.plc.TestPlcUtils;
+import com.iteaj.iot.utils.ByteUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
@@ -13,6 +18,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 import java.math.RoundingMode;
 import java.time.Instant;
+import java.util.Arrays;
 
 public class OmronTcpTestHandle implements ClientProtocolHandle<OmronTcpProtocol>, InitializingBean {
 

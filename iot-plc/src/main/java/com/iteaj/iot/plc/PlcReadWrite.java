@@ -12,6 +12,19 @@ public interface PlcReadWrite {
     DataTransfer getDataTransfer();
 
     /**
+     * 使用完整的报文写数据到plc
+     * @param fullMessage
+     */
+    void writeFull(byte[] fullMessage);
+
+    /**
+     * 使用完整的报文读取数据
+     * @param fullMessage
+     * @return 返回要读取的数据
+     */
+    byte[] readFull(byte[] fullMessage);
+
+    /**
      * 批量读取字节数组信息，需要指定地址和长度，返回原始的字节数组<br />
      * @param address 数据地址
      * @param length 数据长度

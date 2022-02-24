@@ -69,7 +69,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
         }
 
         if(this.requestMessage().getHead() == null || this.requestMessage().getBody() == null) {
-            throw new ProtocolException("错误的请求报文, 没有设置[MessageHead] or [MessageBody]");
+            throw new ProtocolException("构建请求报文失败, 没有设置[MessageHead] or [MessageBody]");
         }
 
         return this;
@@ -83,22 +83,22 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
      */
     @Override
     public ClientSocketProtocol<C> buildResponseMessage() {
-        // 只对成功的报文进行报文构建
-        if(this.getExecStatus() == ExecStatus.success) {
-            doBuildResponseMessage(responseMessage());
-        }
-
-        return null;
-    }
-
-    public final AbstractProtocol buildResponseMessage(C responseMessage) {
         try {
-            this.responseMessage = responseMessage;
-            return this.buildResponseMessage();
+            // 只对成功的报文进行报文构建
+            if(this.getExecStatus() == ExecStatus.success) {
+                doBuildResponseMessage(responseMessage());
+            }
+
+            return null;
         } finally {
             // 如果是同步请求必须释放锁
             this.releaseLock();
         }
+    }
+
+    public final AbstractProtocol buildResponseMessage(C responseMessage) {
+        this.responseMessage = responseMessage;
+        return this.buildResponseMessage();
     }
 
     /**
@@ -121,12 +121,12 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
 
             // 发起请求, 写出请求报文
             ChannelFuture request = client.writeAndFlush(this);
-            if(request != null) {
+            if(!request.isDone()) { // 还没有发送完成
                 if(getTimeout() > 0) {
                     request.get(getTimeout(), TimeUnit.MILLISECONDS); // 此处用来等待报文发送成功
                 }
-            } else {
-                throw new ProtocolException("请求失败");
+            } else if(request.cause() != null) { // 发送完成但是失败了
+                throw new ProtocolException("写出报文失败", request.cause());
             }
 
             /**
@@ -262,9 +262,13 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
 
     protected void validateTimeout(long timeout) {
         if(timeout < 0) {
-            throw new ProtocolException("超时时间(timeout)必须大于0(s)");
+            throw new ProtocolException("超时时间(timeout)必须>=0(ms)");
         }
 
+        this.setTimeout(timeout);
+    }
+
+    protected void setTimeout(long timeout) {
         this.timeout = timeout;
     }
 

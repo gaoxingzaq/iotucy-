@@ -263,7 +263,7 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
                 } else {
                     promise.setFailure(channelFuture.cause());
                 }
-            }, 2000);
+            }, 3000);
 
             return promise;
         } else if(this.channel.isWritable()){

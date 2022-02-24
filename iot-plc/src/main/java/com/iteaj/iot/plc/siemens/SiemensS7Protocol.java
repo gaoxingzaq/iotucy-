@@ -1,7 +1,10 @@
 package com.iteaj.iot.plc.siemens;
 
 import com.iteaj.iot.client.ClientConnectProperties;
+import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.plc.*;
+import com.iteaj.iot.plc.omron.OmronMessage;
+import com.iteaj.iot.plc.omron.OmronMessageHeader;
 import com.iteaj.iot.utils.ByteUtil;
 
 import java.util.ArrayList;
@@ -29,6 +32,15 @@ public class SiemensS7Protocol extends PlcClientProtocol<SiemensS7Message> {
      */
     public SiemensS7Protocol(ClientConnectProperties properties) {
         super(properties, 2);
+    }
+
+    @Override
+    public ClientSocketProtocol buildRequestMessage() {
+        if(this.requestMessage() != null) {
+            return this;
+        }
+
+        return super.buildRequestMessage();
     }
 
     @Override
@@ -100,6 +112,19 @@ public class SiemensS7Protocol extends PlcClientProtocol<SiemensS7Message> {
     @Override
     public DataTransfer getDataTransfer() {
         return SiemensDataTransfer.getInstance();
+    }
+
+    @Override
+    public void writeFull(byte[] fullMessage) {
+        this.requestMessage = new SiemensS7Message(new SiemensMessageHeader(fullMessage));
+        this.sync(this.getTimeout()).request();
+    }
+
+    @Override
+    public byte[] readFull(byte[] fullMessage) {
+        this.requestMessage = new SiemensS7Message(new SiemensMessageHeader(fullMessage));
+        this.sync(this.getTimeout()).request();
+        return this.data;
     }
 
     public byte[] getData() {

@@ -1,19 +1,17 @@
 package com.iteaj.iot.plc.siemens;
 
-import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.message.DefaultMessageHead;
+import com.iteaj.iot.plc.PlcProtocolType;
 
 public class SiemensMessageHeader extends DefaultMessageHead {
 
-    private static final String FIXED_MSG_ID = "PLC_FIXED_MSG_ID";
-
     public SiemensMessageHeader(byte[] message) {
-        this(null, null);
+        this((String) null);
         this.setMessage(message);
     }
 
-    public SiemensMessageHeader(String equipCode, ProtocolType type) {
-        super(equipCode, FIXED_MSG_ID, type);
+    public SiemensMessageHeader(String messageId) {
+        super(messageId, messageId, PlcProtocolType.SiemensS7);
     }
 
     /**
