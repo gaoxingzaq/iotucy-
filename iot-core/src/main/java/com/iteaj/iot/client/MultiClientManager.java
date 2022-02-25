@@ -1,6 +1,5 @@
 package com.iteaj.iot.client;
 
-import java.util.Collection;
 import java.util.List;
 
 /**

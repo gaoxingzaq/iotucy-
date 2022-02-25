@@ -13,22 +13,35 @@ public class ClientConnectProperties extends ConnectProperties {
      */
     private long reconnect = 60;
 
+    /**
+     * 客户端唯一标识key
+     * @see MultiClientManager#getClient(Object)
+     */
+    private String connectKey;
+
     public ClientConnectProperties() { }
 
     public ClientConnectProperties(Integer port) {
-        super(port);
+        this("127.0.0.1", port);
     }
 
     public ClientConnectProperties(String host, Integer port) {
         super(host, port);
+        this.connectKey = host + ":" + port;
+    }
+
+    public ClientConnectProperties(String host, Integer port, String connectKey) {
+        super(host, port);
+        this.connectKey = connectKey;
     }
 
     public ClientConnectProperties(Integer port, long allIdleTime, long readerIdleTime, long writerIdleTime) {
-        super(port, allIdleTime, readerIdleTime, writerIdleTime);
+        this("127.0.0.1", port, allIdleTime, readerIdleTime, writerIdleTime);
     }
 
     public ClientConnectProperties(String host, Integer port, long allIdleTime, long readerIdleTime, long writerIdleTime) {
         super(host, port, allIdleTime, readerIdleTime, writerIdleTime);
+        this.connectKey = host + ":" + port;
     }
 
     /**
@@ -37,7 +50,12 @@ public class ClientConnectProperties extends ConnectProperties {
      * @return
      */
     public String connectKey() {
-        return getHost() + ":" + getPort();
+        return connectKey;
+    }
+
+    public ClientConnectProperties setConnectKey(String connectKey) {
+        this.connectKey = connectKey;
+        return this;
     }
 
     public long getReconnect() {

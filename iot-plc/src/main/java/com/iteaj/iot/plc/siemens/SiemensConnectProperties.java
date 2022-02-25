@@ -7,19 +7,17 @@ public class SiemensConnectProperties extends ClientConnectProperties {
     /**
      * 槽号
      */
-    private byte slot = 0;
+    private byte slot;
 
     /**
      * 机架号
      */
-    private byte rack = 0;
+    private byte rack;
 
     /**
      * 西门子型号
      */
     private SiemensModel model;
-
-    private String clientKey;
 
     public SiemensConnectProperties(String host) {
         this(host, SiemensModel.S1200);
@@ -37,17 +35,16 @@ public class SiemensConnectProperties extends ClientConnectProperties {
         this(host, port, model, (byte) 0, (byte) 0);
     }
 
+    public SiemensConnectProperties(String host, Integer port, SiemensModel model, String connectKey) {
+        super(host, port, connectKey);
+        this.model = model;
+    }
+
     public SiemensConnectProperties(String host, int port, SiemensModel model, byte slot, byte rack) {
-        super(host, port);
+        super(host, port, host + ":" + port + ":" + model + ":" + rack + "_" + slot);
         this.slot = slot;
         this.rack = rack;
         this.model = model;
-        this.clientKey = host + ":" + port + ":" + model + ":" + rack + "_" + slot;
-    }
-
-    @Override
-    public String connectKey() {
-        return clientKey;
     }
 
     public SiemensModel getModel() {

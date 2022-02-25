@@ -1,13 +1,12 @@
 package com.iteaj.iot.client.component;
 
 import com.iteaj.iot.ConcurrentStorageManager;
-import com.iteaj.iot.ProtocolException;
-import com.iteaj.iot.client.*;
-import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.client.ClientComponent;
+import com.iteaj.iot.client.ClientConnectProperties;
+import com.iteaj.iot.client.IotClient;
+import com.iteaj.iot.client.MultiClientManager;
 
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -22,7 +21,7 @@ public class SimpleMultiClientManager extends ConcurrentStorageManager<String, I
     }
 
     @Override
-    public void addClient(Object clientKey, IotClient value) {
+    public synchronized void addClient(Object clientKey, IotClient value) {
         String clientKeyStr;
         if(clientKey instanceof ClientConnectProperties) {
             clientKeyStr = ((ClientConnectProperties) clientKey).connectKey();

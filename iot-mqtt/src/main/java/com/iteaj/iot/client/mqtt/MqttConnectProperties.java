@@ -76,17 +76,8 @@ public class MqttConnectProperties extends ClientConnectProperties {
      * @param clientId
      */
     public MqttConnectProperties(String host, Integer port, String clientId) {
-        super(host, port);
+        super(host, port, clientId);
         this.clientId = clientId;
-    }
-
-    /**
-     * 使用mqtt的clientId作为连接唯一标识
-     * @return
-     */
-    @Override
-    public String connectKey() {
-        return this.getClientId();
     }
 
     public String getClientId() {

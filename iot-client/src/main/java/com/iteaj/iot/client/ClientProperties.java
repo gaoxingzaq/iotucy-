@@ -27,6 +27,11 @@ public class ClientProperties {
          */
         private int maxFrameLength = 1024 * 1024;
 
+        @Override
+        public String connectKey() {
+            return this.getHost() + ":" + this.getPort();
+        }
+
         public int getHeart() {
             return heart;
         }
