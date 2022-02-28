@@ -1,11 +1,12 @@
-package com.iteaj.iot.client.modbus;
+package com.iteaj.iot.modbus.client;
 
 import com.iteaj.iot.Message;
 import com.iteaj.iot.client.IotClientBootstrap;
-import com.iteaj.iot.client.modbus.consts.ModbusCoilStatus;
-import com.iteaj.iot.client.modbus.message.ModbusTcpBody;
-import com.iteaj.iot.client.modbus.message.ModbusTcpHeader;
-import com.iteaj.iot.client.modbus.message.ModbusTcpMessage;
+import com.iteaj.iot.modbus.client.consts.ModbusCode;
+import com.iteaj.iot.modbus.client.consts.ModbusCoilStatus;
+import com.iteaj.iot.modbus.client.message.ModbusTcpBody;
+import com.iteaj.iot.modbus.client.message.ModbusTcpHeader;
+import com.iteaj.iot.modbus.client.message.ModbusTcpMessage;
 import org.springframework.beans.BeanUtils;
 
 /**
@@ -22,7 +23,7 @@ public class ModbusTcpMessageBuilder {
      * @param <T>
      * @return
      */
-    public static <T extends ModbusTcpMessage> T buildRead01Message(Class<T> tClass, int device, int start, int bitNum) {
+    public static <T extends ModbusTcpMessage> T buildRead01Message(Class<T> tClass, byte device, int start, int bitNum) {
         return doBuildReadMessage(tClass, ModbusCode.Read01, device, start, bitNum);
     }
 
@@ -35,7 +36,7 @@ public class ModbusTcpMessageBuilder {
      * @param <T>
      * @return
      */
-    public static <T extends ModbusTcpMessage> T buildRead02Message(Class<T> tClass, int device, int start, int bitNum) {
+    public static <T extends ModbusTcpMessage> T buildRead02Message(Class<T> tClass, byte device, int start, int bitNum) {
         return doBuildReadMessage(tClass, ModbusCode.Read02, device, start, bitNum);
     }
 
@@ -48,7 +49,7 @@ public class ModbusTcpMessageBuilder {
      * @param <T>
      * @return
      */
-    public static <T extends ModbusTcpMessage> T buildRead03Message(Class<T> tClass, int device, int start, int num) {
+    public static <T extends ModbusTcpMessage> T buildRead03Message(Class<T> tClass, byte device, int start, int num) {
         return doBuildReadMessage(tClass, ModbusCode.Read03, device, start, num);
     }
 
@@ -61,7 +62,7 @@ public class ModbusTcpMessageBuilder {
      * @param <T>
      * @return
      */
-    public static <T extends ModbusTcpMessage> T buildRead04Message(Class<T> tClass, int device, int start, int num) {
+    public static <T extends ModbusTcpMessage> T buildRead04Message(Class<T> tClass, byte device, int start, int num) {
         return doBuildReadMessage(tClass, ModbusCode.Read04, device, start, num);
     }
 
@@ -74,7 +75,7 @@ public class ModbusTcpMessageBuilder {
      * @param <T>
      * @return
      */
-    public static <T extends ModbusTcpMessage> T buildWrite05Message(Class<T> tClass, int device, int start, ModbusCoilStatus status) {
+    public static <T extends ModbusTcpMessage> T buildWrite05Message(Class<T> tClass, byte device, int start, ModbusCoilStatus status) {
         if(status == null) {
             throw new IllegalArgumentException("[status]必填");
         }
@@ -87,12 +88,12 @@ public class ModbusTcpMessageBuilder {
      * @param tClass
      * @param device 访问的设备
      * @param start 从哪个寄存器开始写
-     * @param bitNum 写几位 1. ON  0. OFF
-     * @param status 写内容
+     * @param bitNum 写几位
+     * @param status 写内容 1. ON  0. OFF
      * @param <T>
      * @return
      */
-    public static <T extends ModbusTcpMessage> T buildWrite0FMessage(Class<T> tClass, int device, int start, int bitNum,  byte[] status) {
+    public static <T extends ModbusTcpMessage> T buildWrite0FMessage(Class<T> tClass, byte device, int start, int bitNum,  byte[] status) {
         if(status == null) {
             throw new IllegalArgumentException("[status]必填");
         }
@@ -109,12 +110,12 @@ public class ModbusTcpMessageBuilder {
      * @param tClass
      * @param device 访问的设备
      * @param start 从哪个寄存器开始写
-     * @param write 写内容
+     * @param write 写内容 长度为2字节
      * @param <T>
      * @return
      */
-    public static <T extends ModbusTcpMessage> T buildWrite06Message(Class<T> tClass, int device, int start, byte[] write) {
-        return doBuildWriteMessage(tClass, ModbusCode.Write06, device, start, 0, write);
+    public static <T extends ModbusTcpMessage> T buildWrite06Message(Class<T> tClass, byte device, int start, byte[] write) {
+        return doBuildWriteMessage(tClass, ModbusCode.Write06, device, start, 1, write);
     }
 
     /**
@@ -127,17 +128,17 @@ public class ModbusTcpMessageBuilder {
      * @param <T>
      * @return
      */
-    public static <T extends ModbusTcpMessage> T buildWrite10Message(Class<T> tClass, int device, int start, int num, byte[] write) {
+    public static <T extends ModbusTcpMessage> T buildWrite10Message(Class<T> tClass, byte device, int start, int num, byte[] write) {
         return doBuildWriteMessage(tClass, ModbusCode.Write10, device, start, num, write);
     }
 
-    protected static <T extends ModbusTcpMessage> T doBuildReadMessage(Class<T> tClass, ModbusCode code, int device, int start, int num) {
+    protected static <T extends ModbusTcpMessage> T doBuildReadMessage(Class<T> tClass, ModbusCode code, byte device, int start, int num) {
         try {
             T t = BeanUtils.instantiateClass(tClass.getConstructor(byte[].class), Message.EMPTY);
             ModbusTcpClientComponent byClass = (ModbusTcpClientComponent)IotClientBootstrap.getClientComponentFactory().getByClass(tClass);
 
             ModbusTcpBody body = ModbusTcpBody.read(code, (short) start, (short)num);
-            ModbusTcpHeader header = ModbusTcpHeader.buildRequestHeader((byte) device, byClass.nextId(), (short) body.getLength());
+            ModbusTcpHeader header = ModbusTcpHeader.buildRequestHeader(device, byClass.nextId(), (short) body.getLength());
 
             t.setBody(body);
             t.setHead(header);
@@ -151,7 +152,18 @@ public class ModbusTcpMessageBuilder {
         return null;
     }
 
-    protected static <T extends ModbusTcpMessage> T doBuildWriteMessage(Class<T> tClass, ModbusCode code, int device, int start, int num, byte[] write) {
+    /**
+     *
+     * @param tClass
+     * @param code 功能码
+     * @param device 0-255
+     * @param start 起始寄存器 short类型
+     * @param num 寄存器数量 short 类型
+     * @param write 写入的内容
+     * @param <T>
+     * @return
+     */
+    protected static <T extends ModbusTcpMessage> T doBuildWriteMessage(Class<T> tClass, ModbusCode code, byte device, int start, int num, byte[] write) {
         T t = null;
         try {
             t = BeanUtils.instantiateClass(tClass.getConstructor(byte[].class), Message.EMPTY);
@@ -171,7 +183,7 @@ public class ModbusTcpMessageBuilder {
                 default: throw new IllegalStateException("不支持写功能码["+code+"]");
             }
 
-            ModbusTcpHeader header = ModbusTcpHeader.buildRequestHeader((byte) device, byClass.nextId(), (short) body.getLength());
+            ModbusTcpHeader header = ModbusTcpHeader.buildRequestHeader(device, byClass.nextId(), (short) body.getLength());
             t.setHead(header);
             t.setBody(body);
         } catch (NoSuchMethodException e) {

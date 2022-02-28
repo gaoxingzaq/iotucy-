@@ -1,4 +1,4 @@
-package com.iteaj.iot.client.modbus;
+package com.iteaj.iot.modbus.client;
 
 import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.ClientConnectProperties;
@@ -10,7 +10,7 @@ import com.iteaj.iot.config.ConnectProperties;
 /**
  *
  * Modbus Tcp协议实现的客户端
- * @see com.iteaj.iot.client.modbus.message.ModbusTcpMessage
+ * @see com.iteaj.iot.modbus.client.message.ModbusTcpMessage
  */
 public class ModbusTcpClient extends TcpSocketClient {
 

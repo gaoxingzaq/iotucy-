@@ -1,4 +1,4 @@
-package com.iteaj.iot.client.modbus.consts;
+package com.iteaj.iot.modbus.client.consts;
 
 /**
  * 线圈状态

@@ -1,10 +1,10 @@
-package com.iteaj.iot.client.modbus;
+package com.iteaj.iot.modbus.client;
 
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.MultiClientManager;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.component.TcpClientComponent;
-import com.iteaj.iot.client.modbus.message.ModbusTcpMessage;
+import com.iteaj.iot.modbus.client.message.ModbusTcpMessage;
 import com.iteaj.iot.config.ConnectProperties;
 
 public abstract class ModbusTcpClientComponent<M extends ModbusTcpMessage> extends TcpClientComponent<M> implements ModbusIdManager {

@@ -1,4 +1,4 @@
-package com.iteaj.iot.client.modbus;
+package com.iteaj.iot.modbus.client.consts;
 
 /**
  * modbus 功能码
@@ -9,15 +9,15 @@ package com.iteaj.iot.client.modbus;
  * 保持寄存器：这个寄存器的单位不再是bit而是两个byte，也就是可以存放具体的数据量的，并且是可读写的。一般对应参数设置，
  *      比如我我设置时间年月日，不但可以写也可以读出来现在的时间。写也分为单个写和多个写，所以功能码有对应的三个：0x03 0x06 0x10
  * 输入寄存器：这个和保持寄存器类似，但是也是只支持读而不能写，一般是读取各种实时数据。一个寄存器也是占据两个byte的空间。类比我我通过读取输入寄存器获取现在的AD采集值。对应的功能码也就一个 0x04
- * @see com.iteaj.iot.client.modbus.message.ModbusTcpMessage
+ * @see com.iteaj.iot.modbus.client.message.ModbusTcpMessage
  */
 public enum ModbusCode {
-    Read01((byte) 0x01), // 读线圈
-    Read02((byte) 0x02), // 读离散量输入
-    Read03((byte) 0x03), // 读保持寄存器
-    Read04((byte) 0x04), // 读输入寄存器
+    Read01((byte) 0x01), // 读线圈(读写位模式)
+    Read02((byte) 0x02), // 读离散量输入(位只读模式)
+    Read03((byte) 0x03), // 读保持寄存器(字节读写模式)
+    Read04((byte) 0x04), // 读输入寄存器(字节只读模式)
 
-    Write05((byte) 0x05), // 写单个线圈
+    Write05((byte) 0x05), // 写单个线圈(读写位模式)
     Write06((byte) 0x06), // 写单个保持寄存器
     Write0F((byte) 0x0F), // 写多个线圈
     Write10((byte) 0x10) // 写多个保持寄存器

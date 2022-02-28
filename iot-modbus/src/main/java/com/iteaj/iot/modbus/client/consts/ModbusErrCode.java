@@ -1,4 +1,4 @@
-package com.iteaj.iot.client.modbus.consts;
+package com.iteaj.iot.modbus.client.consts;
 
 public enum ModbusErrCode {
     E01((byte) 0x01, "非法功能"),

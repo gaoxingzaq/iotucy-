@@ -50,6 +50,10 @@ public class ClientConnectProperties extends ConnectProperties {
      * @return
      */
     public String connectKey() {
+        if(connectKey == null) {
+            this.connectKey = getHost() + ":" + getPort();
+        }
+
         return connectKey;
     }
 
@@ -64,6 +68,16 @@ public class ClientConnectProperties extends ConnectProperties {
 
     public void setReconnect(long reconnect) {
         this.reconnect = reconnect;
+    }
+
+    @Override
+    public void setPort(Integer port) {
+        super.setPort(port);
+    }
+
+    @Override
+    public void setHost(String host) {
+        super.setHost(host);
     }
 
     @Override

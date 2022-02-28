@@ -1,4 +1,4 @@
-package com.iteaj.iot.client.modbus;
+package com.iteaj.iot.modbus.client;
 
 public interface ModbusIdManager {
 

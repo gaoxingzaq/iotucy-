@@ -42,7 +42,7 @@ public class IotThreadManager implements InitializingBean, DisposableBean, Appli
         if(this.applicationContext.containsBeanDefinition(IOT_SERVER_BOOTSTRAP)) {
             bossThreadNum = Integer.valueOf(environment.getProperty("iot.server.boss-thread-num", "1"));
 
-            // IBT = Iot Selector Thread
+            // IST = Iot Selector Thread
             bossGroup = new NioEventLoopGroup(bossThreadNum, new DefaultThreadFactory("IST"));
         }
 

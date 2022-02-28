@@ -1,6 +1,6 @@
 package com.iteaj.iot.test.modbus;
 
-import com.iteaj.iot.client.modbus.message.ModbusTcpMessage;
+import com.iteaj.iot.modbus.client.message.ModbusTcpMessage;
 
 public class ModbusTestMessage extends ModbusTcpMessage {
 

@@ -1,9 +1,9 @@
-package com.iteaj.iot.client.modbus.message;
+package com.iteaj.iot.modbus.client.message;
 
 import com.iteaj.iot.client.ClientMessage;
-import com.iteaj.iot.client.IotClientBootstrap;
-import com.iteaj.iot.client.modbus.ModbusCode;
-import com.iteaj.iot.utils.ByteUtil;
+import com.iteaj.iot.modbus.client.consts.ModbusCode;
+import com.iteaj.iot.modbus.client.ModbusTcpClient;
+import com.iteaj.iot.modbus.client.ModbusTcpClientComponent;
 
 /**
  *  标准的modbus tcp报文协议格式
@@ -44,8 +44,8 @@ import com.iteaj.iot.utils.ByteUtil;
  *
  * 详细资料：{@code https://www.cnblogs.com/ioufev/articles/10830028.html}
  * @see ModbusCode
- * @see com.iteaj.iot.client.modbus.ModbusTcpClient
- * @see com.iteaj.iot.client.modbus.ModbusTcpClientComponent
+ * @see ModbusTcpClient
+ * @see ModbusTcpClientComponent
  */
 public abstract class ModbusTcpMessage extends ClientMessage {
 

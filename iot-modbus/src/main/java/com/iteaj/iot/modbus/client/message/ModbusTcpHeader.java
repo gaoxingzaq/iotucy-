@@ -1,11 +1,7 @@
-package com.iteaj.iot.client.modbus.message;
+package com.iteaj.iot.modbus.client.message;
 
 import com.iteaj.iot.Message;
-import com.iteaj.iot.client.modbus.ModbusCode;
 import com.iteaj.iot.utils.ByteUtil;
-
-import java.util.Arrays;
-import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * @see ModbusTcpBody
@@ -36,17 +32,17 @@ public class ModbusTcpHeader implements Message.MessageHead{
         modbusTcpHeader.unitId = unitId;
 
         modbusTcpHeader.message = new byte[2 + 2 + 2 + 1]; // messageId(2) + protocolId(2) + length(2) + unitId(1)
-        ByteUtil.addBytes(modbusTcpHeader.message, ByteUtil.getBytes(messageId), 0); // transactionId
-        ByteUtil.addBytes(modbusTcpHeader.message, ByteUtil.getBytes(modbusTcpHeader.protocolId), 2); // protocolId
-        ByteUtil.addBytes(modbusTcpHeader.message, ByteUtil.getBytes(modbusTcpHeader.length), 4); // length
+        ByteUtil.addBytes(modbusTcpHeader.message, ByteUtil.getBytesOfReverse(messageId), 0); // transactionId
+        ByteUtil.addBytes(modbusTcpHeader.message, ByteUtil.getBytesOfReverse(modbusTcpHeader.protocolId), 2); // protocolId
+        ByteUtil.addBytes(modbusTcpHeader.message, ByteUtil.getBytesOfReverse(modbusTcpHeader.length), 4); // length
         ByteUtil.addBytes(modbusTcpHeader.message, new byte[]{modbusTcpHeader.unitId}, 6); // unitId(deviceSn)
 
         return modbusTcpHeader;
     }
 
     public static ModbusTcpHeader buildResponseHeader(byte[] message) {
-        short messageId = ByteUtil.bytesToShort(message, 0);
-        short length = ByteUtil.bytesToShort(message, 4);
+        short messageId = ByteUtil.bytesToShortOfReverse(message, 0);
+        short length = ByteUtil.bytesToShortOfReverse(message, 4);
         byte deviceId = ByteUtil.getByte(message, 6);
 
         ModbusTcpHeader header = new ModbusTcpHeader();
