@@ -11,7 +11,6 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
-import java.time.Duration;
 import java.time.Instant;
 
 public class ModbusTestHandle implements ClientProtocolHandle<ModbusStatusProtocol>, InitializingBean {
@@ -29,7 +28,8 @@ public class ModbusTestHandle implements ClientProtocolHandle<ModbusStatusProtoc
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        scheduler.scheduleAtFixedRate(() -> {
+        scheduler.schedule(() -> {
+            System.out.println("------------------ modbus客户端测试时使用的服务端模拟工具地址(https://gitee.com/qsaker/QtSwissArmyKnife) -------------");
             new ModbusStatusProtocol(ModbusCode.Read01).request(protocol -> {
                 Message.MessageHead head = protocol.requestMessage().getHead();
                 ModbusTcpBody body = (ModbusTcpBody)protocol.responseMessage().getBody();
@@ -104,6 +104,6 @@ public class ModbusTestHandle implements ClientProtocolHandle<ModbusStatusProtoc
 
                 return null;
             });
-        }, Instant.now().plusSeconds(10), Duration.ofMillis(10000));
+        }, Instant.now().plusSeconds(8));
     }
 }

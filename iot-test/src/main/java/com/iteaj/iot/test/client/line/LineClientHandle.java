@@ -28,7 +28,7 @@ public class LineClientHandle implements InitializingBean, ClientProtocolHandle<
         String deviceSn = "LTD:"+ UniqueIdGen.deviceSn();
         scheduler.scheduleAtFixedRate(() -> {
             new LineClientRequestProtocol(deviceSn).request();
-        }, Instant.now().plusSeconds(20), Duration.ofSeconds(5));
+        }, Instant.now().plusSeconds(30), Duration.ofSeconds(5));
     }
 
     @Override

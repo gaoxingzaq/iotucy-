@@ -17,6 +17,6 @@ public class ModbusTestComponent extends ModbusTcpClientComponent<ModbusTestMess
 
     @Override
     public String getName() {
-        return "ModbusTcp测试";
+        return "ModbusTcpClient";
     }
 }
