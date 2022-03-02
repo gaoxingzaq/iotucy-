@@ -1,8 +1,7 @@
 package com.iteaj.iot.codec;
 
-import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.ProtocolException;
-import com.iteaj.iot.message.UnParseBodyMessage;
+import com.iteaj.iot.SocketMessage;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.util.ReferenceCounted;
@@ -30,7 +29,7 @@ public interface SocketMessageDecoder<M extends SocketMessage, R extends Referen
      */
     default M proxy(ChannelHandlerContext ctx, R in) throws Exception {
         M message = decode(ctx, in);
-        if(message instanceof UnParseBodyMessage) {
+        if(message instanceof SocketMessage) {
             message = (M) message.readBuild();
         }
 

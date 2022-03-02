@@ -153,8 +153,6 @@ public class IotServeBootstrap implements InitializingBean
                 ((BeanFactoryAware) iotSocketServer).setBeanFactory(BEAN_FACTORY);
             }
 
-            serverComponent.init(p, ch);
-
             // 设置编码器
             p.addFirst(SERVER_ENCODER_HANDLER, protocolEncoder);
 
@@ -183,6 +181,9 @@ public class IotServeBootstrap implements InitializingBean
 
             // 最后设置业务处理器
             p.addLast(SERVER_SERVICE_HANDLER, protocolHandler);
+
+            // 自定义业务处理器
+            serverComponent.init(p, ch);
         } else {
             logger.error("查无与端口: {}匹配的服务组件: {}, 所有与此端口连接的设备都无法处理", port, DeviceServerComponent.class.getSimpleName());
         }

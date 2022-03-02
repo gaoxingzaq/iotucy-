@@ -42,6 +42,11 @@ public class IotTestProperties {
     private TestConnectConfig modbus;
 
     /**
+     * modbus tcp Of Dtu 测试
+     */
+    private ModbusTcpDtuConnectProperties modbusDtu;
+
+    /**
      * 西门子PLC 协议测试
      */
     private TestSiemensConnectProperties siemens;
@@ -111,6 +116,21 @@ public class IotTestProperties {
 
         public void setNum(int num) {
             this.num = num;
+        }
+    }
+
+    public static class  ModbusTcpDtuConnectProperties extends ConnectProperties {
+        /**
+         * 是否启用测试
+         */
+        private boolean start;
+
+        public boolean isStart() {
+            return start;
+        }
+
+        public void setStart(boolean start) {
+            this.start = start;
         }
     }
 
@@ -212,5 +232,13 @@ public class IotTestProperties {
 
     public void setOmron(TestOmronConnectProperties omron) {
         this.omron = omron;
+    }
+
+    public ModbusTcpDtuConnectProperties getModbusDtu() {
+        return modbusDtu;
+    }
+
+    public void setModbusDtu(ModbusTcpDtuConnectProperties modbusDtu) {
+        this.modbusDtu = modbusDtu;
     }
 }
