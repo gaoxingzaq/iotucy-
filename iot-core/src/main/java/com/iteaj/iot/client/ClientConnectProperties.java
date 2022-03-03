@@ -27,7 +27,6 @@ public class ClientConnectProperties extends ConnectProperties {
 
     public ClientConnectProperties(String host, Integer port) {
         super(host, port);
-        this.connectKey = host + ":" + port;
     }
 
     public ClientConnectProperties(String host, Integer port, String connectKey) {
@@ -41,7 +40,6 @@ public class ClientConnectProperties extends ConnectProperties {
 
     public ClientConnectProperties(String host, Integer port, long allIdleTime, long readerIdleTime, long writerIdleTime) {
         super(host, port, allIdleTime, readerIdleTime, writerIdleTime);
-        this.connectKey = host + ":" + port;
     }
 
     /**

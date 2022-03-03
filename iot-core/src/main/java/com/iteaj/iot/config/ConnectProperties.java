@@ -28,11 +28,11 @@ public class ConnectProperties {
     private long writerIdleTime;
 
     public ConnectProperties() {
-        this(null, 0);
+        this(0);
     }
 
     public ConnectProperties(Integer port) {
-        this(null, port);
+        this("127.0.0.1", port);
     }
 
     public ConnectProperties(String host, Integer port) {
@@ -40,7 +40,7 @@ public class ConnectProperties {
     }
 
     public ConnectProperties(Integer port, long allIdleTime, long readerIdleTime, long writerIdleTime) {
-        this(null, port, allIdleTime, readerIdleTime, writerIdleTime);
+        this("127.0.0.1", port, allIdleTime, readerIdleTime, writerIdleTime);
     }
 
     public ConnectProperties(String host, Integer port, long allIdleTime, long readerIdleTime, long writerIdleTime) {

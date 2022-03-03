@@ -2,7 +2,7 @@ package com.iteaj.iot.test;
 
 import com.iteaj.iot.client.proxy.ProxyClientComponent;
 import com.iteaj.iot.config.ConnectProperties;
-import com.iteaj.iot.modbus.server.dtu.ModbusTcpDtuDecodeComponent;
+import com.iteaj.iot.modbus.server.dtu.ModbusTcpForDtuDecodeComponent;
 import com.iteaj.iot.plc.omron.OmronComponent;
 import com.iteaj.iot.plc.siemens.SiemensS7Component;
 import com.iteaj.iot.test.client.fixed.FixedLengthClientComponent;
@@ -167,7 +167,7 @@ public class IotTestAutoConfiguration {
 
     @Bean
     @ConditionalOnExpression("${iot.test.modbus-dtu.start:false}!=null and ${iot.test.server:false}")
-    public ModbusTcpDtuDecodeComponent modbusTcpDtuDecodeComponent() {
-        return new ModbusTcpDtuDecodeComponent(properties.getModbusDtu());
+    public ModbusTcpForDtuDecodeComponent modbusTcpDtuDecodeComponent() {
+        return new ModbusTcpForDtuDecodeComponent(properties.getModbusDtu());
     }
 }
