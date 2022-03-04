@@ -1,8 +1,9 @@
 package com.iteaj.iot.server.dtu;
 
 import com.iteaj.iot.CoreConst;
+import com.iteaj.iot.message.DefaultMessageHead;
+import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.dtu.message.DtuMessage;
-import com.iteaj.iot.server.dtu.message.DtuMessageHead;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
@@ -27,16 +28,17 @@ public class DtuFirstDeviceSnPackageHandler extends ChannelInboundHandlerAdapter
             ByteBuf buf = (ByteBuf) msg;
             if(buf.readableBytes() > 0) {
                 byte[] message = new byte[buf.readableBytes()];
+                buf.readBytes(message);
                 String deviceSn = new String(message);
 
                 // 由于第一包是字符串类型的设备编号 不执行读构建{@link SocketMessage#readBuild()}
-                DtuMessage dtuMessage = messageDecoder.createMessage(message);
+                ServerMessage dtuMessage = messageDecoder.createMessage(message);
 
                 // 设置设备编号
-                dtuMessage.setEquipCode(deviceSn);
+                ((DtuMessage) dtuMessage).setEquipCode(deviceSn);
 
                 // 设置DTU报文头
-                dtuMessage.setHead(new DtuMessageHead(deviceSn, deviceSn, DtuCommonProtocolType.DEVICE_SN));
+                dtuMessage.setHead(((DtuMessage) dtuMessage).buildFirstHead());
 
                 // 交由下一个handler
                 super.channelRead(ctx, dtuMessage);

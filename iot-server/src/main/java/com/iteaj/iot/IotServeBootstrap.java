@@ -111,18 +111,14 @@ public class IotServeBootstrap implements InitializingBean
      * 开启netty服务器
      */
     protected IotServeBootstrap initNettyServer() {
-        try {
-            // 初始化tcp服务
-            final List<DeviceServerComponent> serverComponents = COMPONENT_FACTORY.getServerComponents();
-            if(!CollectionUtils.isEmpty(serverComponents)) {
-                initTcpServe();
+        // 初始化tcp服务
+        final List<DeviceServerComponent> serverComponents = COMPONENT_FACTORY.getServerComponents();
 
-                // 所有组件初始化完成
-                serverComponents.forEach(item -> item.finished());
-            }
+        if(!CollectionUtils.isEmpty(serverComponents)) {
+            initTcpServe();
 
-        } catch (Exception e) {
-            logger.error("Nio服务端启动类未知异常：", e);
+            // 所有组件初始化完成
+            serverComponents.forEach(item -> item.finished());
         }
 
         return this;

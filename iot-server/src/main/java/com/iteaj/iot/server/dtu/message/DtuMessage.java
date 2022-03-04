@@ -1,36 +1,17 @@
 package com.iteaj.iot.server.dtu.message;
 
-import com.iteaj.iot.server.ServerMessage;
+import com.iteaj.iot.Message;
 
-public abstract class DtuMessage extends ServerMessage {
+public interface DtuMessage extends Message {
+
+    String getEquipCode();
+
+    void setEquipCode(String equipCode);
 
     /**
-     * 设备编号
+     * 构建Dtu设备的第一包设备编号报文头
+     * @return
      */
-    private String equipCode;
+    MessageHead buildFirstHead();
 
-    public DtuMessage(byte[] message) {
-        super(message);
-    }
-
-    public DtuMessage(DtuMessageHead head) {
-        super(head);
-    }
-
-    public DtuMessage(DtuMessageHead head, MessageBody body) {
-        super(head, body);
-    }
-
-    @Override
-    public DtuMessageHead getHead() {
-        return (DtuMessageHead) super.getHead();
-    }
-
-    public String getEquipCode() {
-        return equipCode;
-    }
-
-    public void setEquipCode(String equipCode) {
-        this.equipCode = equipCode;
-    }
 }

@@ -1,8 +1,8 @@
 package com.iteaj.iot.server.dtu;
 
 import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.component.LengthFieldBasedFrameDecoderComponent;
-import com.iteaj.iot.server.dtu.message.DtuMessage;
 
 import java.nio.ByteOrder;
 
@@ -13,7 +13,7 @@ import java.nio.ByteOrder;
  * @see LengthFieldBasedFrameDecoderComponent
  * @param <M>
  */
-public abstract class LengthFieldBasedFrameForDtuDecoderComponent<M extends DtuMessage> extends LengthFieldBasedFrameDecoderComponent<M> implements DtuMessageDecoder<M> {
+public abstract class LengthFieldBasedFrameForDtuDecoderComponent<M extends ServerMessage> extends LengthFieldBasedFrameDecoderComponent<M> implements DtuMessageDecoder<M> {
 
     public LengthFieldBasedFrameForDtuDecoderComponent(ConnectProperties connectProperties, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength) {
         super(connectProperties, maxFrameLength, lengthFieldOffset, lengthFieldLength);

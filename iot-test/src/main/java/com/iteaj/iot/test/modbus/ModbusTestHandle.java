@@ -2,8 +2,8 @@ package com.iteaj.iot.test.modbus;
 
 import com.iteaj.iot.Message;
 import com.iteaj.iot.client.ClientProtocolHandle;
-import com.iteaj.iot.modbus.client.consts.ModbusCode;
-import com.iteaj.iot.modbus.client.message.ModbusTcpBody;
+import com.iteaj.iot.modbus.consts.ModbusCode;
+import com.iteaj.iot.modbus.ModbusTcpBody;
 import com.iteaj.iot.test.TestConst;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

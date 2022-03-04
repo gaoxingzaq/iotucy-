@@ -1,4 +1,7 @@
-package com.iteaj.iot.modbus.client.consts;
+package com.iteaj.iot.modbus.consts;
+
+import com.iteaj.iot.ProtocolType;
+import com.iteaj.iot.modbus.client.message.ModbusTcpClientMessage;
 
 /**
  * modbus 功能码
@@ -9,9 +12,9 @@ package com.iteaj.iot.modbus.client.consts;
  * 保持寄存器：这个寄存器的单位不再是bit而是两个byte，也就是可以存放具体的数据量的，并且是可读写的。一般对应参数设置，
  *      比如我我设置时间年月日，不但可以写也可以读出来现在的时间。写也分为单个写和多个写，所以功能码有对应的三个：0x03 0x06 0x10
  * 输入寄存器：这个和保持寄存器类似，但是也是只支持读而不能写，一般是读取各种实时数据。一个寄存器也是占据两个byte的空间。类比我我通过读取输入寄存器获取现在的AD采集值。对应的功能码也就一个 0x04
- * @see com.iteaj.iot.modbus.client.message.ModbusTcpMessage
+ * @see ModbusTcpClientMessage
  */
-public enum ModbusCode {
+public enum ModbusCode implements ProtocolType {
     Read01((byte) 0x01), // 读线圈(读写位模式)
     Read02((byte) 0x02), // 读离散量输入(位只读模式)
     Read03((byte) 0x03), // 读保持寄存器(字节读写模式)
@@ -47,5 +50,15 @@ public enum ModbusCode {
 
             default: throw new IllegalStateException("不存在功能码["+code+"]");
         }
+    }
+
+    @Override
+    public Enum getType() {
+        return this;
+    }
+
+    @Override
+    public String getDesc() {
+        return this.code + "";
     }
 }

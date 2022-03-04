@@ -1,9 +1,6 @@
-package com.iteaj.iot.modbus.client.message;
+package com.iteaj.iot.modbus;
 
-import com.iteaj.iot.client.ClientMessage;
-import com.iteaj.iot.modbus.client.consts.ModbusCode;
-import com.iteaj.iot.modbus.client.ModbusTcpClient;
-import com.iteaj.iot.modbus.client.ModbusTcpClientComponent;
+import com.iteaj.iot.Message;
 
 /**
  *  标准的modbus tcp报文协议格式
@@ -43,39 +40,21 @@ import com.iteaj.iot.modbus.client.ModbusTcpClientComponent;
  * 0x02	读离散量输入	0x10	写多个保持寄存器
  *
  * 详细资料：{@code https://www.cnblogs.com/ioufev/articles/10830028.html}
- * @see ModbusCode
- * @see ModbusTcpClient
- * @see ModbusTcpClientComponent
+ * @see com.iteaj.iot.modbus.consts.ModbusCode
  */
-public abstract class ModbusTcpMessage extends ClientMessage {
-
-    public ModbusTcpMessage(byte[] message) {
-        super(message);
-    }
-
-    /**
-     * modbus服务响应的报文的报文头
-     * @param message
-     * @return
-     */
-    @Override
-    protected ModbusTcpHeader doBuild(byte[] message) {
-        this.messageBody = ModbusTcpBody.buildResponseBody(message);
-        return ModbusTcpHeader.buildResponseHeader(message);
-    }
+public interface ModbusTcpMessage extends Message {
 
     @Override
-    public String getMessageId() {
-        return getHead().getMessageId();
-    }
+    ModbusTcpBody getBody();
 
     @Override
-    public ModbusTcpBody getBody() {
-        return (ModbusTcpBody) super.getBody();
-    }
+    ModbusTcpHeader getHead();
 
-    @Override
-    public ModbusTcpHeader getHead() {
-        return (ModbusTcpHeader) super.getHead();
-    }
+    String getEquipCode();
+
+    void setBody(MessageBody body);
+
+    void setHead(MessageHead header);
+
+    void setMessage(byte[] message);
 }

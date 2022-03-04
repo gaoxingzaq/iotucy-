@@ -1,4 +1,4 @@
-package com.iteaj.iot.modbus.client.consts;
+package com.iteaj.iot.modbus.consts;
 
 /**
  * create time: 2021/9/11

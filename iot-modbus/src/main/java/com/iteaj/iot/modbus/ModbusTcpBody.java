@@ -1,9 +1,9 @@
-package com.iteaj.iot.modbus.client.message;
+package com.iteaj.iot.modbus;
 
 import com.iteaj.iot.Message;
-import com.iteaj.iot.modbus.client.consts.ModbusCode;
-import com.iteaj.iot.modbus.client.consts.ModbusBitStatus;
-import com.iteaj.iot.modbus.client.consts.ModbusErrCode;
+import com.iteaj.iot.modbus.consts.ModbusCode;
+import com.iteaj.iot.modbus.consts.ModbusBitStatus;
+import com.iteaj.iot.modbus.consts.ModbusErrCode;
 import com.iteaj.iot.utils.ByteUtil;
 
 import java.util.ArrayList;

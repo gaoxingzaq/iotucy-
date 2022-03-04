@@ -26,8 +26,9 @@ import java.util.concurrent.TimeUnit;
 public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
         ServerSocketProtocol<M> implements ClientProxySync<ServerInitiativeProtocol> {
 
-    // 默认超时时间10秒
     private boolean clientStart;
+
+    // 默认超时时间10秒
     private long timeout = 10 * 1000;
 
     private CountDownLatch downLatch; //同步锁
@@ -142,13 +143,8 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
                 throw new ProtocolException("获取不到["+responseMessage().getClass().getSimpleName()+"]对应的组件");
             }
 
-            DeviceManager deviceManager = component.getDeviceManager();
-            if(null == deviceManager) {
-                throw new IllegalStateException("找不到客户端设备管理器[" + DeviceManager.class.getSimpleName()+"]");
-            }
-
             //向客户端写出协议
-            ChannelFuture channelFuture = deviceManager.writeAndFlush(getEquipCode(), this);
+            ChannelFuture channelFuture = component.writeAndFlush(getEquipCode(), this);
             if(null == channelFuture){ // 写出失败
                 setExecStatus(ExecStatus.offline);
                 exec(getProtocolHandle()); // 直接执行业务

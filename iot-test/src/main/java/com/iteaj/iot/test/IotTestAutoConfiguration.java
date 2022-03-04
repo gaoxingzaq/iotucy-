@@ -1,5 +1,6 @@
 package com.iteaj.iot.test;
 
+import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.proxy.ProxyClientComponent;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.modbus.server.dtu.ModbusTcpForDtuDecodeComponent;
@@ -11,6 +12,7 @@ import com.iteaj.iot.test.client.line.LineClientComponent;
 import com.iteaj.iot.test.client.line.LineClientHandle;
 import com.iteaj.iot.test.modbus.ModbusTestComponent;
 import com.iteaj.iot.test.modbus.ModbusTestHandle;
+import com.iteaj.iot.test.modbus.dtu.ModbusDtuClientTestComponent;
 import com.iteaj.iot.test.mqtt.MqttClientTestComponent;
 import com.iteaj.iot.test.mqtt.MqttClientTestHandle;
 import com.iteaj.iot.test.plc.omron.OmronTcpTestHandle;
@@ -116,16 +118,6 @@ public class IotTestAutoConfiguration {
     }
 
     /**
-     * modbus 协议测试
-     * @return
-     */
-    @Bean
-    @ConditionalOnExpression("${iot.test.client:false} and ${iot.test.modbus.port:null}!=null")
-    public ModbusTestComponent modbusTestComponent() {
-        return new ModbusTestComponent(properties.getModbus());
-    }
-
-    /**
      * 西门子S7-200组件
      * @return
      */
@@ -153,11 +145,6 @@ public class IotTestAutoConfiguration {
         return new OmronTcpTestHandle();
     }
 
-    @Bean
-    @ConditionalOnBean(ModbusTestComponent.class)
-    public ModbusTestHandle modbusTestHandle() {
-        return new ModbusTestHandle();
-    }
 
     @Bean
     @ConditionalOnBean(ProxyClientComponent.class)
@@ -165,9 +152,32 @@ public class IotTestAutoConfiguration {
         return new ProxyClientCase();
     }
 
+    /*********************************************  Modbus Tcp And DTU  *******************************/
     @Bean
-    @ConditionalOnExpression("${iot.test.modbus-dtu.start:false}!=null and ${iot.test.server:false}")
+    @ConditionalOnBean(ModbusTestComponent.class)
+    public ModbusTestHandle modbusTestHandle() {
+        return new ModbusTestHandle();
+    }
+
+    @Bean
+    @ConditionalOnExpression("${iot.test.client:false} and ${iot.test.modbus.port:null}!=null")
+    public ModbusTestComponent modbusTestComponent() {
+        return new ModbusTestComponent(properties.getModbus());
+    }
+
+    // Dtu For Server
+    @Bean
+    @ConditionalOnExpression("${iot.test.modbus-dtu.start:false} and ${iot.test.server:false}")
     public ModbusTcpForDtuDecodeComponent modbusTcpDtuDecodeComponent() {
         return new ModbusTcpForDtuDecodeComponent(properties.getModbusDtu());
+    }
+
+    // Dtu for Client
+    @Bean
+    @ConditionalOnExpression("${iot.test.modbus-dtu.start:false} and ${iot.test.server:false} and ${iot.test.client:false}")
+    public ModbusDtuClientTestComponent dtuModbusClientTestComponent() {
+        String host = properties.getModbusDtu().getHost();
+        Integer port = properties.getModbusDtu().getPort();
+        return new ModbusDtuClientTestComponent(new ClientConnectProperties(host, port));
     }
 }

@@ -101,9 +101,7 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
                 }
             }
         } catch (Exception e) {
-            logger.error("协议业务处理({}) 处理失败 - 客户端编号：{} - 协议类型：{}"
-                    , serverComponent.getName(), head.getEquipCode(), head.getType());
-
+            e.printStackTrace();
             this.exceptionCaught(ctx, e);
         }
     }

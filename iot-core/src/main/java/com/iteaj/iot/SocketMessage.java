@@ -32,13 +32,11 @@ public abstract class SocketMessage implements Message {
     /**
      * @see #VOID_MESSAGE_BODY 空报文体
      */
-    @NonNull
     protected MessageBody messageBody;
 
     /**
      * 报文头必须存在
      */
-    @NonNull
     protected MessageHead messageHead;
 
     /** 日志 */

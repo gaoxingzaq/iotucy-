@@ -1,23 +1,31 @@
 package com.iteaj.iot.modbus.server.dtu;
 
+import com.iteaj.iot.modbus.ModbusTcpBody;
+import com.iteaj.iot.modbus.ModbusTcpHeader;
+import com.iteaj.iot.modbus.server.message.ModbusTcpServerMessage;
+import com.iteaj.iot.server.dtu.DtuCommonProtocolType;
 import com.iteaj.iot.server.dtu.message.DtuMessage;
-import com.iteaj.iot.server.dtu.message.DtuMessageHead;
 
-public class ModbusTcpForDtuMessage extends DtuMessage {
+public class ModbusTcpForDtuMessage extends ModbusTcpServerMessage implements DtuMessage {
+
     public ModbusTcpForDtuMessage(byte[] message) {
         super(message);
     }
 
-    public ModbusTcpForDtuMessage(DtuMessageHead head) {
+    public ModbusTcpForDtuMessage(String equipCode) {
+        super(equipCode);
+    }
+
+    public ModbusTcpForDtuMessage(ModbusTcpHeader head) {
         super(head);
     }
 
-    public ModbusTcpForDtuMessage(DtuMessageHead head, MessageBody body) {
+    public ModbusTcpForDtuMessage(ModbusTcpHeader head, ModbusTcpBody body) {
         super(head, body);
     }
 
     @Override
-    protected MessageHead doBuild(byte[] message) {
-        return null;
+    public MessageHead buildFirstHead() {
+        return ModbusTcpHeader.buildRequestHeader(this.getEquipCode(), this.getEquipCode(), DtuCommonProtocolType.DEVICE_SN);
     }
 }

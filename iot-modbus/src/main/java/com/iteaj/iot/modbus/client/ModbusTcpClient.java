@@ -5,12 +5,12 @@ import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.codec.IotMessageDecoder;
 import com.iteaj.iot.codec.adapter.LengthFieldBasedFrameMessageDecoderAdapter;
-import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.modbus.client.message.ModbusTcpClientMessage;
 
 /**
  *
  * Modbus Tcp协议实现的客户端
- * @see com.iteaj.iot.modbus.client.message.ModbusTcpMessage
+ * @see ModbusTcpClientMessage
  */
 public class ModbusTcpClient extends TcpSocketClient {
 

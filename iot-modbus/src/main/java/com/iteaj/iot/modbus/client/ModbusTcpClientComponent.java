@@ -4,10 +4,9 @@ import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.MultiClientManager;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.component.TcpClientComponent;
-import com.iteaj.iot.modbus.client.message.ModbusTcpMessage;
-import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.modbus.client.message.ModbusTcpClientMessage;
 
-public abstract class ModbusTcpClientComponent<M extends ModbusTcpMessage> extends TcpClientComponent<M> implements ModbusIdManager {
+public abstract class ModbusTcpClientComponent<M extends ModbusTcpClientMessage> extends TcpClientComponent<M> implements ModbusIdManager {
 
     private static final String DESC = "基于Modbus Tcp协议的Iot实现";
 

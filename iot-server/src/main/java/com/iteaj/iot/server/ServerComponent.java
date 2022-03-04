@@ -2,6 +2,7 @@ package com.iteaj.iot.server;
 
 import com.iteaj.iot.*;
 import com.iteaj.iot.server.manager.DevicePipelineManager;
+import io.netty.channel.ChannelFuture;
 import io.netty.util.concurrent.EventExecutor;
 import org.springframework.beans.factory.BeanInitializationException;
 import org.springframework.beans.factory.InitializingBean;
@@ -34,6 +35,29 @@ public abstract class ServerComponent implements FrameworkComponent, Initializin
     }
 
     protected abstract IotSocketServer createDeviceServer();
+
+    /**
+     * 写出报文
+     * @param equipCode 设备编号
+     * @param msg 发送的协议
+     * @param args 自定义参数
+     * @return
+     */
+    public ChannelFuture writeAndFlush(String equipCode, Object msg, Object... args) {
+        return getDeviceManager().writeAndFlush(equipCode, msg, args);
+    }
+
+    /**
+     * 写出协议
+     * @see Protocol#requestMessage() 请求的报文
+     * @see Protocol#responseMessage() 响应的报文
+     * @param equipCode 设备编号
+     * @param protocol 要写出的协议
+     * @return
+     */
+    public ChannelFuture writeAndFlush(String equipCode, Protocol protocol) {
+        return this.writeAndFlush(equipCode, protocol, null);
+    }
 
     public DeviceManager getDeviceManager() {
         return this.deviceManager;

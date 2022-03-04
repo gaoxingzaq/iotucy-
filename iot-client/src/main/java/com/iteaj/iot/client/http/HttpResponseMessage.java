@@ -71,11 +71,6 @@ public class HttpResponseMessage extends ClientMessage {
     }
 
     @Override
-    public UnParseBodyMessage build() {
-        throw new UnsupportedOperationException("不支持的操作");
-    }
-
-    @Override
     protected MessageHead doBuild(byte[] message) {
         throw new UnsupportedOperationException("不支持的操作");
     }
