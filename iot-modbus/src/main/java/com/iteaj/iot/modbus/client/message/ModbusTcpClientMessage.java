@@ -4,12 +4,24 @@ import com.iteaj.iot.client.ClientMessage;
 import com.iteaj.iot.modbus.ModbusTcpBody;
 import com.iteaj.iot.modbus.ModbusTcpHeader;
 import com.iteaj.iot.modbus.ModbusTcpMessage;
+import io.netty.channel.Channel;
+import io.netty.channel.ChannelId;
 
 /**
  * modbus tcp 协议的iot客户端报文
  * @see ModbusTcpMessage modbus协议说明
  */
-public abstract class ModbusTcpClientMessage extends ClientMessage implements ModbusTcpMessage {
+public class ModbusTcpClientMessage extends ClientMessage implements ModbusTcpMessage {
+
+    /**
+     * @see Channel#id()
+     * @see ChannelId#asShortText()  作为客户端设备编号
+     */
+    private String equipCode;
+
+    public ModbusTcpClientMessage() {
+        this(EMPTY);
+    }
 
     public ModbusTcpClientMessage(byte[] message) {
         super(message);
@@ -23,7 +35,9 @@ public abstract class ModbusTcpClientMessage extends ClientMessage implements Mo
     @Override
     protected ModbusTcpHeader doBuild(byte[] message) {
         this.messageBody = ModbusTcpBody.buildResponseBody(message);
-        return ModbusTcpHeader.buildResponseHeader(message);
+        ModbusTcpHeader header = ModbusTcpHeader.buildResponseHeader(message);
+        header.setEquipCode(this.equipCode);
+        return header.buildMessageId();
     }
 
     @Override
@@ -39,5 +53,15 @@ public abstract class ModbusTcpClientMessage extends ClientMessage implements Mo
     @Override
     public ModbusTcpHeader getHead() {
         return (ModbusTcpHeader) super.getHead();
+    }
+
+    @Override
+    public String getEquipCode() {
+        return equipCode;
+    }
+
+    public ModbusTcpClientMessage setEquipCode(String equipCode) {
+        this.equipCode = equipCode;
+        return this;
     }
 }

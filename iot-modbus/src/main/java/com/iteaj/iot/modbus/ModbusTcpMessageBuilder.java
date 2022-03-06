@@ -1,21 +1,14 @@
-package com.iteaj.iot.modbus.server;
+package com.iteaj.iot.modbus;
 
-import com.iteaj.iot.modbus.ModbusTcpBody;
-import com.iteaj.iot.modbus.ModbusTcpHeader;
-import com.iteaj.iot.modbus.ModbusTcpMessage;
-import com.iteaj.iot.modbus.client.message.ModbusTcpClientMessage;
 import com.iteaj.iot.modbus.consts.ModbusCode;
 import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
-import com.iteaj.iot.modbus.server.message.ModbusTcpServerMessage;
 import io.netty.channel.Channel;
 import io.netty.util.Attribute;
-import io.netty.util.AttributeKey;
-import org.springframework.util.StringUtils;
 
 /**
  * ModbusTcp协议的Server端报文构建
  */
-public class ModbusTcpServerMessageBuilder {
+public class ModbusTcpMessageBuilder {
 
     /**
      * 构建Modbus读线圈报文
@@ -104,21 +97,16 @@ public class ModbusTcpServerMessageBuilder {
      * @param message
      * @param device 访问的设备
      * @param start 从哪个寄存器开始写
-     * @param bitNum 写几位
-     * @param status 写内容 1. ON  0. OFF
+     * @param write 写内容 0xFF = 11111111
      * @param <T>
      * @return
      */
-    public static <T extends ModbusTcpMessage> T buildWrite0FMessage(T message, int device, int start, int bitNum, byte[] status) {
-        if(status == null) {
+    public static <T extends ModbusTcpMessage> T buildWrite0FMessage(T message, int device, int start, byte[] write) {
+        if(write == null) {
             throw new IllegalArgumentException("[status]必填");
         }
 
-        if(bitNum > status.length * 8) {
-            throw new IllegalStateException("未满足[bitNum]<=[status.length * 8]");
-        }
-
-        return doBuildWriteMessage(message, ModbusCode.Write0F, device, start, bitNum, status);
+        return doBuildWriteMessage(message, ModbusCode.Write0F, device, start, write.length * 8, write);
     }
 
     /**
@@ -170,17 +158,9 @@ public class ModbusTcpServerMessageBuilder {
         return message;
     }
 
-    public static String getMessageId(ModbusTcpServerMessage message, byte device, short nextId) {
-        if(message == null || !StringUtils.hasText(message.getEquipCode())) {
-            throw new IllegalArgumentException("参数错误");
-        }
-
-        return message.getEquipCode()+":"+device+":"+nextId;
-    }
-
     public static short getNextId(Channel channel) {
         synchronized (channel) {
-            Attribute<Object> attribute = channel.attr(AttributeKey.valueOf("NextId"));
+            Attribute<Object> attribute = channel.attr(ModbusTcpMessage.NEXT_KEY);
             Short nextId = (Short) attribute.get();
             if(nextId == null || nextId >= Short.MAX_VALUE) {
                 nextId = Short.valueOf((short) 0);

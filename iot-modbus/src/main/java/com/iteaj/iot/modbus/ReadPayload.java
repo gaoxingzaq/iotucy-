@@ -1,20 +1,11 @@
 package com.iteaj.iot.modbus;
 
-import com.iteaj.iot.utils.ByteUtil;
+public class ReadPayload extends Payload{
 
-public class ReadPayload {
+    private int start;
 
-    private byte[] payload;
-
-    public ReadPayload(byte[] payload) {
-        this.payload = payload;
-    }
-
-    public byte getByte(int start) {
-        return 0;
-    }
-
-    public int getInt(int start) {
-        return ByteUtil.bytesToInt(this.payload, start);
+    public ReadPayload(byte[] payload, int start) {
+        super(payload);
+        this.start = start;
     }
 }

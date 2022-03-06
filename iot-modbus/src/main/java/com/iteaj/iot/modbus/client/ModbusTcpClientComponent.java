@@ -1,30 +1,22 @@
 package com.iteaj.iot.modbus.client;
 
+import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.MultiClientManager;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.modbus.client.message.ModbusTcpClientMessage;
 
-public abstract class ModbusTcpClientComponent<M extends ModbusTcpClientMessage> extends TcpClientComponent<M> implements ModbusIdManager {
+public class ModbusTcpClientComponent<M extends ModbusTcpClientMessage> extends TcpClientComponent<M> {
 
-    private static final String DESC = "基于Modbus Tcp协议的Iot实现";
-
-    private ModbusIdManager modbusIdManager;
+    private static final String DESC = "基于Modbus Tcp协议的Iot客户端实现";
 
     public ModbusTcpClientComponent(ClientConnectProperties config) {
         super(config);
-        this.modbusIdManager = new SimpleModbusIdManager();
     }
 
-    public ModbusTcpClientComponent(ClientConnectProperties config, ModbusIdManager modbusIdManager) {
-        super(config);
-        this.modbusIdManager = modbusIdManager;
-    }
-
-    public ModbusTcpClientComponent(ClientConnectProperties config, MultiClientManager clientManager, ModbusIdManager modbusIdManager) {
+    public ModbusTcpClientComponent(ClientConnectProperties config, MultiClientManager clientManager) {
         super(config, clientManager);
-        this.modbusIdManager = modbusIdManager;
     }
 
     @Override
@@ -33,12 +25,18 @@ public abstract class ModbusTcpClientComponent<M extends ModbusTcpClientMessage>
     }
 
     @Override
+    public String getName() {
+        return "ModbusTcpClient";
+    }
+
+    @Override
     public String getDesc() {
         return DESC;
     }
 
     @Override
-    public short nextId() {
-        return this.modbusIdManager.nextId();
+    public AbstractProtocol getProtocol(M message) {
+        return remove(message.getHead().getMessageId());
     }
+
 }

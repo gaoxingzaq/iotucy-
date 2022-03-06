@@ -1,11 +1,10 @@
 package com.iteaj.iot.modbus.server.dtu;
 
 import com.iteaj.iot.AbstractProtocol;
-import com.iteaj.iot.Message;
 import com.iteaj.iot.Protocol;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.modbus.ModbusTcpHeader;
-import com.iteaj.iot.modbus.server.ModbusTcpServerMessageBuilder;
+import com.iteaj.iot.modbus.ModbusTcpMessageBuilder;
 import com.iteaj.iot.server.dtu.LengthFieldBasedFrameForDtuDecoderComponent;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
@@ -48,8 +47,8 @@ public class ModbusTcpForDtuDecodeComponent<M extends ModbusTcpForDtuMessage> ex
             ModbusTcpHeader head = (ModbusTcpHeader)protocol.requestMessage().getHead();
 
             // 设置Modbus的递增值和messageId
-            short nextId = ModbusTcpServerMessageBuilder.getNextId(channel);
-            ModbusTcpServerMessageBuilder.buildMessageHeadByNextId(nextId, head);
+            short nextId = ModbusTcpMessageBuilder.getNextId(channel);
+            ModbusTcpMessageBuilder.buildMessageHeadByNextId(nextId, head);
         }
 
         return super.writeAndFlush(equipCode, protocol);

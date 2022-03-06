@@ -1,12 +1,11 @@
 package com.iteaj.iot.modbus.client;
 
 import com.iteaj.iot.Message;
-import com.iteaj.iot.client.IotClientBootstrap;
-import com.iteaj.iot.modbus.consts.ModbusCode;
-import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
 import com.iteaj.iot.modbus.ModbusTcpBody;
 import com.iteaj.iot.modbus.ModbusTcpHeader;
 import com.iteaj.iot.modbus.client.message.ModbusTcpClientMessage;
+import com.iteaj.iot.modbus.consts.ModbusCode;
+import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
 import org.springframework.beans.BeanUtils;
 
 /**
@@ -135,10 +134,10 @@ public class ModbusTcpClientMessageBuilder {
     protected static <T extends ModbusTcpClientMessage> T doBuildReadMessage(Class<T> tClass, ModbusCode code, byte device, int start, int num) {
         try {
             T t = BeanUtils.instantiateClass(tClass.getConstructor(byte[].class), Message.EMPTY);
-            ModbusTcpClientComponent byClass = (ModbusTcpClientComponent)IotClientBootstrap.getClientComponentFactory().getByClass(tClass);
+//            ModbusTcpClientComponent byClass = (ModbusTcpClientComponent)IotClientBootstrap.getClientComponentFactory().getByClass(tClass);
 
             ModbusTcpBody body = ModbusTcpBody.read(code, (short) start, (short)num);
-            ModbusTcpHeader header = ModbusTcpHeader.buildRequestHeader(device, byClass.nextId(), (short) body.getLength());
+            ModbusTcpHeader header = ModbusTcpHeader.buildRequestHeader(device, (short) 3, (short) body.getLength());
 
             t.setBody(body);
             t.setHead(header);
@@ -168,7 +167,7 @@ public class ModbusTcpClientMessageBuilder {
         try {
             t = BeanUtils.instantiateClass(tClass.getConstructor(byte[].class), Message.EMPTY);
             t.setMessage(null);
-            ModbusTcpClientComponent byClass = (ModbusTcpClientComponent)IotClientBootstrap.getClientComponentFactory().getByClass(tClass);
+//            ModbusTcpClientComponent byClass = (ModbusTcpClientComponent)IotClientBootstrap.getClientComponentFactory().getByClass(tClass);
 
             ModbusTcpBody body;
             switch (code) {
@@ -183,7 +182,7 @@ public class ModbusTcpClientMessageBuilder {
                 default: throw new IllegalStateException("不支持写功能码["+code+"]");
             }
 
-            ModbusTcpHeader header = ModbusTcpHeader.buildRequestHeader(device, byClass.nextId(), (short) body.getLength());
+            ModbusTcpHeader header = ModbusTcpHeader.buildRequestHeader(device, (short) 3, (short) body.getLength());
             t.setHead(header);
             t.setBody(body);
         } catch (NoSuchMethodException e) {

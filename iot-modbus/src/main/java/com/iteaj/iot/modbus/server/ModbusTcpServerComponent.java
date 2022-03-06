@@ -5,6 +5,7 @@ import com.iteaj.iot.Message;
 import com.iteaj.iot.Protocol;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.modbus.ModbusTcpHeader;
+import com.iteaj.iot.modbus.ModbusTcpMessageBuilder;
 import com.iteaj.iot.modbus.server.message.ModbusTcpServerMessage;
 import com.iteaj.iot.server.component.LengthFieldBasedFrameDecoderComponent;
 import io.netty.channel.Channel;
@@ -47,8 +48,8 @@ public abstract class ModbusTcpServerComponent<M extends ModbusTcpServerMessage>
             ModbusTcpHeader head = (ModbusTcpHeader)protocol.requestMessage().getHead();
 
             // 设置Modbus的递增值和messageId
-            short nextId = ModbusTcpServerMessageBuilder.getNextId(channel);
-            ModbusTcpServerMessageBuilder.buildMessageHeadByNextId(nextId, head);
+            short nextId = ModbusTcpMessageBuilder.getNextId(channel);
+            ModbusTcpMessageBuilder.buildMessageHeadByNextId(nextId, head);
         }
 
         return super.writeAndFlush(equipCode, protocol);

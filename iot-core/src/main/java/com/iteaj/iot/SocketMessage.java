@@ -51,8 +51,6 @@ public abstract class SocketMessage implements Message {
      * @param message
      */
     public SocketMessage(byte[] message) {
-        if(null == message)
-            throw new IllegalArgumentException("参数不能为空");
         this.message = message;
     }
 

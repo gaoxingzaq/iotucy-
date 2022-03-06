@@ -56,6 +56,15 @@ public interface IotMessageDecoder extends ChannelInboundHandler {
         byte[] message = new byte[readableBytes];
         (decode).readBytes(message);
 
+        return createMessage(message);
+    }
+
+    /**
+     * 创建报文对象
+     * @param message
+     * @return
+     */
+    default SocketMessage createMessage(byte[] message) {
         // 报文必须保留默认的构造函数
         try {
             return BeanUtils.instantiateClass(getMessageClass().getConstructor(byte[].class), message);

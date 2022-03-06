@@ -19,7 +19,7 @@ public class ModbusDtuClientTestComponent extends ModbusTcpClientComponent<Modbu
 
     @Override
     public String getName() {
-        return "ModbusClientForDtu";
+        return "ModbusTcpClientForDtu";
     }
 
     @Override

@@ -32,8 +32,6 @@ public abstract class ClientMessage extends UnParseBodyMessage {
 
     @Override
     public String toString() {
-        return "ClientMessage{" +
-                "message=" + ByteUtil.bytesToHex(message) +
-                '}';
+        return this.message == null ? "" : ByteUtil.bytesToHex(this.message);
     }
 }

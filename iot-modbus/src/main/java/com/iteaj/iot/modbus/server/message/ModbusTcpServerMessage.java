@@ -3,7 +3,6 @@ package com.iteaj.iot.modbus.server.message;
 import com.iteaj.iot.modbus.ModbusTcpBody;
 import com.iteaj.iot.modbus.ModbusTcpHeader;
 import com.iteaj.iot.modbus.ModbusTcpMessage;
-import com.iteaj.iot.modbus.server.ModbusTcpServerMessageBuilder;
 import com.iteaj.iot.server.ServerMessage;
 
 public abstract class ModbusTcpServerMessage extends ServerMessage implements ModbusTcpMessage {
@@ -32,10 +31,8 @@ public abstract class ModbusTcpServerMessage extends ServerMessage implements Mo
         this.messageBody = ModbusTcpBody.buildResponseBody(message);
 
         ModbusTcpHeader modbusTcpHeader = ModbusTcpHeader.buildResponseHeader(message);
-        modbusTcpHeader.setMessageId(ModbusTcpServerMessageBuilder.getMessageId(this
-                , modbusTcpHeader.getUnitId(), modbusTcpHeader.getNextId()));
-
-        return modbusTcpHeader;
+        modbusTcpHeader.setEquipCode(this.equipCode);
+        return modbusTcpHeader.buildMessageId();
     }
 
     public String getEquipCode() {

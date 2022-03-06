@@ -1,6 +1,7 @@
 package com.iteaj.iot.modbus;
 
 import com.iteaj.iot.Message;
+import io.netty.util.AttributeKey;
 
 /**
  *  标准的modbus tcp报文协议格式
@@ -57,4 +58,6 @@ public interface ModbusTcpMessage extends Message {
     void setHead(MessageHead header);
 
     void setMessage(byte[] message);
+
+    AttributeKey NEXT_KEY = AttributeKey.valueOf("Modbus:NextId");
 }

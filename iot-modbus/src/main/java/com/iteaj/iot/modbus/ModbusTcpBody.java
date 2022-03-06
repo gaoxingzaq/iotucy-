@@ -2,12 +2,8 @@ package com.iteaj.iot.modbus;
 
 import com.iteaj.iot.Message;
 import com.iteaj.iot.modbus.consts.ModbusCode;
-import com.iteaj.iot.modbus.consts.ModbusBitStatus;
 import com.iteaj.iot.modbus.consts.ModbusErrCode;
 import com.iteaj.iot.utils.ByteUtil;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class ModbusTcpBody implements Message.MessageBody {
 
@@ -17,11 +13,6 @@ public class ModbusTcpBody implements Message.MessageBody {
     private ModbusCode code; // 功能码
 
     private byte[] message; // 数据
-
-    /**
-     * 每个线圈(二进制位)的状态 0.OFF  1.ON
-     */
-    private List<ModbusBitStatus> statuses;
 
     /**
      * 错误码
@@ -135,6 +126,7 @@ public class ModbusTcpBody implements Message.MessageBody {
     public static ModbusTcpBody buildResponseBody(byte[] message) {
         ModbusTcpBody body = new ModbusTcpBody();
         body.message = message;
+        body.content = Message.EMPTY;
         body.message = ByteUtil.subBytes(message, 7);
 
         int code = (ByteUtil.getByte(message, 7) & 0xFF);
@@ -149,29 +141,10 @@ public class ModbusTcpBody implements Message.MessageBody {
             if(length > 0) {
                 body.code = ModbusCode.INSTANCE((byte) code);
                 body.content = ByteUtil.subBytes(message, 9);
-
-                /**
-                 * 解析线圈点位状态
-                 * @see ModbusCode#Read01
-                 * @see ModbusCode#Read02
-                 */
-                if(code <= 2) {
-                    body.statuses = new ArrayList<>();
-                    buildBitStatus(body.content, body.statuses);
-                }
             }
         }
 
         return body;
-    }
-
-    private static void buildBitStatus(byte[] bits, List<ModbusBitStatus> statuses) {
-        for(byte item : bits) {
-            for(byte i=0; i<8; i++) {
-                final byte bit = ByteUtil.bitAtByte((byte) (item & 0xFF), i);
-                statuses.add(bit == 0 ? ModbusBitStatus.OFF : ModbusBitStatus.ON);
-            }
-        }
     }
 
     public boolean isSuccess() {
@@ -232,12 +205,4 @@ public class ModbusTcpBody implements Message.MessageBody {
         return this.message;
     }
 
-    public List<ModbusBitStatus> getStatuses() {
-        return statuses;
-    }
-
-    public ModbusTcpBody setStatuses(List<ModbusBitStatus> statuses) {
-        this.statuses = statuses;
-        return this;
-    }
 }

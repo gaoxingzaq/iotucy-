@@ -30,7 +30,7 @@ public class ModbusTcpHeader extends DefaultMessageHead {
     }
 
     public ModbusTcpHeader buildMessageId() {
-        this.setMessageId(this.getEquipCode()+":"+this.getNextId()+":"+this.getUnitId());
+        this.setMessageId(this.getEquipCode()+":"+this.getUnitId()+":"+this.getNextId());
         return this;
     }
 

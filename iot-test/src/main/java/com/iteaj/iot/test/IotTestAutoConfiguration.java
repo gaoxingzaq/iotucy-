@@ -3,6 +3,7 @@ package com.iteaj.iot.test;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.proxy.ProxyClientComponent;
 import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.modbus.client.ModbusTcpClientComponent;
 import com.iteaj.iot.modbus.server.dtu.ModbusTcpForDtuDecodeComponent;
 import com.iteaj.iot.plc.omron.OmronComponent;
 import com.iteaj.iot.plc.siemens.SiemensS7Component;
@@ -10,7 +11,6 @@ import com.iteaj.iot.test.client.fixed.FixedLengthClientComponent;
 import com.iteaj.iot.test.client.fixed.FixedLengthRequestHandle;
 import com.iteaj.iot.test.client.line.LineClientComponent;
 import com.iteaj.iot.test.client.line.LineClientHandle;
-import com.iteaj.iot.test.modbus.ModbusTestComponent;
 import com.iteaj.iot.test.modbus.ModbusTestHandle;
 import com.iteaj.iot.test.modbus.dtu.ModbusDtuClientTestComponent;
 import com.iteaj.iot.test.mqtt.MqttClientTestComponent;
@@ -154,15 +154,15 @@ public class IotTestAutoConfiguration {
 
     /*********************************************  Modbus Tcp And DTU  *******************************/
     @Bean
-    @ConditionalOnBean(ModbusTestComponent.class)
+//    @ConditionalOnBean(ModbusTcpClientComponent.class)
     public ModbusTestHandle modbusTestHandle() {
         return new ModbusTestHandle();
     }
 
     @Bean
     @ConditionalOnExpression("${iot.test.client:false} and ${iot.test.modbus.port:null}!=null")
-    public ModbusTestComponent modbusTestComponent() {
-        return new ModbusTestComponent(properties.getModbus());
+    public ModbusTcpClientComponent modbusTcpClientComponent() {
+        return new ModbusTcpClientComponent(properties.getModbus());
     }
 
     // Dtu For Server
