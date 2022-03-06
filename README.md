@@ -26,6 +26,7 @@
 2. 完成和测试通过mqtt协议的客户端实现(2021/9/7)
 3. 完成西门子plc的开发和模拟调试(2021/12/17)
 4. 完成欧姆龙plc的开发和模拟调试(2021/12/28)
+5. 重新构建modbus tcp client以及新增modbus tcp for dtu功能【v2.3.3+】(2022/3/6)
 #### 并发测试
 1. [测试包下载地址](https://gitee.com/iteaj/iot/attach_files/929239/download)
 2. 使用方法：测试包是一个springboot应用，需要安装jdk环境，下载下来后在控制台输入运行命令：`java -jar -Diot.num=5000 iot-test-2.3.0.jar`。 其中iot.num参数用来指定要创建的连接数。此测试应用是用iot-test打包的源码请看iot-test模块
