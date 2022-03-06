@@ -10,7 +10,7 @@
         <artifactId>spring-boot-starter-parent</artifactId>
     </parent>
 
-    <version>2.3.2</version>
+    <version>2.3.3</version>
     <packaging>pom</packaging>
     <groupId>com.iteaj</groupId>
     <artifactId>iot</artifactId>
