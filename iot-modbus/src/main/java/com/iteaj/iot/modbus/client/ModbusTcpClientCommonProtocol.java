@@ -16,12 +16,16 @@ public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<Modb
     private ModbusCode code;
     private Payload payload;
 
+    protected ModbusTcpClientCommonProtocol(ModbusTcpClientMessage message) {
+        this.requestMessage = message;
+    }
+
     protected ModbusTcpClientCommonProtocol(ModbusCode code, ModbusTcpClientMessage message) {
         this.code = code;
         this.requestMessage = message;
     }
 
-    public ModbusTcpClientCommonProtocol(int start, ModbusCode code, ModbusTcpClientMessage message) {
+    protected ModbusTcpClientCommonProtocol(int start, ModbusCode code, ModbusTcpClientMessage message) {
         this.start = start;
         this.code = code;
         this.requestMessage = message;
@@ -34,12 +38,13 @@ public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<Modb
 
     @Override
     public void doBuildResponseMessage(ModbusTcpClientMessage message) {
+        ModbusCode code = message.getBody().getCode();
         byte[] content = message.getBody().getContent();
 
-        switch (this.code) {
+        switch (code) {
             case Read01:
             case Read02:
-                this.payload = new RealCoilPayload(content); break;
+                this.payload = new RealCoilPayload(this.start, content); break;
             case Read03:
             case Read04:
                 this.payload = new ReadPayload(content, this.start); break;
@@ -57,12 +62,12 @@ public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<Modb
      * @see ModbusCode#Read01
      * @param device 从机的设备地址
      * @param start 从哪个寄存器开始读
-     * @param bitNum 读多少位(一个字节8位)
+     * @param num 读多少个
      * @return
      */
-    public static ModbusTcpClientCommonProtocol buildRead01(int device, int start, int bitNum) {
-        ModbusTcpClientMessage message = ModbusTcpMessageBuilder.buildRead01Message(new ModbusTcpClientMessage(), device, start, bitNum);
-        return new ModbusTcpClientCommonProtocol(ModbusCode.Read01, message);
+    public static ModbusTcpClientCommonProtocol buildRead01(int device, int start, int num) {
+        ModbusTcpClientMessage message = ModbusTcpMessageBuilder.buildRead01Message(new ModbusTcpClientMessage(), device, start, num);
+        return new ModbusTcpClientCommonProtocol(num, ModbusCode.Read01, message);
     }
 
     /**
@@ -70,12 +75,12 @@ public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<Modb
      * @see ModbusCode#Read02
      * @param device 从机的设备地址
      * @param start 从哪个寄存器开始读
-     * @param bitNum 读多少位(一个字节8位)
+     * @param num 读多少个
      * @return
      */
-    public static ModbusTcpClientCommonProtocol buildRead02(int device, int start, int bitNum) {
-        ModbusTcpClientMessage message = ModbusTcpMessageBuilder.buildRead02Message(new ModbusTcpClientMessage(), device, start, bitNum);
-        return new ModbusTcpClientCommonProtocol(ModbusCode.Read02, message);
+    public static ModbusTcpClientCommonProtocol buildRead02(int device, int start, int num) {
+        ModbusTcpClientMessage message = ModbusTcpMessageBuilder.buildRead02Message(new ModbusTcpClientMessage(), device, start, num);
+        return new ModbusTcpClientCommonProtocol(num, ModbusCode.Read02, message);
     }
 
     /**
@@ -105,7 +110,7 @@ public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<Modb
     /**
      * 构建Modbus写单个线圈报文
      * @param device 访问的设备
-     * @param start 从哪个寄存器开始写
+     * @param start 写哪个寄存器
      * @param status 写内容
      * @return
      */
@@ -127,7 +132,8 @@ public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<Modb
     }
 
     /**
-     * 构建Modbus写多个寄存器报文
+     * 构建Modbus写多个线圈
+     *
      * @param device 从机的设备地址 (1-255)
      * @param start 从哪个寄存器开始写
      * @param write 写到设备的内容
@@ -140,6 +146,11 @@ public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<Modb
 
     /**
      * 构建Modbus写多个寄存器报文
+     * @see com.iteaj.iot.utils.ByteUtil#getBytes(int)
+     * @see com.iteaj.iot.utils.ByteUtil#getBytes(byte)
+     * @see com.iteaj.iot.utils.ByteUtil#getBytes(long)
+     * @see com.iteaj.iot.utils.ByteUtil#getBytes(float)
+     * ......
      * @param device 从机的设备地址 (1-255)
      * @param start 从哪个寄存器开始写
      * @param num 写几个寄存器
@@ -149,6 +160,14 @@ public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<Modb
     public static ModbusTcpClientCommonProtocol buildWrite10(int device, int start, int num, byte[] write) {
         ModbusTcpClientMessage message = ModbusTcpMessageBuilder.buildWrite10Message(new ModbusTcpClientMessage(), device, start, num, write);
         return new ModbusTcpClientCommonProtocol(ModbusCode.Write10, message);
+    }
+
+    /**
+     * 根据使用自定义的message构建报文
+     * @return
+     */
+    public static ModbusTcpClientCommonProtocol build(ModbusTcpHeader header, ModbusTcpBody body) {
+        return new ModbusTcpClientCommonProtocol(new ModbusTcpClientMessage(header, body));
     }
 
     @Override

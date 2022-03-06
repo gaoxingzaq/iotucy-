@@ -27,6 +27,10 @@ public class ModbusTcpClientMessage extends ClientMessage implements ModbusTcpMe
         super(message);
     }
 
+    public ModbusTcpClientMessage(ModbusTcpHeader head, ModbusTcpBody body) {
+        super(head, body);
+    }
+
     /**
      * modbus服务响应的报文的报文头
      * @param message

@@ -48,7 +48,7 @@ public class ModbusTcpForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
         switch (this.code) {
             case Read01:
             case Read02:
-                this.payload = new RealCoilPayload(content); break;
+                this.payload = new RealCoilPayload(this.start, content); break;
             case Read03:
             case Read04:
                 this.payload = new ReadPayload(content, this.start); break;
@@ -67,12 +67,12 @@ public class ModbusTcpForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
      * @param equipCode 要操作的设备的设备编号
      * @param device 从机的设备地址
      * @param start 从哪个寄存器开始读
-     * @param bitNum 读多少位(一个字节8位)
+     * @param num 读多少个
      * @return
      */
-    public static ModbusTcpForDtuCommonProtocol buildRead01(String equipCode, int device, int start, int bitNum) {
-        ModbusTcpForDtuMessage message = ModbusTcpMessageBuilder.buildRead01Message(new ModbusTcpForDtuMessage(equipCode), device, start, bitNum);
-        return new ModbusTcpForDtuCommonProtocol(ModbusCode.Read01, message);
+    public static ModbusTcpForDtuCommonProtocol buildRead01(String equipCode, int device, int start, int num) {
+        ModbusTcpForDtuMessage message = ModbusTcpMessageBuilder.buildRead01Message(new ModbusTcpForDtuMessage(equipCode), device, start, num);
+        return new ModbusTcpForDtuCommonProtocol(num, ModbusCode.Read01, message);
     }
 
     /**
@@ -81,12 +81,12 @@ public class ModbusTcpForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
      * @param equipCode 要操作的设备的设备编号
      * @param device 从机的设备地址
      * @param start 从哪个寄存器开始读
-     * @param bitNum 读多少位(一个字节8位)
+     * @param num 读多少个
      * @return
      */
-    public static ModbusTcpForDtuCommonProtocol buildRead02(String equipCode, int device, int start, int bitNum) {
-        ModbusTcpForDtuMessage message = ModbusTcpMessageBuilder.buildRead02Message(new ModbusTcpForDtuMessage(equipCode), device, start, bitNum);
-        return new ModbusTcpForDtuCommonProtocol(ModbusCode.Read02, message);
+    public static ModbusTcpForDtuCommonProtocol buildRead02(String equipCode, int device, int start, int num) {
+        ModbusTcpForDtuMessage message = ModbusTcpMessageBuilder.buildRead02Message(new ModbusTcpForDtuMessage(equipCode), device, start, num);
+        return new ModbusTcpForDtuCommonProtocol(num, ModbusCode.Read02, message);
     }
 
     /**

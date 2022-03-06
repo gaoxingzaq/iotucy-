@@ -418,7 +418,7 @@ public class ByteUtil {
 	 * @param offset 起始位置
 	 * @return int值
 	 */
-		public static int byteToIntOfReverse(byte[] bytes, int offset) {
+		public static int bytesToIntOfReverse(byte[] bytes, int offset) {
 		return (0xff &         bytes[3 + offset]) |
 				(0xff00 &     (bytes[2 + offset] << 8)) |
 				(0xff0000 &   (bytes[1 + offset] << 16)) |
@@ -430,8 +430,8 @@ public class ByteUtil {
 	 * @param bytes 字节数组
 	 * @return int值
 	 */
-	public static int byteToIntOfReverse(byte[] bytes) {
-		return ByteUtil.byteToIntOfReverse(bytes, 0);
+	public static int bytesToIntOfReverse(byte[] bytes) {
+		return ByteUtil.bytesToIntOfReverse(bytes, 0);
 	}
 
 	/**
@@ -461,8 +461,8 @@ public class ByteUtil {
 	 * @param offset 起始位置
 	 * @return int值
 	 */
-	public static long byteToUIntOfReverse(byte[] bytes, int offset) {
-		int value = byteToIntOfReverse(bytes, offset);
+	public static long bytesToUIntOfReverse(byte[] bytes, int offset) {
+		int value = bytesToIntOfReverse(bytes, offset);
 		if (value >= 0) return value;
 		return 65536L * 65536L + value;
 	}
@@ -472,8 +472,8 @@ public class ByteUtil {
 	 * @param bytes 字节数组
 	 * @return int值
 	 */
-	public static long byteToUIntOfReverse(byte[] bytes) {
-		return ByteUtil.byteToUIntOfReverse(bytes, 0);
+	public static long bytesToUIntOfReverse(byte[] bytes) {
+		return ByteUtil.bytesToUIntOfReverse(bytes, 0);
 	}
 
 	/**
@@ -511,7 +511,7 @@ public class ByteUtil {
 	 * @return float值
 	 */
 	public static float bytesToFloatOfReverse(byte[] bytes, int offset) {
-		return Float.intBitsToFloat(byteToIntOfReverse(bytes, offset));
+		return Float.intBitsToFloat(bytesToIntOfReverse(bytes, offset));
 	}
 
 

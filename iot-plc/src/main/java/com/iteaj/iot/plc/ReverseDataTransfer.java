@@ -29,7 +29,7 @@ public abstract class ReverseDataTransfer implements DataTransfer {
 
     @Override
     public int toInt(byte[] bytes, int offset) {
-        return ByteUtil.byteToIntOfReverse(bytes, offset);
+        return ByteUtil.bytesToIntOfReverse(bytes, offset);
     }
 
     @Override
@@ -39,7 +39,7 @@ public abstract class ReverseDataTransfer implements DataTransfer {
 
     @Override
     public long toUInt(byte[] bytes, int offset) {
-        return ByteUtil.byteToUIntOfReverse(bytes, offset);
+        return ByteUtil.bytesToUIntOfReverse(bytes, offset);
     }
 
     @Override

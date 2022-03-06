@@ -12,7 +12,7 @@ public abstract class Payload {
 
     /**
      * 获取指定位的boolean状态
-     * @param bit
+     * @param bit 从0开始
      * @return  1. true 0. false
      */
     public boolean readBoolean(int bit) {
@@ -21,7 +21,7 @@ public abstract class Payload {
 
     /**
      * 读取指定位的状态
-     * @param bit
+     * @param bit 从0开始
      * @return
      */
     public ModbusBitStatus readStatus(int bit) {

@@ -14,46 +14,46 @@ public class ReadPayload extends Payload{
     public short readShort(int start) {
         validatorStartAddress(start);
         int offset = (start - this.start) * 2;
-        return ByteUtil.bytesToShort(this.getPayload(), offset);
+        return ByteUtil.bytesToShortOfReverse(this.getPayload(), offset);
     }
 
 
     public int readUShort(int start) {
         validatorStartAddress(start);
         int offset = (start - this.start) * 2;
-        return ByteUtil.bytesToUShort(this.getPayload(), offset);
+        return ByteUtil.bytesToUShortOfReverse(this.getPayload(), offset);
     }
 
     public int readInt(int start) {
         validatorStartAddress(start);
         int offset = (start - this.start) * 2;
-        return ByteUtil.bytesToInt(this.getPayload(), offset);
+        return ByteUtil.bytesToIntOfReverse(this.getPayload(), offset);
     }
 
     public long readUInt(int start) {
         validatorStartAddress(start);
         int offset = (start - this.start) * 2;
-        return ByteUtil.bytesToUInt(this.getPayload(), offset);
+        return ByteUtil.bytesToUIntOfReverse(this.getPayload(), offset);
     }
 
     public long readLong(int start) {
         validatorStartAddress(start);
         int offset = (start - this.start) * 2;
-        return ByteUtil.bytesToLong(this.getPayload(), offset);
+        return ByteUtil.bytesToLongOfReverse(this.getPayload(), offset);
     }
 
     @Override
     public float readFloat(int start) {
         validatorStartAddress(start);
         int offset = (start - this.start) * 2;
-        return ByteUtil.bytesToFloat(this.getPayload(), offset);
+        return ByteUtil.bytesToFloatOfReverse(this.getPayload(), offset);
     }
 
     @Override
     public double readDouble(int start) {
         validatorStartAddress(start);
         int offset = (start - this.start) * 2;
-        return ByteUtil.bytesToDouble(this.getPayload(), offset);
+        return ByteUtil.bytesToDoubleOfReverse(this.getPayload(), offset);
     }
 
     private void validatorStartAddress(int start) {

@@ -137,9 +137,9 @@ public class ModbusTcpBody implements Message.MessageBody {
             body.code = ModbusCode.INSTANCE((byte) code);
             body.errCode = ModbusErrCode.valueOf(message[message.length - 1]);
         } else {
+            body.code = ModbusCode.INSTANCE((byte) code);
             final byte length = ByteUtil.getByte(message, 8);
             if(length > 0) {
-                body.code = ModbusCode.INSTANCE((byte) code);
                 body.content = ByteUtil.subBytes(message, 9);
             }
         }
