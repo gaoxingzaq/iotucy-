@@ -22,6 +22,24 @@ public class RealCoilPayload extends Payload {
         this.buildBitStatus(payload, this.statuses);
     }
 
+    /**
+     * 获取指定位的boolean状态
+     * @param bit
+     * @return  1. true 0. false
+     */
+    public boolean readBoolean(int bit) {
+        return this.getStatuses().get(bit) == ModbusBitStatus.ON;
+    }
+
+    /**
+     * 读取指定位的状态
+     * @param bit
+     * @return
+     */
+    public ModbusBitStatus readStatus(int bit) {
+        return this.getStatuses().get(bit);
+    }
+
     public List<ModbusBitStatus> getStatuses() {
         return statuses;
     }
