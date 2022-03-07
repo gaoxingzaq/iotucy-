@@ -95,6 +95,8 @@ public class IotTestProperties {
 
     public static class TestConnectConfig extends ClientConnectProperties {
 
+        private boolean start;
+
         public TestConnectConfig() { }
 
         public TestConnectConfig(Integer port) {
@@ -116,6 +118,14 @@ public class IotTestProperties {
 
         public void setNum(int num) {
             this.num = num;
+        }
+
+        public boolean isStart() {
+            return start;
+        }
+
+        public void setStart(boolean start) {
+            this.start = start;
         }
     }
 
