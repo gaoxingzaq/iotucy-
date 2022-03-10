@@ -9,12 +9,12 @@ import java.lang.annotation.Target;
  * 表标签配置
  */
 @Retention(RetentionPolicy.RUNTIME)
-@Target({ ElementType.TYPE })
+@Target({ ElementType.FIELD })
 public @interface IotTag {
 
     /**
-     * 表标签名
+     * 表标签名, 默认实体类字段名
      * @return
      */
-    String value();
+    String value() default "";
 }

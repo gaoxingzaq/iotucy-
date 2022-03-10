@@ -1,21 +1,22 @@
 package com.iteaj.iot.test;
 
-import com.iteaj.iot.taos.TaosEntity;
+import com.iteaj.iot.taos.STable;
+import com.iteaj.iot.tools.annotation.IotField;
+import com.iteaj.iot.tools.annotation.IotTag;
 
 import java.util.Date;
 
-public class TestEntity implements TaosEntity {
+@STable(value = "test", table = "t_${sn}")
+public class TestEntity{
 
-    private static final String TABLE_PREFIX = "t_";
-
+    @IotField
     private Date ts;
 
-    private String table;
+    @IotField
+    private String sn;
 
-    @Override
-    public String getTable() {
-        return TABLE_PREFIX + this.table;
-    }
+    @IotTag
+    private String location;
 
     public Date getTs() {
         return ts;
@@ -25,7 +26,19 @@ public class TestEntity implements TaosEntity {
         this.ts = ts;
     }
 
-    public void setTable(String table) {
-        this.table = table;
+    public String getSn() {
+        return sn;
+    }
+
+    public void setSn(String sn) {
+        this.sn = sn;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
     }
 }

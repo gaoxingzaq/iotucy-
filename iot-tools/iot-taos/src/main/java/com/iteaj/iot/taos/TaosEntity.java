@@ -1,14 +1,19 @@
 package com.iteaj.iot.taos;
 
 /**
- * taos操作实体
+ * taos操作实体增强
  */
-public interface TaosEntity {
+public interface TaosEntity extends TagsResolver {
 
     /**
-     * 获取要操作的数据表
-     * 注：不能使用超级表(stable)
-     * @return
+     * @see STable#table() 优先级大于此注解
+     * @return 返回数据表表名
      */
-    String getTable();
+    String getDataTable();
+
+    // 解析tags
+    @Override
+    default Object resolve(Object entity, String tagName) {
+        return null;
+    }
 }

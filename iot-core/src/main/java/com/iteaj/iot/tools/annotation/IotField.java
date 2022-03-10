@@ -6,15 +6,15 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * 表列配置
+ * 表字段
  */
 @Retention(RetentionPolicy.RUNTIME)
-@Target({ ElementType.TYPE })
-public @interface IotColumn {
+@Target({ ElementType.FIELD })
+public @interface IotField {
 
     /**
-     * 表列名
+     * 字段名(默认实体类字段名)
      * @return
      */
-    String value();
+    String value() default "";
 }

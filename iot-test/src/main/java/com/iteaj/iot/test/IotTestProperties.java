@@ -6,6 +6,7 @@ import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.plc.omron.OmronConnectProperties;
 import com.iteaj.iot.plc.siemens.SiemensConnectProperties;
 import com.iteaj.iot.plc.siemens.SiemensModel;
+import com.iteaj.iot.test.client.mutual.MutualType;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @ConfigurationProperties(prefix = "iot.test")
@@ -30,6 +31,11 @@ public class IotTestProperties {
      * 基于固定长度解码器测试
      */
     private TestConnectConfig fixed;
+
+    /**
+     * 交互测试
+     */
+    private MutualConnectProperties mutual;
 
     /**
      * mqtt协议测试
@@ -126,6 +132,19 @@ public class IotTestProperties {
 
         public void setStart(boolean start) {
             this.start = start;
+        }
+    }
+
+    public static class MutualConnectProperties extends TestConnectConfig {
+
+        private MutualType type = MutualType.HEX;
+
+        public MutualType getType() {
+            return type;
+        }
+
+        public void setType(MutualType type) {
+            this.type = type;
         }
     }
 
@@ -250,5 +269,13 @@ public class IotTestProperties {
 
     public void setModbusDtu(ModbusTcpDtuConnectProperties modbusDtu) {
         this.modbusDtu = modbusDtu;
+    }
+
+    public MutualConnectProperties getMutual() {
+        return mutual;
+    }
+
+    public void setMutual(MutualConnectProperties mutual) {
+        this.mutual = mutual;
     }
 }

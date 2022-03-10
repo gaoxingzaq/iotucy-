@@ -11,6 +11,7 @@ import com.iteaj.iot.test.client.fixed.FixedLengthClientComponent;
 import com.iteaj.iot.test.client.fixed.FixedLengthRequestHandle;
 import com.iteaj.iot.test.client.line.LineClientComponent;
 import com.iteaj.iot.test.client.line.LineClientHandle;
+import com.iteaj.iot.test.client.mutual.MutualClientTestComponent;
 import com.iteaj.iot.test.modbus.ModbusTestHandle;
 import com.iteaj.iot.test.modbus.dtu.ModbusDtuClientTestComponent;
 import com.iteaj.iot.test.modbus.dtu.ModbusDtuTestHandle;
@@ -41,6 +42,12 @@ public class IotTestAutoConfiguration {
 
     @Autowired
     private IotTestProperties properties;
+
+    @Bean
+    @ConditionalOnExpression("${iot.test.client:false} and ${iot.test.mutual.start:false}")
+    public MutualClientTestComponent simpleClientTestComponent() {
+        return new MutualClientTestComponent(properties.getMutual());
+    }
 
     @Bean
     @ConditionalOnExpression("${iot.test.line.port:null}!=null and ${iot.test.server:false}")
