@@ -27,7 +27,7 @@ public class MutualClientTestProtocol extends ServerInitiativeProtocol<MutualCli
             case ASCII: msgStr = new String(message, StandardCharsets.US_ASCII); break;
         }
 
-        System.out.println("接收到服务端发送过来的["+type+"]报文：" + msgStr);
+        System.out.println("------------ 接收到服务端发送过来的["+type+"]报文：" + msgStr + " -------------------");
     }
 
     @Override
