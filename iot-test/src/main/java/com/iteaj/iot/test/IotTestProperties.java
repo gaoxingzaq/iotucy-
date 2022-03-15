@@ -23,6 +23,11 @@ public class IotTestProperties {
     private boolean server;
 
     /**
+     * 是否启用Taos测试
+     */
+    private boolean taosStart;
+
+    /**
      * 基于换行符解码组件测试
      */
     private TestConnectConfig line;
@@ -277,5 +282,13 @@ public class IotTestProperties {
 
     public void setMutual(MutualConnectProperties mutual) {
         this.mutual = mutual;
+    }
+
+    public boolean isTaosStart() {
+        return taosStart;
+    }
+
+    public void setTaosStart(boolean taosStart) {
+        this.taosStart = taosStart;
     }
 }

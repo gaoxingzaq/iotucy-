@@ -41,5 +41,10 @@
             <artifactId>spring-jdbc</artifactId>
             <groupId>org.springframework</groupId>
         </dependency>
+
+        <dependency>
+            <groupId>com.zaxxer</groupId>
+            <artifactId>HikariCP</artifactId>
+        </dependency>
     </dependencies>
 </project>

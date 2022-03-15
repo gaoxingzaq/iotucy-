@@ -10,19 +10,17 @@ import java.lang.reflect.Method;
 
 public class TaosHandleProxyFactory {
 
-    private TaosSqlManager sqlManager;
     private ConfigurableListableBeanFactory beanFactory;
 
     public TaosHandleProxyFactory(ConfigurableListableBeanFactory beanFactory) {
         this.beanFactory = beanFactory;
-        this.sqlManager = beanFactory.getBean(TaosSqlManager.class);
     }
 
     public Object createProxy(TaosHandle target) {
         ProxyFactory proxyFactory = new ProxyFactory();
         proxyFactory.setTarget(target);
         try {
-
+            TaosSqlManager sqlManager = this.beanFactory.getBean(TaosSqlManager.class);
             proxyFactory.addAdvice((MethodInterceptor) invocation -> {
                 Method method = invocation.getMethod();
                 if(ProtocolHandle.method.getName().equals(method.getName())) {
@@ -37,7 +35,7 @@ public class TaosHandleProxyFactory {
                 return invocation.proceed();
             });
         } catch (Exception e) {
-            throw new ProtocolException("ProtocolHandle.handle(protocol) 代理失败", e);
+            throw new ProtocolException("创建Taos适配的ProtocolHandle.handle(protocol)代理失败", e);
         }
 
         proxyFactory.setProxyTargetClass(true);

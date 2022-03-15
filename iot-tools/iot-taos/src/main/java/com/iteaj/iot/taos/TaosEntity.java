@@ -13,7 +13,7 @@ public interface TaosEntity extends TagsResolver {
 
     // 解析tags
     @Override
-    default Object resolve(Object entity, String tagName) {
+    default TagValue resolve(String tableName, String tagName) {
         return null;
     }
 }

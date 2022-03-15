@@ -1,5 +1,7 @@
 package com.iteaj.iot.taos;
 
+import com.iteaj.iot.Protocol;
+
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -16,20 +18,19 @@ public @interface STable {
      * 超级表表名
      * @return 返回超级表表名, 如果没有超级表请使用空字符串：""
      */
-    String value();
+    String value() default "";
 
     /**
      * 数据表表名 使用SpEL表达式
-     * @see SpELContext
+     * class TestEntity {
+     *     private String sn;
+     *     get set 省略
+     * }
+     * 数据表名=前缀D + 设备编号, 那么SpEl表达式 = "'D'+#root.sn"
+     * @see TaosHandle#handle(Protocol) 返回值 = #root
      * @return
      */
     String table();
-
-    /**
-     * 自动创建数据表(如果数据表不存在)
-     * @return
-     */
-    boolean auto() default false;
 
     /**
      * 用来解析tags值, 解析器的名称必须可以通过spring容器获取得到
@@ -38,4 +39,19 @@ public @interface STable {
      * @return
      */
     String tagsResolver() default "";
+
+    /**
+     * 是否自动创建数据表
+     * @return
+     */
+    boolean using() default false;
+
+    /**
+     * 创建子表需要使用的Tags
+     * @see #using() true
+     * @see #value() 超级表表名
+     * @see #tagsResolver() tags值解析
+     * @return
+     */
+    String[] tags() default {};
 }

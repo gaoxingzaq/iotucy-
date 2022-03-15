@@ -4,11 +4,14 @@ import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.redis.handle.RedisListHandle;
 import com.iteaj.iot.server.ServerProtocolHandle;
 import com.iteaj.iot.taos.TaosHandle;
+import com.iteaj.iot.test.IotTestProperties;
 import com.iteaj.iot.test.TestConst;
-import com.iteaj.iot.test.TestEntity;
+import com.iteaj.iot.test.taos.TaosTestEntity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.expression.ExpressionParser;
+import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 import java.util.List;
@@ -17,19 +20,20 @@ import java.util.List;
  * 固定长度+redis测试
  */
 public class FixedLengthClientRequestHandle implements ServerProtocolHandle<FixedLengthClientRequestProtocol>
-        , RedisListHandle<FixedLengthClientRequestProtocol, TestEntity>, TaosHandle<FixedLengthClientRequestProtocol> {
+        , RedisListHandle<FixedLengthClientRequestProtocol, TaosTestEntity>, TaosHandle<FixedLengthClientRequestProtocol> {
 
     private boolean testStatus = false;
+    @Autowired
+    private IotTestProperties properties;
     @Autowired
     private ThreadPoolTaskScheduler scheduler;
     @Autowired
     private TestFixedLengthDecoderComponent component;
-
     private Logger logger = LoggerFactory.getLogger(getClass());
 
     // 从redis消费数据
     @Override
-    public Integer consumer(List<TestEntity> objects) {
+    public Integer consumer(List<TaosTestEntity> objects) {
         return objects.size();
     }
 
@@ -81,7 +85,11 @@ public class FixedLengthClientRequestHandle implements ServerProtocolHandle<Fixe
             });
         }
 
-        return new TestEntity(); // 返回的对象将直接存入redis
+        if(properties.isTaosStart()) {
+            return new TaosTestEntity(equipCode); // 返回的对象将直接存入redis
+        } else {
+            return null;
+        }
     }
 
     /**
@@ -91,5 +99,19 @@ public class FixedLengthClientRequestHandle implements ServerProtocolHandle<Fixe
     @Override
     public String getKey() {
         return "Fixed_Redis_Key";
+    }
+
+    /**
+     * 5条入库一次
+     * @return
+     */
+    @Override
+    public int maxOfPeer() {
+        return 10;
+    }
+
+    @Override
+    public long period() {
+        return 60;
     }
 }

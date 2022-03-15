@@ -31,4 +31,12 @@ public class IotTagMeta {
     public void setTag(IotTag tag) {
         this.tag = tag;
     }
+
+    public Field getField() {
+        return field;
+    }
+
+    public void setField(Field field) {
+        this.field = field;
+    }
 }

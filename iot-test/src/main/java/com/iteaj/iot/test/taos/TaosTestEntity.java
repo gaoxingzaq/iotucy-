@@ -1,13 +1,12 @@
-package com.iteaj.iot.test;
+package com.iteaj.iot.test.taos;
 
 import com.iteaj.iot.taos.STable;
 import com.iteaj.iot.tools.annotation.IotField;
-import com.iteaj.iot.tools.annotation.IotTag;
 
 import java.util.Date;
 
-@STable(value = "test", table = "t_${sn}")
-public class TestEntity{
+@STable(value = "meters", table = "'t_'+#root.sn", tagsResolver = "taosTagResolver", using = true, tags = {"location"})
+public class TaosTestEntity {
 
     @IotField
     private Date ts;
@@ -15,8 +14,10 @@ public class TestEntity{
     @IotField
     private String sn;
 
-    @IotTag
-    private String location;
+    public TaosTestEntity(String sn) {
+        this.sn = sn;
+        this.ts = new Date();
+    }
 
     public Date getTs() {
         return ts;
@@ -32,13 +33,5 @@ public class TestEntity{
 
     public void setSn(String sn) {
         this.sn = sn;
-    }
-
-    public String getLocation() {
-        return location;
-    }
-
-    public void setLocation(String location) {
-        this.location = location;
     }
 }
