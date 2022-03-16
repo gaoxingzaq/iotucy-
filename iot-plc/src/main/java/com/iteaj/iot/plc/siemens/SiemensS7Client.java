@@ -41,6 +41,11 @@ public class SiemensS7Client extends PlcTcpClient {
                 , 1024, 2, 2, -4, 0, true) {
 
             @Override
+            public Class<? extends SocketMessage> getMessageClass() {
+                return SiemensS7Message.class;
+            }
+
+            @Override
             public SocketMessage doDecode(ChannelHandlerContext ctx, ByteBuf decode) {
                 int readableBytes = (decode).readableBytes();
                 byte[] message = new byte[readableBytes];

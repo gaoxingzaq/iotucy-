@@ -1,5 +1,6 @@
 package com.iteaj.iot.client.proxy;
 
+import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.client.ClientProperties;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.ClientComponent;
@@ -28,7 +29,13 @@ public class ProxyClient extends TcpSocketClient {
     protected ChannelInboundHandler createProtocolDecoder() {
         ClientProperties.ClientProxyConnectProperties config = (ClientProperties.ClientProxyConnectProperties) getConfig();
         return new LengthFieldBasedFrameMessageDecoderAdapter(ByteOrder.LITTLE_ENDIAN, config.getMaxFrameLength()
-                , 0, 4, 0, 4, true);
+                , 0, 4, 0, 4, true) {
+
+            @Override
+            public Class<? extends SocketMessage> getMessageClass() {
+                return ProxyClientMessage.class;
+            }
+        };
     }
 
     /**

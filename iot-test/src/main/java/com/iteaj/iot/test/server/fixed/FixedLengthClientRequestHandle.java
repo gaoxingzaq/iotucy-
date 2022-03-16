@@ -101,17 +101,13 @@ public class FixedLengthClientRequestHandle implements ServerProtocolHandle<Fixe
         return "Fixed_Redis_Key";
     }
 
-    /**
-     * 5条入库一次
-     * @return
-     */
     @Override
     public int maxOfPeer() {
-        return 10;
+        return 10; // 每次写入条数
     }
 
     @Override
     public long period() {
-        return 60;
+        return 5; // 5秒写入一次
     }
 }

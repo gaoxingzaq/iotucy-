@@ -39,6 +39,11 @@ public class OmronTcpClient extends PlcTcpClient {
                 , 4, 4, 0, 0, true) {
 
             @Override
+            public Class<? extends SocketMessage> getMessageClass() {
+                return OmronMessage.class;
+            }
+
+            @Override
             public SocketMessage doDecode(ChannelHandlerContext ctx, ByteBuf decode) {
                 int readableBytes = (decode).readableBytes();
                 byte[] message = new byte[readableBytes];

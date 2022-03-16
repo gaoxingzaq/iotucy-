@@ -2,6 +2,8 @@ package com.iteaj.iot;
 
 import com.iteaj.iot.message.VoidMessageBody;
 import com.iteaj.iot.utils.ByteUtil;
+import io.netty.channel.Channel;
+import io.netty.channel.ChannelId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.lang.NonNull;
@@ -41,6 +43,12 @@ public abstract class SocketMessage implements Message {
 
     /** 日志 */
     protected Logger logger = LoggerFactory.getLogger(getClass());
+
+    /**
+     * @see Channel#id()
+     * @see ChannelId#asShortText()
+     */
+    private String channelId;
 
     /**空报文体*/
     public static final VoidMessageBody VOID_MESSAGE_BODY = VoidMessageBody.getInstance();
@@ -182,5 +190,14 @@ public abstract class SocketMessage implements Message {
     @Override
     public String toString() {
         return message != null ? ByteUtil.bytesToHex(message) : "null";
+    }
+
+    public String getChannelId() {
+        return channelId;
+    }
+
+    public SocketMessage setChannelId(String channelId) {
+        this.channelId = channelId;
+        return this;
     }
 }

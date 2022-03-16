@@ -2,17 +2,11 @@ package com.iteaj.iot.test.mqtt;
 
 import com.iteaj.iot.Message;
 import com.iteaj.iot.client.ClientProtocolHandle;
-import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.client.mqtt.MqttClient;
 import com.iteaj.iot.client.mqtt.MqttConnectProperties;
-import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.test.IotTestProperties;
 import com.iteaj.iot.test.TestConst;
-import com.iteaj.iot.test.TestProtocolType;
-import com.iteaj.iot.test.client.fixed.FixedLengthClient;
-import com.iteaj.iot.test.client.fixed.FixedLengthClientMessage;
-import com.iteaj.iot.test.client.fixed.FixedLengthRequestProtocol;
 import io.netty.handler.codec.mqtt.MqttQoS;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,7 +14,6 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
-import org.springframework.util.StringUtils;
 
 import java.time.Duration;
 import java.time.Instant;

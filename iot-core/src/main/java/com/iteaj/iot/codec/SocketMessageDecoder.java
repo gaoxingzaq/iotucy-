@@ -31,6 +31,7 @@ public interface SocketMessageDecoder<M extends SocketMessage, R extends Referen
         M message = decode(ctx, in);
         if(message instanceof SocketMessage) {
             message = (M) message.readBuild();
+            message.setChannelId(ctx.channel().id().asShortText());
         }
 
         return message;

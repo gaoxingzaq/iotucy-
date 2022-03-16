@@ -4,6 +4,7 @@ import com.iteaj.iot.client.*;
 import com.iteaj.iot.*;
 import com.iteaj.iot.codec.IotMessageDecoder;
 import com.iteaj.iot.config.ConnectProperties;
+import io.netty.channel.ChannelInboundHandler;
 import io.netty.channel.nio.NioEventLoopGroup;
 
 import java.util.Collection;
@@ -96,7 +97,7 @@ public abstract class SingleTcpClientComponent<M extends ClientMessage> extends 
     }
 
     @Override
-    protected abstract IotMessageDecoder createProtocolDecoder();
+    protected abstract ChannelInboundHandler createProtocolDecoder();
 
     @Override
     public String getDesc() {

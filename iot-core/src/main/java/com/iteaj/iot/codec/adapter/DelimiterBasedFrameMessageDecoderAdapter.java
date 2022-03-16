@@ -6,9 +6,7 @@ import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.DelimiterBasedFrameDecoder;
 
-public class DelimiterBasedFrameMessageDecoderAdapter extends DelimiterBasedFrameDecoder implements IotMessageDecoder {
-
-    private Class<? extends SocketMessage> messageClass;
+public abstract class DelimiterBasedFrameMessageDecoderAdapter extends DelimiterBasedFrameDecoder implements IotMessageDecoder {
 
     public DelimiterBasedFrameMessageDecoderAdapter(int maxFrameLength, ByteBuf delimiter) {
         super(maxFrameLength, delimiter);
@@ -39,14 +37,4 @@ public class DelimiterBasedFrameMessageDecoderAdapter extends DelimiterBasedFram
         return this.proxy(ctx, (ByteBuf) super.decode(ctx, buffer));
     }
 
-    @Override
-    public Class<? extends SocketMessage> getMessageClass() {
-        return this.messageClass;
-    }
-
-    @Override
-    public IotMessageDecoder setMessageClass(Class<? extends SocketMessage> messageClass) {
-        this.messageClass = messageClass;
-        return this;
-    }
 }

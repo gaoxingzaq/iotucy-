@@ -1,22 +1,25 @@
 package com.iteaj.iot.test.client.fixed;
 
+import com.iteaj.iot.CoreConst;
+import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.TcpSocketClient;
+import com.iteaj.iot.client.codec.FixedLengthFrameClient;
+import com.iteaj.iot.client.component.FixedLengthFrameClientComponent;
 import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.test.ClientSnGen;
 import com.iteaj.iot.test.TestMultiClientManager;
 import com.iteaj.iot.test.TestProtocolType;
+import io.netty.buffer.ByteBuf;
+import io.netty.channel.Channel;
+import io.netty.channel.ChannelHandlerContext;
 
-public class FixedLengthClientComponent extends TcpClientComponent<FixedLengthClientMessage> {
+public class FixedLengthClientComponent extends FixedLengthFrameClientComponent<FixedLengthClientMessage> {
 
     public FixedLengthClientComponent(ClientConnectProperties config) {
-        super(config, new TestMultiClientManager());
-    }
-
-    @Override
-    public TcpSocketClient createNewClient(ClientConnectProperties config) {
-        return new FixedLengthClient(this, config);
+        super(config, 28);
     }
 
     @Override
@@ -27,6 +30,18 @@ public class FixedLengthClientComponent extends TcpClientComponent<FixedLengthCl
     @Override
     public String getDesc() {
         return "用于测试客户端固定长度解码器[FixedLengthFrameDecoder]";
+    }
+
+    @Override
+    public TcpSocketClient createNewClient(ClientConnectProperties config) {
+        return new FixedLengthFrameClient(this, config, this.getFrameLength()) {
+            @Override
+            protected void doInitChannel(Channel channel) {
+                super.doInitChannel(channel);
+                long clientSn = ClientSnGen.getClientSn();
+                channel.attr(CoreConst.EQUIP_CODE).set(clientSn);
+            }
+        };
     }
 
     @Override

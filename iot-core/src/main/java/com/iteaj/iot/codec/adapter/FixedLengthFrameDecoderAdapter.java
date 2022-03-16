@@ -12,9 +12,7 @@ import io.netty.handler.codec.FixedLengthFrameDecoder;
  * @author iteaj
  * @since 1.0
  */
-public class FixedLengthFrameDecoderAdapter extends FixedLengthFrameDecoder implements IotMessageDecoder {
-
-    private Class<?> messageClass;
+public abstract class FixedLengthFrameDecoderAdapter extends FixedLengthFrameDecoder implements IotMessageDecoder {
 
     /**
      * Creates a new instance.
@@ -29,17 +27,6 @@ public class FixedLengthFrameDecoderAdapter extends FixedLengthFrameDecoder impl
     @Override
     protected SocketMessage decode(ChannelHandlerContext ctx, ByteBuf in) throws Exception {
         return this.proxy(ctx, (ByteBuf) super.decode(ctx, in));
-
     }
 
-    @Override
-    public Class<? extends SocketMessage> getMessageClass() {
-        return (Class<? extends SocketMessage>) this.messageClass;
-    }
-
-    @Override
-    public IotMessageDecoder setMessageClass(Class<? extends SocketMessage> messageClass) {
-        this.messageClass = messageClass;
-        return this;
-    }
 }

@@ -11,6 +11,7 @@ import com.iteaj.iot.modbus.client.message.ModbusTcpClientMessage;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelInboundHandler;
 
 /**
  *
@@ -36,8 +37,13 @@ public class ModbusTcpClient extends TcpSocketClient {
     }
 
     @Override
-    protected IotMessageDecoder createProtocolDecoder() {
+    protected ChannelInboundHandler createProtocolDecoder() {
         return new LengthFieldBasedFrameMessageDecoderAdapter(this.maxFrameLength, 4, 2, 0, 0, true) {
+
+            @Override
+            public Class<? extends SocketMessage> getMessageClass() {
+                return ModbusTcpClientMessage.class;
+            }
 
             @Override
             public ModbusTcpClientMessage createMessage(byte[] message) {

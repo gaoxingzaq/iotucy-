@@ -9,8 +9,11 @@ import java.sql.Types;
 @Component
 public class TaosTagResolver implements TagsResolver {
 
+    private String[] tags = new String[] {"FJ.XM", "FJ.QZ", "FJ.ZZ", "FJ.LY", "FJ.SM", "FJ.FZ", "QZ.AX", "BeiJing", "ShangHai", "ShenZhen"};
+
     @Override
     public TagValue resolve(String tableName, String tagName) {
-        return new TagValue("XiaMen", Types.NCHAR);
+        String index = tableName.substring(tableName.length() - 1);
+        return new TagValue(tags[Integer.valueOf(index)], Types.NCHAR);
     }
 }

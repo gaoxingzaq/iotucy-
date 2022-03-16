@@ -1,5 +1,6 @@
 package com.iteaj.iot.client;
 
+import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.client.codec.ByteToMessageDecoderClient;
 import com.iteaj.iot.client.component.DefaultClientComponent;
 import com.iteaj.iot.IotProtocolFactory;
@@ -78,7 +79,12 @@ public class ClientBuilder {
             socketClient = new TcpSocketClient(null, build.config) {
                 @Override
                 protected ChannelInboundHandler createProtocolDecoder() {
-                    return new LineBasedFrameMessageDecoderAdapter(config.maxLength, config.stripDelimiter, config.failFast);
+                    return new LineBasedFrameMessageDecoderAdapter(config.maxLength, config.stripDelimiter, config.failFast) {
+                        @Override
+                        public Class<? extends SocketMessage> getMessageClass() {
+                            return build.messageClass;
+                        }
+                    };
                 }
             };
         } else if(builder instanceof LengthFieldBasedFrameDecoderBuilder) {
@@ -88,7 +94,12 @@ public class ClientBuilder {
                 @Override
                 protected ChannelInboundHandler createProtocolDecoder() {
                     return new LengthFieldBasedFrameMessageDecoderAdapter(config.byteOrder, config.maxFrameLength
-                            ,config.lengthFieldOffset,config.lengthFieldLength, config.lengthAdjustment, config.initialBytesToStrip, config.failFast);
+                            , config.lengthFieldOffset, config.lengthFieldLength, config.lengthAdjustment, config.initialBytesToStrip, config.failFast) {
+                        @Override
+                        public Class<? extends SocketMessage> getMessageClass() {
+                            return build.messageClass;
+                        }
+                    };
                 }
             };
         } else if(builder instanceof DelimiterBasedFrameDecoderBuilder) {
@@ -97,7 +108,12 @@ public class ClientBuilder {
             socketClient = new TcpSocketClient(null, build.config) {
                 @Override
                 protected ChannelInboundHandler createProtocolDecoder() {
-                    return new DelimiterBasedFrameMessageDecoderAdapter(config.maxFrameLength, config.stripDelimiter, config.failFast, config.delimiters);
+                    return new DelimiterBasedFrameMessageDecoderAdapter(config.maxFrameLength, config.stripDelimiter, config.failFast, config.delimiters) {
+                        @Override
+                        public Class<? extends SocketMessage> getMessageClass() {
+                            return build.messageClass;
+                        }
+                    };
                 }
             };
         } else if(builder instanceof ByteToMessageDecoderBuilder) {

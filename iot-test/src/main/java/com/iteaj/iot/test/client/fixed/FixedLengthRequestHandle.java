@@ -1,11 +1,13 @@
 package com.iteaj.iot.test.client.fixed;
 
 import cn.hutool.core.util.RandomUtil;
+import com.iteaj.iot.CoreConst;
 import com.iteaj.iot.Message;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.ClientProtocolHandle;
 import com.iteaj.iot.client.IotClient;
 import com.iteaj.iot.client.IotClientBootstrap;
+import com.iteaj.iot.client.codec.FixedLengthFrameClient;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.test.IotTestProperties;
@@ -90,8 +92,9 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
                 return;
             }
 
-            FixedLengthClient client = (FixedLengthClient) clients.get(i);
-            FixedLengthClientMessage build = FixedLengthClientMessage.build(client.getDeviceSn(), TestProtocolType.CIReq);
+            FixedLengthFrameClient client = (FixedLengthFrameClient) clients.get(i);
+            Long deviceSn = (Long)client.getChannel().attr(CoreConst.EQUIP_CODE).get();
+            FixedLengthClientMessage build = FixedLengthClientMessage.build(deviceSn, TestProtocolType.CIReq);
             new FixedLengthRequestProtocol(build).request(client.getConfig());
         }, Instant.now().plusSeconds(30), Duration.ofSeconds(10));
 

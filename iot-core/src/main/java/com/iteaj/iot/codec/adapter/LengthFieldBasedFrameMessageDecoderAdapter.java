@@ -8,9 +8,7 @@ import io.netty.handler.codec.LengthFieldBasedFrameDecoder;
 
 import java.nio.ByteOrder;
 
-public class LengthFieldBasedFrameMessageDecoderAdapter extends LengthFieldBasedFrameDecoder implements IotMessageDecoder {
-
-    private Class<? extends SocketMessage> messageClass;
+public abstract class LengthFieldBasedFrameMessageDecoderAdapter extends LengthFieldBasedFrameDecoder implements IotMessageDecoder {
 
     public LengthFieldBasedFrameMessageDecoderAdapter(int maxFrameLength, int lengthFieldOffset, int lengthFieldLength) {
         super(maxFrameLength, lengthFieldOffset, lengthFieldLength);
@@ -26,17 +24,6 @@ public class LengthFieldBasedFrameMessageDecoderAdapter extends LengthFieldBased
 
     public LengthFieldBasedFrameMessageDecoderAdapter(ByteOrder byteOrder, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength, int lengthAdjustment, int initialBytesToStrip, boolean failFast) {
         super(byteOrder, maxFrameLength, lengthFieldOffset, lengthFieldLength, lengthAdjustment, initialBytesToStrip, failFast);
-    }
-
-    @Override
-    public Class<? extends SocketMessage> getMessageClass() {
-        return this.messageClass;
-    }
-
-    @Override
-    public IotMessageDecoder setMessageClass(Class<? extends SocketMessage> messageClass) {
-        this.messageClass = messageClass;
-        return this;
     }
 
     @Override

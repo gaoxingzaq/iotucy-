@@ -1,21 +1,18 @@
 package com.iteaj.iot.codec;
 
-import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.ProtocolException;
+import com.iteaj.iot.SocketMessage;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
-import io.netty.channel.ChannelInboundHandler;
 import org.springframework.beans.BeanUtils;
 
 /**
  * 报文{@link SocketMessage}解码器
  * 使用此解码器务必保留默认的报文构造函数{@link SocketMessage#SocketMessage(byte[])}
  */
-public interface IotMessageDecoder extends ChannelInboundHandler {
+public interface IotMessageDecoder {
 
     Class<? extends SocketMessage> getMessageClass();
-
-    IotMessageDecoder setMessageClass(Class<? extends SocketMessage> messageClass);
 
     /**
      * 使用默认的构造函数 {@link SocketMessage#SocketMessage(byte[])} 构造实体报文
@@ -30,6 +27,7 @@ public interface IotMessageDecoder extends ChannelInboundHandler {
                 SocketMessage message = doDecode(ctx, decode);
                 if(message != null) {
                     message.readBuild();
+                    message.setChannelId(ctx.channel().id().asShortText());
                 }
 
                 return message;

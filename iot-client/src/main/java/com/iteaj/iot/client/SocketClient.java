@@ -52,12 +52,12 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
 
                         // 设置编解码器
                         ChannelInboundHandler decoder = createProtocolDecoder();
-                        if(decoder instanceof IotMessageDecoder) {
-                            Class messageClass = getClientComponent().getMessageClass();
-                            if(((IotMessageDecoder) decoder).getMessageClass() == null) {
-                                ((IotMessageDecoder) decoder).setMessageClass(messageClass);
-                            }
-                        }
+//                        if(decoder instanceof IotMessageDecoder) {
+//                            Class messageClass = getClientComponent().getMessageClass();
+//                            if(((IotMessageDecoder) decoder).getMessageClass() == null) {
+//                                ((IotMessageDecoder) decoder).setMessageClass(messageClass);
+//                            }
+//                        }
 
                         // 设置当前客户端连接的服务器配置信息
                         channel.attr(CLIENT_KEY).set(SocketClient.this.getConfig());
