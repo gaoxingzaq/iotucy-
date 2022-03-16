@@ -42,7 +42,7 @@ public class ModbusTcpClient extends TcpSocketClient {
 
             @Override
             public Class<? extends SocketMessage> getMessageClass() {
-                return ModbusTcpClientMessage.class;
+                return ModbusTcpClient.this.getClientComponent().getMessageClass();
             }
 
             @Override

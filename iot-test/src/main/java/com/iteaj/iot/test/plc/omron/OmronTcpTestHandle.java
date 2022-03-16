@@ -33,15 +33,9 @@ public class OmronTcpTestHandle implements ClientProtocolHandle<OmronTcpProtocol
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        OmronMessageBody body = OmronMessageBody.buildReadRequestBody(Arrays.asList(ReadAddress.buildBitRead("C0.07")));
-        OmronMessageHeader omronMessageHeader = new OmronMessageHeader("", "1").buildRequestHeader((byte) 0x6c, (byte) 0xFA, body.getLength());
-        OmronMessage omronMessage = new OmronMessage(omronMessageHeader, body);
-        omronMessage.writeBuild();
-        System.out.println(ByteUtil.bytesToHex(omronMessage.getMessage()));
+
         scheduler.schedule(() -> {
             long currentTimeMillis = System.currentTimeMillis();
-
-            new OmronTcpProtocol().readBool("");
 
             boolean randomBool = RandomUtil.randomInt(0, 2) == 0 ? false : true;
             new OmronTcpProtocol().write("D1.1", randomBool);

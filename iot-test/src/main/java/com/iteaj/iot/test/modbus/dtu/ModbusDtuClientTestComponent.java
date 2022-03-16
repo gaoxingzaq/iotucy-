@@ -1,6 +1,7 @@
 package com.iteaj.iot.test.modbus.dtu;
 
 import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.modbus.client.ModbusTcpClient;
@@ -40,5 +41,10 @@ public class ModbusDtuClientTestComponent extends ModbusTcpClientComponent<Modbu
     @Override
     public AbstractProtocol getProtocol(ModbusDtuClientTestMessage message) {
         return new ModbusDtuClientTestProtocol(message);
+    }
+
+    @Override
+    public SocketMessage createMessage(byte[] message) {
+        return super.createMessage(message);
     }
 }
