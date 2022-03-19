@@ -1,8 +1,5 @@
 package com.iteaj.iot.modbus.server.rtu;
 
-import com.iteaj.iot.modbus.server.tcp.ModbusTcpBody;
-import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
-import com.iteaj.iot.modbus.server.tcp.ModbusTcpMessage;
 import com.iteaj.iot.server.ServerMessage;
 
 public abstract class ModbusRtuServerMessage extends ServerMessage implements ModbusRtuMessage {
@@ -28,11 +25,11 @@ public abstract class ModbusRtuServerMessage extends ServerMessage implements Mo
 
     @Override
     protected MessageHead doBuild(byte[] message) {
-        this.messageBody = ModbusTcpBody.buildResponseBody(message);
+        this.messageBody = ModbusRtuBody.buildResponseBody(message);
 
         ModbusRtuHeader rtuHeader = ModbusRtuHeader.buildResponseHeader(message);
         rtuHeader.setEquipCode(this.equipCode);
-        return rtuHeader.buildMessageId();
+        return rtuHeader;
     }
 
     public String getEquipCode() {

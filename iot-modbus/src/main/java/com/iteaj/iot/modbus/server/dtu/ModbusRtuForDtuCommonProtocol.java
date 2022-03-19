@@ -1,6 +1,9 @@
 package com.iteaj.iot.modbus.server.dtu;
 
+import com.iteaj.iot.IotServeBootstrap;
+import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.ProtocolType;
+import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.modbus.Payload;
 import com.iteaj.iot.modbus.ReadPayload;
 import com.iteaj.iot.modbus.RealCoilPayload;
@@ -8,9 +11,14 @@ import com.iteaj.iot.modbus.WritePayload;
 import com.iteaj.iot.modbus.consts.ModbusCode;
 import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
 import com.iteaj.iot.modbus.server.rtu.ModbusRtuMessageBuilder;
+import com.iteaj.iot.server.ServerComponent;
 import com.iteaj.iot.server.protocol.ServerInitiativeProtocol;
+import io.netty.channel.Channel;
+import io.netty.channel.ChannelFuture;
+import io.netty.channel.ChannelFutureListener;
 
 import java.io.IOException;
+import java.util.concurrent.TimeUnit;
 
 public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<ModbusRtuForDtuMessage> {
 
@@ -28,13 +36,80 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
 
     protected ModbusRtuForDtuCommonProtocol(ModbusCode code, ModbusRtuForDtuMessage message) {
         this.code = code;
+        this.sync(2000); // 默认同步两秒
         this.setRequestMessage(message);
     }
 
     protected ModbusRtuForDtuCommonProtocol(int start, ModbusCode code, ModbusRtuForDtuMessage message) {
         this.start = start;
         this.code = code;
+        this.sync(2000); // 默认同步两秒
         this.setRequestMessage(message);
+    }
+
+    @Override
+    public void request() throws ProtocolException {
+
+        try {
+            this.buildRequestMessage();
+
+            //构建完请求协议必须验证请求数据是否存在
+            if(null == requestMessage()) {
+                throw new IllegalStateException("不存在请求报文");
+            }
+
+            //获取客户端管理器
+            ServerComponent component = IotServeBootstrap.getServerComponent(requestMessage().getClass());
+            if(component == null) {
+                throw new ProtocolException("获取不到["+responseMessage().getClass().getSimpleName()+"]对应的组件");
+            }
+
+            Channel channel = component.getDeviceManager().find(getEquipCode());
+            if(channel == null) {
+                throw new ProtocolException("无此设备或设备断线");
+            }
+
+            synchronized (channel) {
+                //向客户端写出协议
+                ChannelFuture channelFuture = component.writeAndFlush(getEquipCode(), this);
+                if(null == channelFuture){ // 写出失败
+                    setExecStatus(ExecStatus.offline);
+                    exec(getProtocolHandle()); // 直接执行业务
+                    return;
+                } else {
+                    if(logger.isDebugEnabled()){
+                        channelFuture.addListener((ChannelFutureListener) future -> {
+                            String msg = future.isSuccess() ? "成功" : "失败";
+                            logger.debug("服务端主动协议({}) - 客户端编号: {}- 协议类型: {} - 请求报文: {}",
+                                    msg, getEquipCode(), protocolType(), requestMessage());
+                        });
+                    }
+                }
+
+                /**
+                 * 同步请求阻塞线程等待
+                 * @see #getTimeout() 等待超时
+                 */
+                if(isSyncRequest()) {
+                    boolean await = getDownLatch().await(getTimeout(), TimeUnit.MILLISECONDS);
+                    if(!await) {
+                        setExecStatus(ExecStatus.timeout);
+                    }
+
+                    exec(getProtocolHandle());
+                }
+            }
+
+        } catch (InterruptedException e) {
+            throw new ProtocolException("执行中断", e);
+        } catch (Exception e) {
+            logger.error("平台请求客户端 请求异常 - 客户端编号: {} - 协议类型: {}", getEquipCode(), protocolType(), e);
+            if(e instanceof ProtocolException) {
+                throw e;
+            } else {
+                throw new ProtocolException("请求异常", e);
+            }
+        }
     }
 
     @Override

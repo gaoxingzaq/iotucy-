@@ -22,6 +22,6 @@ public class ModbusRtuForDtuComponent extends SimpleChannelForDtuDecoderComponen
 
     @Override
     public AbstractProtocol doGetProtocol(ModbusRtuForDtuMessage message) {
-        return null;
+        return remove(message.getHead().getMessageId());
     }
 }

@@ -5,7 +5,7 @@ import com.iteaj.iot.modbus.Payload;
 import com.iteaj.iot.modbus.consts.ModbusBitStatus;
 import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
 import com.iteaj.iot.modbus.server.dtu.ModbusTcpForDtuCommonProtocol;
-import com.iteaj.iot.modbus.server.dtu.ModbusTcpForDtuDecodeComponent;
+import com.iteaj.iot.modbus.server.dtu.ModbusTcpForDtuComponent;
 import com.iteaj.iot.server.ServerProtocolHandle;
 import com.iteaj.iot.server.dtu.DtuDeviceSnProtocol;
 import com.iteaj.iot.test.TestConst;
@@ -17,7 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProtocol> {
 
     @Autowired
-    private ModbusTcpForDtuDecodeComponent component;
+    private ModbusTcpForDtuComponent component;
 
     private Logger logger = LoggerFactory.getLogger(getClass());
 
