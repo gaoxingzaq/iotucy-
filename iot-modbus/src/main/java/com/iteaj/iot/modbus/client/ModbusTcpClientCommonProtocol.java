@@ -6,6 +6,9 @@ import com.iteaj.iot.modbus.*;
 import com.iteaj.iot.modbus.client.message.ModbusTcpClientMessage;
 import com.iteaj.iot.modbus.consts.ModbusCode;
 import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
+import com.iteaj.iot.modbus.server.tcp.ModbusTcpBody;
+import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
+import com.iteaj.iot.modbus.server.tcp.ModbusTcpMessageBuilder;
 
 /**
  * Modbus tcp 客户端通用协议

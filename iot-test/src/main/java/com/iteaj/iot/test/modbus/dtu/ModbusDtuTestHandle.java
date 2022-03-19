@@ -1,6 +1,6 @@
 package com.iteaj.iot.test.modbus.dtu;
 
-import com.iteaj.iot.modbus.ModbusTcpHeader;
+import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
 import com.iteaj.iot.modbus.Payload;
 import com.iteaj.iot.modbus.consts.ModbusBitStatus;
 import com.iteaj.iot.modbus.consts.ModbusCoilStatus;

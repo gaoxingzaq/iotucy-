@@ -4,6 +4,7 @@ import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.modbus.*;
 import com.iteaj.iot.modbus.consts.ModbusCode;
 import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
+import com.iteaj.iot.modbus.server.tcp.ModbusTcpMessageBuilder;
 import com.iteaj.iot.server.protocol.ServerInitiativeProtocol;
 
 import java.io.IOException;

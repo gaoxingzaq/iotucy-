@@ -1,4 +1,4 @@
-package com.iteaj.iot.modbus;
+package com.iteaj.iot.modbus.server.tcp;
 
 import com.iteaj.iot.modbus.consts.ModbusCode;
 import com.iteaj.iot.modbus.consts.ModbusCoilStatus;

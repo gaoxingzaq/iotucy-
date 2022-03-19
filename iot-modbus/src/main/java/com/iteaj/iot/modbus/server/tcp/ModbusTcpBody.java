@@ -1,9 +1,10 @@
-package com.iteaj.iot.modbus;
+package com.iteaj.iot.modbus.server.tcp;
 
 import com.iteaj.iot.Message;
 import com.iteaj.iot.modbus.consts.ModbusCode;
 import com.iteaj.iot.modbus.consts.ModbusErrCode;
 import com.iteaj.iot.utils.ByteUtil;
+import com.iteaj.iot.utils.ModbusUtil;
 
 public class ModbusTcpBody implements Message.MessageBody {
 
@@ -52,10 +53,12 @@ public class ModbusTcpBody implements Message.MessageBody {
         modbusTcpBody.code = code;
         modbusTcpBody.start = start;
 
-        modbusTcpBody.message = new byte[5]; // code(1) + start(2) + num(2)
+        modbusTcpBody.message = new byte[7]; // code(1) + start(2) + num(2) + CRC(2)
         ByteUtil.addBytes(modbusTcpBody.message, new byte[]{code.getCode()}, 0);
         ByteUtil.addBytes(modbusTcpBody.message, ByteUtil.getBytesOfReverse(start), 1);
         ByteUtil.addBytes(modbusTcpBody.message, ByteUtil.getBytesOfReverse(num), 3);
+        String crc = ModbusUtil.getCRC(ByteUtil.subBytes(modbusTcpBody.message, 0, 5));
+        ByteUtil.addBytes(modbusTcpBody.message, ByteUtil.hexToByte(crc), 5);
         return modbusTcpBody;
     }
 
@@ -69,7 +72,7 @@ public class ModbusTcpBody implements Message.MessageBody {
     public static ModbusTcpBody write0F(short start, short num, byte[] write) {
         ModbusTcpBody body = new ModbusTcpBody(ModbusCode.Write0F, start, num, write);
 
-        body.message = new byte[1 + 2 + 2 + 1 + write.length]; // code(1) + start(2) + num(2) + length(1) + write(write.length)
+        body.message = new byte[1 + 2 + 2 + 1 + write.length + 2]; // code(1) + start(2) + num(2) + length(1) + write(write.length) + CRC
 
         ByteUtil.addBytes(body.message, new byte[]{ModbusCode.Write0F.getCode()}, 0);
         ByteUtil.addBytes(body.message, ByteUtil.getBytesOfReverse(start), 1);
@@ -79,6 +82,9 @@ public class ModbusTcpBody implements Message.MessageBody {
         ByteUtil.addBytes(body.message, new byte[]{(byte) write.length}, 5);
         // 写入的内容
         ByteUtil.addBytes(body.message, write, 6);
+        // 计算CRC
+        String crc = ModbusUtil.getCRC(ByteUtil.subBytes(body.message, 0, body.message.length - 2));
+        ByteUtil.addBytes(body.message, ByteUtil.hexToByte(crc), body.message.length - 2);
         return body;
     }
 
@@ -92,7 +98,7 @@ public class ModbusTcpBody implements Message.MessageBody {
     public static ModbusTcpBody write10(short start, short num, byte[] write) {
         ModbusTcpBody body = new ModbusTcpBody(ModbusCode.Write10, start, num, write);
 
-        body.message = new byte[1 + 2 + 2 + 1 + write.length]; // code(1) + start(2) + num(2) + length(1) + write(write.length)
+        body.message = new byte[1 + 2 + 2 + 1 + write.length + 2]; // code(1) + start(2) + num(2) + length(1) + write(write.length) + CRC
 
         ByteUtil.addBytes(body.message, new byte[]{ModbusCode.Write10.getCode()}, 0);
         ByteUtil.addBytes(body.message, ByteUtil.getBytesOfReverse(start), 1);
@@ -102,6 +108,10 @@ public class ModbusTcpBody implements Message.MessageBody {
         ByteUtil.addBytes(body.message, new byte[]{(byte) write.length}, 5);
         // 写入的内容
         ByteUtil.addBytes(body.message, write, 6);
+
+        // 计算CRC
+        String crc = ModbusUtil.getCRC(ByteUtil.subBytes(body.message, 0, body.message.length - 2));
+        ByteUtil.addBytes(body.message, ByteUtil.hexToByte(crc), body.message.length - 2);
         return body;
     }
 
@@ -113,13 +123,17 @@ public class ModbusTcpBody implements Message.MessageBody {
      */
     public static ModbusTcpBody writeSingle(ModbusCode singleCode, short start, byte[] write) {
         ModbusTcpBody body = new ModbusTcpBody(singleCode, start, write);
-        body.message = new byte[1 + 2 + write.length]; // code(1) + start(2) + write(write.length)
+        body.message = new byte[1 + 2 + write.length + 2]; // code(1) + start(2) + write(write.length) + CRC
 
         ByteUtil.addBytes(body.message, new byte[]{singleCode.getCode()}, 0);
         ByteUtil.addBytes(body.message, ByteUtil.getBytesOfReverse(start), 1);
 
         // 写入的内容
         ByteUtil.addBytes(body.message, write, 3);
+
+        // 计算CRC
+        String crc = ModbusUtil.getCRC(ByteUtil.subBytes(body.message, 0, body.message.length - 2));
+        ByteUtil.addBytes(body.message, ByteUtil.hexToByte(crc), body.message.length - 2);
         return body;
     }
 

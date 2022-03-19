@@ -1,0 +1,177 @@
+package com.iteaj.iot.modbus.server.dtu;
+
+import com.iteaj.iot.ProtocolType;
+import com.iteaj.iot.modbus.Payload;
+import com.iteaj.iot.modbus.ReadPayload;
+import com.iteaj.iot.modbus.RealCoilPayload;
+import com.iteaj.iot.modbus.WritePayload;
+import com.iteaj.iot.modbus.consts.ModbusCode;
+import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
+import com.iteaj.iot.modbus.server.rtu.ModbusRtuMessageBuilder;
+import com.iteaj.iot.server.protocol.ServerInitiativeProtocol;
+
+import java.io.IOException;
+
+public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<ModbusRtuForDtuMessage> {
+
+    /**
+     * 寄存器开始地址
+     */
+    private int start;
+
+    /**
+     * modbus 功能码
+     */
+    private ModbusCode code;
+
+    private Payload payload;
+
+    protected ModbusRtuForDtuCommonProtocol(ModbusCode code, ModbusRtuForDtuMessage message) {
+        this.code = code;
+        this.setRequestMessage(message);
+    }
+
+    protected ModbusRtuForDtuCommonProtocol(int start, ModbusCode code, ModbusRtuForDtuMessage message) {
+        this.start = start;
+        this.code = code;
+        this.setRequestMessage(message);
+    }
+
+    @Override
+    protected ModbusRtuForDtuMessage doBuildRequestMessage() throws IOException {
+        return this.requestMessage;
+    }
+
+    @Override
+    protected void doBuildResponseMessage(ModbusRtuForDtuMessage message) {
+        byte[] content = message.getBody().getContent();
+
+        switch (this.code) {
+            case Read01:
+            case Read02:
+                this.payload = new RealCoilPayload(this.start, content); break;
+            case Read03:
+            case Read04:
+                this.payload = new ReadPayload(content, this.start); break;
+            default:
+                this.payload = WritePayload.getInstance();
+        }
+    }
+
+    public Payload getPayload() {
+        return payload;
+    }
+
+    /**
+     * 构建Modbus读线圈协议
+     * @see ModbusCode#Read01
+     * @param equipCode 要操作的设备的设备编号
+     * @param device 从机的设备地址
+     * @param start 从哪个寄存器开始读
+     * @param num 读多少个
+     * @return
+     */
+    public static ModbusRtuForDtuCommonProtocol buildRead01(String equipCode, int device, int start, int num) {
+        ModbusRtuForDtuMessage message = ModbusRtuMessageBuilder.buildRead01Message(new ModbusRtuForDtuMessage(equipCode), device, start, num);
+        return new ModbusRtuForDtuCommonProtocol(num, ModbusCode.Read01, message);
+    }
+
+    /**
+     * 构建Modbus读线圈协议
+     * @see ModbusCode#Read02
+     * @param equipCode 要操作的设备的设备编号
+     * @param device 从机的设备地址
+     * @param start 从哪个寄存器开始读
+     * @param num 读多少个
+     * @return
+     */
+    public static ModbusRtuForDtuCommonProtocol buildRead02(String equipCode, int device, int start, int num) {
+        ModbusRtuForDtuMessage message = ModbusRtuMessageBuilder.buildRead02Message(new ModbusRtuForDtuMessage(equipCode), device, start, num);
+        return new ModbusRtuForDtuCommonProtocol(num, ModbusCode.Read02, message);
+    }
+
+    /**
+     * 构建Modbus读保持寄存器报文
+     * @param equipCode 要操作的设备的设备编号
+     * @param device 从机的设备地址
+     * @param start 从哪个寄存器开始读
+     * @param num 读几个寄存器
+     * @return
+     */
+    public static ModbusRtuForDtuCommonProtocol buildRead03(String equipCode, int device, int start, int num) {
+        ModbusRtuForDtuMessage message = ModbusRtuMessageBuilder.buildRead03Message(new ModbusRtuForDtuMessage(equipCode), device, start, num);
+        return new ModbusRtuForDtuCommonProtocol(start, ModbusCode.Read03, message);
+    }
+
+    /**
+     * 构建Modbus读输入寄存器协议
+     * @param equipCode 要操作的设备的设备编号
+     * @param device 从机的设备地址 (1-255)
+     * @param start 从哪个寄存器开始读 (1-65535)
+     * @param num 读几个寄存器(1-2000)
+     * @return
+     */
+    public static ModbusRtuForDtuCommonProtocol buildRead04(String equipCode, int device, int start, int num) {
+        ModbusRtuForDtuMessage message = ModbusRtuMessageBuilder.buildRead04Message(new ModbusRtuForDtuMessage(equipCode), device, start, num);
+        return new ModbusRtuForDtuCommonProtocol(start, ModbusCode.Read04, message);
+    }
+
+    /**
+     * 构建Modbus写单个线圈报文
+     * @param equipCode 要操作的设备的设备编号
+     * @param device 访问的设备
+     * @param start 从哪个寄存器开始写
+     * @param status 写内容
+     * @return
+     */
+    public static ModbusRtuForDtuCommonProtocol buildWrite05(String equipCode, int device, int start, ModbusCoilStatus status) {
+        ModbusRtuForDtuMessage message = ModbusRtuMessageBuilder.buildWrite05Message(new ModbusRtuForDtuMessage(equipCode), device, start, status);
+        return new ModbusRtuForDtuCommonProtocol(ModbusCode.Write05, message);
+    }
+
+    /**
+     * 构建Modbus写单个寄存器报文
+     * @param equipCode 要操作的设备的设备编号
+     * @param device 从机的设备地址 (1-255)
+     * @param start 从哪个寄存器开始写 (1-65535)
+     * @param write 写内容
+     * @return
+     */
+    public static ModbusRtuForDtuCommonProtocol buildWrite06(String equipCode, int device, int start, byte[] write) {
+        ModbusRtuForDtuMessage message = ModbusRtuMessageBuilder.buildWrite06Message(new ModbusRtuForDtuMessage(equipCode), device, start, write);
+        return new ModbusRtuForDtuCommonProtocol(ModbusCode.Write06, message);
+    }
+
+    /**
+     * 构建Modbus写多个寄存器报文
+     * @param equipCode 要操作的设备的设备编号
+     * @param device 从机的设备地址 (1-255)
+     * @param start 从哪个寄存器开始写
+     * @param write 写到设备的内容 1Byte = 8bit = 8个线圈
+     * @return
+     */
+    public static ModbusRtuForDtuCommonProtocol buildWrite0F(String equipCode, int device, int start, byte[] write) {
+        ModbusRtuForDtuMessage message = ModbusRtuMessageBuilder.buildWrite0FMessage(new ModbusRtuForDtuMessage(equipCode), device, start, write);
+        return new ModbusRtuForDtuCommonProtocol(ModbusCode.Write0F, message);
+    }
+
+    /**
+     * 构建Modbus写多个寄存器报文
+     * @param equipCode 要操作的设备的设备编号
+     * @param device 从机的设备地址 (1-255)
+     * @param start 从哪个寄存器开始写
+     * @param num 写几个寄存器
+     * @param write 写到设备的内容
+     * @return
+     */
+    public static ModbusRtuForDtuCommonProtocol buildWrite10(String equipCode, int device, int start, int num, byte[] write) {
+        ModbusRtuForDtuMessage message = ModbusRtuMessageBuilder.buildWrite10Message(new ModbusRtuForDtuMessage(equipCode), device, start, num, write);
+        return new ModbusRtuForDtuCommonProtocol(ModbusCode.Write10, message);
+    }
+
+    @Override
+    public ProtocolType protocolType() {
+        return this.code;
+    }
+
+}

@@ -1,9 +1,9 @@
 package com.iteaj.iot.modbus.client.message;
 
 import com.iteaj.iot.client.ClientMessage;
-import com.iteaj.iot.modbus.ModbusTcpBody;
-import com.iteaj.iot.modbus.ModbusTcpHeader;
-import com.iteaj.iot.modbus.ModbusTcpMessage;
+import com.iteaj.iot.modbus.server.tcp.ModbusTcpBody;
+import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
+import com.iteaj.iot.modbus.server.tcp.ModbusTcpMessage;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelId;
 

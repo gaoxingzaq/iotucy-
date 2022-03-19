@@ -1,8 +1,5 @@
-package com.iteaj.iot.modbus.server.message;
+package com.iteaj.iot.modbus.server.tcp;
 
-import com.iteaj.iot.modbus.ModbusTcpBody;
-import com.iteaj.iot.modbus.ModbusTcpHeader;
-import com.iteaj.iot.modbus.ModbusTcpMessage;
 import com.iteaj.iot.server.ServerMessage;
 
 public abstract class ModbusTcpServerMessage extends ServerMessage implements ModbusTcpMessage {

@@ -1,4 +1,4 @@
-package com.iteaj.iot.modbus;
+package com.iteaj.iot.modbus.server.tcp;
 
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.message.DefaultMessageHead;

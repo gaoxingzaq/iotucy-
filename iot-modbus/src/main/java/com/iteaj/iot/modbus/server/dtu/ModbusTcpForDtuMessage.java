@@ -1,8 +1,8 @@
 package com.iteaj.iot.modbus.server.dtu;
 
-import com.iteaj.iot.modbus.ModbusTcpBody;
-import com.iteaj.iot.modbus.ModbusTcpHeader;
-import com.iteaj.iot.modbus.server.message.ModbusTcpServerMessage;
+import com.iteaj.iot.modbus.server.tcp.ModbusTcpBody;
+import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
+import com.iteaj.iot.modbus.server.tcp.ModbusTcpServerMessage;
 import com.iteaj.iot.server.dtu.DtuCommonProtocolType;
 import com.iteaj.iot.server.dtu.message.DtuMessage;
 

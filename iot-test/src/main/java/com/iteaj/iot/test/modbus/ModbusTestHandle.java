@@ -1,7 +1,7 @@
 package com.iteaj.iot.test.modbus;
 
 import com.iteaj.iot.client.ClientProtocolHandle;
-import com.iteaj.iot.modbus.ModbusTcpHeader;
+import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
 import com.iteaj.iot.modbus.Payload;
 import com.iteaj.iot.modbus.client.ModbusTcpClientCommonProtocol;
 import com.iteaj.iot.modbus.client.ModbusTcpClientComponent;
