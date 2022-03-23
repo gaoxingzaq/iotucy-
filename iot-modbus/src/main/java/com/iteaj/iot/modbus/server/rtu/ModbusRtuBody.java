@@ -150,15 +150,15 @@ public class ModbusRtuBody implements Message.MessageBody {
         ModbusRtuBody body = new ModbusRtuBody();
         body.message = ByteUtil.subBytes(message, 1);
         body.code = ModbusCode.INSTANCE(body.message[0]);
-        body.start = ByteUtil.bytesToShortOfReverse(body.message, 1);
+        body.start = ByteUtil.bytesToShort(body.message, 1);
 
         if(body.code.getCode() == 0x05 || body.code.getCode() == 0x06) {
             body.content = ByteUtil.subBytes(body.message, 3, body.message.length - 2);
         } else if(body.code.getCode() == 0x0F || body.code.getCode() == 0x10) {
-            body.num = ByteUtil.bytesToShortOfReverse(body.message, 3);
+            body.num = ByteUtil.bytesToShort(body.message, 3);
             body.content = ByteUtil.subBytes(body.message, 6, body.message.length - 2);
         } else {
-            body.num = ByteUtil.bytesToShortOfReverse(body.message, 3);
+            body.num = ByteUtil.bytesToShort(body.message, 3);
         }
 
         String crcHex = ModbusUtil.getCRC(ByteUtil.subBytes(message

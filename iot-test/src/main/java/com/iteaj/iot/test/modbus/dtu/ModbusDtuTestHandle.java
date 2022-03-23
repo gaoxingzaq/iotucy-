@@ -99,7 +99,7 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
             });
 
             // 写多个寄存器测试
-            ModbusTcpForDtuCommonProtocol.buildWrite10(equipCode, 1, 3, 2, ByteUtil.getBytesOfReverse(write10)).request();
+            ModbusTcpForDtuCommonProtocol.buildWrite10(equipCode, 1, 3, 2, ByteUtil.getBytes(write10)).request();
             ModbusTcpForDtuCommonProtocol.buildRead03(equipCode, 1, 3, 2).request(protocol -> {
                 ModbusTcpForDtuCommonProtocol commonProtocol = (ModbusTcpForDtuCommonProtocol) protocol;
                 ModbusTcpHeader head = commonProtocol.requestMessage().getHead();

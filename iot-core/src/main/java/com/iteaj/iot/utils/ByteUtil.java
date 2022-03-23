@@ -34,9 +34,19 @@ public class ByteUtil {
 	 */
 	public static byte[] getBytes(short data) {
 		byte[] bytes = new byte[2];
-		bytes[1] = (byte) (data & 0xff);
 		bytes[0] = (byte) ((data & 0xff00) >> 8);
+		bytes[1] = (byte) (data & 0xff);
 		return bytes;
+	}
+
+	/**
+	 * 低位在前, 高位在后
+	 * @param bytes
+	 * @param offset
+	 * @return
+	 */
+	public static short bytesToShort(byte[] bytes, int offset) {
+		return (short) ((0xff & bytes[1 + offset]) | (0xff00 & (bytes[0 + offset] << 8)));
 	}
 
 	/**
@@ -49,6 +59,25 @@ public class ByteUtil {
 		bytes[0] = (byte) (data & 0xff);
 		bytes[1] = (byte) ((data & 0xff00) >> 8);
 		return bytes;
+	}
+
+	/**
+	 * 将字节数组转换成short数据，采用倒序的表达方式
+	 * @param bytes 字节数组
+	 * @return short值
+	 */
+	public static short bytesToShortOfReverse(byte[] bytes) {
+		return ByteUtil.bytesToShortOfReverse(bytes, 0);
+	}
+
+	/**
+	 * 将字节数组转换成short数据，采用倒序的表达方式
+	 * @param bytes 字节数组
+	 * @param offset 起始位置
+	 * @return short值
+	 */
+	public static short bytesToShortOfReverse(byte[] bytes, int offset) {
+		return (short) ((0xff & bytes[0 + offset]) | (0xff00 & (bytes[1 + offset] << 8)));
 	}
 
 	/**
@@ -345,35 +374,6 @@ public class ByteUtil {
 
 	private static byte toByte(char c) {
 		return (byte) c;
-	}
-
-	/**
-	 * 低位在前, 高位在后
-	 * @param bytes
-	 * @param offset
-	 * @return
-	 */
-	public static short bytesToShort(byte[] bytes, int offset) {
-		return (short) ((0xff & bytes[0 + offset]) | (0xff00 & (bytes[1 + offset] << 8)));
-	}
-
-	/**
-	 * 将字节数组转换成short数据，采用倒序的表达方式
-	 * @param bytes 字节数组
-	 * @return short值
-	 */
-	public static short bytesToShortOfReverse(byte[] bytes) {
-		return ByteUtil.bytesToShortOfReverse(bytes, 0);
-	}
-
-	/**
-	 * 将字节数组转换成short数据，采用倒序的表达方式
-	 * @param bytes 字节数组
-	 * @param offset 起始位置
-	 * @return short值
-	 */
-	public static short bytesToShortOfReverse(byte[] bytes, int offset) {
-		return (short) ((0xff & bytes[1 + offset]) | (0xff00 & (bytes[0 + offset] << 8)));
 	}
 
 	/**

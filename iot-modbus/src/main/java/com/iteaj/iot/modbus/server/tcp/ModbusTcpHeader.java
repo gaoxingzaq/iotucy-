@@ -92,8 +92,8 @@ public class ModbusTcpHeader extends DefaultMessageHead {
     public static ModbusTcpHeader buildResponseHeader(byte[] message) {
         ModbusTcpHeader header = new ModbusTcpHeader();
 
-        header.nextId = ByteUtil.bytesToShortOfReverse(message, 0);
-        header.length = ByteUtil.bytesToShortOfReverse(message, 4);
+        header.nextId = ByteUtil.bytesToShort(message, 0);
+        header.length = ByteUtil.bytesToShort(message, 4);
         header.unitId = ByteUtil.getByte(message, 6);
 
         header.setMessage(ByteUtil.subBytes(message, 0, 7));
