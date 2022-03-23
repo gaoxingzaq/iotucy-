@@ -34,8 +34,8 @@ public class ByteUtil {
 	 */
 	public static byte[] getBytes(short data) {
 		byte[] bytes = new byte[2];
-		bytes[0] = (byte) (data & 0xff);
-		bytes[1] = (byte) ((data & 0xff00) >> 8);
+		bytes[1] = (byte) (data & 0xff);
+		bytes[0] = (byte) ((data & 0xff00) >> 8);
 		return bytes;
 	}
 
@@ -46,8 +46,8 @@ public class ByteUtil {
 	 */
 	public static byte[] getBytesOfReverse(short data) {
 		byte[] bytes = new byte[2];
-		bytes[1] = (byte) (data & 0xff);
-		bytes[0] = (byte) ((data & 0xff00) >> 8);
+		bytes[0] = (byte) (data & 0xff);
+		bytes[1] = (byte) ((data & 0xff00) >> 8);
 		return bytes;
 	}
 
@@ -215,6 +215,22 @@ public class ByteUtil {
 	 * @return
 	 */
 	public static final String bytesToHex(byte[] bArray) {
+		StringBuffer sb = new StringBuffer(bArray.length);
+		String sTemp;
+		for (int i = 0; i < bArray.length; i++) {
+			sTemp = Integer.toHexString(0xFF & bArray[i]);
+			if (sTemp.length() < 2) sb.append(0);
+			sb.append(sTemp.toUpperCase());
+		}
+		return sb.toString();
+	}
+
+	/**
+	 * 字节数组转16进制且格式化十六进制
+	 * @param bArray
+	 * @return
+	 */
+	public static final String bytesToHexByFormat(byte[] bArray) {
 		StringBuffer sb = new StringBuffer(bArray.length);
 		String sTemp;
 		for (int i = 0; i < bArray.length; i++) {
@@ -580,6 +596,15 @@ public class ByteUtil {
 	 */
 	public static String bytesToString(byte[] src, int startIndex, int endIndex){
 		return new String(wipeLastZero(subBytes(src, startIndex, endIndex)));
+	}
+
+	/**
+	 * 去掉字节数组尾数为零的字节,并将其转成字符串
+	 * @param src
+	 * @return
+	 */
+	public static String bytesToString(byte[] src, int startIndex, int endIndex, Charset charset){
+		return new String(wipeLastZero(subBytes(src, startIndex, endIndex)), charset);
 	}
 
 	/**

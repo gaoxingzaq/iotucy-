@@ -1,4 +1,4 @@
-package com.iteaj.iot.modbus.client.message;
+package com.iteaj.iot.modbus.client.tcp;
 
 import com.iteaj.iot.client.ClientMessage;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpBody;

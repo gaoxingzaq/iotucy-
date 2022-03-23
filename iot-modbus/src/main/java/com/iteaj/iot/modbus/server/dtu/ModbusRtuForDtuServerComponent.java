@@ -4,9 +4,13 @@ import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.dtu.SimpleChannelForDtuDecoderComponent;
 
-public class ModbusRtuForDtuComponent extends SimpleChannelForDtuDecoderComponent<ModbusRtuForDtuMessage> {
+/**
+ * 适用于：对于Dtu连网的且设备使用Modbus Rtu协议进行数据交互的情况
+ * 注意：使用此解码组件需要需用使用同步的方式操作设备(由于不处理粘包的情况)
+ */
+public class ModbusRtuForDtuServerComponent<M extends ModbusRtuForDtuMessage> extends SimpleChannelForDtuDecoderComponent<M> {
 
-    public ModbusRtuForDtuComponent(ConnectProperties connectProperties) {
+    public ModbusRtuForDtuServerComponent(ConnectProperties connectProperties) {
         super(connectProperties);
     }
 

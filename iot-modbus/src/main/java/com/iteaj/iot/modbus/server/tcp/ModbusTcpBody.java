@@ -54,8 +54,8 @@ public class ModbusTcpBody implements Message.MessageBody {
 
         modbusTcpBody.message = new byte[5]; // code(1) + start(2) + num(2)
         ByteUtil.addBytes(modbusTcpBody.message, new byte[]{code.getCode()}, 0);
-        ByteUtil.addBytes(modbusTcpBody.message, ByteUtil.getBytesOfReverse(start), 1);
-        ByteUtil.addBytes(modbusTcpBody.message, ByteUtil.getBytesOfReverse(num), 3);
+        ByteUtil.addBytes(modbusTcpBody.message, ByteUtil.getBytes(start), 1);
+        ByteUtil.addBytes(modbusTcpBody.message, ByteUtil.getBytes(num), 3);
         return modbusTcpBody;
     }
 
@@ -72,8 +72,8 @@ public class ModbusTcpBody implements Message.MessageBody {
         body.message = new byte[1 + 2 + 2 + 1 + write.length]; // code(1) + start(2) + num(2) + length(1) + write(write.length)
 
         ByteUtil.addBytes(body.message, new byte[]{ModbusCode.Write0F.getCode()}, 0);
-        ByteUtil.addBytes(body.message, ByteUtil.getBytesOfReverse(start), 1);
-        ByteUtil.addBytes(body.message, ByteUtil.getBytesOfReverse(num), 3);
+        ByteUtil.addBytes(body.message, ByteUtil.getBytes(start), 1);
+        ByteUtil.addBytes(body.message, ByteUtil.getBytes(num), 3);
 
         // write长度
         ByteUtil.addBytes(body.message, new byte[]{(byte) write.length}, 5);
@@ -95,8 +95,8 @@ public class ModbusTcpBody implements Message.MessageBody {
         body.message = new byte[1 + 2 + 2 + 1 + write.length]; // code(1) + start(2) + num(2) + length(1) + write(write.length)
 
         ByteUtil.addBytes(body.message, new byte[]{ModbusCode.Write10.getCode()}, 0);
-        ByteUtil.addBytes(body.message, ByteUtil.getBytesOfReverse(start), 1);
-        ByteUtil.addBytes(body.message, ByteUtil.getBytesOfReverse(num), 3);
+        ByteUtil.addBytes(body.message, ByteUtil.getBytes(start), 1);
+        ByteUtil.addBytes(body.message, ByteUtil.getBytes(num), 3);
 
         // write长度
         ByteUtil.addBytes(body.message, new byte[]{(byte) write.length}, 5);
@@ -116,7 +116,7 @@ public class ModbusTcpBody implements Message.MessageBody {
         body.message = new byte[1 + 2 + write.length]; // code(1) + start(2) + write(write.length)
 
         ByteUtil.addBytes(body.message, new byte[]{singleCode.getCode()}, 0);
-        ByteUtil.addBytes(body.message, ByteUtil.getBytesOfReverse(start), 1);
+        ByteUtil.addBytes(body.message, ByteUtil.getBytes(start), 1);
 
         // 写入的内容
         ByteUtil.addBytes(body.message, write, 3);
@@ -139,10 +139,7 @@ public class ModbusTcpBody implements Message.MessageBody {
         } else {
             body.code = ModbusCode.INSTANCE((byte) code);
             if(body.code.getCode() <= 0x04) {
-                final byte length = ByteUtil.getByte(message, 8);
-                if(length > 0) {
-                    body.content = ByteUtil.subBytes(message, 9);
-                }
+                body.content = ByteUtil.subBytes(message, 9);
             } else {
                 body.content = new byte[0];
             }
@@ -201,7 +198,12 @@ public class ModbusTcpBody implements Message.MessageBody {
 
     @Override
     public String toString() {
-        return ByteUtil.bytesToHex(this.message);
+        return "ModbusTcpBody{" +
+                "num=" + num +
+                ", start=" + start +
+                ", code=" + code +
+                '}' +
+                " HEX=" + (this.getMessage() != null ? ByteUtil.bytesToHexByFormat(this.getMessage()) : "");
     }
 
     @Override

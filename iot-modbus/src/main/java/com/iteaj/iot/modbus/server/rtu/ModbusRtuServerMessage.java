@@ -1,6 +1,8 @@
 package com.iteaj.iot.modbus.server.rtu;
 
 import com.iteaj.iot.server.ServerMessage;
+import com.iteaj.iot.utils.ByteUtil;
+import com.iteaj.iot.modbus.ModbusUtil;
 
 public abstract class ModbusRtuServerMessage extends ServerMessage implements ModbusRtuMessage {
 
@@ -21,6 +23,20 @@ public abstract class ModbusRtuServerMessage extends ServerMessage implements Mo
 
     protected ModbusRtuServerMessage(ModbusRtuHeader head, ModbusRtuBody body) {
         super(head, body);
+    }
+
+    /**
+     * 进行CRC计算
+     */
+    @Override
+    public void writeBuild() {
+        super.writeBuild();
+        String crc = ModbusUtil.getCRC(ByteUtil.subBytes(this.message
+                , 0, this.message.length - 2), true);
+
+        byte[] bytes = ByteUtil.hexToByte(crc);
+        this.message[this.length() - 1] = bytes[1];
+        this.message[this.length() - 2] = bytes[0];
     }
 
     @Override

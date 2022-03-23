@@ -4,10 +4,7 @@ import com.iteaj.iot.IotServeBootstrap;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.consts.ExecStatus;
-import com.iteaj.iot.modbus.Payload;
-import com.iteaj.iot.modbus.ReadPayload;
-import com.iteaj.iot.modbus.RealCoilPayload;
-import com.iteaj.iot.modbus.WritePayload;
+import com.iteaj.iot.modbus.*;
 import com.iteaj.iot.modbus.consts.ModbusCode;
 import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
 import com.iteaj.iot.modbus.server.rtu.ModbusRtuMessageBuilder;
@@ -16,10 +13,16 @@ import com.iteaj.iot.server.protocol.ServerInitiativeProtocol;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelFutureListener;
+import org.springframework.util.ObjectUtils;
 
 import java.io.IOException;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * 用来处理基于Modbus Rtu协议设备的通用读写操作<hr>
+ *     1. 也可以自行创建协议进行操作
+ * @see #request() 对于同一个客户端都使用同步的方式操作设备
+ */
 public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<ModbusRtuForDtuMessage> {
 
     /**
@@ -35,9 +38,7 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
     private Payload payload;
 
     protected ModbusRtuForDtuCommonProtocol(ModbusCode code, ModbusRtuForDtuMessage message) {
-        this.code = code;
-        this.sync(2000); // 默认同步两秒
-        this.setRequestMessage(message);
+        this(0, code, message);
     }
 
     protected ModbusRtuForDtuCommonProtocol(int start, ModbusCode code, ModbusRtuForDtuMessage message) {
@@ -69,6 +70,10 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
                 throw new ProtocolException("无此设备或设备断线");
             }
 
+            /**
+             * 由于rtu没办法拆分对应的报文会导致粘包, 所以对于同一客户端使用同步方式读取数据
+             * 建议再采集设备数据的时候需要有一定的时间间隔(由于使用同步获取数据所以就算没有也不会出问题)
+             */
             synchronized (channel) {
                 //向客户端写出协议
                 ChannelFuture channelFuture = component.writeAndFlush(getEquipCode(), this);
@@ -93,7 +98,7 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
                 if(isSyncRequest()) {
                     boolean await = getDownLatch().await(getTimeout(), TimeUnit.MILLISECONDS);
                     if(!await) {
-                        setExecStatus(ExecStatus.timeout);
+                        this.execTimeoutHandle(component);
                     }
 
                     exec(getProtocolHandle());
@@ -241,6 +246,30 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
      */
     public static ModbusRtuForDtuCommonProtocol buildWrite10(String equipCode, int device, int start, int num, byte[] write) {
         ModbusRtuForDtuMessage message = ModbusRtuMessageBuilder.buildWrite10Message(new ModbusRtuForDtuMessage(equipCode), device, start, num, write);
+        return new ModbusRtuForDtuCommonProtocol(ModbusCode.Write10, message);
+    }
+
+    /**
+     * 构建Modbus写多个寄存器报文(字符串类型使用UTF-8)
+     * @see com.iteaj.iot.utils.ByteUtil#getBytes(int)
+     * @see com.iteaj.iot.utils.ByteUtil#getBytes(byte)
+     * @see com.iteaj.iot.utils.ByteUtil#getBytes(long)
+     * @see com.iteaj.iot.utils.ByteUtil#getBytes(float)
+     * ......
+     * @param device 从机的设备地址 (1-255)
+     * @param start 从哪个寄存器开始写
+     * @param equipCode 要操作的设备的设备编号
+     * @param args 写到设备的内容(可以是Number类型和String类型) 如果是字符串类型使用UTF-8编码
+     * @return
+     */
+    public static ModbusRtuForDtuCommonProtocol buildWrite10(String equipCode, int device, int start, Object... args) {
+        if(ObjectUtils.isEmpty(args)) {
+            throw new ModbusProtocolException("未指定要写的内容", ModbusCode.Write10);
+        }
+
+        ModbusUtil.Write10Build write10Build = ModbusUtil.write10Build(args);
+        ModbusRtuForDtuMessage message = ModbusRtuMessageBuilder.buildWrite10Message(
+                new ModbusRtuForDtuMessage(equipCode), device, start, write10Build.num, write10Build.message);
         return new ModbusRtuForDtuCommonProtocol(ModbusCode.Write10, message);
     }
 

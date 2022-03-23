@@ -25,11 +25,12 @@ public class ModbusTcpHeader extends DefaultMessageHead {
 
     public ModbusTcpHeader buildNextId(short nextId) {
         this.nextId = nextId;
-        ByteUtil.addBytes(this.getMessage(), ByteUtil.getBytesOfReverse(nextId), 0); // transactionId
+        ByteUtil.addBytes(this.getMessage(), ByteUtil.getBytes(nextId), 0); // transactionId
         return this;
     }
 
     public ModbusTcpHeader buildMessageId() {
+        // 可以考虑加上功能码(ModbusCode#getCode())
         this.setMessageId(this.getEquipCode()+":"+this.getUnitId()+":"+this.getNextId());
         return this;
     }
@@ -48,9 +49,9 @@ public class ModbusTcpHeader extends DefaultMessageHead {
         modbusTcpHeader.unitId = unitId;
 
         modbusTcpHeader.setMessage(new byte[2 + 2 + 2 + 1]);// messageId(2) + protocolId(2) + length(2) + unitId(1)
-        ByteUtil.addBytes(modbusTcpHeader.getMessage(), ByteUtil.getBytesOfReverse(nextId), 0); // transactionId
-        ByteUtil.addBytes(modbusTcpHeader.getMessage(), ByteUtil.getBytesOfReverse(modbusTcpHeader.protocolId), 2); // protocolId
-        ByteUtil.addBytes(modbusTcpHeader.getMessage(), ByteUtil.getBytesOfReverse(modbusTcpHeader.length), 4); // length
+        ByteUtil.addBytes(modbusTcpHeader.getMessage(), ByteUtil.getBytes(nextId), 0); // transactionId
+        ByteUtil.addBytes(modbusTcpHeader.getMessage(), ByteUtil.getBytes(modbusTcpHeader.protocolId), 2); // protocolId
+        ByteUtil.addBytes(modbusTcpHeader.getMessage(), ByteUtil.getBytes(modbusTcpHeader.length), 4); // length
         ByteUtil.addBytes(modbusTcpHeader.getMessage(), new byte[]{modbusTcpHeader.unitId}, 6); // unitId(deviceSn)
 
         return modbusTcpHeader;
@@ -70,8 +71,8 @@ public class ModbusTcpHeader extends DefaultMessageHead {
 
         modbusTcpHeader.setMessage(new byte[2 + 2 + 2 + 1]);// messageId(2) + protocolId(2) + length(2) + unitId(1)
         // transactionId = #buildNextId(short)
-        ByteUtil.addBytes(modbusTcpHeader.getMessage(), ByteUtil.getBytesOfReverse(modbusTcpHeader.protocolId), 2); // protocolId
-        ByteUtil.addBytes(modbusTcpHeader.getMessage(), ByteUtil.getBytesOfReverse(modbusTcpHeader.length), 4); // length
+        ByteUtil.addBytes(modbusTcpHeader.getMessage(), ByteUtil.getBytes(modbusTcpHeader.protocolId), 2); // protocolId
+        ByteUtil.addBytes(modbusTcpHeader.getMessage(), ByteUtil.getBytes(modbusTcpHeader.length), 4); // length
         ByteUtil.addBytes(modbusTcpHeader.getMessage(), new byte[]{modbusTcpHeader.unitId}, 6); // unitId(deviceSn)
 
         return modbusTcpHeader;
@@ -126,11 +127,12 @@ public class ModbusTcpHeader extends DefaultMessageHead {
     @Override
     public String toString() {
         return "ModbusTcpHeader{" +
-                "messageId=" + nextId +
+                "messageId=" + this.getMessageId() +
                 ", protocolId=" + protocolId +
                 ", length=" + length +
                 ", unitId=" + unitId +
-                '}';
+                '}' +
+                " HEX=" + (this.getMessage() != null ? ByteUtil.bytesToHexByFormat(this.getMessage()) : "");
     }
 
 }

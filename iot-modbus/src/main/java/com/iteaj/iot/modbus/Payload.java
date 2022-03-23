@@ -56,6 +56,16 @@ public abstract class Payload {
         throw new UnsupportedOperationException("不支持操作");
     }
 
+    /**
+     * 使用UTF-8编码读取
+     * @param start 从哪个地址开始读
+     * @param num 读取几个地址 (一个地址两个字节)
+     * @return
+     */
+    public String readString(int start, int num) {
+        throw new UnsupportedOperationException("不支持操作");
+    }
+
     public byte[] getPayload() {
         return payload;
     }

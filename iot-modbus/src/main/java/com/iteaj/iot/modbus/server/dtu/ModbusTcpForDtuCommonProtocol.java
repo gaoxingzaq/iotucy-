@@ -4,13 +4,18 @@ import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.modbus.*;
 import com.iteaj.iot.modbus.consts.ModbusCode;
 import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
+import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpMessageBuilder;
 import com.iteaj.iot.server.protocol.ServerInitiativeProtocol;
+import org.springframework.util.ObjectUtils;
 
 import java.io.IOException;
 
 /**
  * modbus tcp的服务端通用操作协议, 使用Dtu设备连网
+ * 注意：Tcp的报文标识字段只有两个字节({@link Short#MIN_VALUE}-{@link Short#MIN_VALUE})<hr>
+ *     1. 所以太频繁的操作同一台客户端可能导致数据被覆盖(建议间隔200-500毫秒操作设备)
+ *     2. iot已经做了一定的处理 {@link ModbusTcpHeader#buildMessageId()}
  */
 public class ModbusTcpForDtuCommonProtocol extends ServerInitiativeProtocol<ModbusTcpForDtuMessage> {
 
@@ -166,6 +171,30 @@ public class ModbusTcpForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
      */
     public static ModbusTcpForDtuCommonProtocol buildWrite10(String equipCode, int device, int start, int num, byte[] write) {
         ModbusTcpForDtuMessage message = ModbusTcpMessageBuilder.buildWrite10Message(new ModbusTcpForDtuMessage(equipCode), device, start, num, write);
+        return new ModbusTcpForDtuCommonProtocol(ModbusCode.Write10, message);
+    }
+
+    /**
+     * 构建Modbus写多个寄存器报文(字符串类型使用UTF-8)
+     * @see com.iteaj.iot.utils.ByteUtil#getBytes(int)
+     * @see com.iteaj.iot.utils.ByteUtil#getBytes(byte)
+     * @see com.iteaj.iot.utils.ByteUtil#getBytes(long)
+     * @see com.iteaj.iot.utils.ByteUtil#getBytes(float)
+     * ......
+     * @param device 从机的设备地址 (1-255)
+     * @param start 从哪个寄存器开始写
+     * @param equipCode 要操作的设备的设备编号
+     * @param args 写到设备的内容(可以是Number类型和String类型) 如果是字符串类型使用UTF-8编码
+     * @return
+     */
+    public static ModbusTcpForDtuCommonProtocol buildWrite10(String equipCode, int device, int start, Object... args) {
+        if(ObjectUtils.isEmpty(args)) {
+            throw new ModbusProtocolException("未指定要写的内容", ModbusCode.Write10);
+        }
+
+        ModbusUtil.Write10Build write10Build = ModbusUtil.write10Build(args);
+        ModbusTcpForDtuMessage message = ModbusTcpMessageBuilder.buildWrite10Message(
+                new ModbusTcpForDtuMessage(equipCode), device, start, write10Build.num, write10Build.message);
         return new ModbusTcpForDtuCommonProtocol(ModbusCode.Write10, message);
     }
 

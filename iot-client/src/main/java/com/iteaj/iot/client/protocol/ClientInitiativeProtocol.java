@@ -3,7 +3,6 @@ package com.iteaj.iot.client.protocol;
 import com.iteaj.iot.client.*;
 import com.iteaj.iot.*;
 import com.iteaj.iot.business.BusinessFactory;
-import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.consts.ExecStatus;
 import io.netty.channel.ChannelFuture;
 import org.springframework.util.StringUtils;
@@ -136,15 +135,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
                 // 如果发送成功等待报文响应
                 boolean await = getDownLatch().await(getTimeout(), TimeUnit.MILLISECONDS);
                 if(!await) { // 响应超时
-                    setExecStatus(ExecStatus.timeout);
-                    if(isRelation()) { // 移除掉对应的协议
-                        try {
-                            removeTimeoutProtocol();
-                        } finally {
-                            // 释放锁
-                            releaseLock();
-                        }
-                    }
+                    this.execTimeoutHandle();
                 }
 
                 // 同步执行业务
@@ -167,18 +158,36 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
         }
     }
 
+    protected void execTimeoutHandle() {
+        setExecStatus(ExecStatus.timeout);
+
+        if(isRelation()) { // 移除掉对应的协议
+            try {
+                syncRemoveTimeoutProtocol();
+            } finally {
+                // 释放锁
+                releaseLock();
+            }
+        }
+    }
+
     /**
      * 这里的移除将比超时管理器早
      * @see ClientProtocolTimeoutManager#protocolTimeoutValidate(ProtocolTimeoutStorage) 协议超时管理
      */
-    protected void removeTimeoutProtocol() {
+    protected void syncRemoveTimeoutProtocol() {
+        Message.MessageHead head = requestMessage().getHead();
         ClientComponent component = IotClientBootstrap.getClientComponentFactory()
-                .getByClass(responseMessage().getClass());
+                .getByClass(requestMessage().getClass());
+
         Object protocol = component.protocolFactory().remove(getMessageId());
 
         // 当前的协议和移除不是同一个对象(已被修改)
         if(protocol != null && protocol != this) {
             throw new ProtocolException("协议对象状态异常[已被修改]");
+        } else if(logger.isWarnEnabled()) {
+            logger.warn("协议同步超时({}) 超时移除({}ms) - 客户端编号: {} - messageId: {} - 协议类型: {}"
+                    , component.getName(), getTimeout(), head.getEquipCode(), head.getMessageId(), protocolType());
         }
     }
 

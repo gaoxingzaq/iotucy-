@@ -2,6 +2,8 @@ package com.iteaj.iot.modbus;
 
 import com.iteaj.iot.utils.ByteUtil;
 
+import java.nio.charset.Charset;
+
 public class ReadPayload extends Payload{
 
     private int start;
@@ -27,33 +29,40 @@ public class ReadPayload extends Payload{
     public int readInt(int start) {
         validatorStartAddress(start);
         int offset = (start - this.start) * 2;
-        return ByteUtil.bytesToIntOfReverse(this.getPayload(), offset);
+        return ByteUtil.bytesToInt(this.getPayload(), offset);
     }
 
     public long readUInt(int start) {
         validatorStartAddress(start);
         int offset = (start - this.start) * 2;
-        return ByteUtil.bytesToUIntOfReverse(this.getPayload(), offset);
+        return ByteUtil.bytesToUInt(this.getPayload(), offset);
     }
 
     public long readLong(int start) {
         validatorStartAddress(start);
         int offset = (start - this.start) * 2;
-        return ByteUtil.bytesToLongOfReverse(this.getPayload(), offset);
+        return ByteUtil.bytesToLong(this.getPayload(), offset);
     }
 
     @Override
     public float readFloat(int start) {
         validatorStartAddress(start);
         int offset = (start - this.start) * 2;
-        return ByteUtil.bytesToFloatOfReverse(this.getPayload(), offset);
+        return ByteUtil.bytesToFloat(this.getPayload(), offset);
     }
 
     @Override
     public double readDouble(int start) {
         validatorStartAddress(start);
         int offset = (start - this.start) * 2;
-        return ByteUtil.bytesToDoubleOfReverse(this.getPayload(), offset);
+        return ByteUtil.bytesToDouble(this.getPayload(), offset);
+    }
+
+    @Override
+    public String readString(int start, int num) {
+        validatorStartAddress(start);
+        int offset = (start - this.start) * 2;
+        return ByteUtil.bytesToString(this.getPayload(), offset, offset + num * 2, Charset.forName("UTF-8"));
     }
 
     private void validatorStartAddress(int start) {

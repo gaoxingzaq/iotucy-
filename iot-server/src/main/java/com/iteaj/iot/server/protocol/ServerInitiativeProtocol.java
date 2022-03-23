@@ -166,7 +166,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
             if(isSyncRequest()) {
                 boolean await = getDownLatch().await(getTimeout(), TimeUnit.MILLISECONDS);
                 if(!await) {
-                    setExecStatus(ExecStatus.timeout);
+                    this.execTimeoutHandle(component);
                 }
 
                 exec(getProtocolHandle());
@@ -181,6 +181,36 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
             } else {
                 throw new ProtocolException("请求异常", e);
             }
+        }
+    }
+
+    protected void execTimeoutHandle(ServerComponent component) {
+        setExecStatus(ExecStatus.timeout);
+
+        if(isRelation()) { // 移除掉对应的协议
+            try {
+                syncRemoveTimeoutProtocol(component);
+            } finally {
+                // 释放锁
+                releaseLock();
+            }
+        }
+    }
+
+    /**
+     * 这里的移除将比超时管理器早
+     * @see com.iteaj.iot.server.ServerTimeoutProtocolManager#protocolTimeoutValidate(ProtocolTimeoutStorage) 协议超时管理
+     */
+    protected void syncRemoveTimeoutProtocol(ServerComponent component) {
+        Message.MessageHead head = requestMessage().getHead();
+        Object protocol = component.protocolFactory().remove(head.getMessageId());
+
+        // 当前的协议和移除不是同一个对象(已被修改)
+        if(protocol != null && protocol != this) {
+            throw new ProtocolException("协议对象状态异常[已被修改]");
+        } else if(logger.isWarnEnabled()) {
+            logger.warn("同步执行超时({}) 超时移除({}ms) - 客户端编号: {} - messageId: {} - 协议类型: {}"
+                    , component.getName(), getTimeout(), head.getEquipCode(), head.getMessageId(), protocolType());
         }
     }
 

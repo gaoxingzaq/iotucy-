@@ -46,11 +46,22 @@ public class ModbusRtuHeader extends DefaultMessageHead {
         return new ModbusRtuHeader(equipCode, type);
     }
 
+    public static ModbusRtuHeader buildRequestHeader(byte[] message) {
+        return buildResponseHeader(message);
+    }
+
     public static ModbusRtuHeader buildResponseHeader(byte[] message) {
         ModbusRtuHeader header = new ModbusRtuHeader();
 
         header.unitId = ByteUtil.getByte(message, 0);
         header.setMessage(ByteUtil.subBytes(message, 0, 1));
+        return header;
+    }
+
+    public static ModbusRtuHeader formModbusTcpHeader(ModbusTcpHeader head) {
+        ModbusRtuHeader header = new ModbusRtuHeader();
+        header.unitId = head.getUnitId();
+        header.setMessage(new byte[]{header.unitId});
         return header;
     }
 

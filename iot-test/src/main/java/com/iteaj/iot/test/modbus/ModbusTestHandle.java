@@ -3,8 +3,8 @@ package com.iteaj.iot.test.modbus;
 import com.iteaj.iot.client.ClientProtocolHandle;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
 import com.iteaj.iot.modbus.Payload;
-import com.iteaj.iot.modbus.client.ModbusTcpClientCommonProtocol;
-import com.iteaj.iot.modbus.client.ModbusTcpClientComponent;
+import com.iteaj.iot.modbus.client.tcp.ModbusTcpClientCommonProtocol;
+import com.iteaj.iot.modbus.client.tcp.ModbusTcpClientComponent;
 import com.iteaj.iot.modbus.consts.ModbusBitStatus;
 import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
 import com.iteaj.iot.test.TestConst;
@@ -55,8 +55,8 @@ public class ModbusTestHandle implements ClientProtocolHandle<ModbusTcpClientCom
 
             // 测试读写多个线圈
             byte[] write0f = new byte[] {(byte) 0xFF};
-            ModbusTcpClientCommonProtocol.buildWrite0F(1, 9, write0f).request();
-            ModbusTcpClientCommonProtocol.buildRead01(1, 9, 13).request(protocol -> {
+            ModbusTcpClientCommonProtocol.buildWrite0F(1, 3, write0f).request();
+            ModbusTcpClientCommonProtocol.buildRead01(1, 3, 16).request(protocol -> {
                 ModbusTcpClientCommonProtocol commonProtocol = (ModbusTcpClientCommonProtocol) protocol;
                 Payload payload = commonProtocol.getPayload();
                 ModbusTcpHeader head = commonProtocol.requestMessage().getHead();
@@ -68,7 +68,7 @@ public class ModbusTestHandle implements ClientProtocolHandle<ModbusTcpClientCom
 
             // 写单个寄存器测试
             short write06 = 72;
-            ModbusTcpClientCommonProtocol.buildWrite06(1, 3, ByteUtil.getBytesOfReverse(write06)).request();
+            ModbusTcpClientCommonProtocol.buildWrite06(1, 3, ByteUtil.getBytes(write06)).request();
             ModbusTcpClientCommonProtocol.buildRead03(1, 3, 1).request(protocol -> {
                 ModbusTcpClientCommonProtocol commonProtocol = (ModbusTcpClientCommonProtocol) protocol;
                 ModbusTcpHeader head = commonProtocol.requestMessage().getHead();
@@ -81,7 +81,7 @@ public class ModbusTestHandle implements ClientProtocolHandle<ModbusTcpClientCom
 
             // 写多个寄存器测试
             int write10 = 1000000;
-            ModbusTcpClientCommonProtocol.buildWrite10(1, 6, 2, ByteUtil.getBytesOfReverse(write10)).request();
+            ModbusTcpClientCommonProtocol.buildWrite10(1, 6, 2, ByteUtil.getBytes(write10)).request();
             ModbusTcpClientCommonProtocol.buildRead03(1, 6, 2).request(protocol -> {
                 ModbusTcpClientCommonProtocol commonProtocol = (ModbusTcpClientCommonProtocol) protocol;
                 ModbusTcpHeader head = commonProtocol.requestMessage().getHead();
@@ -92,6 +92,20 @@ public class ModbusTestHandle implements ClientProtocolHandle<ModbusTcpClientCom
                 return null;
             });
 
+            /**
+             *
+             */
+            ModbusTcpClientCommonProtocol.buildWrite10(1, 8, (short)5, 2, 1.8f, 3.5, 300000l, "你好").request();
+            ModbusTcpClientCommonProtocol.buildRead03(1, 8, 16).request(protocol -> {
+                ModbusTcpClientCommonProtocol commonProtocol = (ModbusTcpClientCommonProtocol) protocol;
+                short aShort = commonProtocol.getPayload().readShort(8);
+                int readInt = commonProtocol.getPayload().readInt(9);
+                float readFloat = commonProtocol.getPayload().readFloat(11);
+                double readDouble = commonProtocol.getPayload().readDouble(13);
+                long readLong = commonProtocol.getPayload().readLong(17);
+                String readString = commonProtocol.getPayload().readString(21, 3);
+                return null;
+            });
         }, Instant.now().plusSeconds(8));
     }
 }

@@ -15,13 +15,13 @@ import io.netty.channel.ChannelFuture;
  *     其次dtu连接的设备必须是使用标准的Modbus Tcp协议
  * @param <M>
  */
-public class ModbusTcpForDtuComponent<M extends ModbusTcpForDtuMessage> extends LengthFieldBasedFrameForDtuDecoderComponent<M> {
+public class ModbusTcpForDtuServerComponent<M extends ModbusTcpForDtuMessage> extends LengthFieldBasedFrameForDtuDecoderComponent<M> {
 
-    public ModbusTcpForDtuComponent(ConnectProperties connectProperties) {
+    public ModbusTcpForDtuServerComponent(ConnectProperties connectProperties) {
         this(connectProperties, 512);
     }
 
-    public ModbusTcpForDtuComponent(ConnectProperties connectProperties, int maxFrameLength) {
+    public ModbusTcpForDtuServerComponent(ConnectProperties connectProperties, int maxFrameLength) {
         super(connectProperties, maxFrameLength, 4, 2, 0, 0, true);
     }
 

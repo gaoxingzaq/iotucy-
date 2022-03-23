@@ -1,0 +1,58 @@
+package com.iteaj.iot.test.modbus.dtu;
+
+import com.iteaj.iot.ProtocolType;
+import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
+import com.iteaj.iot.modbus.client.tcp.ModbusTcpClientCommonProtocol;
+import com.iteaj.iot.modbus.client.tcp.ModbusTcpClientMessage;
+import com.iteaj.iot.modbus.server.rtu.ModbusRtuBody;
+import com.iteaj.iot.modbus.server.rtu.ModbusRtuHeader;
+import com.iteaj.iot.modbus.server.tcp.ModbusTcpBody;
+import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
+import com.iteaj.iot.test.TestProtocolType;
+import com.iteaj.iot.modbus.ModbusRtuOverTcpUtils;
+
+/**
+ * 模拟Dtu设备请求服务端使用Modbus Rtu协议
+ */
+public class ModbusRtuForDtuClientTestProtocol extends ServerInitiativeProtocol<ModbusRtuForDtuClientTestMessage> {
+
+    private ModbusTcpClientMessage tcpClientMessage;
+
+    public ModbusRtuForDtuClientTestProtocol(ModbusRtuForDtuClientTestMessage requestMessage) {
+        super(requestMessage);
+    }
+
+    /**
+     * 由于Modbus Rtu使用串口通信, 所以接收到服务端的请求后转成Modbus Tcp协议请求Modbus Tcp服务
+     * @see ModbusTcpClientCommonProtocol
+     * @param requestMessage
+     */
+    @Override
+    protected void doBuildRequestMessage(ModbusRtuForDtuClientTestMessage requestMessage) {
+        requestMessage.getHead().setMessageId(null);
+        ModbusTcpBody modbusTcpBody = ModbusRtuOverTcpUtils.toTcpBody(requestMessage.getBody());
+        ModbusTcpHeader modbusTcpHeader = ModbusRtuOverTcpUtils.toTcpHeader(requestMessage.getHead(), (short) modbusTcpBody.getLength());
+
+        ModbusTcpClientCommonProtocol commonProtocol = ModbusTcpClientCommonProtocol.build(modbusTcpHeader, modbusTcpBody);
+        commonProtocol.sync(2000).request();
+
+        this.tcpClientMessage = commonProtocol.responseMessage();
+    }
+
+    @Override
+    protected ModbusRtuForDtuClientTestMessage doBuildResponseMessage() {
+        if(this.tcpClientMessage != null) {
+            ModbusRtuBody rtuBody = ModbusRtuOverTcpUtils.toRtuBody(this.tcpClientMessage.getBody());
+            ModbusRtuHeader rtuHeader = ModbusRtuOverTcpUtils.toRtuHeader(this.tcpClientMessage.getHead());
+
+            return new ModbusRtuForDtuClientTestMessage(rtuHeader, rtuBody);
+        }
+
+        return null;
+    }
+
+    @Override
+    public ProtocolType protocolType() {
+        return TestProtocolType.PIReq;
+    }
+}

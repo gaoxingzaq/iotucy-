@@ -23,6 +23,11 @@ public class IotTestProperties {
     private boolean server;
 
     /**
+     * 服务端主机
+     */
+    private String serverHost;
+
+    /**
      * 是否启用Taos测试
      */
     private boolean taosStart;
@@ -55,7 +60,12 @@ public class IotTestProperties {
     /**
      * modbus tcp Of Dtu 测试
      */
-    private ModbusTcpDtuConnectProperties modbusDtu;
+    private ModbusTcpDtuConnectProperties modbusTcpDtu;
+
+    /**
+     * modbus tcp Of Rtu 测试
+     */
+    private ModbusTcpDtuConnectProperties modbusRtuDtu;
 
     /**
      * 西门子PLC 协议测试
@@ -268,12 +278,12 @@ public class IotTestProperties {
         this.omron = omron;
     }
 
-    public ModbusTcpDtuConnectProperties getModbusDtu() {
-        return modbusDtu;
+    public ModbusTcpDtuConnectProperties getModbusTcpDtu() {
+        return modbusTcpDtu;
     }
 
-    public void setModbusDtu(ModbusTcpDtuConnectProperties modbusDtu) {
-        this.modbusDtu = modbusDtu;
+    public void setModbusTcpDtu(ModbusTcpDtuConnectProperties modbusTcpDtu) {
+        this.modbusTcpDtu = modbusTcpDtu;
     }
 
     public MutualConnectProperties getMutual() {
@@ -290,5 +300,21 @@ public class IotTestProperties {
 
     public void setTaosStart(boolean taosStart) {
         this.taosStart = taosStart;
+    }
+
+    public ModbusTcpDtuConnectProperties getModbusRtuDtu() {
+        return modbusRtuDtu;
+    }
+
+    public void setModbusRtuDtu(ModbusTcpDtuConnectProperties modbusRtuDtu) {
+        this.modbusRtuDtu = modbusRtuDtu;
+    }
+
+    public String getServerHost() {
+        return serverHost;
+    }
+
+    public void setServerHost(String serverHost) {
+        this.serverHost = serverHost;
     }
 }

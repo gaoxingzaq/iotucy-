@@ -3,15 +3,12 @@ package com.iteaj.iot.plc;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.ProtocolHandle;
 import com.iteaj.iot.client.ClientConnectProperties;
-import com.iteaj.iot.client.SocketClient;
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
-import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.message.DefaultMessageHead;
 import com.iteaj.iot.plc.siemens.AddressType;
 import com.iteaj.iot.utils.ByteUtil;
 import io.netty.channel.ChannelFuture;
-import io.netty.channel.ChannelId;
 import org.springframework.util.CollectionUtils;
 
 import java.nio.channels.ClosedChannelException;
@@ -121,15 +118,7 @@ public abstract class PlcClientProtocol<M extends PlcClientMessage> extends Clie
                 // 如果发送成功等待报文响应
                 boolean await = getDownLatch().await(getTimeout(), TimeUnit.MILLISECONDS);
                 if(!await) { // 响应超时
-                    setExecStatus(ExecStatus.timeout);
-                    if(isRelation()) { // 移除掉对应的协议
-                        try {
-                            removeTimeoutProtocol();
-                        } finally {
-                            // 释放锁
-                            releaseLock();
-                        }
-                    }
+                    this.execTimeoutHandle();
                 }
 
                 // 同步执行业务

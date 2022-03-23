@@ -1,4 +1,4 @@
-package com.iteaj.iot.modbus.client;
+package com.iteaj.iot.modbus.client.tcp;
 
 import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.client.*;
@@ -6,7 +6,6 @@ import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.codec.adapter.LengthFieldBasedFrameMessageDecoderAdapter;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpMessageBuilder;
-import com.iteaj.iot.modbus.client.message.ModbusTcpClientMessage;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelInboundHandler;
 

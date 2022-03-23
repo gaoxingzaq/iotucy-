@@ -1,7 +1,7 @@
 package com.iteaj.iot.modbus.consts;
 
 import com.iteaj.iot.ProtocolType;
-import com.iteaj.iot.modbus.client.message.ModbusTcpClientMessage;
+import com.iteaj.iot.modbus.client.tcp.ModbusTcpClientMessage;
 
 /**
  * modbus 功能码

@@ -1,14 +1,20 @@
-package com.iteaj.iot.modbus.client;
+package com.iteaj.iot.modbus.client.tcp;
 
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.modbus.*;
-import com.iteaj.iot.modbus.client.message.ModbusTcpClientMessage;
 import com.iteaj.iot.modbus.consts.ModbusCode;
 import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpBody;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpMessageBuilder;
+import com.iteaj.iot.utils.ByteUtil;
+import org.springframework.util.CollectionUtils;
+import org.springframework.util.ObjectUtils;
+
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Modbus tcp 客户端通用协议
@@ -21,6 +27,8 @@ public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<Modb
 
     protected ModbusTcpClientCommonProtocol(ModbusTcpClientMessage message) {
         this.requestMessage = message;
+        this.code = message.getBody().getCode();
+        this.start = message.getBody().getStart();
     }
 
     protected ModbusTcpClientCommonProtocol(ModbusCode code, ModbusTcpClientMessage message) {
@@ -166,6 +174,29 @@ public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<Modb
     }
 
     /**
+     * 构建Modbus写多个寄存器报文(字符串类型使用UTF-8)
+     * @see com.iteaj.iot.utils.ByteUtil#getBytes(int)
+     * @see com.iteaj.iot.utils.ByteUtil#getBytes(byte)
+     * @see com.iteaj.iot.utils.ByteUtil#getBytes(long)
+     * @see com.iteaj.iot.utils.ByteUtil#getBytes(float)
+     * ......
+     * @param device 从机的设备地址 (1-255)
+     * @param start 从哪个寄存器开始写
+     * @param args 写到设备的内容(可以是Number类型和String类型) 如果是字符串类型使用UTF-8编码
+     * @return
+     */
+    public static ModbusTcpClientCommonProtocol buildWrite10(int device, int start, Object... args) {
+        if(ObjectUtils.isEmpty(args)) {
+            throw new ModbusProtocolException("未指定要写的内容", ModbusCode.Write10);
+        }
+
+        ModbusUtil.Write10Build write10Build = ModbusUtil.write10Build(args);
+        ModbusTcpClientMessage message = ModbusTcpMessageBuilder.buildWrite10Message(
+                new ModbusTcpClientMessage(), device, start, write10Build.num, write10Build.message);
+        return new ModbusTcpClientCommonProtocol(ModbusCode.Write10, message);
+    }
+
+    /**
      * 根据使用自定义的message构建报文
      * @return
      */
@@ -177,4 +208,5 @@ public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<Modb
     public ProtocolType protocolType() {
         return this.code;
     }
+
 }
