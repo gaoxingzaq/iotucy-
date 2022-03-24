@@ -57,8 +57,8 @@ public class ModbusRtuBody implements Message.MessageBody {
 
         modbusTcpBody.message = new byte[7]; // code(1) + start(2) + num(2) + CRC(2)
         ByteUtil.addBytes(modbusTcpBody.message, new byte[]{code.getCode()}, 0);
-        ByteUtil.addBytes(modbusTcpBody.message, ByteUtil.getBytes(start), 1);
-        ByteUtil.addBytes(modbusTcpBody.message, ByteUtil.getBytes(num), 3);
+        ByteUtil.addBytes(modbusTcpBody.message, ByteUtil.getBytesOfReverse(start), 1);
+        ByteUtil.addBytes(modbusTcpBody.message, ByteUtil.getBytesOfReverse(num), 3);
 
         // 计算CRC
         return modbusTcpBody;
@@ -77,8 +77,8 @@ public class ModbusRtuBody implements Message.MessageBody {
         body.message = new byte[1 + 2 + 2 + 1 + write.length + 2]; // code(1) + start(2) + num(2) + length(1) + write(write.length) + CRC
 
         ByteUtil.addBytes(body.message, new byte[]{ModbusCode.Write0F.getCode()}, 0);
-        ByteUtil.addBytes(body.message, ByteUtil.getBytes(start), 1);
-        ByteUtil.addBytes(body.message, ByteUtil.getBytes(num), 3);
+        ByteUtil.addBytes(body.message, ByteUtil.getBytesOfReverse(start), 1);
+        ByteUtil.addBytes(body.message, ByteUtil.getBytesOfReverse(num), 3);
 
         // write长度
         ByteUtil.addBytes(body.message, new byte[]{(byte) write.length}, 5);
@@ -105,8 +105,8 @@ public class ModbusRtuBody implements Message.MessageBody {
         body.message = new byte[1 + 2 + 2 + 1 + write.length + 2]; // code(1) + start(2) + num(2) + length(1) + write(write.length) + CRC
 
         ByteUtil.addBytes(body.message, new byte[]{ModbusCode.Write10.getCode()}, 0);
-        ByteUtil.addBytes(body.message, ByteUtil.getBytes(start), 1);
-        ByteUtil.addBytes(body.message, ByteUtil.getBytes(num), 3);
+        ByteUtil.addBytes(body.message, ByteUtil.getBytesOfReverse(start), 1);
+        ByteUtil.addBytes(body.message, ByteUtil.getBytesOfReverse(num), 3);
 
         // write长度
         ByteUtil.addBytes(body.message, new byte[]{(byte) write.length}, 5);
@@ -130,7 +130,7 @@ public class ModbusRtuBody implements Message.MessageBody {
         body.message = new byte[1 + 2 + write.length + 2]; // code(1) + start(2) + write(write.length) + CRC
 
         ByteUtil.addBytes(body.message, new byte[]{singleCode.getCode()}, 0);
-        ByteUtil.addBytes(body.message, ByteUtil.getBytes(start), 1);
+        ByteUtil.addBytes(body.message, ByteUtil.getBytesOfReverse(start), 1);
 
         // 写入的内容
         ByteUtil.addBytes(body.message, write, 3);
@@ -150,15 +150,15 @@ public class ModbusRtuBody implements Message.MessageBody {
         ModbusRtuBody body = new ModbusRtuBody();
         body.message = ByteUtil.subBytes(message, 1);
         body.code = ModbusCode.INSTANCE(body.message[0]);
-        body.start = ByteUtil.bytesToShort(body.message, 1);
+        body.start = ByteUtil.bytesToShortOfReverse(body.message, 1);
 
         if(body.code.getCode() == 0x05 || body.code.getCode() == 0x06) {
             body.content = ByteUtil.subBytes(body.message, 3, body.message.length - 2);
         } else if(body.code.getCode() == 0x0F || body.code.getCode() == 0x10) {
-            body.num = ByteUtil.bytesToShort(body.message, 3);
+            body.num = ByteUtil.bytesToShortOfReverse(body.message, 3);
             body.content = ByteUtil.subBytes(body.message, 6, body.message.length - 2);
         } else {
-            body.num = ByteUtil.bytesToShort(body.message, 3);
+            body.num = ByteUtil.bytesToShortOfReverse(body.message, 3);
         }
 
         String crcHex = ModbusUtil.getCRC(ByteUtil.subBytes(message

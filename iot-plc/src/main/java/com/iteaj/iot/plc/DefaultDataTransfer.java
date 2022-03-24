@@ -23,7 +23,7 @@ public abstract class DefaultDataTransfer implements DataTransfer {
 
     @Override
     public byte[] fromUShort(short value) {
-        return ByteUtil.getBytes(value);
+        return ByteUtil.getBytesOfReverse(value);
     }
 
     @Override

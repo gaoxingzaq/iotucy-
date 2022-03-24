@@ -71,7 +71,7 @@ public class ModbusUtil {
                 bytes.add(ByteUtil.getBytes((Double) arg));
             } else if(arg instanceof Short) {
                 num += 1;
-                bytes.add(ByteUtil.getBytes((Short) arg));
+                bytes.add(ByteUtil.getBytesOfReverse((Short) arg));
             } else if(arg instanceof Byte) {
                 num += 1;
                 bytes.add(new byte[]{0x00, (byte) arg});

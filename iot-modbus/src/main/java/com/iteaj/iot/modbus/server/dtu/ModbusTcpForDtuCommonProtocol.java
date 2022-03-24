@@ -7,6 +7,7 @@ import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpMessageBuilder;
 import com.iteaj.iot.server.protocol.ServerInitiativeProtocol;
+import com.iteaj.iot.utils.ByteUtil;
 import org.springframework.util.ObjectUtils;
 
 import java.io.IOException;
@@ -17,7 +18,7 @@ import java.io.IOException;
  *     1. 所以太频繁的操作同一台客户端可能导致数据被覆盖(建议间隔200-500毫秒操作设备)
  *     2. iot已经做了一定的处理 {@link ModbusTcpHeader#buildMessageId()}
  */
-public class ModbusTcpForDtuCommonProtocol extends ServerInitiativeProtocol<ModbusTcpForDtuMessage> {
+public class ModbusTcpForDtuCommonProtocol extends ServerInitiativeProtocol<ModbusTcpForDtuMessage> implements ModbusCommonProtocol {
 
     /**
      * 寄存器开始地址
@@ -148,6 +149,19 @@ public class ModbusTcpForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
     }
 
     /**
+     * 构建Modbus写单个寄存器报文
+     * @param equipCode 要操作的设备的设备编号
+     * @param device 从机的设备地址 (1-255)
+     * @param start 从哪个寄存器开始写 (1-65535)
+     * @return
+     */
+    public static ModbusTcpForDtuCommonProtocol buildWrite06(String equipCode, int device, int start, short value) {
+        byte[] write = ByteUtil.getBytesOfReverse(value);
+        ModbusTcpForDtuMessage message = ModbusTcpMessageBuilder.buildWrite06Message(new ModbusTcpForDtuMessage(equipCode), device, start, write);
+        return new ModbusTcpForDtuCommonProtocol(ModbusCode.Write06, message);
+    }
+
+    /**
      * 构建Modbus写多个寄存器报文
      * @param equipCode 要操作的设备的设备编号
      * @param device 从机的设备地址 (1-255)
@@ -199,7 +213,7 @@ public class ModbusTcpForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
     }
 
     @Override
-    public ProtocolType protocolType() {
+    public ModbusCode protocolType() {
         return this.code;
     }
 }

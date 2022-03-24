@@ -48,7 +48,7 @@ public class ModbusTestHandle implements ClientProtocolHandle<ModbusTcpClientCom
 
                 ModbusTcpHeader head = commonProtocol.requestMessage().getHead();
                 logger.info(TestConst.LOGGER_MODBUS_DESC, modbusTcpClientComponent.getName()
-                        , "Write05", head.getEquipCode(), head.getMessageId()
+                        , "Write05 -> Read01", head.getEquipCode(), head.getMessageId()
                         , status ? "通过" : "失败");
                 return null;
             });
@@ -61,20 +61,31 @@ public class ModbusTestHandle implements ClientProtocolHandle<ModbusTcpClientCom
                 Payload payload = commonProtocol.getPayload();
                 ModbusTcpHeader head = commonProtocol.requestMessage().getHead();
                 logger.info(TestConst.LOGGER_MODBUS_DESC, modbusTcpClientComponent.getName()
-                        , "Write0F", head.getEquipCode(), head.getMessageId()
+                        , "Write0F -> Read01", head.getEquipCode(), head.getMessageId()
                         , write0f[0] == payload.getPayload()[0] ? "通过" : "失败");
                 return null;
             });
 
             // 写单个寄存器测试
             short write06 = 72;
-            ModbusTcpClientCommonProtocol.buildWrite06(1, 3, ByteUtil.getBytes(write06)).request();
+            ModbusTcpClientCommonProtocol.buildWrite06(1, 3, ByteUtil.getBytesOfReverse(write06)).request();
             ModbusTcpClientCommonProtocol.buildRead03(1, 3, 1).request(protocol -> {
                 ModbusTcpClientCommonProtocol commonProtocol = (ModbusTcpClientCommonProtocol) protocol;
                 ModbusTcpHeader head = commonProtocol.requestMessage().getHead();
                 short i = commonProtocol.getPayload().readShort(3);
                 logger.info(TestConst.LOGGER_MODBUS_DESC, modbusTcpClientComponent.getName()
-                        , "Write06", head.getEquipCode(), head.getMessageId()
+                        , "Write06 -> Read03", head.getEquipCode(), head.getMessageId()
+                        , i == write06 ? "通过" : "失败");
+                return null;
+            });
+
+            ModbusTcpClientCommonProtocol.buildWrite06(1, 4, write06).request();
+            ModbusTcpClientCommonProtocol.buildRead03(1, 4, 1).request(protocol -> {
+                ModbusTcpClientCommonProtocol commonProtocol = (ModbusTcpClientCommonProtocol) protocol;
+                ModbusTcpHeader head = commonProtocol.requestMessage().getHead();
+                short i = commonProtocol.getPayload().readShort(4);
+                logger.info(TestConst.LOGGER_MODBUS_DESC, modbusTcpClientComponent.getName()
+                        , "Write06(arg) -> Read03", head.getEquipCode(), head.getMessageId()
                         , i == write06 ? "通过" : "失败");
                 return null;
             });
@@ -87,7 +98,7 @@ public class ModbusTestHandle implements ClientProtocolHandle<ModbusTcpClientCom
                 ModbusTcpHeader head = commonProtocol.requestMessage().getHead();
                 int i = commonProtocol.getPayload().readInt(6);
                 logger.info(TestConst.LOGGER_MODBUS_DESC, modbusTcpClientComponent.getName()
-                        , "Write10", head.getEquipCode(), head.getMessageId()
+                        , "Write10 -> Read03", head.getEquipCode(), head.getMessageId()
                         , i == write10 ? "通过" : "失败");
                 return null;
             });
@@ -104,6 +115,11 @@ public class ModbusTestHandle implements ClientProtocolHandle<ModbusTcpClientCom
                 double readDouble = commonProtocol.getPayload().readDouble(13);
                 long readLong = commonProtocol.getPayload().readLong(17);
                 String readString = commonProtocol.getPayload().readString(21, 3);
+
+                ModbusTcpHeader head = commonProtocol.requestMessage().getHead();
+                logger.info(TestConst.LOGGER_MODBUS_DESC, modbusTcpClientComponent.getName(), "Write10(args) -> Read03", head.getEquipCode(), head.getMessageId()
+                        , 5==aShort && 2==readInt && 1.8f==readFloat && 3.5==readDouble && 300000l == readLong && "你好".equals(readString) ? "通过" : "失败");
+
                 return null;
             });
         }, Instant.now().plusSeconds(8));

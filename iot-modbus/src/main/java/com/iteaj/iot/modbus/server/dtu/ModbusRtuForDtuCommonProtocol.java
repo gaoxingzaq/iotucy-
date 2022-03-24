@@ -10,6 +10,7 @@ import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
 import com.iteaj.iot.modbus.server.rtu.ModbusRtuMessageBuilder;
 import com.iteaj.iot.server.ServerComponent;
 import com.iteaj.iot.server.protocol.ServerInitiativeProtocol;
+import com.iteaj.iot.utils.ByteUtil;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelFutureListener;
@@ -23,7 +24,7 @@ import java.util.concurrent.TimeUnit;
  *     1. 也可以自行创建协议进行操作
  * @see #request() 对于同一个客户端都使用同步的方式操作设备
  */
-public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<ModbusRtuForDtuMessage> {
+public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<ModbusRtuForDtuMessage> implements ModbusCommonProtocol {
 
     /**
      * 寄存器开始地址
@@ -223,6 +224,20 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
     }
 
     /**
+     * 构建Modbus写单个寄存器报文
+     * @param equipCode 要操作的设备的设备编号
+     * @param device 从机的设备地址 (1-255)
+     * @param start 从哪个寄存器开始写 (1-65535)
+     * @param value 写内容
+     * @return
+     */
+    public static ModbusRtuForDtuCommonProtocol buildWrite06(String equipCode, int device, int start, short value) {
+        byte[] write = ByteUtil.getBytesOfReverse(value);
+        ModbusRtuForDtuMessage message = ModbusRtuMessageBuilder.buildWrite06Message(new ModbusRtuForDtuMessage(equipCode), device, start, write);
+        return new ModbusRtuForDtuCommonProtocol(ModbusCode.Write06, message);
+    }
+
+    /**
      * 构建Modbus写多个寄存器报文
      * @param equipCode 要操作的设备的设备编号
      * @param device 从机的设备地址 (1-255)
@@ -274,7 +289,7 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
     }
 
     @Override
-    public ProtocolType protocolType() {
+    public ModbusCode protocolType() {
         return this.code;
     }
 

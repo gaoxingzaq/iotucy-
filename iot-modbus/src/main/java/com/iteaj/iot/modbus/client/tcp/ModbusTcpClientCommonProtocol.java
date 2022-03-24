@@ -19,7 +19,7 @@ import java.util.List;
 /**
  * Modbus tcp 客户端通用协议
  */
-public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<ModbusTcpClientMessage> {
+public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<ModbusTcpClientMessage> implements ModbusCommonProtocol {
 
     private int start;
     private ModbusCode code;
@@ -37,8 +37,8 @@ public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<Modb
     }
 
     protected ModbusTcpClientCommonProtocol(int start, ModbusCode code, ModbusTcpClientMessage message) {
-        this.start = start;
         this.code = code;
+        this.start = start;
         this.requestMessage = message;
     }
 
@@ -143,6 +143,19 @@ public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<Modb
     }
 
     /**
+     * 构建Modbus写单个寄存器报文
+     * @param device 从机的设备地址 (1-255)
+     * @param start 从哪个寄存器开始写 (1-65535)
+     * @param value 写内容
+     * @return
+     */
+    public static ModbusTcpClientCommonProtocol buildWrite06(int device, int start, short value) {
+        byte[] write = ByteUtil.getBytesOfReverse(value);
+        ModbusTcpClientMessage message = ModbusTcpMessageBuilder.buildWrite06Message(new ModbusTcpClientMessage(), device, start, write);
+        return new ModbusTcpClientCommonProtocol(ModbusCode.Write06, message);
+    }
+
+    /**
      * 构建Modbus写多个线圈
      *
      * @param device 从机的设备地址 (1-255)
@@ -205,7 +218,7 @@ public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<Modb
     }
 
     @Override
-    public ProtocolType protocolType() {
+    public ModbusCode protocolType() {
         return this.code;
     }
 

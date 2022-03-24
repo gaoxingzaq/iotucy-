@@ -8,6 +8,8 @@ import org.apache.commons.lang3.StringUtils;
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
@@ -29,32 +31,11 @@ public class ByteUtil {
 
 	/**
 	 * 将short数据类型转化成Byte数组
+	 * @see ByteOrder#LITTLE_ENDIAN
 	 * @param data short值
 	 * @return byte[]数组
 	 */
 	public static byte[] getBytes(short data) {
-		byte[] bytes = new byte[2];
-		bytes[0] = (byte) ((data & 0xff00) >> 8);
-		bytes[1] = (byte) (data & 0xff);
-		return bytes;
-	}
-
-	/**
-	 * 低位在前, 高位在后
-	 * @param bytes
-	 * @param offset
-	 * @return
-	 */
-	public static short bytesToShort(byte[] bytes, int offset) {
-		return (short) ((0xff & bytes[1 + offset]) | (0xff00 & (bytes[0 + offset] << 8)));
-	}
-
-	/**
-	 * 将short数据类型转化成Byte数组 倒序
-	 * @param data short值
-	 * @return byte[]数组
-	 */
-	public static byte[] getBytesOfReverse(short data) {
 		byte[] bytes = new byte[2];
 		bytes[0] = (byte) (data & 0xff);
 		bytes[1] = (byte) ((data & 0xff00) >> 8);
@@ -62,7 +43,31 @@ public class ByteUtil {
 	}
 
 	/**
-	 * 将字节数组转换成short数据，采用倒序的表达方式
+	 * 将short数据类型转化成Byte数组
+	 * @see ByteOrder#BIG_ENDIAN
+	 * @param data short值
+	 * @return byte[]数组
+	 */
+	public static byte[] getBytesOfReverse(short data) {
+		byte[] bytes = new byte[2];
+		bytes[1] = (byte) (data & 0xff);
+		bytes[0] = (byte) ((data & 0xff00) >> 8);
+		return bytes;
+	}
+
+	/**
+	 * @see ByteOrder#LITTLE_ENDIAN
+	 * @param bytes
+	 * @param offset
+	 * @return
+	 */
+	public static short bytesToShort(byte[] bytes, int offset) {
+		return (short) ((0xff & bytes[0 + offset]) | (0xff00 & (bytes[1 + offset] << 8)));
+	}
+
+	/**
+	 * 将字节数组转换成short数据
+	 * @see ByteOrder#BIG_ENDIAN
 	 * @param bytes 字节数组
 	 * @return short值
 	 */
@@ -77,11 +82,12 @@ public class ByteUtil {
 	 * @return short值
 	 */
 	public static short bytesToShortOfReverse(byte[] bytes, int offset) {
-		return (short) ((0xff & bytes[0 + offset]) | (0xff00 & (bytes[1 + offset] << 8)));
+		return (short) ((0xff & bytes[1 + offset]) | (0xff00 & (bytes[0 + offset] << 8)));
 	}
 
 	/**
 	 * 将int数据类型转化成Byte数组
+	 * @see ByteOrder#LITTLE_ENDIAN
 	 * @param data int值
 	 * @return byte[]数组
 	 */
@@ -96,6 +102,7 @@ public class ByteUtil {
 
 	/**
 	 * 将int数据类型转化成Byte数组 倒序
+	 * @see ByteOrder#BIG_ENDIAN
 	 * @param data int值
 	 * @return byte[]数组
 	 */
@@ -110,6 +117,7 @@ public class ByteUtil {
 
 	/**
 	 * 将long数据类型转化成Byte数组
+	 * @see ByteOrder#LITTLE_ENDIAN
 	 * @param data long值
 	 * @return byte[]数组
 	 */
@@ -128,6 +136,7 @@ public class ByteUtil {
 
 	/**
 	 * 将long数据类型转化成Byte数组 倒序
+	 * @see ByteOrder#BIG_ENDIAN
 	 * @param data long值
 	 * @return byte[]数组
 	 */
@@ -146,6 +155,7 @@ public class ByteUtil {
 
 	/**
 	 * 将float数据类型转化成Byte数组
+	 * @see ByteOrder#LITTLE_ENDIAN
 	 * @param data float值
 	 * @return byte[]数组
 	 */
@@ -156,6 +166,7 @@ public class ByteUtil {
 
 	/**
 	 * 将float数据类型转化成Byte数组 倒序
+	 * @see ByteOrder#BIG_ENDIAN
 	 * @param data float值
 	 * @return byte[]数组
 	 */
@@ -166,6 +177,7 @@ public class ByteUtil {
 
 	/**
 	 * 将double数据类型转化成Byte数组
+	 * @see ByteOrder#LITTLE_ENDIAN
 	 * @param data double值
 	 * @return byte[]数组
 	 */
@@ -176,6 +188,7 @@ public class ByteUtil {
 
 	/**
 	 * 将double数据类型转化成Byte数组 倒序
+	 * @see ByteOrder#BIG_ENDIAN
 	 * @param data double值
 	 * @return byte[]数组
 	 */
@@ -202,12 +215,6 @@ public class ByteUtil {
 	public static byte[] getBytes(String data, String charsetName) {
 		Charset charset = Charset.forName(charsetName);
 		return data.getBytes(charset);
-	}
-
-	public static byte[] readableBytes(ByteBuf byteBuf) {
-		final byte[] bytes = new byte[byteBuf.readableBytes()];
-		byteBuf.readBytes(bytes);
-		return bytes;
 	}
 
 	/*

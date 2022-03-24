@@ -16,14 +16,14 @@ public class ReadPayload extends Payload{
     public short readShort(int start) {
         validatorStartAddress(start);
         int offset = (start - this.start) * 2;
-        return ByteUtil.bytesToShort(this.getPayload(), offset);
+        return ByteUtil.bytesToShortOfReverse(this.getPayload(), offset);
     }
 
 
     public int readUShort(int start) {
         validatorStartAddress(start);
         int offset = (start - this.start) * 2;
-        return ByteUtil.bytesToUShort(this.getPayload(), offset);
+        return ByteUtil.bytesToUShortOfReverse(this.getPayload(), offset);
     }
 
     public int readInt(int start) {
