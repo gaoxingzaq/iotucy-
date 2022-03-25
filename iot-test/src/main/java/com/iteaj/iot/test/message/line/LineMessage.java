@@ -17,7 +17,7 @@ public class LineMessage extends TestMessage {
 
     @Override
     protected LineMessageHead doBuild(byte[] message) {
-        return LineMessageHead.build(message);
+        return LineMessageHead.buildHeader(message);
     }
 
     @Override

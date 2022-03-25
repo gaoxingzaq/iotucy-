@@ -59,8 +59,18 @@ public abstract class ClientSocketProtocol<C extends ClientMessage> extends Abst
         if(socketClient instanceof SocketClient) {
             return (SocketClient) socketClient;
         } else {
-            throw new ProtocolException("客户端["+clientKey+"]不存在");
+            return this.createSocketClient((SocketClientComponent) clientComponent, (ClientConnectProperties)clientKey);
         }
+    }
+
+    /**
+     * 如果客户端不存在是否创建客户端
+     * @param component
+     * @param clientKey
+     * @return
+     */
+    protected SocketClient createSocketClient(SocketClientComponent component, ClientConnectProperties clientKey) {
+        throw new ClientProtocolException("组件["+component.getName()+"]不存在客户端["+clientKey+"]");
     }
 
     protected Class<C> getMessageClass() {

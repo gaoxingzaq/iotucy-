@@ -78,6 +78,11 @@ public class IotTestProperties {
     private TestOmronConnectProperties omron;
 
     /**
+     * 断路器
+     */
+    private BreakerConnectConfig breaker;
+
+    /**
      * 服务端主机地址
      */
     private String host = "127.0.0.1";
@@ -149,6 +154,42 @@ public class IotTestProperties {
             this.start = start;
         }
     }
+
+    public static class BreakerConnectConfig extends TestConnectConfig {
+
+        private String deviceSn;
+
+        /**
+         * 每个客户端发送的报文数量
+         */
+        private int countOfPeer = 500;
+
+        public BreakerConnectConfig() {
+            this.deviceSn = ClientSnGen.getClientSn() + "";
+        }
+
+        @Override
+        public String connectKey() {
+            return this.deviceSn;
+        }
+
+        public String getDeviceSn() {
+            return deviceSn;
+        }
+
+        public void setDeviceSn(String deviceSn) {
+            this.deviceSn = deviceSn;
+        }
+
+        public int getCountOfPeer() {
+            return countOfPeer;
+        }
+
+        public void setCountOfPeer(int countOfPeer) {
+            this.countOfPeer = countOfPeer;
+        }
+    }
+
 
     public static class MutualConnectProperties extends TestConnectConfig {
 
@@ -316,5 +357,13 @@ public class IotTestProperties {
 
     public void setServerHost(String serverHost) {
         this.serverHost = serverHost;
+    }
+
+    public BreakerConnectConfig getBreaker() {
+        return breaker;
+    }
+
+    public void setBreaker(BreakerConnectConfig breaker) {
+        this.breaker = breaker;
     }
 }

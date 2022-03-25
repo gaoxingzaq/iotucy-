@@ -1,10 +1,7 @@
 package com.iteaj.iot.test.server.line.protocol;
 
-import com.alibaba.fastjson.JSONObject;
 import com.iteaj.iot.server.component.LineBasedFrameDecoderComponent;
 import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
-import com.iteaj.iot.test.ServerInfoUtil;
-import com.iteaj.iot.test.SystemInfo;
 import com.iteaj.iot.test.TestProtocolType;
 import com.iteaj.iot.test.message.line.LineMessage;
 import com.iteaj.iot.test.message.line.LineMessageBody;
@@ -24,7 +21,7 @@ public class LineClientInitiativeProtocol extends ClientInitiativeProtocol<LineM
     @Override
     protected LineMessage doBuildResponseMessage() {
         LineMessageHead head = requestMessage.getHead();
-        return new LineMessage(LineMessageHead.build(head.getEquipCode(), head.getMessageId()
+        return new LineMessage(LineMessageHead.buildHeader(head.getEquipCode(), head.getMessageId()
                 , head.getType(), head.getPayload()), LineMessageBody.build());
     }
 

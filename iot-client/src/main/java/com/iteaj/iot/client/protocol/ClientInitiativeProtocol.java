@@ -3,6 +3,7 @@ package com.iteaj.iot.client.protocol;
 import com.iteaj.iot.client.*;
 import com.iteaj.iot.*;
 import com.iteaj.iot.business.BusinessFactory;
+import com.iteaj.iot.client.component.SocketClientComponent;
 import com.iteaj.iot.consts.ExecStatus;
 import io.netty.channel.ChannelFuture;
 import org.springframework.util.StringUtils;

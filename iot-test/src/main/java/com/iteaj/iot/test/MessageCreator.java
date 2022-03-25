@@ -1,7 +1,10 @@
 package com.iteaj.iot.test;
 
+import cn.hutool.core.util.RandomUtil;
 import com.iteaj.iot.Message;
+import com.iteaj.iot.message.DefaultMessageBody;
 import com.iteaj.iot.message.DefaultMessageHead;
+import com.iteaj.iot.test.client.breaker.BreakerClientMessage;
 import com.iteaj.iot.test.client.fixed.FixedLengthClientMessage;
 import com.iteaj.iot.test.server.fixed.FixedLengthServerMessage;
 import com.iteaj.iot.utils.ByteUtil;
@@ -64,5 +67,72 @@ public class MessageCreator {
 
         messageHead.setMessage(message);
         return messageHead;
+    }
+
+    /**
+     * 长度(4) + 设备编号(8) + messageId(8) + type(1) <hr>
+     *     长度 = 设备编号(8) + messageId(8) + type(1) + body.length
+     *     type: {@link BreakerProtocolType}
+     * 断路器设备报文头
+     * @see BreakerClientMessage
+     * @return
+     */
+    public static DefaultMessageHead buildBreakerHeader(long deviceSn, int bodyLength, BreakerProtocolType type) {
+        byte[] message = new byte[4 + 8 + 8 + 1];
+
+        message[20] = type.code;
+        String messageId = ClientSnGen.getMessageId();
+        ByteUtil.addBytes(message, ByteUtil.getBytes(8 + 8 + 1 + bodyLength), 0);
+        ByteUtil.addBytes(message, ByteUtil.getBytes(deviceSn), 4);
+        ByteUtil.addBytes(message, ByteUtil.getBytes(Long.valueOf(messageId)), 12);
+
+        return new DefaultMessageHead(deviceSn + "", messageId, type).build(message);
+    }
+
+    public static DefaultMessageHead buildBreakerHeader(byte[] message) {
+        int length = ByteUtil.bytesToInt(message, 0);
+        long deviceSn = ByteUtil.bytesToLong(message, 4);
+        long messageId = ByteUtil.bytesToLong(message, 12);
+        byte type = ByteUtil.getByte(message, 20);
+
+        return new DefaultMessageHead(deviceSn + "", messageId + "", BreakerProtocolType.getInstance(type)).build(message);
+    }
+
+    public static DefaultMessageHead buildBreakerHeader(String deviceSn, String messageId, int bodyLength, BreakerProtocolType type) {
+        byte[] message = new byte[4 + 8 + 8 + 1];
+
+        message[20] = type.code;
+        ByteUtil.addBytes(message, ByteUtil.getBytes(8 + 8 + 1 + bodyLength), 0);
+        ByteUtil.addBytes(message, ByteUtil.getBytes(Long.valueOf(deviceSn)), 4);
+        ByteUtil.addBytes(message, ByteUtil.getBytes(Long.valueOf(messageId)), 12);
+
+        return new DefaultMessageHead(deviceSn + "", messageId + "", type).build(message);
+    }
+
+    /**
+     * 断路器数据采集 报文体
+     * 各字段增益 100
+     * 电压(4) + 电流(4) + 有功功率(4) + 无功功率(4) + 功率因素(2)
+     * @return
+     */
+    public static DefaultMessageBody buildDataCollectBody() {
+        byte[] message = new byte[18];
+        int v = RandomUtil.randomInt(18000, 25000); // 电压
+        int i = RandomUtil.randomInt(10, 5000); // 电流
+        int power1 = RandomUtil.randomInt(100, 500000); // 有功功率
+        int power2 = RandomUtil.randomInt(100, 500000);// 无功功率
+        short py = (short)RandomUtil.randomInt(1, 100);// 功率因素
+
+        ByteUtil.addBytes(message, ByteUtil.getBytes(v), 0);
+        ByteUtil.addBytes(message, ByteUtil.getBytes(i), 4);
+        ByteUtil.addBytes(message, ByteUtil.getBytes(power1), 8);
+        ByteUtil.addBytes(message, ByteUtil.getBytes(power2), 12);
+        ByteUtil.addBytes(message, ByteUtil.getBytes(py), 16);
+        return new DefaultMessageBody(message);
+    }
+
+    public static DefaultMessageBody buildDataCollectBody(byte[] message) {
+        byte[] subBytes = ByteUtil.subBytes(message, 21);
+        return new DefaultMessageBody(subBytes);
     }
 }

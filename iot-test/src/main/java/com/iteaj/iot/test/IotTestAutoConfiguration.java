@@ -8,6 +8,8 @@ import com.iteaj.iot.modbus.server.dtu.ModbusRtuForDtuServerComponent;
 import com.iteaj.iot.modbus.server.dtu.ModbusTcpForDtuServerComponent;
 import com.iteaj.iot.plc.omron.OmronComponent;
 import com.iteaj.iot.plc.siemens.SiemensS7Component;
+import com.iteaj.iot.test.client.breaker.BreakerClientComponent;
+import com.iteaj.iot.test.client.breaker.BreakerDataHandle;
 import com.iteaj.iot.test.client.fixed.FixedLengthClientComponent;
 import com.iteaj.iot.test.client.fixed.FixedLengthRequestHandle;
 import com.iteaj.iot.test.client.line.LineClientComponent;
@@ -22,6 +24,7 @@ import com.iteaj.iot.test.mqtt.MqttClientTestHandle;
 import com.iteaj.iot.test.plc.omron.OmronTcpTestHandle;
 import com.iteaj.iot.test.plc.siemens.SiemensS7TestHandle;
 import com.iteaj.iot.test.proxy.ProxyClientCase;
+import com.iteaj.iot.test.server.breaker.BreakerServerComponent;
 import com.iteaj.iot.test.server.fixed.FixedLengthClientRequestHandle;
 import com.iteaj.iot.test.server.fixed.TestFixedLengthDecoderComponent;
 import com.iteaj.iot.test.server.line.ServerLineBasedHandle;
@@ -215,7 +218,25 @@ public class IotTestAutoConfiguration {
         return new ModbusDtuTestHandle();
     }
 
+    /**
+     * ###################################### 断路器数据上报采集、redis、taos数据存储测试 ###################################
+     */
+    @Bean
+    @ConditionalOnExpression("${iot.test.breaker.start:false}")
+    public BreakerServerComponent breakerServerComponent() {
+        IotTestProperties.TestConnectConfig breaker = properties.getBreaker();
+        return new BreakerServerComponent(new ConnectProperties(properties.getServerHost(), breaker.getPort()));
+    }
 
+    @Bean
+    @ConditionalOnExpression("${iot.test.breaker.start:false}")
+    public BreakerClientComponent breakerClientComponent() {
+        return new BreakerClientComponent(properties.getBreaker());
+    }
 
-
+    @Bean
+    @ConditionalOnExpression("${iot.test.breaker.start:false}")
+    public BreakerDataHandle breakerDataHandle() {
+        return new BreakerDataHandle(properties.getBreaker());
+    }
 }

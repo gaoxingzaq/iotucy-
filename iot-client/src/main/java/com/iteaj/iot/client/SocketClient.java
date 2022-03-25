@@ -266,10 +266,10 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
             }, 3000);
 
             return promise;
-        } else if(this.channel.isWritable()){
-            return this.channel.writeAndFlush(clientProtocol);
+        } else if(this.getChannel().isWritable()){
+            return this.getChannel().writeAndFlush(clientProtocol);
         } else {
-            return this.channel.newFailedFuture(new UnWritableProtocolException(clientProtocol));
+            return this.getChannel().newFailedFuture(new UnWritableProtocolException(clientProtocol));
         }
     }
 

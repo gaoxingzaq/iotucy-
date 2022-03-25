@@ -23,7 +23,7 @@ public class LineServerInitiativeProtocol extends ServerInitiativeProtocol<LineM
     protected LineMessage doBuildRequestMessage() throws IOException {
         String messageId = ServerInfoUtil.getMessageId();
         SystemInfo systemInfo = ServerInfoUtil.getSystemInfo();
-        return new LineMessage(LineMessageHead.build(this.equipCode
+        return new LineMessage(LineMessageHead.buildHeader(this.equipCode
                 , messageId, protocolType(), systemInfo), LineMessageBody.build());
     }
 

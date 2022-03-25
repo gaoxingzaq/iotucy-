@@ -45,6 +45,11 @@ public class DefaultMessageHead implements Message.MessageHead {
         this.messageId = messageId;
     }
 
+    public <T extends DefaultMessageHead> T build(byte[] message) {
+        this.message = message;
+        return (T) this;
+    }
+
     @Override
     public String getEquipCode() {
         return this.equipCode;

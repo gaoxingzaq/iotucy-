@@ -24,7 +24,7 @@ public class LineServerInitiativeProtocol extends ServerInitiativeProtocol<LineC
     protected LineClientMessage doBuildResponseMessage() {
         LineClientMessage clientMessage = requestMessage();
         LineMessageHead head = clientMessage.getHead();
-        return new LineClientMessage(LineMessageHead.build(head.getEquipCode()
+        return new LineClientMessage(LineMessageHead.buildHeader(head.getEquipCode()
                 , head.getMessageId(), head.getType(), head.getPayload()), LineMessageBody.build());
     }
 

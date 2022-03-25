@@ -26,14 +26,14 @@ public class LineMessageHead extends TMessageHead {
         super(equipCode, messageId, type);
     }
 
-    public static LineMessageHead build(byte[] message) {
+    public static LineMessageHead buildHeader(byte[] message) {
         JSONObject object = JSONObject.parseObject(new String(message));
         LineMessageHead messageHead = object.toJavaObject(LineMessageHead.class);
         messageHead.setType(object.getObject("type", TestProtocolType.class));
         return messageHead;
     }
 
-    public static LineMessageHead build(String equipCode, String messageId, ProtocolType type, SystemInfo payload) {
+    public static LineMessageHead buildHeader(String equipCode, String messageId, ProtocolType type, SystemInfo payload) {
         LineMessageHead lineMessageHead = new LineMessageHead(equipCode, messageId, type);
         lineMessageHead.setPayload(payload);
         byte[] bytes = JSONObject.toJSONBytes(lineMessageHead);

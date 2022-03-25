@@ -16,7 +16,7 @@ public class LineClientMessage extends ClientMessage {
 
     @Override
     protected MessageHead doBuild(byte[] message) {
-        return LineMessageHead.build(message);
+        return LineMessageHead.buildHeader(message);
     }
 
     @Override
