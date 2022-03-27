@@ -9,6 +9,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.SqlParameterValue;
 import org.springframework.util.CollectionUtils;
 
+import java.io.Serializable;
 import java.util.*;
 
 public class SqlContext implements Runnable {
@@ -48,7 +49,7 @@ public class SqlContext implements Runnable {
      * 批量任务
      * @return
      */
-    public SqlExecContext getExecContext(Collection<EntitySql> execEntitySqls) {
+    public SqlExecContext getExecContext(Collection<EntitySql> execEntitySqls, int remain) {
         if (CollectionUtils.isEmpty(execEntitySqls)) {
             return null;
         }
@@ -83,7 +84,7 @@ public class SqlContext implements Runnable {
             });
         });
 
-        return new SqlExecContext(sb, parameterValues.stream().toArray(SqlParameterValue[]::new), 0, execEntitySqls.size());
+        return new SqlExecContext(sb, parameterValues.stream().toArray(SqlParameterValue[]::new), execEntitySqls.size(), remain);
     }
 
     /**
@@ -126,10 +127,12 @@ public class SqlContext implements Runnable {
             int maxOfPeer = this.getTaosHandle().maxOfPeer();
             do {
                 final int size = this.entitySqls.size();
+                if(size <= 0) return;
+
                 final int truncateIndex = maxOfPeer > size ? size : maxOfPeer;
                 List<EntitySql> entitySqls = this.entitySqls.subList(0, truncateIndex);
 
-                SqlExecContext  execContext = this.getExecContext(entitySqls);
+                SqlExecContext  execContext = this.getExecContext(entitySqls, size - truncateIndex);
                 this.doUpdate(execContext, this.jdbcTemplate);
 
                 synchronized (this) {

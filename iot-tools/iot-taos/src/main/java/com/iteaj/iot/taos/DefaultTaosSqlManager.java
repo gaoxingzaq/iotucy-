@@ -109,7 +109,7 @@ public class DefaultTaosSqlManager implements TaosSqlManager, BeanFactoryAware, 
             entitySqls.add(new EntitySql(value, params));
         });
 
-        final SqlExecContext execContext = sqlContext.getExecContext(entitySqls);
+        final SqlExecContext execContext = sqlContext.getExecContext(entitySqls, 0);
         return sqlContext.doUpdate(execContext, defaultJdbcTemplate);
     }
 

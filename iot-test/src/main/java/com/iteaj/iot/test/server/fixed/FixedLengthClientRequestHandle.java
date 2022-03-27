@@ -18,7 +18,7 @@ import java.util.List;
  * 固定长度+redis测试
  */
 public class FixedLengthClientRequestHandle implements ServerProtocolHandle<FixedLengthClientRequestProtocol>
-        , RedisListHandle<FixedLengthClientRequestProtocol, TaosBreakerUsingStable>, TaosHandle<FixedLengthClientRequestProtocol> {
+        , RedisListHandle<FixedLengthClientRequestProtocol, TaosBreakerUsingStable> {
 
     private boolean testStatus = false;
     @Autowired
@@ -83,11 +83,7 @@ public class FixedLengthClientRequestHandle implements ServerProtocolHandle<Fixe
             });
         }
 
-        if(properties.isTaosStart()) {
-            return new TaosBreakerUsingStable(equipCode); // 返回的对象将直接存入redis
-        } else {
-            return null;
-        }
+        return null;
     }
 
     /**
@@ -99,13 +95,4 @@ public class FixedLengthClientRequestHandle implements ServerProtocolHandle<Fixe
         return "Fixed_Redis_Key";
     }
 
-    @Override
-    public int maxOfPeer() {
-        return 100; // 每次写入条数
-    }
-
-    @Override
-    public long period() {
-        return 60; // 5秒写入一次
-    }
 }

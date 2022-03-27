@@ -10,4 +10,4 @@ create stable if not exists meters (
 ) tags (
     location nchar(20),
     device_sn nchar(20)
-)
+);
