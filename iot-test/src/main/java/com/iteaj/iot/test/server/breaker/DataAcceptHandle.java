@@ -29,6 +29,7 @@ public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol
             entity.setI(protocol.getI());
             entity.setV(protocol.getV());
             entity.setPy(protocol.getPy());
+            entity.setSn(protocol.getEquipCode());
             entity.setPower1(protocol.getPower1());
             entity.setPower2(protocol.getPower2());
             return entity;

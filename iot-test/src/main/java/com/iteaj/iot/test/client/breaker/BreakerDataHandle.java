@@ -35,6 +35,7 @@ public class BreakerDataHandle implements InitializingBean {
                 connectConfig.setHost(config.getHost());
 
                 SocketClient socketClient = component.createNewClientAndConnect(connectConfig);
+                // 每30秒发送一次数据
                 scheduler.scheduleWithFixedDelay(new PushTask(socketClient, config.getCountOfPeer())
                         , Instant.now().plusSeconds(30), Duration.ofSeconds(30));
             }

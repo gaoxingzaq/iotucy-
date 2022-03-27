@@ -5,12 +5,11 @@ import com.iteaj.iot.tools.annotation.IotField;
 
 import java.util.Date;
 
-@STable(value = "meters", table = "'t_'+#root.sn", tagsResolver = "taosTagResolver", using = true, tags = {"location"})
+@STable(value = "meters", table = "'t_'+#root.sn", tagsResolver = "taosTagResolver", using = true, tags = {"location", "device_sn"})
 public class TaosBreakerEntity {
 
     @IotField
     private Date ts;
-    @IotField
     private String sn;
     @IotField
     private double v; // 电压
