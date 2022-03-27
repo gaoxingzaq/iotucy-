@@ -1,11 +1,18 @@
 package com.iteaj.iot.test.taos;
 
+import com.iteaj.iot.taos.STable;
 import com.iteaj.iot.taos.TagValue;
 import com.iteaj.iot.taos.TagsResolver;
 import org.springframework.stereotype.Component;
 
 import java.sql.Types;
 
+/**
+ * 用来解析 Tags值
+ * @see STable#tags()
+ * @see STable#tagsResolver()
+ * @see TaosBreakerUsingStable
+ */
 @Component
 public class TaosTagResolver implements TagsResolver {
 

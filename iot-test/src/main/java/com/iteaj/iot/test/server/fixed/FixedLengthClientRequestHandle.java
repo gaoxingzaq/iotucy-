@@ -6,7 +6,7 @@ import com.iteaj.iot.server.ServerProtocolHandle;
 import com.iteaj.iot.taos.TaosHandle;
 import com.iteaj.iot.test.IotTestProperties;
 import com.iteaj.iot.test.TestConst;
-import com.iteaj.iot.test.taos.TaosBreakerEntity;
+import com.iteaj.iot.test.taos.TaosBreakerUsingStable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +18,7 @@ import java.util.List;
  * 固定长度+redis测试
  */
 public class FixedLengthClientRequestHandle implements ServerProtocolHandle<FixedLengthClientRequestProtocol>
-        , RedisListHandle<FixedLengthClientRequestProtocol, TaosBreakerEntity>, TaosHandle<FixedLengthClientRequestProtocol> {
+        , RedisListHandle<FixedLengthClientRequestProtocol, TaosBreakerUsingStable>, TaosHandle<FixedLengthClientRequestProtocol> {
 
     private boolean testStatus = false;
     @Autowired
@@ -31,7 +31,7 @@ public class FixedLengthClientRequestHandle implements ServerProtocolHandle<Fixe
 
     // 从redis消费数据
     @Override
-    public Integer consumer(List<TaosBreakerEntity> objects) {
+    public Integer consumer(List<TaosBreakerUsingStable> objects) {
         return objects.size();
     }
 
@@ -84,7 +84,7 @@ public class FixedLengthClientRequestHandle implements ServerProtocolHandle<Fixe
         }
 
         if(properties.isTaosStart()) {
-            return new TaosBreakerEntity(equipCode); // 返回的对象将直接存入redis
+            return new TaosBreakerUsingStable(equipCode); // 返回的对象将直接存入redis
         } else {
             return null;
         }
@@ -101,11 +101,11 @@ public class FixedLengthClientRequestHandle implements ServerProtocolHandle<Fixe
 
     @Override
     public int maxOfPeer() {
-        return 10; // 每次写入条数
+        return 100; // 每次写入条数
     }
 
     @Override
     public long period() {
-        return 5; // 5秒写入一次
+        return 60; // 5秒写入一次
     }
 }

@@ -41,6 +41,12 @@ public class IotTaosAutoConfiguration implements BeanFactoryPostProcessor {
         return new DefaultTaosSqlManager();
     }
 
+    @Bean
+    @ConditionalOnMissingBean(TaosSqlContextScheduler.class)
+    public TaosSqlContextScheduler taosSqlContextScheduler() {
+        return new DefaultSqlContextScheduler();
+    }
+
     @Override
     public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) throws BeansException {
         final TaosHandleProxyFactory proxyFactory = new TaosHandleProxyFactory(beanFactory);

@@ -15,6 +15,8 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -23,40 +25,29 @@ public class DefaultTaosSqlManager implements TaosSqlManager, BeanFactoryAware, 
 
     private BeanFactory beanFactory;
 
-    private ThreadPoolTaskScheduler taskScheduler;
+    private JdbcTemplate defaultJdbcTemplate;
+
+    private TaosSqlContextScheduler taskScheduler;
 
     private Logger logger = LoggerFactory.getLogger(getClass());
-    private ExpressionParser parser = new SpelExpressionParser();
     private Map<Class<?>, SqlContext> sqlContextMap = new ConcurrentHashMap<>(16);
-    private Map<Class<?>, EntityMetas> entityMetasMap = new ConcurrentHashMap<>(16);
-
-    @Override
-    public String getTableName(Object entity) {
-        EntityMetas entityMeta = this.getEntityMeta(entity.getClass());
-
-        // 获取数据表名
-        String tableName = entityMeta.getsTable().table();
-
-        // 解析数据表表名
-        return parser.parseExpression(tableName).getValue(entity, String.class);
-    }
 
     @Override
     public EntityMetas getEntityMeta(Class entityClass) {
-        EntityMetas entityMetas = entityMetasMap.get(entityClass);
-        if(entityMetas == null) {
+        SqlContext sqlContext = sqlContextMap.get(entityClass);
+        if(sqlContext == null) {
             synchronized (this) {
-                entityMetas = new EntityMetas(entityClass).resolve(this.beanFactory);
+                final EntityMetas entityMetas = new EntityMetas(entityClass).resolve(this.beanFactory);
                 if(entityClass == null) {
                     throw new TaosException("["+TaosHandle.class.getSimpleName()+"]对象的返回实体对象必须使用"+STable.class.getSimpleName()+"注解");
                 }
 
-                entityMetasMap.put(entityClass, entityMetas);
-                sqlContextMap.put(entityClass, new SqlContext(entityMetas));
+                sqlContext = new SqlContext(entityMetas);
+                sqlContextMap.put(entityClass, sqlContext);
             }
         }
 
-        return entityMetas;
+        return sqlContext.getMeta();
     }
 
     @Override
@@ -73,11 +64,7 @@ public class DefaultTaosSqlManager implements TaosSqlManager, BeanFactoryAware, 
     public SqlContext addEntity(Object entity) {
         SqlContext sqlContext = this.getSqlContext(entity.getClass());
 
-        // 获取数据表名
-        String tableName = sqlContext.getMeta().getsTable().table();
-
-        // 解析数据表表名
-        tableName = parser.parseExpression(tableName).getValue(entity, String.class);
+        final String tableName = sqlContext.getTableName(entity);
 
         // 解析参数
         List<SqlParameterValue> params = sqlContext.getMeta().getParams(entity);
@@ -87,11 +74,9 @@ public class DefaultTaosSqlManager implements TaosSqlManager, BeanFactoryAware, 
     @Override
     public SqlContext addEntity(Class entityClass, List<Object> entities) {
         SqlContext sqlContext = this.getSqlContext(entityClass);
-        // 获取数据表名
-        String tableName = sqlContext.getMeta().getsTable().table();
 
         entities.forEach(entity -> {
-            String value = parser.parseExpression(tableName).getValue(entity, String.class);
+            String value = sqlContext.getTableName(entity);
 
             // 解析普通字段参数
             List<SqlParameterValue> params = sqlContext.getMeta().getParams(entity);
@@ -103,6 +88,32 @@ public class DefaultTaosSqlManager implements TaosSqlManager, BeanFactoryAware, 
     }
 
     @Override
+    public int update(Object entity) {
+        SqlContext sqlContext = this.getSqlContext(entity.getClass());
+
+        final SqlExecContext execContext = sqlContext.getExecContext(entity);
+        return sqlContext.doUpdate(execContext, defaultJdbcTemplate);
+    }
+
+    @Override
+    public int batchUpdate(Class entityClazz, List<Object> entities) {
+        final SqlContext sqlContext = this.getSqlContext(entityClazz);
+
+        Collection<EntitySql> entitySqls = new ArrayList<>(entities.size());
+        entities.forEach(entity -> {
+            String value = sqlContext.getTableName(entity);
+
+            // 解析普通字段参数
+            List<SqlParameterValue> params = sqlContext.getMeta().getParams(entity);
+
+            entitySqls.add(new EntitySql(value, params));
+        });
+
+        final SqlExecContext execContext = sqlContext.getExecContext(entitySqls);
+        return sqlContext.doUpdate(execContext, defaultJdbcTemplate);
+    }
+
+    @Override
     public void execute(Object entity, TaosHandle handle) {
         // 定时批量写入
         if(handle.maxOfPeer() > 1) {
@@ -110,13 +121,15 @@ public class DefaultTaosSqlManager implements TaosSqlManager, BeanFactoryAware, 
 
             // 初始化SqlContext对象
             if(sqlContext.getTaosHandle() == null) {
+                // 确保只初始化一次
                 synchronized (sqlContext) {
                     if(sqlContext.getTaosHandle() == null) {
+                        sqlContext.setTaosHandle(handle);
+
                         // 加入任务调度
-                        taskScheduler.scheduleWithFixedDelay(sqlContext, Instant.now(), Duration.ofSeconds(handle.period()));
+                        taskScheduler.scheduler(sqlContext);
                     }
 
-                    sqlContext.setTaosHandle(handle);
                 }
 
                 sqlContext.setJdbcTemplate(beanFactory.getBean(handle.jdbcTemplate(), JdbcTemplate.class));
@@ -131,17 +144,8 @@ public class DefaultTaosSqlManager implements TaosSqlManager, BeanFactoryAware, 
                 sqlContext.setJdbcTemplate(jdbcTemplate);
             }
 
-            String tableName = this.getTableName(entity);
-            sqlContext.update(tableName, entity);
+            sqlContext.update(entity);
         }
-    }
-
-    public Map<Class<?>, EntityMetas> getEntityMetasMap() {
-        return entityMetasMap;
-    }
-
-    public void setEntityMetasMap(Map<Class<?>, EntityMetas> entityMetasMap) {
-        this.entityMetasMap = entityMetasMap;
     }
 
     @Override
@@ -151,6 +155,7 @@ public class DefaultTaosSqlManager implements TaosSqlManager, BeanFactoryAware, 
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        this.taskScheduler = (ThreadPoolTaskScheduler) this.beanFactory.getBean(TaskScheduler.class);
+        this.taskScheduler = beanFactory.getBean(TaosSqlContextScheduler.class);
+        this.defaultJdbcTemplate = beanFactory.getBean("jdbcTemplate", JdbcTemplate.class);
     }
 }

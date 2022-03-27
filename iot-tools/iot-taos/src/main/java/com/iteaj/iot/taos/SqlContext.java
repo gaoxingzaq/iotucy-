@@ -3,6 +3,8 @@ package com.iteaj.iot.taos;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
+import org.springframework.expression.ExpressionParser;
+import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.SqlParameterValue;
 import org.springframework.util.CollectionUtils;
@@ -17,89 +19,82 @@ public class SqlContext implements Runnable {
 
     private JdbcTemplate jdbcTemplate;
 
-    private LinkedList<EntitySql> entitySqls;
+    private TruncateLinkedList<EntitySql> entitySqls;
 
     private static final String Insert = "insert into ";
+    private static ExpressionParser parser = new SpelExpressionParser();
     private static Logger logger = LoggerFactory.getLogger(SqlContext.class);
 
     public SqlContext(EntityMetas meta) {
         this.meta = meta;
-        this.entitySqls = new LinkedList<>();
+        this.entitySqls = new TruncateLinkedList<>();
     }
 
-    public SqlContext addEntitySql(EntitySql entitySql) {
-        this.entitySqls.add(entitySql);
+    public synchronized SqlContext addEntitySql(EntitySql entitySql) {
+        this.entitySqls.addLast(entitySql);
         return this;
     }
 
-    public SqlContext addEntitySql(Collection collection) {
+    public synchronized SqlContext addEntitySql(Collection collection) {
         this.entitySqls.addAll(collection);
         return this;
     }
 
-    public SqlContext addEntitySql(String tableName, List<SqlParameterValue> values) {
+    public synchronized SqlContext addEntitySql(String tableName, List<SqlParameterValue> values) {
         return this.addEntitySql(new EntitySql(tableName, values));
     }
 
     /**
      * 批量任务
-     * @param maxNum 最大条数
      * @return
      */
-    public SqlExecContext getExecContext(int maxNum) {
+    public SqlExecContext getExecContext(Collection<EntitySql> execEntitySqls) {
+        if (CollectionUtils.isEmpty(execEntitySqls)) {
+            return null;
+        }
+
         StringBuilder sb = new StringBuilder(Insert);
         EntityMetas meta = this.getMeta();
 
-        synchronized (this) {
-            int size = this.entitySqls.size();
-            if (CollectionUtils.isEmpty(this.entitySqls)) {
-                return null;
+        Map<String, List<EntitySql>> stringListMap = new HashMap<>();
+        List<SqlParameterValue> parameterValues = new ArrayList<>();
+
+        execEntitySqls.forEach(item -> {
+            List<EntitySql> entitySqls = stringListMap.get(item.getTableName());
+            if (entitySqls == null) {
+                stringListMap.put(item.getTableName(), entitySqls = new ArrayList<>());
             }
 
-            int execCount = size > maxNum ? maxNum : size;
-            List<EntitySql> execEntitySql = this.entitySqls.subList(0, execCount);
+            entitySqls.add(item);
+        });
 
-            Map<String, List<EntitySql>> stringListMap = new HashMap<>();
-            List<SqlParameterValue> parameterValues = new ArrayList<>();
+        stringListMap.forEach((tableName, entitySqls) -> {
+            sb.append(tableName);
+            if (meta.getTagInsertSql() != null) {
+                sb.append(" ").append(meta.getTagInsertSql()).append(" tags ").append(meta.getTagParamSql());
+                List<SqlParameterValue> tagParams = meta.getTagParams(tableName);
+                parameterValues.addAll(tagParams);
+            }
 
-            execEntitySql.forEach(item -> {
-                List<EntitySql> entitySqls = stringListMap.get(item.getTableName());
-                if (entitySqls == null) {
-                    stringListMap.put(item.getTableName(), entitySqls = new ArrayList<>());
-                }
-
-                entitySqls.add(item);
+            sb.append(" ").append(meta.getInsertSql()).append(" values ");
+            entitySqls.forEach(item -> {
+                sb.append(meta.getParamSql()).append(" ");
+                parameterValues.addAll(item.getValues());
             });
+        });
 
-            execEntitySql.clear();
-
-            stringListMap.forEach((tableName, entitySqls) -> {
-                sb.append(tableName);
-                if (meta.getTagInsertSql() != null) {
-                    sb.append(" ").append(meta.getTagInsertSql()).append(" tags ").append(meta.getTagParamSql());
-                    List<SqlParameterValue> tagParams = meta.getTagParams(tableName);
-                    parameterValues.addAll(tagParams);
-                }
-
-                sb.append(" ").append(meta.getInsertSql()).append(" values ");
-                entitySqls.forEach(item -> {
-                    sb.append(meta.getParamSql()).append(" ");
-                    parameterValues.addAll(item.getValues());
-                });
-            });
-
-            return new SqlExecContext(sb, parameterValues.stream().toArray(SqlParameterValue[]::new), execCount, this.entitySqls.size());
-        }
+        return new SqlExecContext(sb, parameterValues.stream().toArray(SqlParameterValue[]::new), 0, execEntitySqls.size());
     }
 
     /**
      * 单条执行
-     * @param tableName
      * @param entity
      * @return
      */
-    public SqlExecContext getExecContext(String tableName, Object entity) {
+    public SqlExecContext getExecContext(Object entity) {
+        final String tableName = this.getTableName(entity);
         StringBuilder sb = new StringBuilder(Insert).append(tableName).append(" ");
+
         List<SqlParameterValue> parameterValues = new ArrayList<>();
         if(this.getMeta().getsTable().using()) { // 数据表不存在自动创建
             if(!CollectionUtils.isEmpty(this.getMeta().getTags())) { // 使用tags创建
@@ -117,34 +112,63 @@ public class SqlContext implements Runnable {
         return new SqlExecContext(sb, parameterValues.stream().toArray(SqlParameterValue[]::new), 1, 0);
     }
 
+    public String getTableName(Object entity) {
+        // 获取数据表名
+        String tableName = getMeta().getsTable().table();
+
+        // 解析数据表表名
+        return parser.parseExpression(tableName).getValue(entity, String.class);
+    }
+
     @Override
     public void run() {
         try {
             int maxOfPeer = this.getTaosHandle().maxOfPeer();
             do {
-                // 获取每次执行的最大条数
-                SqlExecContext execContext = this.getExecContext(maxOfPeer);
-                if(execContext == null) return;
+                final int size = this.entitySqls.size();
+                final int truncateIndex = maxOfPeer > size ? size : maxOfPeer;
+                List<EntitySql> entitySqls = this.entitySqls.subList(0, truncateIndex);
 
-                this.doUpdate(execContext);
+                SqlExecContext  execContext = this.getExecContext(entitySqls);
+                this.doUpdate(execContext, this.jdbcTemplate);
+
+                synchronized (this) {
+                    // 移除已经入库的记录
+                    this.entitySqls.truncate(truncateIndex);
+                }
+
             } while (this.entitySqls.size() > maxOfPeer);
+        } catch (TaosException e) {
 
         } catch (Exception e) {
             logger.error("写入Sql失败", e);
         }
     }
 
-    public void update(String tableName, Object entity) {
-        this.doUpdate(this.getExecContext(tableName, entity));
+    /**
+     * 单条数据入库
+     * @param entity
+     * @return
+     */
+    public int update(Object entity) {
+        return this.doUpdate(this.getExecContext(entity), this.jdbcTemplate);
     }
 
-    protected void doUpdate(SqlExecContext context) {
+    public int update(Object entity, JdbcTemplate jdbcTemplate) {
+        return this.doUpdate(this.getExecContext(entity), jdbcTemplate);
+    }
+
+    protected int doUpdate(SqlExecContext context, JdbcTemplate jdbcTemplate) throws TaosException {
+        int i;
         try {
-            jdbcTemplate.update(context.getSql().toString(), context.getValues());
+            i = jdbcTemplate.update(context.getSql().toString(), context.getValues());
             writeLogger(context, null);
         } catch (DataAccessException e) {
             this.writeLogger(context, e);
+            throw new TaosException(e);
         }
+
+        return i;
     }
 
     private void writeLogger(SqlExecContext execContext, Throwable cause) {
@@ -167,12 +191,8 @@ public class SqlContext implements Runnable {
         this.meta = meta;
     }
 
-    public LinkedList<EntitySql> getEntitySqls() {
+    public TruncateLinkedList<EntitySql> getEntitySqls() {
         return entitySqls;
-    }
-
-    public void setEntitySqls(LinkedList<EntitySql> entitySqls) {
-        this.entitySqls = entitySqls;
     }
 
     public TaosHandle getTaosHandle() {

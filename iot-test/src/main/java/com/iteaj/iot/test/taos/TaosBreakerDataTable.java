@@ -5,11 +5,15 @@ import com.iteaj.iot.tools.annotation.IotField;
 
 import java.util.Date;
 
-@STable(value = "meters", table = "'t_'+#root.sn", tagsResolver = "taosTagResolver", using = true, tags = {"location", "device_sn"})
-public class TaosBreakerEntity {
+/**
+ * 测试直接使用数据表
+ */
+@STable(table = "'t_'+#root.sn")
+public class TaosBreakerDataTable {
 
     @IotField
     private Date ts;
+
     private String sn;
     @IotField
     private double v; // 电压
@@ -21,11 +25,6 @@ public class TaosBreakerEntity {
     private double power2; // 无功功率
     @IotField
     private double py; // 功率因素
-
-    public TaosBreakerEntity(String sn) {
-        this.sn = sn;
-        this.ts = new Date();
-    }
 
     public Date getTs() {
         return ts;

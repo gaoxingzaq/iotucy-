@@ -3,7 +3,7 @@ package com.iteaj.iot.test.server.breaker;
 import com.iteaj.iot.server.ServerProtocolHandle;
 import com.iteaj.iot.taos.TaosHandle;
 import com.iteaj.iot.test.IotTestProperties;
-import com.iteaj.iot.test.taos.TaosBreakerEntity;
+import com.iteaj.iot.test.taos.TaosBreakerUsingStable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,7 +25,7 @@ public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol
         long totalCount = atomicLong.incrementAndGet(); // 发送的总记录数
 
         if(properties.isTaosStart()) {
-            TaosBreakerEntity entity = new TaosBreakerEntity(protocol.getEquipCode());
+            TaosBreakerUsingStable entity = new TaosBreakerUsingStable(protocol.getEquipCode());
             entity.setI(protocol.getI());
             entity.setV(protocol.getV());
             entity.setPy(protocol.getPy());
@@ -36,5 +36,23 @@ public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol
         } else {
             return null;
         }
+    }
+
+    /**
+     * 批量写入时的最大条数
+     * @return
+     */
+    @Override
+    public int maxOfPeer() {
+        return 600;
+    }
+
+    /**
+     * 多长时间周期入库一次
+     * @return
+     */
+    @Override
+    public long period() {
+        return TaosHandle.super.period();
     }
 }

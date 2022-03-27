@@ -53,7 +53,7 @@
 
     <properties>
         <java.version>1.8</java.version>
-        <taos.version>2.0.36</taos.version>
+        <taos.version>2.0.37</taos.version>
         <hutool.version>5.7.18</hutool.version>
         <fastjson.version>1.2.78</fastjson.version>
         <maven.compiler.source>1.8</maven.compiler.source>

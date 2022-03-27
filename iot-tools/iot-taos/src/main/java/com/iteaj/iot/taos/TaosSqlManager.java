@@ -5,13 +5,6 @@ import java.util.List;
 public interface TaosSqlManager {
 
     /**
-     * 返回数据表表名
-     * @param entity
-     * @return
-     */
-    String getTableName(Object entity);
-
-    /**
      * 解析实体参数到插入sql语句
      * @param entityClass
      * @return 返回insert sql
@@ -39,6 +32,21 @@ public interface TaosSqlManager {
      * @return
      */
     SqlContext addEntity(Class entityClass, List<Object> entities);
+
+    /**
+     * 单条数据入库
+     * @param entity
+     * @return
+     */
+    int update(Object entity);
+
+    /**
+     * 批量数据入库
+     * @param entityClazz
+     * @param entities
+     * @return
+     */
+    int batchUpdate(Class entityClazz, List<Object> entities);
 
     /**
      * 执行
