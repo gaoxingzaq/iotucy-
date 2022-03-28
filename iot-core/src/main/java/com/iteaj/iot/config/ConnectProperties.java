@@ -31,16 +31,24 @@ public class ConnectProperties {
         this(0);
     }
 
+    /**
+     * host默认为null 说明不绑定任何网卡
+     * @param port
+     */
     public ConnectProperties(Integer port) {
-        this("127.0.0.1", port);
+        this(null, port);
     }
 
     public ConnectProperties(String host, Integer port) {
         this(host, port, 0, 0, 0);
     }
 
+    /**
+     * host默认为null 说明不绑定任何网卡
+     * @param port
+     */
     public ConnectProperties(Integer port, long allIdleTime, long readerIdleTime, long writerIdleTime) {
-        this("127.0.0.1", port, allIdleTime, readerIdleTime, writerIdleTime);
+        this(null, port, allIdleTime, readerIdleTime, writerIdleTime);
     }
 
     public ConnectProperties(String host, Integer port, long allIdleTime, long readerIdleTime, long writerIdleTime) {

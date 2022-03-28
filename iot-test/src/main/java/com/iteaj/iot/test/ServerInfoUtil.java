@@ -2,7 +2,6 @@ package com.iteaj.iot.test;
 
 import com.iteaj.iot.DeviceManager;
 import com.iteaj.iot.server.manager.DevicePipelineManager;
-import com.iteaj.iot.test.server.fixed.FixedLengthServerMessage;
 import com.iteaj.iot.utils.UniqueIdGen;
 import com.sun.management.OperatingSystemMXBean;
 
@@ -12,8 +11,6 @@ import java.lang.management.ManagementFactory;
  * 服务器信息
  */
 public class ServerInfoUtil {
-
-    private static DeviceManager deviceManager = DevicePipelineManager.getInstance(FixedLengthServerMessage.class);
 
     public static OperatingSystemMXBean system() {
         OperatingSystemMXBean operatingSystemMXBean =
@@ -31,7 +28,8 @@ public class ServerInfoUtil {
                 .setVersion(system.getVersion())
                 .setProcessCpuLoad(system.getSystemCpuLoad())
                 .setProcessCpuTime(system.getProcessCpuTime())
-                .setTcpLinkCount(deviceManager.size())
+                .setTcpLinkCount(DevicePipelineManager.getTcpLink())
+                .setTcpUseLinkCount(DevicePipelineManager.getUseTcpLink())
                 .setFreePhysicalMemorySize(system.getFreePhysicalMemorySize())
                 .setTotalPhysicalMemorySize(system.getTotalPhysicalMemorySize());
     }
@@ -48,7 +46,7 @@ public class ServerInfoUtil {
         long totalPhysicalMemorySize = payload.getTotalPhysicalMemorySize() / 1024 / 1024;
         long freePhysicalMemorySize = payload.getFreePhysicalMemorySize() / 1024 / 1024;
         System.out.println("--------------------------------------------------------------------------------------------------------");
-        System.out.println(String.format("                                      IOT信息  - TCP连接：%s                       ", payload.getTcpLinkCount()));
+        System.out.println(String.format("                              IOT信息(TCP) - 总连接：%s - 已注册：%s                     ", payload.getTcpLinkCount(), payload.getTcpUseLinkCount()));
         System.out.println(String.format("                            服务器系统 - 操作系统：%s - 版本：%s                      ", payload.getOs(), payload.getVersion()));
         System.out.println(String.format("   服务器配置 - cpu架构：%s - 总内存：%s(MB) - 可用内存：%s(MB) - cpu使用率(百分比)：%s   "
                 , payload.getArch(), totalPhysicalMemorySize, freePhysicalMemorySize

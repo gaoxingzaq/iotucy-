@@ -47,6 +47,11 @@ public class SystemInfo {
      */
     private long tcpLinkCount;
 
+    /**
+     * 已注册设备编号的tcp连接
+     */
+    private long tcpUseLinkCount;
+
     public String getOs() {
         return os;
     }
@@ -125,6 +130,15 @@ public class SystemInfo {
 
     public SystemInfo setTotalPhysicalMemorySize(long totalPhysicalMemorySize) {
         this.totalPhysicalMemorySize = totalPhysicalMemorySize;
+        return this;
+    }
+
+    public long getTcpUseLinkCount() {
+        return tcpUseLinkCount;
+    }
+
+    public SystemInfo setTcpUseLinkCount(long tcpUseLinkCount) {
+        this.tcpUseLinkCount = tcpUseLinkCount;
         return this;
     }
 }

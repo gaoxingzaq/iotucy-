@@ -4,6 +4,7 @@ import com.iteaj.iot.Message;
 import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.test.BreakerProtocolType;
 import com.iteaj.iot.test.MessageCreator;
+import com.iteaj.iot.test.StatusCode;
 import com.iteaj.iot.utils.ByteUtil;
 
 /**
@@ -21,14 +22,6 @@ public class DataAcceptProtocol extends ClientInitiativeProtocol<BreakerServerMe
         super(requestMessage);
     }
 
-    // 响应断路器的请求
-    @Override
-    protected BreakerServerMessage doBuildResponseMessage() {
-        Message.MessageHead head = requestMessage().getHead();
-        return new BreakerServerMessage(MessageCreator.buildBreakerHeader(head
-                .getEquipCode(), head.getMessageId(), 0, head.getType()));
-    }
-
     @Override
     protected void doBuildRequestMessage(BreakerServerMessage requestMessage) {
         byte[] message = requestMessage.getBody().getMessage();
@@ -37,6 +30,15 @@ public class DataAcceptProtocol extends ClientInitiativeProtocol<BreakerServerMe
         this.power1 = ByteUtil.bytesToInt(message, 8) / 100.0;
         this.power2 = ByteUtil.bytesToInt(message, 12) / 100.0;
         this.py = ByteUtil.bytesToShort(message, 16) / 100.0;
+    }
+
+    // 响应断路器的请求
+    @Override
+    protected BreakerServerMessage doBuildResponseMessage() {
+        Message.MessageHead head = requestMessage().getHead();
+        return new BreakerServerMessage(MessageCreator.buildBreakerHeader(head
+                .getEquipCode(), head.getMessageId(), 4, head.getType()),
+                MessageCreator.buildBreakerBody(StatusCode.Success));
     }
 
     @Override

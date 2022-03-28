@@ -66,7 +66,7 @@ public class IotServeBootstrap implements InitializingBean
     private ProtocolBusinessHandler protocolHandler;
 
     protected static ApplicationContext applicationContext;
-    private static ServerComponentFactory COMPONENT_FACTORY;
+    public static ServerComponentFactory COMPONENT_FACTORY;
     public static ServerProtocolHandleFactory BUSINESS_FACTORY;
 
     private static Logger logger = LoggerFactory.getLogger(IotServeBootstrap.class);

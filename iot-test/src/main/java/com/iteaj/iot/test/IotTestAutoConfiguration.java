@@ -85,7 +85,7 @@ public class IotTestAutoConfiguration {
      * @return
      */
     @Bean
-    @ConditionalOnExpression("${iot.test.fixed.port:null}!=null and ${iot.test.server:false}")
+    @ConditionalOnExpression("${iot.test.fixed.start:false} and ${iot.test.server:false}")
     public TestFixedLengthDecoderComponent fixedLengthDecoderComponent() {
         ConnectProperties connectProperties = new ConnectProperties();
         BeanUtils.copyProperties(properties.getFixed(), connectProperties, "host");
@@ -103,7 +103,7 @@ public class IotTestAutoConfiguration {
      * @return
      */
     @Bean
-    @ConditionalOnExpression("${iot.test.client:false} and ${iot.test.fixed.port:null}!=null")
+    @ConditionalOnExpression("${iot.test.client:false} and ${iot.test.fixed.start:false}")
     public FixedLengthClientComponent fixedLengthClientComponent() {
         return new FixedLengthClientComponent(properties.getFixed());
     }
@@ -222,20 +222,20 @@ public class IotTestAutoConfiguration {
      * ###################################### 断路器数据上报采集、redis、taos数据存储测试 ###################################
      */
     @Bean
-    @ConditionalOnExpression("${iot.test.breaker.start:false}")
+    @ConditionalOnExpression("${iot.test.breaker.start:false} and ${iot.test.server:false}")
     public BreakerServerComponent breakerServerComponent() {
         IotTestProperties.TestConnectConfig breaker = properties.getBreaker();
-        return new BreakerServerComponent(new ConnectProperties(properties.getServerHost(), breaker.getPort()));
+        return new BreakerServerComponent(new ConnectProperties(breaker.getPort()));
     }
 
     @Bean
-    @ConditionalOnExpression("${iot.test.breaker.start:false}")
+    @ConditionalOnExpression("${iot.test.breaker.start:false} and ${iot.test.client:false}")
     public BreakerClientComponent breakerClientComponent() {
         return new BreakerClientComponent(properties.getBreaker());
     }
 
     @Bean
-    @ConditionalOnExpression("${iot.test.breaker.start:false}")
+    @ConditionalOnExpression("${iot.test.breaker.start:false} and ${iot.test.client:false}")
     public BreakerDataHandle breakerDataHandle() {
         return new BreakerDataHandle(properties.getBreaker());
     }

@@ -113,6 +113,10 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
         return clientComponentFactory;
     }
 
+    public static ClientComponent getClientComponent(Class<? extends ClientMessage> clazz) {
+        return getClientComponentFactory().getByClass(clazz);
+    }
+
     public static IotProtocolFactory getProtocolFactory(Class<? extends ClientMessage> clazz) {
         return clientComponentFactory.getByClass(clazz).protocolFactory();
     }
@@ -152,7 +156,7 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
     }
 
     @Bean
-    @ConditionalOnExpression("!${iot.client.proxy.port:'false'}.equals('false')")
+    @ConditionalOnExpression("${iot.client.proxy.port:0} != 0")
     public ProxyClientComponent proxyClientComponent() {
         return new ProxyClientComponent(properties.getProxy());
     }

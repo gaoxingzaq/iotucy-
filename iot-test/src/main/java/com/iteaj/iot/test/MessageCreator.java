@@ -115,7 +115,7 @@ public class MessageCreator {
      * 电压(4) + 电流(4) + 有功功率(4) + 无功功率(4) + 功率因素(2)
      * @return
      */
-    public static DefaultMessageBody buildDataCollectBody() {
+    public static DefaultMessageBody buildBreakerBody() {
         byte[] message = new byte[18];
         int v = RandomUtil.randomInt(18000, 25000); // 电压
         int i = RandomUtil.randomInt(10, 5000); // 电流
@@ -131,7 +131,13 @@ public class MessageCreator {
         return new DefaultMessageBody(message);
     }
 
-    public static DefaultMessageBody buildDataCollectBody(byte[] message) {
+    public static DefaultMessageBody buildBreakerBody(StatusCode code) {
+        byte[] message = new byte[4];
+        ByteUtil.addBytes(message, ByteUtil.getBytes(code.code), 0);
+        return new DefaultMessageBody(message);
+    }
+
+    public static DefaultMessageBody buildBreakerBody(byte[] message) {
         byte[] subBytes = ByteUtil.subBytes(message, 21);
         return new DefaultMessageBody(subBytes);
     }

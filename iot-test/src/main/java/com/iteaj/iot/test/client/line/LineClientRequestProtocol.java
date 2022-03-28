@@ -18,7 +18,7 @@ public class LineClientRequestProtocol extends ClientInitiativeProtocol<LineClie
     @Override
     protected LineClientMessage doBuildRequestMessage() {
         String messageId = ServerInfoUtil.getMessageId();
-        SystemInfo systemInfo = ServerInfoUtil.getSystemInfo();
+        SystemInfo systemInfo = new SystemInfo(); //ServerInfoUtil.getSystemInfo();
         LineMessageHead messageHead = LineMessageHead.buildHeader(this.deviceSn, messageId, TestProtocolType.CIReq, systemInfo);
         return new LineClientMessage(messageHead, LineMessageBody.build());
     }

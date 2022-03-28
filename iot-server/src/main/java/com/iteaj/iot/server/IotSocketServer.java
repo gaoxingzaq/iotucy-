@@ -50,10 +50,11 @@ public interface IotSocketServer {
         bind.addListener(future -> {
             ServerComponent serverComponent = IotServeBootstrap.getServerComponent(config().getPort());
 
+            String host = this.config().getHost() == null ? "0.0.0.0" : this.config().getHost();
             if(future.isSuccess()) {
-                LOGGER.info("监听端口成功({}) 端口：{} - 简介：{}", serverComponent.getName(), this.port(), serverComponent.getDesc());
+                LOGGER.info("监听端口成功({}) 主机：{}:{} - 简介：{}", serverComponent.getName(), host, this.port(), serverComponent.getDesc());
             } else {
-                LOGGER.error("监听端口失败({}) 端口: {} - 简介：{} - 异常信息: {}", serverComponent.getName(), this.port()
+                LOGGER.error("监听端口失败({}) 主机: {}:{} - 简介：{} - 异常信息: {}", serverComponent.getName(), host, this.port()
                         , serverComponent.getDesc(), future.cause().getMessage(), future.cause());
 
                 Throwable cause = future.cause();

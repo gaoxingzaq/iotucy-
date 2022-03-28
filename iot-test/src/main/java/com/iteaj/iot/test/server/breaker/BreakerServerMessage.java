@@ -19,7 +19,7 @@ public class BreakerServerMessage extends ServerMessage {
 
     @Override
     protected MessageHead doBuild(byte[] message) {
-        this.messageBody = MessageCreator.buildDataCollectBody(message);
+        this.messageBody = MessageCreator.buildBreakerBody(message);
         return MessageCreator.buildBreakerHeader(message);
     }
 }

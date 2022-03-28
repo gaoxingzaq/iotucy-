@@ -1,8 +1,13 @@
 package com.iteaj.iot.server.manager;
 
-import com.iteaj.iot.*;
+import com.iteaj.iot.CoreConst;
+import com.iteaj.iot.DeviceManager;
+import com.iteaj.iot.IotServeBootstrap;
+import com.iteaj.iot.Protocol;
 import com.iteaj.iot.server.ServerMessage;
-import io.netty.channel.*;
+import io.netty.channel.Channel;
+import io.netty.channel.ChannelFuture;
+import io.netty.channel.ChannelPipeline;
 import io.netty.channel.group.DefaultChannelGroup;
 import io.netty.util.concurrent.EventExecutor;
 import io.netty.util.internal.PlatformDependent;
@@ -10,7 +15,9 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.List;
 import java.util.concurrent.ConcurrentMap;
+import java.util.stream.Collectors;
 
 /**
  * <p>通过设备编号获取以设备关联的链接信息{@link ChannelPipeline}</p>
@@ -41,6 +48,33 @@ public class DevicePipelineManager extends DefaultChannelGroup implements Device
      */
     public static DeviceManager getInstance(Class<? extends ServerMessage> clazz){
         return IotServeBootstrap.getServerComponent(clazz).getDeviceManager();
+    }
+
+    /**
+     * 返回所有組件的设备管理器
+     * @return
+     */
+    public static List<DeviceManager> getDeviceManagers() {
+        return IotServeBootstrap.COMPONENT_FACTORY.getServerComponents()
+                .stream().map(item -> item.getDeviceManager()).collect(Collectors.toList());
+    }
+
+    /**
+     * 返回所有Tcp连接数
+     * @return
+     */
+    public static int getTcpLink() {
+        return IotServeBootstrap.COMPONENT_FACTORY.getServerComponents()
+                .stream().map(item -> item.getDeviceManager().size()).reduce((a, b) -> a+b).get();
+    }
+
+    /**
+     * 返回已在平台注册过设备编号的tcp连接数
+     * @return
+     */
+    public static int getUseTcpLink() {
+        return IotServeBootstrap.COMPONENT_FACTORY.getServerComponents()
+                .stream().map(item -> item.getDeviceManager().useSize()).reduce((a, b) -> a+b).get();
     }
 
     @Override
