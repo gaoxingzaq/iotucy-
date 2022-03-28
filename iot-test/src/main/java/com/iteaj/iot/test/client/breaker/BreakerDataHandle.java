@@ -15,6 +15,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -61,14 +62,20 @@ public class BreakerDataHandle implements InitializingBean {
                 taosSqlManager.batchUpdate(TaosBreakerUsingStable.class, usingStables);
             }
 
+            try {
+                TimeUnit.SECONDS.sleep(3);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+
             int poolSize = scheduler.getPoolSize();
             if(num > poolSize) {
-                int numThreadOfPeer = num / poolSize;
+                int numThreadOfPeer = component.clients().size() / poolSize;
                 for(int i=0; i < poolSize; i++) {
                     int startIndex = i * numThreadOfPeer;
                     int endIndex = startIndex + numThreadOfPeer;
                     if(i == poolSize - 1) {
-                        endIndex = endIndex + num % poolSize;
+                        endIndex = endIndex + component.clients().size() % poolSize;
                     }
 
                     List<SocketClient> iotClients = component.clients().subList(startIndex, endIndex)
@@ -76,15 +83,17 @@ public class BreakerDataHandle implements InitializingBean {
 
                     // 每30秒发送一次数据
                     scheduler.scheduleWithFixedDelay(new PushTask(iotClients, config.getCountOfPeer())
-                            , Instant.now().plusSeconds(20), Duration.ofSeconds(30));
+                            , Instant.now().plusSeconds(3), Duration.ofSeconds(30));
                 }
             } else {
-                List<SocketClient> iotClients = component.clients().stream()
-                        .map(item -> (SocketClient) item).collect(Collectors.toList());
+                component.clients().stream()
+                    .map(item -> (SocketClient) item).forEach(item -> {
 
-                // 每30秒发送一次数据
-                scheduler.scheduleWithFixedDelay(new PushTask(iotClients, config.getCountOfPeer())
-                        , Instant.now().plusSeconds(20), Duration.ofSeconds(30));
+                        // 每30秒发送一次数据
+                        scheduler.scheduleWithFixedDelay(new PushTask(Arrays.asList(item), config.getCountOfPeer())
+                                , Instant.now().plusSeconds(3), Duration.ofSeconds(30));
+                    });
+
             }
 
         }, 10000);
