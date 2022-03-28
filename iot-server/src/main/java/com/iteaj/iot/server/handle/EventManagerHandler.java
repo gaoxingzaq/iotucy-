@@ -117,7 +117,8 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
             deviceManager.add(equipCode, ctx.pipeline().channel());
 
             //触发设备上线事件
-            IotServeBootstrap.publishApplicationEvent(new DeviceEvent(equipCode, DeviceEventType.online));
+            IotServeBootstrap.publishApplicationEvent(new DeviceEvent(equipCode
+                    , DeviceEventType.online).setComponent(component));
 
             if(logger.isDebugEnabled()) {
                 ServerComponent serverComponent = component;
@@ -131,7 +132,9 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
             if(channel != ctx.pipeline().channel()){
                 channel.close().addListener((ChannelFutureListener) future -> {
                     String status = future.isSuccess() ? "成功" : "失败";
-                    logger.warn("客户端编号冲突 - 客户端编号: {} - 处理方案: 移除早期的一台 - 关闭状态：{}", deviceSn, status);
+                    if(logger.isWarnEnabled()) {
+                        logger.warn("客户端编号冲突 - 客户端编号: {} - 处理方案: 移除早期的一台 - 关闭状态：{}", deviceSn, status);
+                    }
                 });
 
                 // 先移除早期的一台
@@ -140,7 +143,8 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
                 deviceManager.add(equipCode, ctx.pipeline().channel());
 
                 //触发设备上线事件
-                IotServeBootstrap.publishApplicationEvent(new DeviceEvent(equipCode, DeviceEventType.online));
+                IotServeBootstrap.publishApplicationEvent(new DeviceEvent(equipCode
+                        , DeviceEventType.online).setComponent(component));
             }
         }
 
@@ -173,17 +177,21 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
             if(equipCode != null) {
                 //触发设备下线事件
                 InetSocketAddress remoteAddress = (InetSocketAddress) ctx.channel().remoteAddress();
-                IotServeBootstrap.publishApplicationEvent(new DeviceEvent((String) equipCode, DeviceEventType.offline));
+                IotServeBootstrap.publishApplicationEvent(new DeviceEvent(
+                        (String) equipCode, DeviceEventType.offline).setComponent(serverComponent));
 
-                logger.warn("客户端断线({}) 客户端编号: {} - 客户端地址: {} - 说明: 移除从设备管理里面"
-                        , serverComponent.getName(), equipCode, remoteAddress.getHostName()+":"+remoteAddress.getPort());
+                logger.warn("客户端断线({}) 客户端编号: {} - 客户端地址: {}", serverComponent.getName()
+                        , equipCode, remoteAddress.getHostString()+":"+remoteAddress.getPort());
 
                 return;
             } else if(logger.isWarnEnabled()) {
                 InetSocketAddress remoteAddress = (InetSocketAddress) ctx.channel().remoteAddress();
-                // 一般没有设备编号也不会保存到设备管理器
-                logger.warn("客户端断线({}) 客户端异常 - 客户端地址: {}", serverComponent.getName()
-                        , remoteAddress.getHostName()+":"+remoteAddress.getPort());
+                if(remoteAddress != null && serverComponent != null) {
+                    // 一般没有设备编号也不会保存到设备管理器
+                    logger.warn("客户端断线({}) 客户端异常 - 客户端地址: {}", serverComponent.getName()
+                            , remoteAddress.getHostString()+":"+remoteAddress.getPort());
+                }
+
             }
 
         } finally {

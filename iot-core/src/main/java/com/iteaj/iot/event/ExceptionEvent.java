@@ -8,7 +8,7 @@ import org.springframework.context.ApplicationEvent;
  * Netty 异常处理
  * @see ChannelInboundHandler#exceptionCaught(ChannelHandlerContext, Throwable)
  */
-public class ExceptionEvent extends ApplicationEvent {
+public class ExceptionEvent extends IotFrameworkEvent {
 
     private String deviceSn;
 

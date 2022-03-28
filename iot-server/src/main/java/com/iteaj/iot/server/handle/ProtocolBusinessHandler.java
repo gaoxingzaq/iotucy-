@@ -133,6 +133,6 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
                 , serverComponent.getName(), equipCode, cause.getMessage()
                 , ExceptionEventListener.class.getSimpleName(), ExceptionEvent.class.getSimpleName(), cause);
 
-        IotServeBootstrap.publishApplicationEvent(new ExceptionEvent(cause, equipCode));
+        IotServeBootstrap.publishApplicationEvent(new ExceptionEvent(cause, equipCode).setComponent(serverComponent));
     }
 }

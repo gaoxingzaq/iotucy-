@@ -81,9 +81,11 @@ public class BreakerDataHandle implements InitializingBean {
                     List<SocketClient> iotClients = component.clients().subList(startIndex, endIndex)
                             .stream().map(item -> (SocketClient) item).collect(Collectors.toList());
 
-                    // 每30秒发送一次数据
+
+                    // 每随机定时任务周期
+                    int delay = RandomUtil.randomInt(28, 68);
                     scheduler.scheduleWithFixedDelay(new PushTask(iotClients, config.getCountOfPeer())
-                            , Instant.now().plusSeconds(3), Duration.ofSeconds(30));
+                            , Instant.now().plusSeconds(3), Duration.ofSeconds(delay));
                 }
             } else {
                 component.clients().stream()

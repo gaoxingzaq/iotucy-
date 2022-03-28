@@ -1,8 +1,6 @@
 package com.iteaj.iot.event;
 
-import org.springframework.context.ApplicationEvent;
-
-public class DeviceEvent extends ApplicationEvent {
+public class DeviceEvent extends IotFrameworkEvent {
 
     private DeviceEventType eventType;
 
