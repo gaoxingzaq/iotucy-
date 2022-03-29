@@ -68,7 +68,7 @@ public class BreakerDataHandle implements InitializingBean {
                 e.printStackTrace();
             }
 
-            int poolSize = scheduler.getPoolSize();
+            int poolSize = scheduler.getScheduledThreadPoolExecutor().getCorePoolSize();
             if(num > poolSize) {
                 int numThreadOfPeer = component.clients().size() / poolSize;
                 for(int i=0; i < poolSize; i++) {
@@ -83,7 +83,7 @@ public class BreakerDataHandle implements InitializingBean {
 
 
                     // 每随机定时任务周期
-                    int delay = RandomUtil.randomInt(28, 68);
+                    int delay = RandomUtil.randomInt(28, 88);
                     scheduler.scheduleWithFixedDelay(new PushTask(iotClients, config.getCountOfPeer())
                             , Instant.now().plusSeconds(3), Duration.ofSeconds(delay));
                 }
