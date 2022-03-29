@@ -129,11 +129,12 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
 
             final String deviceSn = equipCode;
             //不是同一台设备则关闭早期一台
-            if(channel != ctx.pipeline().channel()){
+            if(channel != ctx.channel()){
                 channel.close().addListener((ChannelFutureListener) future -> {
                     String status = future.isSuccess() ? "成功" : "失败";
                     if(logger.isWarnEnabled()) {
-                        logger.warn("客户端编号冲突 - 客户端编号: {} - 处理方案: 移除早期的一台 - 关闭状态：{}", deviceSn, status);
+                        logger.warn("客户端冲突({}) - 客户端编号: {} - 处理方案: 移除早期的一台 - 关闭状态：{}"
+                                , component.getName(), deviceSn, status);
                     }
                 });
 

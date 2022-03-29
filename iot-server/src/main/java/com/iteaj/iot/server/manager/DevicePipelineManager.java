@@ -79,7 +79,9 @@ public class DevicePipelineManager extends DefaultChannelGroup implements Device
 
     @Override
     public boolean add(String equipCode, Channel channel) {
-        return clientChannels.putIfAbsent(equipCode, channel) == null;
+        boolean b = clientChannels.putIfAbsent(equipCode, channel) == null;
+        boolean add = this.add(channel);
+        return add && b;
     }
 
     @Override
@@ -114,6 +116,8 @@ public class DevicePipelineManager extends DefaultChannelGroup implements Device
             if(deviceSn instanceof String) {
                 clientChannels.remove(deviceSn);
             }
+        } else if(o instanceof String) {
+            o = clientChannels.remove(o);
         }
 
         return super.remove(o);
@@ -138,12 +142,14 @@ public class DevicePipelineManager extends DefaultChannelGroup implements Device
 
             Channel channel = find(equipCode);
             if(null == channel) {
-                logger.warn("设备在线管理({}) 无此设备或设备断线 - 设备编号: {}", this.size(), equipCode);
+                logger.warn("设备在线管理({}) 无此设备或设备断线 - 设备编号: {} - 已连接：{} - 已注册：{}"
+                        , this.name(), equipCode, size(), useSize());
                 return null;
 
             } else if(!channel.isActive()) { // 设备已经取消注册, 删除设备
-                remove(equipCode);
-                logger.warn("设备在线管理({}) 设备断线 - 设备编号: {}", this.size(), equipCode);
+//                remove(equipCode);
+                logger.warn("设备在线管理({}) 设备断线 - 设备编号: {} - 已连接：{} - 已注册：{}"
+                        , this.name(), equipCode, size(), useSize());
                 return null;
             }
 
@@ -161,14 +167,14 @@ public class DevicePipelineManager extends DefaultChannelGroup implements Device
 
         Channel channel = find(equipCode);
         if(null == channel) {
-            logger.warn("设备在线管理({}) 无此设备或设备断线 - 设备编号: {} - 协议: {}"
-                    , this.size(), equipCode, protocol.protocolType());
+            logger.warn("设备在线管理({}) 无此设备或设备断线 - 设备编号: {} - 已连接：{} - 已注册：{} - 协议: {}"
+                    , this.name(), equipCode, this.size(), this.useSize(), protocol.protocolType());
 
             return null;
         } else if(!channel.isActive()) { // 设备已经取消注册, 删除设备
-            remove(equipCode);
-            logger.warn("设备在线管理({}) 设备断线 - 设备编号: {} - 协议: {}"
-                    , this.size(), equipCode, protocol.protocolType());
+//            remove(equipCode);
+            logger.warn("设备在线管理({}) 设备断线 - 设备编号: {} - 已连接：{} - 已注册：{} - 协议: {}"
+                    , this.name(), equipCode, this.size(), this.useSize(), protocol.protocolType());
             return null;
         }
 

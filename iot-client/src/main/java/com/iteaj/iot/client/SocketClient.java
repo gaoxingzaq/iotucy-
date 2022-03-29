@@ -29,6 +29,7 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
 
     private Channel channel;
     private Bootstrap bootstrap;
+    private volatile boolean reconnectFlag;
     private ClientConnectProperties config;
     private ClientComponent clientComponent;
 
@@ -47,6 +48,11 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
                 .channel(channel()).handler(new ChannelInitializer<Channel>() {
                     @Override
                     protected void initChannel(Channel channel) throws Exception {
+                        // 关掉原有的链接
+                        if(SocketClient.this.channel != null) {
+                            SocketClient.this.channel.close();
+                        }
+
                         SocketClient.this.channel = channel;
                         ChannelPipeline pipeline = channel.pipeline();
 
@@ -80,11 +86,7 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
     @Override
     public void connect(Consumer<?> consumer, long timeout) {
         this.doConnect(consumer == null ? (future) -> {
-            ClientConnectProperties config = this.channel.attr(CLIENT_KEY).get();
-            if(future.isSuccess() && config != null) {
-                // 连接成功必须保存, 否则会出现获取不到客户端的情况
-                clientComponent.addClient(config, this);
-
+            if(future.isSuccess()) {
                 if (logger.isDebugEnabled()) {
                     logger.debug("客户端({}) 连接服务器成功 - 远程主机 {}:{}"
                             , getClientComponent().getName(), this.getHost(), this.getPort());
@@ -155,23 +157,25 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
      */
     protected void doConnect(Consumer<ChannelFuture> consumer, long timeout) {
         try {
-            final ChannelFuture listener = this.bootstrap.connect(getHost(), getPort()).addListener(future -> {
-                try {
-                    consumer.accept((ChannelFuture) future);
-                } finally {
-                    if (future.isSuccess()) {
-                        this.successCallback((ChannelFuture) future);
-                    } else {
-                        this.reconnection(((ChannelFuture) future).channel());
-                    }
-                }
-            });
+            // 只有在未激活的情况下才进行连接
+            if(this.getChannel() == null || !this.getChannel().isActive()) {
+                this.bootstrap.connect(getHost(), getPort()).addListener(future -> {
+                    try {
+                        consumer.accept((ChannelFuture) future);
+                    } finally {
+                        if (future.isSuccess()) {
+                            // 连接成功必须保存, 否则会出现获取不到客户端的情况
+                            clientComponent.addClient(getConfig(), this);
 
-            if(timeout > 0) {
-                listener.await(timeout, TimeUnit.MILLISECONDS);
+                            this.successCallback((ChannelFuture) future);
+                        } else {
+                            this.reconnection(((ChannelFuture) future).channel());
+                        }
+                    }
+                }).sync();
             }
         } catch (Exception e) {
-            logger.error("客户端({}) 连接异常 - 远程主机: {}:{}", getClientComponent().getName(), this.getHost(), this.getPort(), e);
+            logger.error("客户端({}) 连接失败 - 远程主机: {}:{}", getClientComponent().getName(), this.getHost(), this.getPort(), e);
         }
     }
 
@@ -191,13 +195,15 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
      * @see ClientConnectProperties#getReconnect() 重连时间
      * @param channel
      */
-    public void reconnection(Channel channel) {
+    public synchronized void reconnection(Channel channel) {
         long reconnectTime = getConfig().getReconnect();
         // 指定了重连时间并且客户端未激活
-        if(reconnectTime > 0 && !this.getChannel().isActive()) {
+        if(!this.reconnectFlag && reconnectTime > 0 && !this.getChannel().isActive()) {
+            this.reconnectFlag = true;
             logger.warn("客户端({}) 断线重连 - 等待重连时间：{}(s) - 远程主机 {}:{}"
                     , getClientComponent().getName(), reconnectTime, this.getHost(), this.getPort());
             IotThreadManager.instance().getDeviceManageEventExecutor().schedule(() -> {
+                this.reconnectFlag = false;
                 this.connect((future) -> {
                     final ChannelFuture channelFuture = (ChannelFuture) future;
                     if(channelFuture.isSuccess()) {
