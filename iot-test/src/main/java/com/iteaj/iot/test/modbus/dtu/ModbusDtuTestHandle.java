@@ -155,7 +155,7 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
             });
         }
 
-        if(equipCode.startsWith("RTU")) {
+        if(!equipCode.startsWith("RTU")) {
             scheduler.execute(() -> {
                 System.out.println("-------------------------------------- Modbus Rtu For Dtu 测试 ----------------------------------------------");
 

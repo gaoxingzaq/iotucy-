@@ -191,7 +191,6 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
 
     protected void execTimeoutHandle(ServerComponent component) {
         setExecStatus(ExecStatus.timeout);
-        System.out.println(Thread.currentThread().getName());
         if(isRelation()) { // 移除掉对应的协议
             try {
                 syncRemoveTimeoutProtocol(component);
