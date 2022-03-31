@@ -4,7 +4,6 @@ import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.modbus.server.rtu.ModbusRtuBody;
 import com.iteaj.iot.modbus.server.rtu.ModbusRtuHeader;
 import com.iteaj.iot.modbus.server.rtu.ModbusRtuServerMessage;
-import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
 import com.iteaj.iot.server.dtu.DtuCommonProtocolType;
 import com.iteaj.iot.server.dtu.message.DtuMessage;
 
@@ -30,8 +29,8 @@ public class ModbusRtuForDtuMessage extends ModbusRtuServerMessage implements Dt
 
     @Override
     protected ModbusRtuHeader doBuild(byte[] message) {
-        if(getProtocolType() != null && getProtocolType() == DtuCommonProtocolType.HEARTBEAT) {
-            return ModbusRtuHeader.buildRequestHeader(this.getEquipCode(), getChannelId(), DtuCommonProtocolType.HEARTBEAT);
+        if(getProtocolType() != null) {
+            return ModbusRtuHeader.buildRequestHeader(this.getEquipCode(), getChannelId(), getProtocolType());
         }
 
         return super.doBuild(message);

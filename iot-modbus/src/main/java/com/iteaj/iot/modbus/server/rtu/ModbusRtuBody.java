@@ -22,7 +22,11 @@ public class ModbusRtuBody implements Message.MessageBody {
      */
     private ModbusErrCode errCode;
 
-    protected ModbusRtuBody() {}
+    private static final ModbusRtuBody EMPTY = new ModbusRtuBody();
+
+    protected ModbusRtuBody() {
+        this.message = Message.EMPTY;
+    }
 
     public ModbusRtuBody(ModbusCode code, short start, short num) {
         this.code = code;
@@ -41,6 +45,10 @@ public class ModbusRtuBody implements Message.MessageBody {
         this.num = num;
         this.start = start;
         this.content = content;
+    }
+
+    public static ModbusRtuBody empty() {
+        return EMPTY;
     }
 
     /**

@@ -45,6 +45,7 @@ public abstract class ModbusRtuServerMessage extends ServerMessage implements Mo
 
         ModbusRtuHeader rtuHeader = ModbusRtuHeader.buildResponseHeader(message);
         rtuHeader.setEquipCode(this.equipCode);
+        rtuHeader.setMessageId(getChannelId());
         return rtuHeader;
     }
 

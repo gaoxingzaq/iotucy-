@@ -17,6 +17,7 @@ import com.iteaj.iot.test.client.line.LineClientComponent;
 import com.iteaj.iot.test.client.line.LineClientHandle;
 import com.iteaj.iot.test.client.mutual.MutualClientTestComponent;
 import com.iteaj.iot.test.modbus.ModbusTestHandle;
+import com.iteaj.iot.test.modbus.dtu.DtuAtTestAware;
 import com.iteaj.iot.test.modbus.dtu.ModbusRtuForDtuClientTestComponent;
 import com.iteaj.iot.test.modbus.dtu.ModbusTcpForDtuClientTestComponent;
 import com.iteaj.iot.test.modbus.dtu.ModbusDtuTestHandle;
@@ -192,7 +193,7 @@ public class IotTestAutoConfiguration {
     @Bean
     @ConditionalOnExpression("${iot.test.modbus-tcp-dtu.start:false} and ${iot.test.server:false}")
     public ModbusTcpForDtuServerComponent modbusTcpDtuDecodeComponent() {
-        return new ModbusTcpForDtuServerComponent(properties.getModbusTcpDtu());
+        return new ModbusTcpForDtuServerComponent(properties.getModbusTcpDtu(), new DtuAtTestAware());
     }
 
     // Dtu设备模拟组件(Modbus Tcp)
@@ -209,7 +210,7 @@ public class IotTestAutoConfiguration {
     @Bean
     @ConditionalOnExpression("${iot.test.modbus-rtu-dtu.start:false} and ${iot.test.server:false}")
     public ModbusRtuForDtuServerComponent modbusRtuForDtuComponent() {
-        return new ModbusRtuForDtuServerComponent(properties.getModbusRtuDtu());
+        return new ModbusRtuForDtuServerComponent(properties.getModbusRtuDtu(), new DtuAtTestAware());
     }
 
     // Dtu设备模拟组件(Modbus Rtu)

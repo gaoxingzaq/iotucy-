@@ -15,6 +15,8 @@ import java.nio.ByteOrder;
  */
 public abstract class LengthFieldBasedFrameForDtuDecoderComponent<M extends ServerMessage> extends LengthFieldBasedFrameDecoderComponent<M> implements DtuMessageDecoder<M> {
 
+    private DtuMessageAware<M> dtuMessageAware = new DefaultDtuMessageAware<>(this);
+
     public LengthFieldBasedFrameForDtuDecoderComponent(ConnectProperties connectProperties, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength) {
         super(connectProperties, maxFrameLength, lengthFieldOffset, lengthFieldLength);
     }
@@ -29,5 +31,13 @@ public abstract class LengthFieldBasedFrameForDtuDecoderComponent<M extends Serv
 
     public LengthFieldBasedFrameForDtuDecoderComponent(ConnectProperties connectProperties, ByteOrder byteOrder, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength, int lengthAdjustment, int initialBytesToStrip, boolean failFast) {
         super(connectProperties, byteOrder, maxFrameLength, lengthFieldOffset, lengthFieldLength, lengthAdjustment, initialBytesToStrip, failFast);
+    }
+
+    public DtuMessageAware<M> getDtuMessageAwareDelegation() {
+        return this.dtuMessageAware;
+    }
+
+    public void setDtuMessageAware(DtuMessageAware<M> dtuMessageAware) {
+        this.dtuMessageAware = dtuMessageAware;
     }
 }

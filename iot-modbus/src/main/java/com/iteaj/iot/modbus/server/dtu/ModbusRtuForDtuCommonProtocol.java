@@ -7,8 +7,11 @@ import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.modbus.*;
 import com.iteaj.iot.modbus.consts.ModbusCode;
 import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
+import com.iteaj.iot.modbus.server.rtu.ModbusRtuBody;
+import com.iteaj.iot.modbus.server.rtu.ModbusRtuHeader;
 import com.iteaj.iot.modbus.server.rtu.ModbusRtuMessageBuilder;
 import com.iteaj.iot.server.ServerComponent;
+import com.iteaj.iot.server.dtu.DtuCommonProtocol;
 import com.iteaj.iot.server.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.utils.ByteUtil;
 import io.netty.channel.Channel;
@@ -24,7 +27,7 @@ import java.util.concurrent.TimeUnit;
  *     1. 也可以自行创建协议进行操作
  * @see #request() 对于同一个客户端都使用同步的方式操作设备
  */
-public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<ModbusRtuForDtuMessage> implements ModbusCommonProtocol {
+public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<ModbusRtuForDtuMessage> implements ModbusCommonProtocol, DtuCommonProtocol {
 
     /**
      * 寄存器开始地址
@@ -36,7 +39,15 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
      */
     private ModbusCode code;
 
+    private ProtocolType type;
+
     private Payload payload;
+
+    protected ModbusRtuForDtuCommonProtocol(ProtocolType type, ModbusRtuForDtuMessage message) {
+        this.type = type;
+        this.sync(5000); // 默认同步两秒
+        this.setRequestMessage(message);
+    }
 
     protected ModbusRtuForDtuCommonProtocol(ModbusCode code, ModbusRtuForDtuMessage message) {
         this(0, code, message);
@@ -45,7 +56,8 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
     protected ModbusRtuForDtuCommonProtocol(int start, ModbusCode code, ModbusRtuForDtuMessage message) {
         this.start = start;
         this.code = code;
-        this.sync(2000); // 默认同步两秒
+        this.type = this.code;
+        this.sync(5000); // 默认同步两秒
         this.setRequestMessage(message);
     }
 
@@ -69,6 +81,12 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
             Channel channel = component.getDeviceManager().find(getEquipCode());
             if(channel == null) {
                 throw new ProtocolException("无此设备或设备断线");
+            }
+
+            requestMessage().setChannelId(channel.id().asShortText());
+            requestMessage().getHead().setMessageId(requestMessage().getChannelId());
+            if(channel.eventLoop().inEventLoop()) {
+                throw new ProtocolException("同步线程和工作线程产生死锁");
             }
 
             /**
@@ -107,7 +125,7 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
             }
 
         } catch (InterruptedException e) {
-            throw new ProtocolException("执行中断", e);
+            throw new ProtocolException(e, protocolType());
         } catch (Exception e) {
             logger.error("平台请求客户端 请求异常 - 客户端编号: {} - 协议类型: {}", getEquipCode(), protocolType(), e);
             if(e instanceof ProtocolException) {
@@ -125,25 +143,42 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
 
     @Override
     protected void doBuildResponseMessage(ModbusRtuForDtuMessage message) {
-        byte[] content = message.getBody().getContent();
-        if(message.getBody().getErrCode() != null) {
-            throw new ModbusProtocolException("设备响应失败["+message.getBody().getErrCode().getDesc()+"]");
-        }
+        if(this.type instanceof ModbusCode) { // 属于Modbus协议
+            byte[] content = message.getBody().getContent();
+            if(message.getBody().getErrCode() != null) {
+                throw new ModbusProtocolException("设备响应失败["+message.getBody().getErrCode().getDesc()+"]");
+            }
 
-        switch (this.code) {
-            case Read01:
-            case Read02:
-                this.payload = new RealCoilPayload(this.start, content); break;
-            case Read03:
-            case Read04:
-                this.payload = new ReadPayload(content, this.start); break;
-            default:
-                this.payload = WritePayload.getInstance();
+            switch (this.code) {
+                case Read01:
+                case Read02:
+                    this.payload = new RealCoilPayload(this.start, content); break;
+                case Read03:
+                case Read04:
+                    this.payload = new ReadPayload(content, this.start); break;
+                default:
+                    this.payload = WritePayload.getInstance();
+            }
         }
     }
 
     public Payload getPayload() {
         return payload;
+    }
+
+    /**
+     * 构建自定义报文
+     * @param equipCode 要操作的设备的设备编号
+     * @param message
+     * @param type
+     * @return
+     */
+    public static ModbusRtuForDtuCommonProtocol build(String equipCode, byte[] message, ProtocolType type) {
+        ModbusRtuForDtuMessage forDtuMessage = new ModbusRtuForDtuMessage(equipCode);
+        forDtuMessage.setMessage(message);
+        forDtuMessage.setBody(ModbusRtuBody.empty());
+        forDtuMessage.setHead(ModbusRtuHeader.buildRequestHeader(equipCode, null, type));
+        return new ModbusRtuForDtuCommonProtocol(type, forDtuMessage);
     }
 
     /**
@@ -292,8 +327,8 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
     }
 
     @Override
-    public ModbusCode protocolType() {
-        return this.code;
+    public ProtocolType protocolType() {
+        return this.type;
     }
 
 }

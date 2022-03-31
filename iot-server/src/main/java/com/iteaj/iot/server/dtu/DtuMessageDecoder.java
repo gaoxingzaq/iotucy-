@@ -5,7 +5,6 @@ import com.iteaj.iot.CoreConst;
 import com.iteaj.iot.IotProtocolFactory;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.codec.SocketMessageDecoder;
-import com.iteaj.iot.message.DefaultMessageHead;
 import com.iteaj.iot.server.IotSocketServer;
 import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.dtu.message.DtuMessage;
@@ -13,14 +12,24 @@ import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelPipeline;
 
-import java.util.Objects;
-
 /**
  * DTU设备报文解码
  * @param <M>
  */
 public interface DtuMessageDecoder<M extends ServerMessage> extends SocketMessageDecoder<M, ByteBuf>
         , IotProtocolFactory<M>, IotSocketServer, DtuMessageAware<M> {
+
+    DtuMessageAware<M> getDtuMessageAwareDelegation();
+
+    @Override
+    default AbstractProtocol customize(M message, IotProtocolFactory<M> factory) {
+        return getDtuMessageAwareDelegation().customize(message, factory);
+    }
+
+    @Override
+    default M decodeBefore(String equipCode, byte[] message, ByteBuf msg) {
+        return getDtuMessageAwareDelegation().decodeBefore(equipCode, message, msg);
+    }
 
     @Override
     default M createMessage(byte[] message) {
@@ -39,26 +48,6 @@ public interface DtuMessageDecoder<M extends ServerMessage> extends SocketMessag
     default void doInitChannel(ChannelPipeline p) {
         IotSocketServer.super.doInitChannel(p);
         p.addBefore(CoreConst.SERVER_DECODER_HANDLER, "DtuFirstDeviceSnPackageHandler", new DtuFirstDeviceSnPackageHandler(this));
-    }
-
-    @Override
-    default M decodeBefore(String equipCode, byte[] message, ByteBuf msg) {
-        String strMsg = new String(message);
-        if(strMsg.length() == equipCode.length()) {
-            // 包的内容和设备编号相同说明是心跳包
-            if(Objects.equals(equipCode, strMsg)) {
-                M heartMessage = createMessage(message);
-                if(heartMessage instanceof DtuMessage) {
-                    ((DtuMessage) heartMessage).setEquipCode(equipCode);
-
-                    // 心跳协议
-                    ((DtuMessage) heartMessage).setProtocolType(DtuCommonProtocolType.HEARTBEAT);
-                }
-
-                return heartMessage;
-            }
-        }
-        return DtuMessageAware.super.decodeBefore(equipCode, message, msg);
     }
 
     @Override

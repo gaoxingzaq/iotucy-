@@ -120,7 +120,6 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
         });
     }
 
-
     @Override
     public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) throws Exception {
         Object o = ctx.channel().attr(CoreConst.EQUIP_CODE).get();

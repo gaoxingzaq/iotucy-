@@ -5,6 +5,7 @@ import com.iteaj.iot.Protocol;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpMessageBuilder;
+import com.iteaj.iot.server.dtu.DtuMessageAware;
 import com.iteaj.iot.server.dtu.LengthFieldBasedFrameForDtuDecoderComponent;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
@@ -21,8 +22,17 @@ public class ModbusTcpForDtuServerComponent<M extends ModbusTcpForDtuMessage> ex
         this(connectProperties, 512);
     }
 
+    public ModbusTcpForDtuServerComponent(ConnectProperties connectProperties, DtuMessageAware<M> dtuMessageAware) {
+        this(connectProperties, 512, dtuMessageAware);
+    }
+
     public ModbusTcpForDtuServerComponent(ConnectProperties connectProperties, int maxFrameLength) {
         super(connectProperties, maxFrameLength, 4, 2, 0, 0, true);
+    }
+
+    public ModbusTcpForDtuServerComponent(ConnectProperties connectProperties, int maxFrameLength, DtuMessageAware<M> dtuMessageAware) {
+        super(connectProperties, maxFrameLength, 4, 2, 0, 0, true);
+        this.setDtuMessageAware(dtuMessageAware);
     }
 
     @Override

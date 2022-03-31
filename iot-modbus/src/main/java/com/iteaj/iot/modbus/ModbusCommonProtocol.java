@@ -1,6 +1,7 @@
 package com.iteaj.iot.modbus;
 
 import com.iteaj.iot.Protocol;
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.modbus.consts.ModbusCode;
 
 /**
@@ -10,5 +11,9 @@ public interface ModbusCommonProtocol extends Protocol {
 
     Payload getPayload();
 
-    ModbusCode protocolType();
+    /**
+     * @see ModbusCode or other
+     * @return
+     */
+    ProtocolType protocolType();
 }
