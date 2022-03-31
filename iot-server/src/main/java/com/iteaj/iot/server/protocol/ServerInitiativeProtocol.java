@@ -164,6 +164,11 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
              * @see #getTimeout() 等待超时
              */
             if(isSyncRequest()) {
+                // 对于同步请求, 当前同步线程和{@code Channel}的工作线程不能是同一个
+                if(channelFuture.channel().eventLoop().inEventLoop()) {
+                    throw new ProtocolException("同步线程和工作线程产生死锁");
+                }
+
                 boolean await = getDownLatch().await(getTimeout(), TimeUnit.MILLISECONDS);
                 if(!await) {
                     this.execTimeoutHandle(component);
@@ -186,7 +191,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
 
     protected void execTimeoutHandle(ServerComponent component) {
         setExecStatus(ExecStatus.timeout);
-
+        System.out.println(Thread.currentThread().getName());
         if(isRelation()) { // 移除掉对应的协议
             try {
                 syncRemoveTimeoutProtocol(component);

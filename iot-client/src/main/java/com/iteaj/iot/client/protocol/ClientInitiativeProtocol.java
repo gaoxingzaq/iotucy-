@@ -133,6 +133,10 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
              * 是同步请求
              */
             if(isSyncRequest()) {
+                if(client.getChannel().eventLoop().inEventLoop()) {
+                    throw new ProtocolException("同步线程和工作线程产生死锁");
+                }
+
                 // 如果发送成功等待报文响应
                 boolean await = getDownLatch().await(getTimeout(), TimeUnit.MILLISECONDS);
                 if(!await) { // 响应超时
