@@ -31,7 +31,7 @@ public class ModbusRtuForDtuMessage extends ModbusRtuServerMessage implements Dt
     @Override
     protected ModbusRtuHeader doBuild(byte[] message) {
         if(getProtocolType() != null && getProtocolType() == DtuCommonProtocolType.HEARTBEAT) {
-            return ModbusRtuHeader.buildRequestHeader(this.getEquipCode(), DtuCommonProtocolType.HEARTBEAT);
+            return ModbusRtuHeader.buildRequestHeader(this.getEquipCode(), getChannelId(), DtuCommonProtocolType.HEARTBEAT);
         }
 
         return super.doBuild(message);
@@ -39,7 +39,7 @@ public class ModbusRtuForDtuMessage extends ModbusRtuServerMessage implements Dt
 
     @Override
     public ModbusRtuHeader buildFirstHead() {
-        return ModbusRtuHeader.buildRequestHeader(this.getEquipCode(), DtuCommonProtocolType.DEVICE_SN);
+        return ModbusRtuHeader.buildRequestHeader(this.getEquipCode(), getChannelId(), DtuCommonProtocolType.DEVICE_SN);
     }
 
     @Override

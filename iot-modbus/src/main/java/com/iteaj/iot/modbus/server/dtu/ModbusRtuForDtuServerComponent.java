@@ -1,8 +1,14 @@
 package com.iteaj.iot.modbus.server.dtu;
 
 import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.Message;
+import com.iteaj.iot.Protocol;
 import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.modbus.server.rtu.ModbusRtuHeader;
+import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.dtu.SimpleChannelForDtuDecoderComponent;
+import io.netty.channel.Channel;
+import io.netty.channel.ChannelFuture;
 
 /**
  * 适用于：对于Dtu连网的且设备使用Modbus Rtu协议进行数据交互的情况
@@ -22,6 +28,19 @@ public class ModbusRtuForDtuServerComponent<M extends ModbusRtuForDtuMessage> ex
     @Override
     public String getDesc() {
         return "使用Dtu连网且设备基于标准Modbus Rtu协议的iot服务端实现";
+    }
+
+    @Override
+    public ChannelFuture writeAndFlush(String equipCode, Protocol protocol) {
+        Channel channel = this.getDeviceManager().find(equipCode);
+        Message message = protocol.requestMessage();
+        if(message instanceof ServerMessage) {
+            ((ServerMessage) message).setChannelId(channel.id().asShortText());
+
+            ModbusRtuHeader rtuHeader = (ModbusRtuHeader) message.getHead();
+            rtuHeader.setMessageId(((ServerMessage) message).getChannelId());
+        }
+        return super.writeAndFlush(equipCode, protocol);
     }
 
     @Override

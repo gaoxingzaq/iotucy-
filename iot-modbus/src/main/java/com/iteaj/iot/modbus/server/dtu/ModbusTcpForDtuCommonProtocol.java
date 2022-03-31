@@ -51,6 +51,9 @@ public class ModbusTcpForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
     @Override
     protected void doBuildResponseMessage(ModbusTcpForDtuMessage message) {
         byte[] content = message.getBody().getContent();
+        if(message.getBody().getErrCode() != null) {
+            throw new ModbusProtocolException("设备响应失败["+message.getBody().getErrCode().getDesc()+"]");
+        }
 
         switch (this.code) {
             case Read01:

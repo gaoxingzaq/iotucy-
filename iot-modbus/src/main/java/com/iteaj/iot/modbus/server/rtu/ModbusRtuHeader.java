@@ -12,17 +12,13 @@ import com.iteaj.iot.utils.ByteUtil;
 public class ModbusRtuHeader extends DefaultMessageHead {
 
     private byte unitId; // 单元标识 占1byte (从机地址)
-    /**
-     * ModbusRtu的协议使用同步获取, 所以MessageId是固定值
-     */
-    private static final String ModbusRtuMessageId = "IOT:ModbusRtuMessageId";
 
     protected ModbusRtuHeader() {
-        this(null, null);
+        this(null, null, null);
     }
 
-    protected ModbusRtuHeader(String equipCode, ProtocolType type) {
-        super(equipCode, ModbusRtuMessageId, type);
+    protected ModbusRtuHeader(String equipCode, String messageId, ProtocolType type) {
+        super(equipCode, messageId, type);
     }
 
     /**
@@ -42,8 +38,8 @@ public class ModbusRtuHeader extends DefaultMessageHead {
      * @param type
      * @return
      */
-    public static ModbusRtuHeader buildRequestHeader(String equipCode, ProtocolType type) {
-        return new ModbusRtuHeader(equipCode, type);
+    public static ModbusRtuHeader buildRequestHeader(String equipCode, String messageId, ProtocolType type) {
+        return new ModbusRtuHeader(equipCode, messageId, type);
     }
 
     public static ModbusRtuHeader buildRequestHeader(byte[] message) {
