@@ -64,7 +64,7 @@ package com.iteaj.iot.test.server.fixed;
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.component.FixedLengthFrameDecoderComponent;
-import com.iteaj.iot.server.protocol.HeartProtocol;
+import com.iteaj.iot.server.protocol.HeartbeatProtocol;
 import com.iteaj.iot.test.TestProtocolType;
 
 /**

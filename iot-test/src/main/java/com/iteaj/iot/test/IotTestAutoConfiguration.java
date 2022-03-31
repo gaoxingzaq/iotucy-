@@ -8,6 +8,7 @@ import com.iteaj.iot.modbus.server.dtu.ModbusRtuForDtuServerComponent;
 import com.iteaj.iot.modbus.server.dtu.ModbusTcpForDtuServerComponent;
 import com.iteaj.iot.plc.omron.OmronComponent;
 import com.iteaj.iot.plc.siemens.SiemensS7Component;
+import com.iteaj.iot.server.ServerBootstrapInitializing;
 import com.iteaj.iot.test.client.breaker.BreakerClientComponent;
 import com.iteaj.iot.test.client.breaker.BreakerDataHandle;
 import com.iteaj.iot.test.client.fixed.FixedLengthClientComponent;
@@ -47,6 +48,15 @@ public class IotTestAutoConfiguration {
 
     @Autowired
     private IotTestProperties properties;
+
+    /**
+     * tcp系统及option调试测试
+     * @return
+     */
+    @Bean
+    public ServerBootstrapInitializing testServerInitializing() {
+        return new TestServerInitializing();
+    }
 
     @Bean
     @ConditionalOnExpression("${iot.test.client:false} and ${iot.test.mutual.start:false}")

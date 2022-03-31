@@ -24,7 +24,7 @@ public abstract class ModbusTcpServerMessage extends ServerMessage implements Mo
     }
 
     @Override
-    protected MessageHead doBuild(byte[] message) {
+    protected ModbusTcpHeader doBuild(byte[] message) {
         this.messageBody = ModbusTcpBody.buildResponseBody(message);
 
         ModbusTcpHeader modbusTcpHeader = ModbusTcpHeader.buildResponseHeader(message);

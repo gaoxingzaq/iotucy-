@@ -1,7 +1,6 @@
 package com.iteaj.iot.server.dtu;
 
 import com.iteaj.iot.CoreConst;
-import com.iteaj.iot.message.DefaultMessageHead;
 import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.dtu.message.DtuMessage;
 import io.netty.buffer.ByteBuf;
@@ -23,32 +22,56 @@ public class DtuFirstDeviceSnPackageHandler extends ChannelInboundHandlerAdapter
 
     @Override
     public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
-        Attribute attr = ctx.channel().attr(CoreConst.EQUIP_CODE);
-        if(attr.get() == null) { // 设备编号不存在说明是DTU第一次上报设备编号
+        if(msg instanceof ByteBuf) {
             ByteBuf buf = (ByteBuf) msg;
             if(buf.readableBytes() > 0) {
-                try {
+                Attribute attr = ctx.channel().attr(CoreConst.EQUIP_CODE);
+                if (attr.get() == null) { // 设备编号不存在说明是DTU第一次上报设备编号
+                    buildDeviceSnMessage(ctx, buf);
+                } else {
                     byte[] message = new byte[buf.readableBytes()];
-                    buf.readBytes(message);
-                    String deviceSn = new String(message);
+                    // 读取报文但是不改变原先缓冲区的读写索引
+                    buf.slice().readBytes(message).release();
 
-                    // 由于第一包是字符串类型的设备编号 不执行读构建{@link SocketMessage#readBuild()}
-                    ServerMessage dtuMessage = messageDecoder.createMessage(message);
-
-                    // 设置设备编号
-                    ((DtuMessage) dtuMessage).setEquipCode(deviceSn);
-
-                    // 设置DTU报文头
-                    dtuMessage.setHead(((DtuMessage) dtuMessage).buildFirstHead());
-
-                    // 交由下一个handler
-                    super.channelRead(ctx, dtuMessage);
-                } finally {
-                    buf.release(); // 释放已经读取的二进制数据
+                    // 如果dtu除了上报设备编号的报文外, dtu自身还有其他的功能(心跳或者AT指令)
+                    ServerMessage serverMessage = messageDecoder.decodeBefore((String) attr.get(), message, buf);
+                    if(serverMessage != null) {
+                        super.channelRead(ctx, serverMessage.readBuild());
+                    } else {
+                        super.channelRead(ctx, msg);
+                    }
                 }
             }
         } else {
             super.channelRead(ctx, msg);
+        }
+    }
+
+    /**
+     * 构建Dtu设备的第一个报文(上报设备编号)
+     * @param ctx
+     * @param buf
+     * @throws Exception
+     */
+    private void buildDeviceSnMessage(ChannelHandlerContext ctx, ByteBuf buf) throws Exception {
+        try {
+            byte[] message = new byte[buf.readableBytes()];
+            buf.readBytes(message);
+            String deviceSn = new String(message);
+
+            // 由于第一包是字符串类型的设备编号 不执行读构建{@link SocketMessage#readBuild()}
+            ServerMessage dtuMessage = messageDecoder.createMessage(message);
+
+            // 设置设备编号
+            ((DtuMessage) dtuMessage).setEquipCode(deviceSn);
+
+            // 设置DTU报文头
+            dtuMessage.setHead(((DtuMessage) dtuMessage).buildFirstHead());
+
+            // 交由下一个handler
+            super.channelRead(ctx, dtuMessage);
+        } finally {
+            buf.release(); // 释放已经读取的二进制数据
         }
     }
 

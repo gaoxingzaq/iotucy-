@@ -188,7 +188,7 @@ public class ModbusRtuBody implements Message.MessageBody {
             // 解析具体的错误信息
             code = code - 0x80;
             body.code = ModbusCode.INSTANCE((byte) code);
-            body.errCode = ModbusErrCode.valueOf(message[message.length - 1]);
+            body.errCode = ModbusErrCode.valueOf(message[message.length - 3]);
         } else {
             body.code = ModbusCode.INSTANCE((byte) code);
             // 读响应

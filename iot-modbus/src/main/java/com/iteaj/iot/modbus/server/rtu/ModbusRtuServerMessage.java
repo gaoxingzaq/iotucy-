@@ -40,7 +40,7 @@ public abstract class ModbusRtuServerMessage extends ServerMessage implements Mo
     }
 
     @Override
-    protected MessageHead doBuild(byte[] message) {
+    protected ModbusRtuHeader doBuild(byte[] message) {
         this.messageBody = ModbusRtuBody.buildResponseBody(message);
 
         ModbusRtuHeader rtuHeader = ModbusRtuHeader.buildResponseHeader(message);

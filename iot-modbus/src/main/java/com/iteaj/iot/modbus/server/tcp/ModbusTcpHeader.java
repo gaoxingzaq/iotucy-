@@ -79,7 +79,7 @@ public class ModbusTcpHeader extends DefaultMessageHead {
     }
 
     /**
-     *
+     *  构建
      * @param equipCode
      * @param messageId
      * @param type

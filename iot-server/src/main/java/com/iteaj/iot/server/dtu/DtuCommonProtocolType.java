@@ -4,6 +4,7 @@ import com.iteaj.iot.ProtocolType;
 
 public enum DtuCommonProtocolType implements ProtocolType {
 
+    HEARTBEAT("心跳"),
     DEVICE_SN("DTU设备编号")
     ;
 

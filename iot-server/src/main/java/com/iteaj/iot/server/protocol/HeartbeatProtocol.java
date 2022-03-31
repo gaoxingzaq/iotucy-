@@ -14,17 +14,17 @@ import org.slf4j.LoggerFactory;
  * @author iteaj
  * @since 1.0
  */
-public class HeartProtocol extends ClientInitiativeProtocol<ServerMessage> {
+public class HeartbeatProtocol extends ClientInitiativeProtocol<ServerMessage> {
 
     private ServerComponent serverComponent;
-    private static Logger logger = LoggerFactory.getLogger(HeartProtocol.class);
+    private static Logger logger = LoggerFactory.getLogger(HeartbeatProtocol.class);
 
-    protected HeartProtocol(ServerMessage requestMessage) {
+    protected HeartbeatProtocol(ServerMessage requestMessage) {
         super(requestMessage);
     }
 
-    public static HeartProtocol getInstance(ServerMessage requestMessage) {
-        return new HeartProtocol(requestMessage);
+    public static HeartbeatProtocol getInstance(ServerMessage requestMessage) {
+        return new HeartbeatProtocol(requestMessage);
     }
 
     @Override
@@ -41,7 +41,7 @@ public class HeartProtocol extends ClientInitiativeProtocol<ServerMessage> {
         return serverComponent;
     }
 
-    public HeartProtocol setServerComponent(ServerComponent serverComponent) {
+    public HeartbeatProtocol setServerComponent(ServerComponent serverComponent) {
         this.serverComponent = serverComponent;
         return this;
     }

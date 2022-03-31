@@ -27,6 +27,7 @@ import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.BeanFactoryAware;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -65,9 +66,12 @@ public class IotServeBootstrap implements InitializingBean
     public DeviceProtocolEncoder protocolEncoder;
     private ProtocolBusinessHandler protocolHandler;
 
+
     protected static ApplicationContext applicationContext;
     public static ServerComponentFactory COMPONENT_FACTORY;
     public static ServerProtocolHandleFactory BUSINESS_FACTORY;
+    @Autowired
+    private ServerBootstrapInitializing serverBootstrapInitializing;
 
     private static Logger logger = LoggerFactory.getLogger(IotServeBootstrap.class);
 
@@ -126,10 +130,9 @@ public class IotServeBootstrap implements InitializingBean
 
     protected void initTcpServe() {
         tcpBootstrap = new ServerBootstrap().group(threadManager.getBossGroup(), threadManager.getWorkerGroup())
-                .channel(NioServerSocketChannel.class)
-                .option(ChannelOption.SO_BACKLOG, 128)
-                .childOption(ChannelOption.SO_KEEPALIVE, true)
-                .handler(new LoggingHandler(coreProperties.getLevel()))
+                .handler(new LoggingHandler(coreProperties.getLevel()));
+        this.serverBootstrapInitializing.tcp(tcpBootstrap);
+        tcpBootstrap.channel(NioServerSocketChannel.class)
                 .childHandler(new ChannelInitializer<SocketChannel>() {
                     @Override
                     public void initChannel(SocketChannel ch) throws Exception {
@@ -194,31 +197,26 @@ public class IotServeBootstrap implements InitializingBean
     }
 
     private AbstractBootstrap getUdpBootstrap(UdpServerComponent serverComponent) {
-        return new Bootstrap().group(threadManager.getWorkerGroup()).channel(NioDatagramChannel.class)
-                // 设置读缓冲区为2M
-                .option(ChannelOption.SO_RCVBUF, 1024 * 1024)
-                // 设置写缓冲区为1M
-                .option(ChannelOption.SO_SNDBUF, 1024 * 1024)
-                .option(EpollChannelOption.SO_REUSEPORT, true)
-                .option(ChannelOption.SO_BROADCAST, true)
-                .handler(new ChannelInitializer<NioDatagramChannel>() {
-                    @Override
-                    protected void initChannel(NioDatagramChannel ch) throws Exception {
-                        IotSocketServer iotSocketServer = serverComponent.deviceServer();
+        Bootstrap handler = new Bootstrap().group(threadManager.getWorkerGroup()).channel(NioDatagramChannel.class);
+        this.serverBootstrapInitializing.udp(handler);
+        return handler.handler(new ChannelInitializer<NioDatagramChannel>() {
+            @Override
+            protected void initChannel(NioDatagramChannel ch) throws Exception {
+                IotSocketServer iotSocketServer = serverComponent.deviceServer();
 
-                        serverComponent.init(ch.pipeline(), ch);
+                serverComponent.init(ch.pipeline(), ch);
 
-                        // 新增解码器到处理链第一个位置
-                        final ChannelInboundHandlerAdapter decoder = iotSocketServer.getMessageDecoder();
-                        if(decoder == null) {
-                            throw new ProtocolException("未指定设备报文解码器：" + serverComponent.getName());
-                        }
-                        ch.pipeline().addFirst(SERVER_DECODER_HANDLER, decoder);
+                // 新增解码器到处理链第一个位置
+                final ChannelInboundHandlerAdapter decoder = iotSocketServer.getMessageDecoder();
+                if (decoder == null) {
+                    throw new ProtocolException("未指定设备报文解码器：" + serverComponent.getName());
+                }
+                ch.pipeline().addFirst(SERVER_DECODER_HANDLER, decoder);
 
-                        // 新增业务处理器到处理链到最后一个位置
-                        ch.pipeline().addLast(SERVER_SERVICE_HANDLER, new ProtocolBusinessHandler(COMPONENT_FACTORY, BUSINESS_FACTORY));
-                    }
-                });
+                // 新增业务处理器到处理链到最后一个位置
+                ch.pipeline().addLast(SERVER_SERVICE_HANDLER, new ProtocolBusinessHandler(COMPONENT_FACTORY, BUSINESS_FACTORY));
+            }
+        });
     }
 
     public static void publishApplicationEvent(ApplicationEvent event) {
@@ -294,6 +292,12 @@ public class IotServeBootstrap implements InitializingBean
     @ConditionalOnBean(ClientProxyServerComponent.class)
     public ClientHandleBeanPostProcessor clientHandleFactory() {
         return new ClientHandleBeanPostProcessor();
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(ServerBootstrapInitializing.class)
+    public ServerBootstrapInitializing serverBootstrapInitializing() {
+        return new DefaultServerBootstrapInitializing();
     }
 
     /**

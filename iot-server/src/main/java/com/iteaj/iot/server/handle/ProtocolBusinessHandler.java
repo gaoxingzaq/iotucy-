@@ -11,7 +11,7 @@ import com.iteaj.iot.server.ServerComponentFactory;
 import com.iteaj.iot.server.ServerSocketProtocol;
 import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.protocol.NoneDealProtocol;
-import com.iteaj.iot.server.protocol.HeartProtocol;
+import com.iteaj.iot.server.protocol.HeartbeatProtocol;
 import com.iteaj.iot.server.protocol.ServerInitiativeProtocol;
 import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandler;
@@ -65,8 +65,8 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
         try {
             AbstractProtocol protocol = serverComponent.protocolFactory().getProtocol(msg);
             // 心跳协议不做任何处理, 只做日志记录
-            if(protocol instanceof HeartProtocol) {
-                ((HeartProtocol) protocol).setServerComponent(serverComponent).buildRequestMessage();
+            if(protocol instanceof HeartbeatProtocol) {
+                ((HeartbeatProtocol) protocol).setServerComponent(serverComponent).buildRequestMessage();
                 return;
             }
 

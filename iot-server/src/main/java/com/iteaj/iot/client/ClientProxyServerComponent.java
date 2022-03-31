@@ -6,7 +6,7 @@ import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.proxy.ProxyClientType;
 import com.iteaj.iot.proxy.ProxyServerMessage;
 import com.iteaj.iot.server.component.LengthFieldBasedFrameDecoderComponent;
-import com.iteaj.iot.server.protocol.HeartProtocol;
+import com.iteaj.iot.server.protocol.HeartbeatProtocol;
 
 import java.nio.ByteOrder;
 
@@ -25,7 +25,7 @@ public class ClientProxyServerComponent extends LengthFieldBasedFrameDecoderComp
     public AbstractProtocol getProtocol(ProxyServerMessage message) {
         ProxyClientType tradeType = message.getHead().getType();
         if(tradeType == ProxyClientType.Proxy_Client_Heart) {
-            return HeartProtocol.getInstance(message);
+            return HeartbeatProtocol.getInstance(message);
         } else {
             try {
                 /**

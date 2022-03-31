@@ -3,7 +3,7 @@ package com.iteaj.iot.test.server.line;
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.component.LineBasedFrameDecoderComponent;
-import com.iteaj.iot.server.protocol.HeartProtocol;
+import com.iteaj.iot.server.protocol.HeartbeatProtocol;
 import com.iteaj.iot.test.TestProtocolType;
 import com.iteaj.iot.test.message.TMessageHead;
 import com.iteaj.iot.test.message.line.LineMessage;
@@ -24,7 +24,7 @@ public class TestLineBasedFrameDecoderComponent extends LineBasedFrameDecoderCom
         TMessageHead head = message.getHead();
         // 心跳报文
         if(head.getType() == TestProtocolType.Heart) {
-            return HeartProtocol.getInstance(message);
+            return HeartbeatProtocol.getInstance(message);
 
             // 此请求属于客户端响应平台
         } else  if(head.getType() == TestProtocolType.PIReq) {

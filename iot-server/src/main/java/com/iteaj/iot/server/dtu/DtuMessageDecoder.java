@@ -13,11 +13,14 @@ import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelPipeline;
 
+import java.util.Objects;
+
 /**
  * DTU设备报文解码
  * @param <M>
  */
-public interface DtuMessageDecoder<M extends ServerMessage> extends SocketMessageDecoder<M, ByteBuf>, IotProtocolFactory<M>, IotSocketServer {
+public interface DtuMessageDecoder<M extends ServerMessage> extends SocketMessageDecoder<M, ByteBuf>
+        , IotProtocolFactory<M>, IotSocketServer, DtuMessageAware<M> {
 
     @Override
     default M createMessage(byte[] message) {
@@ -39,6 +42,26 @@ public interface DtuMessageDecoder<M extends ServerMessage> extends SocketMessag
     }
 
     @Override
+    default M decodeBefore(String equipCode, byte[] message, ByteBuf msg) {
+        String strMsg = new String(message);
+        if(strMsg.length() == equipCode.length()) {
+            // 包的内容和设备编号相同说明是心跳包
+            if(Objects.equals(equipCode, strMsg)) {
+                M heartMessage = createMessage(message);
+                if(heartMessage instanceof DtuMessage) {
+                    ((DtuMessage) heartMessage).setEquipCode(equipCode);
+
+                    // 心跳协议
+                    ((DtuMessage) heartMessage).setProtocolType(DtuCommonProtocolType.HEARTBEAT);
+                }
+
+                return heartMessage;
+            }
+        }
+        return DtuMessageAware.super.decodeBefore(equipCode, message, msg);
+    }
+
+    @Override
     default M decode(ChannelHandlerContext ctx, ByteBuf in) throws Exception {
         M decode = SocketMessageDecoder.super.decode(ctx, in);
         Object equipCode = ctx.channel().attr(CoreConst.EQUIP_CODE).get();
@@ -52,12 +75,8 @@ public interface DtuMessageDecoder<M extends ServerMessage> extends SocketMessag
     }
 
     default AbstractProtocol getProtocol(M message) {
-        DefaultMessageHead head = (DefaultMessageHead) message.getHead();
-
-        // Dtu获取设备编号的报文使用默认的协议来处理{@link DtuDeviceSnProtocol}
-        if(head != null && head.getType() == DtuCommonProtocolType.DEVICE_SN) {
-            return new DtuDeviceSnProtocol(message);
-        }
+        AbstractProtocol<M> protocol = customize(message, this);
+        if(protocol != null) return protocol;
 
         // 获取自定义业务协议
         return doGetProtocol(message);
