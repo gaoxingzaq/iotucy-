@@ -1,8 +1,12 @@
 package com.iteaj.iot.modbus.server.dtu;
 
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.modbus.*;
 import com.iteaj.iot.modbus.consts.ModbusCode;
 import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
+import com.iteaj.iot.modbus.server.rtu.ModbusRtuBody;
+import com.iteaj.iot.modbus.server.rtu.ModbusRtuHeader;
+import com.iteaj.iot.modbus.server.tcp.ModbusTcpBody;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpMessageBuilder;
 import com.iteaj.iot.server.dtu.DtuCommonProtocol;
@@ -26,20 +30,22 @@ public class ModbusTcpForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
     private int start;
 
     /**
-     * modbus 功能码
+     * @see ModbusCode or Other
      */
-    private ModbusCode code;
+    private ProtocolType type;
 
+    /**
+     * Modbus协议有值
+     */
     private Payload payload;
 
-    protected ModbusTcpForDtuCommonProtocol(ModbusCode code, ModbusTcpForDtuMessage message) {
-        this.code = code;
-        this.setRequestMessage(message);
+    protected ModbusTcpForDtuCommonProtocol(ProtocolType type, ModbusTcpForDtuMessage message) {
+        this(0, type, message);
     }
 
-    protected ModbusTcpForDtuCommonProtocol(int start, ModbusCode code, ModbusTcpForDtuMessage message) {
+    protected ModbusTcpForDtuCommonProtocol(int start, ProtocolType type, ModbusTcpForDtuMessage message) {
+        this.type = type;
         this.start = start;
-        this.code = code;
         this.setRequestMessage(message);
     }
 
@@ -50,25 +56,43 @@ public class ModbusTcpForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
 
     @Override
     protected void doBuildResponseMessage(ModbusTcpForDtuMessage message) {
-        byte[] content = message.getBody().getContent();
-        if(message.getBody().getErrCode() != null) {
-            throw new ModbusProtocolException("设备响应失败["+message.getBody().getErrCode().getDesc()+"]");
-        }
+        ModbusTcpBody body = message.getBody();
+        if(this.protocolType() instanceof ModbusCode) {
+            ModbusCode code = (ModbusCode) protocolType();
+            if(body.getErrCode() != null) {
+                throw new ModbusProtocolException("设备响应失败["+ body.getErrCode().getDesc()+"]");
+            }
 
-        switch (this.code) {
-            case Read01:
-            case Read02:
-                this.payload = new RealCoilPayload(this.start, content); break;
-            case Read03:
-            case Read04:
-                this.payload = new ReadPayload(content, this.start); break;
-            default:
-                this.payload = WritePayload.getInstance();
+            switch (code) {
+                case Read01:
+                case Read02:
+                    this.payload = new RealCoilPayload(this.start, body.getContent()); break;
+                case Read03:
+                case Read04:
+                    this.payload = new ReadPayload(body.getContent(), this.start); break;
+                default:
+                    this.payload = WritePayload.getInstance();
+            }
         }
     }
 
     public Payload getPayload() {
         return payload;
+    }
+
+    /**
+     * 构建自定义报文
+     * @param equipCode 要操作的设备的设备编号
+     * @param message
+     * @param type
+     * @return
+     */
+    public static ModbusTcpForDtuCommonProtocol build(String equipCode, byte[] message, ProtocolType type) {
+        ModbusTcpForDtuMessage tcpForDtuMessage = new ModbusTcpForDtuMessage(equipCode);
+        tcpForDtuMessage.setMessage(message);
+        tcpForDtuMessage.setBody(ModbusTcpBody.empty());
+        tcpForDtuMessage.setHead(ModbusTcpHeader.buildRequestHeader(equipCode, null, type));
+        return new ModbusTcpForDtuCommonProtocol(type, tcpForDtuMessage);
     }
 
     /**
@@ -216,7 +240,7 @@ public class ModbusTcpForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
     }
 
     @Override
-    public ModbusCode protocolType() {
-        return this.code;
+    public ProtocolType protocolType() {
+        return this.type;
     }
 }

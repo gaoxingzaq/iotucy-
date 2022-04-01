@@ -95,7 +95,7 @@ public abstract class PlcClientProtocol<M extends PlcClientMessage> extends Clie
              */
             PlcTcpClient client = getIotClient();
             if(client.getChannel().eventLoop().inEventLoop()) {
-                throw new ProtocolException("同步线程和工作线程产生死锁");
+                throw new IllegalThreadStateException("同步线程和工作线程相同将导致死锁");
             }
 
             /**

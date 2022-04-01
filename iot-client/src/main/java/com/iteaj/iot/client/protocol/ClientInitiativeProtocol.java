@@ -134,7 +134,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
              */
             if(isSyncRequest()) {
                 if(client.getChannel().eventLoop().inEventLoop()) {
-                    throw new ProtocolException("同步线程和工作线程产生死锁");
+                    throw new IllegalThreadStateException("同步线程和工作线程相同将导致死锁");
                 }
 
                 // 如果发送成功等待报文响应
@@ -154,12 +154,12 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
             throw new ProtocolException(e);
         } catch (ExecutionException e) {
             if(e.getCause() instanceof ClosedChannelException) {
-                throw new ProtocolException("连接关闭", e.getCause());
+                throw new ProtocolException("请求失败 连接关闭：" + e.getMessage(), e.getCause());
             } else {
-                throw new ProtocolException("请求失败", e);
+                throw new ProtocolException("请求失败 未知错误：" + e.getMessage(), e);
             }
         } catch (TimeoutException e) {
-            throw new ProtocolException("网络异常, 请求超时", e);
+            throw new ProtocolException("请求失败 请求超时：" + e.getMessage(), e);
         }
     }
 

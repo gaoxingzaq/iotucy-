@@ -34,8 +34,8 @@ public class ModbusTcpForDtuMessage extends ModbusTcpServerMessage implements Dt
 
     @Override
     protected ModbusTcpHeader doBuild(byte[] message) {
-        if(getProtocolType() != null && getProtocolType() == DtuCommonProtocolType.HEARTBEAT) {
-            return ModbusTcpHeader.buildRequestHeader(this.getEquipCode(), this.getEquipCode(), DtuCommonProtocolType.HEARTBEAT);
+        if(getProtocolType() != null) {
+            return ModbusTcpHeader.buildRequestHeader(this.getEquipCode(), this.getEquipCode(), getProtocolType());
         }
 
         return super.doBuild(message);

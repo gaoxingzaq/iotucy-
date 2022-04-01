@@ -33,6 +33,11 @@ public class IotTestProperties {
     private boolean taosStart;
 
     /**
+     * 开启Dtu的At测试
+     */
+    private boolean dtuAtStart;
+
+    /**
      * 基于换行符解码组件测试
      */
     private TestConnectConfig line;
@@ -365,5 +370,13 @@ public class IotTestProperties {
 
     public void setBreaker(BreakerConnectConfig breaker) {
         this.breaker = breaker;
+    }
+
+    public boolean isDtuAtStart() {
+        return dtuAtStart;
+    }
+
+    public void setDtuAtStart(boolean dtuAtStart) {
+        this.dtuAtStart = dtuAtStart;
     }
 }

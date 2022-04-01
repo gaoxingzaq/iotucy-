@@ -16,6 +16,7 @@ import com.iteaj.iot.modbus.server.dtu.ModbusTcpForDtuServerComponent;
 import com.iteaj.iot.server.ServerProtocolHandle;
 import com.iteaj.iot.server.dtu.DtuCommonProtocolType;
 import com.iteaj.iot.server.dtu.DtuDeviceSnProtocol;
+import com.iteaj.iot.test.IotTestProperties;
 import com.iteaj.iot.test.TestConst;
 import com.iteaj.iot.test.plc.TestPlcUtils;
 import com.iteaj.iot.utils.ByteUtil;
@@ -34,7 +35,8 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
 
     @Autowired
     private ThreadPoolTaskScheduler scheduler;
-
+    @Autowired
+    private IotTestProperties properties;
     private Logger logger = LoggerFactory.getLogger(getClass());
 
     @Override
@@ -44,20 +46,22 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
         int write10 = Integer.MAX_VALUE;
         byte[] write0f = new byte[] {(byte) 0xFF};
         ModbusCoilStatus write05 = ModbusCoilStatus.ON;
-        scheduler.execute(() -> {
-            System.out.println("发送AT指令：@DTU:0000:GSN");
-            ModbusRtuForDtuCommonProtocol.build(equipCode, "@DTU:0000:GSN".getBytes(), DtuCommonProtocolType.AT).request(protocol -> {
-                if(protocol.getExecStatus() == ExecStatus.success) {
-                    byte[] message = protocol.responseMessage().getMessage();
-                    System.out.println("AT响应：" + new String(message));
-                } else {
-                    System.out.println("AT响应失败：" + protocol.getExecStatus());
-                }
-                return null;
-            });
-        });
+
         if(equipCode.startsWith("TCP")) {
             System.out.println("-------------------------------------- Modbus Tcp For Dtu 测试 ----------------------------------------------");
+            if(properties.isDtuAtStart()) {
+                System.out.println("发送AT指令(Modbus Tcp)：@DTU:0000:ICCID");
+                ModbusTcpForDtuCommonProtocol.build(equipCode, "@DTU:0000:ICCID".getBytes(), DtuCommonProtocolType.AT).request(protocol -> {
+                    if(protocol.getExecStatus() == ExecStatus.success) {
+                        byte[] message = protocol.responseMessage().getMessage();
+                        System.out.println("AT响应：" + new String(message));
+                    } else {
+                        System.out.println("AT响应失败：" + protocol.getExecStatus());
+                    }
+                    return null;
+                });
+            }
+
             //测试读写单个线圈
             ModbusTcpForDtuCommonProtocol.buildWrite05(equipCode, 1, 1, ModbusCoilStatus.ON).request();
             ModbusTcpForDtuCommonProtocol.buildRead01(equipCode, 1, 1, 1).request(protocol -> {
@@ -155,9 +159,22 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
             });
         }
 
-        if(!equipCode.startsWith("RTU")) {
+        if(equipCode.startsWith("RTU")) {
             scheduler.execute(() -> {
                 System.out.println("-------------------------------------- Modbus Rtu For Dtu 测试 ----------------------------------------------");
+
+                if(properties.isDtuAtStart()) {
+                    System.out.println("发送AT指令(Modbus Rtu)：@DTU:0000:GSN");
+                    ModbusRtuForDtuCommonProtocol.build(equipCode, "@DTU:0000:GSN".getBytes(), DtuCommonProtocolType.AT).request(protocol -> {
+                        if(protocol.getExecStatus() == ExecStatus.success) {
+                            byte[] message = protocol.responseMessage().getMessage();
+                            System.out.println("AT响应：" + new String(message));
+                        } else {
+                            System.out.println("AT响应失败：" + protocol.getExecStatus());
+                        }
+                        return null;
+                    });
+                }
 
                 //测试读写单个线圈
                 ModbusRtuForDtuCommonProtocol.buildWrite05(equipCode, 1, 5, ModbusCoilStatus.ON).request();

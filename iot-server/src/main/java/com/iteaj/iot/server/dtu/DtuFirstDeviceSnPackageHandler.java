@@ -29,18 +29,20 @@ public class DtuFirstDeviceSnPackageHandler extends ChannelInboundHandlerAdapter
                 if (attr.get() == null) { // 设备编号不存在说明是DTU第一次上报设备编号
                     buildDeviceSnMessage(ctx, buf);
                 } else {
-                    byte[] message = new byte[buf.readableBytes()];
-                    // 读取报文但是不改变原先缓冲区的读写索引
-                    buf.slice().readBytes(message);
+                    while (buf.readableBytes() > 0) {
+                        byte[] message = new byte[buf.readableBytes()];
+                        // 读取报文但是不改变原先缓冲区的读写索引
+                        buf.slice().readBytes(message);
 
-                    // 如果dtu除了上报设备编号的报文外, dtu自身还有其他的功能(心跳或者AT指令)
-                    ServerMessage serverMessage = messageDecoder.decodeBefore((String) attr.get(), message, buf);
-                    if(serverMessage != null) {
-                        buf.release(); // 释放缓冲区
-                        serverMessage.setChannelId(ctx.channel().id().asShortText());
-                        super.channelRead(ctx, serverMessage.readBuild());
-                    } else {
-                        super.channelRead(ctx, msg);
+                        // 如果dtu除了上报设备编号的报文外, dtu自身还有其他的功能(心跳或者AT指令)
+                        ServerMessage serverMessage = messageDecoder.decodeBefore((String) attr.get(), message, buf);
+                        if (serverMessage != null) {
+                            buf.release(); // 释放缓冲区
+                            serverMessage.setChannelId(ctx.channel().id().asShortText());
+                            super.channelRead(ctx, serverMessage.readBuild());
+                        } else {
+                            super.channelRead(ctx, msg);
+                        }
                     }
                 }
             }

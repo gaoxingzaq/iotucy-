@@ -121,9 +121,8 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
                     , DeviceEventType.online).setComponent(component));
 
             if(logger.isDebugEnabled()) {
-                ServerComponent serverComponent = component;
-                logger.debug("客户端上线({}) - 客户端编号: {} - 服务描述: {}", serverComponent.getName()
-                        , equipCode, serverComponent.getDesc());
+                logger.debug("客户端上线({}) - 客户端编号: {} - 服务: {}"
+                        , component.getName(), equipCode, component.getDesc());
             }
         } else { //设备已经存在,判断是否是同一台设备
 
@@ -133,7 +132,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
                 channel.close().addListener((ChannelFutureListener) future -> {
                     String status = future.isSuccess() ? "成功" : "失败";
                     if(logger.isWarnEnabled()) {
-                        logger.warn("客户端冲突({}) - 客户端编号: {} - 处理方案: 移除早期的一台 - 关闭状态：{}"
+                        logger.warn("客户端冲突({}) - 客户端编号: {} - 处理: 移除早期的一台 - 关闭状态：{}"
                                 , component.getName(), deviceSn, status);
                     }
                 });
@@ -159,9 +158,9 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
         deviceManager.add(ctx.channel());
         int activeCount = deviceManager.size();
 
-        if(logger.isDebugEnabled()) {
+        if(logger.isTraceEnabled()) {
             InetSocketAddress address = (InetSocketAddress) ctx.channel().remoteAddress();
-            logger.debug("客户端激活 客户端地址：{} - 当前连接数： {}", address.getHostName()+":"+address.getPort(), activeCount);
+            logger.trace("客户端激活 客户端地址：{} - 当前连接数： {}", address.getHostName()+":"+address.getPort(), activeCount);
         }
         super.channelActive(ctx);
     }

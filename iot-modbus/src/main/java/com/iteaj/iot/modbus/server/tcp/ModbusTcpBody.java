@@ -19,7 +19,11 @@ public class ModbusTcpBody implements Message.MessageBody {
      */
     private ModbusErrCode errCode;
 
-    protected ModbusTcpBody() {}
+    private static ModbusTcpBody EMPTY = new ModbusTcpBody();
+
+    protected ModbusTcpBody() {
+        this.message = Message.EMPTY;
+    }
 
     public ModbusTcpBody(ModbusCode code, short start, short num) {
         this.code = code;
@@ -38,6 +42,10 @@ public class ModbusTcpBody implements Message.MessageBody {
         this.num = num;
         this.start = start;
         this.content = content;
+    }
+
+    public static ModbusTcpBody empty() {
+        return ModbusTcpBody.EMPTY;
     }
 
     /**

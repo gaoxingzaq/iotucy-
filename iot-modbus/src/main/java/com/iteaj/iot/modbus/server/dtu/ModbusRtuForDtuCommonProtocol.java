@@ -45,7 +45,7 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
 
     protected ModbusRtuForDtuCommonProtocol(ProtocolType type, ModbusRtuForDtuMessage message) {
         this.type = type;
-        this.sync(5000); // 默认同步两秒
+        this.sync(2000); // 默认同步两秒
         this.setRequestMessage(message);
     }
 
@@ -57,7 +57,7 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
         this.start = start;
         this.code = code;
         this.type = this.code;
-        this.sync(5000); // 默认同步两秒
+        this.sync(2000); // 默认同步两秒
         this.setRequestMessage(message);
     }
 
@@ -86,7 +86,7 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
             requestMessage().setChannelId(channel.id().asShortText());
             requestMessage().getHead().setMessageId(requestMessage().getChannelId());
             if(channel.eventLoop().inEventLoop()) {
-                throw new ProtocolException("同步线程和工作线程产生死锁");
+                throw new IllegalThreadStateException("同步线程和工作线程相同将导致死锁");
             }
 
             /**
@@ -131,7 +131,7 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
             if(e instanceof ProtocolException) {
                 throw e;
             } else {
-                throw new ProtocolException("请求异常", e);
+                throw new ProtocolException("请求失败：" + e.getMessage(), e);
             }
         }
     }

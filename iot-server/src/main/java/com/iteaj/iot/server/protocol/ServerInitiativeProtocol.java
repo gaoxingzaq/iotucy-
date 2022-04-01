@@ -166,7 +166,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
             if(isSyncRequest()) {
                 // 对于同步请求, 当前同步线程和{@code Channel}的工作线程不能是同一个
                 if(channelFuture.channel().eventLoop().inEventLoop()) {
-                    throw new ProtocolException("同步线程和工作线程产生死锁");
+                    throw new IllegalThreadStateException("同步线程和工作线程相同将导致死锁");
                 }
 
                 boolean await = getDownLatch().await(getTimeout(), TimeUnit.MILLISECONDS);
