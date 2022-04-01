@@ -11,7 +11,6 @@ public class DtuAtTestAware extends DefaultDtuMessageAware {
 
     @Override
     public boolean isAt(String equipCode, byte[] message, ByteBuf msg) {
-        boolean startsWith = new String(message).startsWith(equipCode);
-        return startsWith;
+        return new String(message).startsWith(equipCode);
     }
 }

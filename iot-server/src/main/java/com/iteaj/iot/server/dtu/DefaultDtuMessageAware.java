@@ -2,6 +2,7 @@ package com.iteaj.iot.server.dtu;
 
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.IotProtocolFactory;
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.message.DefaultMessageHead;
 import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.dtu.message.DtuMessage;
@@ -90,7 +91,7 @@ public class DefaultDtuMessageAware<M extends ServerMessage> implements DtuMessa
                 return heartMessage;
             }
         }
-
+        ProtocolType customizeType;
         // 如果是At指令的响应
         if(isAt(equipCode, message, msg)) {
             M atMessage = createMessage(message);
@@ -100,6 +101,16 @@ public class DefaultDtuMessageAware<M extends ServerMessage> implements DtuMessa
             }
 
             return atMessage;
+
+            // 自定义协议处理
+        } else if((customizeType = customizeType(equipCode, message, msg)) != null) {
+            M customizeMessage = createMessage(message);
+            if(customizeMessage instanceof DtuMessage) {
+                ((DtuMessage) customizeMessage).setEquipCode(equipCode);
+                ((DtuMessage) customizeMessage).setProtocolType(customizeType);
+            }
+
+            return customizeMessage;
         }
 
         return null;
@@ -116,6 +127,17 @@ public class DefaultDtuMessageAware<M extends ServerMessage> implements DtuMessa
      */
     protected boolean isAt(String equipCode, byte[] message, ByteBuf msg) {
         return false;
+    }
+
+    /**
+     * 自定义类型
+     * @param equipCode
+     * @param message
+     * @param msg
+     * @return
+     */
+    protected ProtocolType customizeType(String equipCode, byte[] message, ByteBuf msg) {
+        return null;
     }
 
     public DtuMessageDecoder<M> getDecoder() {
