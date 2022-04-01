@@ -12,6 +12,7 @@ import com.iteaj.iot.server.ServerComponent;
 import com.iteaj.iot.server.ServerSocketProtocol;
 import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.manager.DevicePipelineManager;
+import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelFutureListener;
 
@@ -164,10 +165,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
              * @see #getTimeout() 等待超时
              */
             if(isSyncRequest()) {
-                // 对于同步请求, 当前同步线程和{@code Channel}的工作线程不能是同一个
-                if(channelFuture.channel().eventLoop().inEventLoop()) {
-                    throw new IllegalThreadStateException("同步线程和工作线程相同将导致死锁");
-                }
+                syncDeadValidate(channelFuture.channel());
 
                 boolean await = getDownLatch().await(getTimeout(), TimeUnit.MILLISECONDS);
                 if(!await) {
@@ -186,6 +184,17 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
             } else {
                 throw new ProtocolException("请求异常", e);
             }
+        }
+    }
+
+    /**
+     * 同步时的死锁校验
+     * 对于同步请求, 当前同步线程和{@code Channel}的工作线程不能是同一个
+     * @param channel
+     */
+    protected void syncDeadValidate(Channel channel) {
+        if(channel.eventLoop().inEventLoop()) {
+            throw new IllegalThreadStateException("同步线程和工作线程相同将导致死锁");
         }
     }
 

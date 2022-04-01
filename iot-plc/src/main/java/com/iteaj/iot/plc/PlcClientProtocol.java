@@ -94,9 +94,7 @@ public abstract class PlcClientProtocol<M extends PlcClientMessage> extends Clie
              * 获取对应的客户端 {@link #getClientKey()}
              */
             PlcTcpClient client = getIotClient();
-            if(client.getChannel().eventLoop().inEventLoop()) {
-                throw new IllegalThreadStateException("同步线程和工作线程相同将导致死锁");
-            }
+            this.syncDeadValidate(client);
 
             /**
              * 对于plc请求对同一客户端使用同步

@@ -25,6 +25,7 @@ import java.util.concurrent.TimeUnit;
 /**
  * 用来处理基于Modbus Rtu协议设备的通用读写操作<hr>
  *     1. 也可以自行创建协议进行操作
+ *     2. 此协议只能使用同步操作
  * @see #request() 对于同一个客户端都使用同步的方式操作设备
  */
 public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<ModbusRtuForDtuMessage> implements ModbusCommonProtocol, DtuCommonProtocol {
@@ -69,25 +70,25 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
 
             //构建完请求协议必须验证请求数据是否存在
             if(null == requestMessage()) {
-                throw new IllegalStateException("不存在请求报文");
+                throw new IllegalArgumentException("不存在请求报文");
             }
 
             //获取客户端管理器
             ServerComponent component = IotServeBootstrap.getServerComponent(requestMessage().getClass());
             if(component == null) {
-                throw new ProtocolException("获取不到["+responseMessage().getClass().getSimpleName()+"]对应的组件");
+                throw new IllegalArgumentException("获取不到["+responseMessage().getClass().getSimpleName()+"]对应的组件");
             }
 
             Channel channel = component.getDeviceManager().find(getEquipCode());
             if(channel == null) {
-                throw new ProtocolException("无此设备或设备断线");
+                throw new IllegalStateException("无此设备或设备断线");
             }
+
+            // 死锁校验
+            syncDeadValidate(channel);
 
             requestMessage().setChannelId(channel.id().asShortText());
             requestMessage().getHead().setMessageId(requestMessage().getChannelId());
-            if(channel.eventLoop().inEventLoop()) {
-                throw new IllegalThreadStateException("同步线程和工作线程相同将导致死锁");
-            }
 
             /**
              * 由于rtu没办法拆分对应的报文会导致粘包, 所以对于同一客户端使用同步方式读取数据

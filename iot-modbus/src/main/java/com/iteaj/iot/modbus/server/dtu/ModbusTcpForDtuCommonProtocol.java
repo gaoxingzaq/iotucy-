@@ -22,7 +22,8 @@ import java.io.IOException;
  *     1. 所以太频繁的操作同一台客户端可能导致数据被覆盖(建议间隔200-500毫秒操作设备)
  *     2. iot已经做了一定的处理 {@link ModbusTcpHeader#buildMessageId()}
  */
-public class ModbusTcpForDtuCommonProtocol extends ServerInitiativeProtocol<ModbusTcpForDtuMessage> implements ModbusCommonProtocol, DtuCommonProtocol {
+public class ModbusTcpForDtuCommonProtocol extends ServerInitiativeProtocol<ModbusTcpForDtuMessage>
+        implements ModbusCommonProtocol, DtuCommonProtocol<ModbusTcpForDtuMessage> {
 
     /**
      * 寄存器开始地址

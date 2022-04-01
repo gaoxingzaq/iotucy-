@@ -5,6 +5,7 @@ import com.iteaj.iot.*;
 import com.iteaj.iot.business.BusinessFactory;
 import com.iteaj.iot.client.component.SocketClientComponent;
 import com.iteaj.iot.consts.ExecStatus;
+import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 import org.springframework.util.StringUtils;
 
@@ -133,9 +134,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
              * 是同步请求
              */
             if(isSyncRequest()) {
-                if(client.getChannel().eventLoop().inEventLoop()) {
-                    throw new IllegalThreadStateException("同步线程和工作线程相同将导致死锁");
-                }
+                syncDeadValidate(client);
 
                 // 如果发送成功等待报文响应
                 boolean await = getDownLatch().await(getTimeout(), TimeUnit.MILLISECONDS);
@@ -160,6 +159,17 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
             }
         } catch (TimeoutException e) {
             throw new ProtocolException("请求失败 请求超时：" + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * 同步时的死锁校验
+     * 对于同步请求, 当前同步线程和{@code Channel}的工作线程不能是同一个
+     * @param client
+     */
+    protected void syncDeadValidate(SocketClient client) {
+        if(client.getChannel().eventLoop().inEventLoop()) {
+            throw new IllegalThreadStateException("同步线程和工作线程相同将导致死锁");
         }
     }
 
