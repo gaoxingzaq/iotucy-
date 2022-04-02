@@ -55,11 +55,27 @@ public abstract class ClientSocketProtocol<C extends ClientMessage> extends Abst
         }
 
         Object clientKey = this.getClientKey() != null ? this.getClientKey() : clientComponent.getConfig();
+        if(clientKey == null) {
+            throw new ClientProtocolException("未找到可用客户端");
+        }
+
         IotClient socketClient = clientComponent.getClient(clientKey);
         if(socketClient instanceof SocketClient) {
             return (SocketClient) socketClient;
         } else {
-            return this.createSocketClient((SocketClientComponent) clientComponent, (ClientConnectProperties)clientKey);
+            /**
+             * 防止同一个connectKey建立多个连接
+             * @see ClientConnectProperties#connectKey() 声明是同一个连接
+             * @see com.iteaj.iot.client.component.SimpleMultiClientManager#addClient(Object, IotClient) 此处会阻止同一个connectKey添加多次
+             */
+            synchronized (clientComponent) {
+                socketClient = clientComponent.getClient(clientKey);
+                if(socketClient != null) {
+                    return (SocketClient) socketClient;
+                }
+
+                return this.createSocketClient((SocketClientComponent) clientComponent, (ClientConnectProperties)clientKey);
+            }
         }
     }
 
@@ -70,7 +86,7 @@ public abstract class ClientSocketProtocol<C extends ClientMessage> extends Abst
      * @return
      */
     protected SocketClient createSocketClient(SocketClientComponent component, ClientConnectProperties clientKey) {
-        throw new ClientProtocolException("组件["+component.getName()+"]不存在客户端["+clientKey+"]");
+        return component.createNewClientAndConnect(clientKey);
     }
 
     protected Class<C> getMessageClass() {

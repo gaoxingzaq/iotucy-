@@ -127,7 +127,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
                     request.get(getTimeout(), TimeUnit.MILLISECONDS); // 此处用来等待报文发送成功
                 }
             } else if(request.cause() != null) { // 发送完成但是失败了
-                throw new ProtocolException("写出报文失败", request.cause());
+                throw new ProtocolException("写出报文失败：" + request.cause().getMessage(), request.cause());
             }
 
             /**

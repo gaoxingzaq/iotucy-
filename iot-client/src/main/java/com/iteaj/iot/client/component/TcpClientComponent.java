@@ -8,6 +8,11 @@ import com.iteaj.iot.config.ConnectProperties;
 
 public abstract class TcpClientComponent<M extends ClientMessage> extends SocketClientComponent<M> {
 
+    public TcpClientComponent() { }
+
+    /**
+     * @param config 默认客户端配置
+     */
     public TcpClientComponent(ClientConnectProperties config) {
         super(config);
     }

@@ -30,8 +30,8 @@ public interface IotMessageDecoder {
             try {
                 SocketMessage message = doDecode(ctx, decode);
                 if(message != null) {
-                    message.readBuild();
                     message.setChannelId(ctx.channel().id().asShortText());
+                    message.readBuild();
                 }
 
                 return message;

@@ -3,8 +3,11 @@ package com.iteaj.iot.client.component;
 import com.iteaj.iot.client.*;
 import com.iteaj.iot.*;
 import com.iteaj.iot.config.ConnectProperties;
+import io.netty.channel.ChannelFuture;
 import io.netty.channel.EventLoopGroup;
 import io.netty.channel.nio.NioEventLoopGroup;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -18,11 +21,22 @@ import java.util.List;
 public abstract class SocketClientComponent<M extends ClientMessage> extends ProtocolFactory<M>
         implements ClientComponent<M>, IotProtocolFactory<M>, InitializingBean {
 
+    /**
+     * 默认客户端
+     * @see #getConfig()
+     */
     private IotClient iotClient;
     private Class<M> messageClass;
     private IotThreadManager threadManager;
     private ClientConnectProperties config;
     private MultiClientManager clientManager;
+    public SocketClientComponent() {
+        this(null);
+    }
+
+    /**
+     * @param config 默认客户端
+     */
     public SocketClientComponent(ClientConnectProperties config) {
         this(config, new SimpleMultiClientManager(null));
     }
@@ -39,12 +53,16 @@ public abstract class SocketClientComponent<M extends ClientMessage> extends Pro
 
     @Override
     public void init(Object ...args) {
-        this.getClient().init(args[0]);
+        if(getConfig() != null) {
+            this.getClient().init(args[0]);
+        }
     }
 
     @Override
     public void connect() {
-        this.getClient().connect(null, 3000);
+        if(this.getConfig() != null) {
+            this.getClient().connect(null, 3000);
+        }
     }
 
     @Override

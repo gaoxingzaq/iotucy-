@@ -13,6 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.StringUtils;
 
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -26,9 +27,13 @@ public abstract class MqttClientComponent<M extends MqttClientMessage> extends T
     private Logger logger = LoggerFactory.getLogger(MqttClientComponent.class);
     private MessagePublishListener publishListener = MessagePublishListener.LOGGER_LISTENER;
 
+    public MqttClientComponent() { }
+
+    /**
+     * @param config 默认客户端配置
+     */
     public MqttClientComponent(MqttConnectProperties config) {
         super(config);
-
     }
 
     public MqttClientComponent(MqttConnectProperties config, MultiClientManager clientManager) {
@@ -145,10 +150,9 @@ public abstract class MqttClientComponent<M extends MqttClientMessage> extends T
     /**
      * 新增报文订阅
      * @see MqttQoS 服务端发布给客户端在该topic中最大的qos
-     * @param subscribe
-     * @param client 当前订阅的客户端配置
+     * @param client 当前Mqtt客户端要订阅的配置
      */
-    protected abstract void doSubscribe(MqttMessageBuilders.SubscribeBuilder subscribe, MqttConnectProperties client);
+    protected abstract List<MqttTopicSubscription> doSubscribe(MqttConnectProperties client);
 
     @Override
     public MqttClient getClient(Object clientKey) {

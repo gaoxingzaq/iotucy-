@@ -1,6 +1,7 @@
 package com.iteaj.iot.test.client.breaker;
 
 import cn.hutool.core.util.RandomUtil;
+import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.IotClient;
 import com.iteaj.iot.client.SocketClient;
 import com.iteaj.iot.client.TcpSocketClient;
@@ -57,8 +58,10 @@ public class BreakerDataHandle implements InitializingBean {
                 component.createNewClientAndConnect(connectConfig);
             }
 
-            // 如果启用taos测试, 则创建超级表
+            // 如果启用taos测试, 先创建数据表
             if(properties.isTaosStart()) {
+                IotTestProperties.BreakerConnectConfig config = (IotTestProperties.BreakerConnectConfig) component.getConfig();
+                usingStables.add(new TaosBreakerUsingStable(config.getDeviceSn()));
                 taosSqlManager.batchUpdate(TaosBreakerUsingStable.class, usingStables);
             }
 

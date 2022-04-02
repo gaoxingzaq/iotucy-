@@ -1,5 +1,7 @@
 package com.iteaj.iot.client;
 
+import io.netty.channel.ChannelFuture;
+
 import java.util.function.Consumer;
 
 public interface IotClient<T> {
@@ -15,7 +17,7 @@ public interface IotClient<T> {
      * @param consumer 连接回调
      * @param timeout (毫秒) 连接超时时间 0表示不同步
      */
-    void connect(Consumer<?> consumer, long timeout);
+    Object connect(Consumer<?> consumer, long timeout);
 
     /**
      * 断开连接

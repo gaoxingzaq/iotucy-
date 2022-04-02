@@ -132,7 +132,8 @@ public class IotTestAutoConfiguration {
     @Bean
     @ConditionalOnExpression("${iot.test.client:false} and ${iot.test.mqtt.port:null}!=null")
     public MqttClientTestComponent mqttClientTestComponent() {
-        return new MqttClientTestComponent(properties.getMqtt());
+        properties.getMqtt();
+        return new MqttClientTestComponent();
     }
 
     @Bean

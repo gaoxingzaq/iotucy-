@@ -4,6 +4,7 @@ import com.iteaj.iot.IotCoreConfiguration;
 import com.iteaj.iot.IotThreadManager;
 import com.iteaj.iot.client.codec.ClientProtocolEncoder;
 import com.iteaj.iot.client.handle.ClientServiceHandler;
+import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.codec.IotMessageDecoder;
@@ -33,7 +34,7 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
     private ClientConnectProperties config;
     private ClientComponent clientComponent;
 
-    protected Logger logger = LoggerFactory.getLogger(getClass());
+    public Logger logger = LoggerFactory.getLogger(getClass());
 
     public SocketClient(ClientComponent clientComponent, ClientConnectProperties config) {
         this.config = config;
@@ -84,12 +85,12 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
     }
 
     @Override
-    public void connect(Consumer<?> consumer, long timeout) {
-        this.doConnect(consumer == null ? (future) -> {
+    public ChannelFuture connect(Consumer<?> consumer, long timeout) {
+        return this.doConnect(consumer == null ? (future) -> {
             if(future.isSuccess()) {
                 if (logger.isDebugEnabled()) {
-                    logger.debug("客户端({}) 连接服务器成功 - 远程主机 {}:{}"
-                            , getClientComponent().getName(), this.getHost(), this.getPort());
+                    logger.debug("客户端({}) 连接服务器成功 - 远程主机 {}:{} - 客户端标识：{}"
+                            , getClientComponent().getName(), this.getHost(), this.getPort(), getConfig().connectKey());
                 }
             }
         } : (Consumer<ChannelFuture>) consumer, timeout);
@@ -155,11 +156,11 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
      * @param consumer 可以自定义连接成功或的操作
      * @param timeout 指定连接超时时间
      */
-    protected void doConnect(Consumer<ChannelFuture> consumer, long timeout) {
+    protected ChannelFuture doConnect(Consumer<ChannelFuture> consumer, long timeout) {
         try {
             // 只有在未激活的情况下才进行连接
             if(this.getChannel() == null || !this.getChannel().isActive()) {
-                this.bootstrap.connect(getHost(), getPort()).addListener(future -> {
+                return this.bootstrap.connect(getHost(), getPort()).addListener(future -> {
                     try {
                         consumer.accept((ChannelFuture) future);
                     } finally {
@@ -169,14 +170,22 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
 
                             this.successCallback((ChannelFuture) future);
                         } else {
-                            this.reconnection(((ChannelFuture) future).channel());
+                            // 此处重连需要符合其中某个条件 1. 客户端是默认客户端 2. 此客户端连接成功过
+                            if(clientComponent.getClient() == this || clientComponent.getClient(getConfig()) != null) {
+                                this.reconnection(((ChannelFuture) future).channel());
+                            }
                         }
                     }
                 }).sync();
+            } else {
+                // 直接返回连接成功
+                return this.getChannel().newSucceededFuture();
             }
         } catch (Exception e) {
             logger.error("客户端({}) 连接失败 - 远程主机: {}:{}", getClientComponent().getName(), this.getHost(), this.getPort(), e);
+            return this.getChannel().newFailedFuture(e);
         }
+
     }
 
     protected void connectLogger(ChannelFuture future) {
@@ -253,25 +262,15 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
      */
     public ChannelFuture writeAndFlush(ClientSocketProtocol clientProtocol) {
         if(!this.getChannel().isActive()) {
-            final ChannelPromise promise = this.getChannel().newPromise();
-            // 尝试重连
-            connect((future) -> {
+            // 尝试重连, 并且等待
+            return connect((future) -> {
                 final ChannelFuture channelFuture = (ChannelFuture) future;
                 // 重连成功后写出报文
                 if(channelFuture.isSuccess()) {
-                    this.getChannel().writeAndFlush(clientProtocol).addListener(future1 -> {
-                        if(future1.isSuccess()) {
-                            promise.setSuccess(); // 发送成功
-                        } else {
-                            promise.setFailure(future1.cause());
-                        }
-                    });
-                } else {
-                    promise.setFailure(channelFuture.cause());
+                    this.getChannel().writeAndFlush(clientProtocol);
                 }
-            }, 3000);
+            }, 0).syncUninterruptibly();
 
-            return promise;
         } else if(this.getChannel().isWritable()){
             return this.getChannel().writeAndFlush(clientProtocol);
         } else {

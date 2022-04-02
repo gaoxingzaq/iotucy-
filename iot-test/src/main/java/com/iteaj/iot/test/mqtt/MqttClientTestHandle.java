@@ -27,6 +27,8 @@ import java.time.Instant;
 public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTestProtocol>, InitializingBean {
 
     @Autowired
+    private IotTestProperties properties;
+    @Autowired
     private ThreadPoolTaskScheduler scheduler;
     @Autowired
     private MqttClientTestComponent component;
@@ -44,7 +46,7 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        IotTestProperties.TestMqttConnectProperties config = (IotTestProperties.TestMqttConnectProperties) component.getConfig();
+        IotTestProperties.TestMqttConnectProperties config = properties.getMqtt();
 
         scheduler.schedule(() -> {
             MqttConnectProperties willTopicConfig = new MqttConnectProperties();
@@ -108,7 +110,7 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
                 try {
 
                     // 测试最多发送一次报文
-                    new MqttPublishTestProtocol(MqttQoS.AT_MOST_ONCE, AT_MOST_ONCE_TOPIC).timeout(0).request(protocol -> {
+                    new MqttPublishTestProtocol(MqttQoS.AT_MOST_ONCE, AT_MOST_ONCE_TOPIC).request(config, protocol -> {
                         final Message.MessageHead head = protocol.requestMessage().getHead();
                         if(protocol.getExecStatus() == ExecStatus.success) {
                             logger.info(TestConst.LOGGER_PROTOCOL_DESC, "mqtt协议", MqttQoS.AT_MOST_ONCE
@@ -133,10 +135,10 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
 //                        }
 //                        return null;
 //                    });
-                    Thread.sleep(1000);
+//                    Thread.sleep(1000);
 
                     // 最少发送一次报文
-                    new MqttPublishTestProtocol(MqttQoS.AT_LEAST_ONCE, AT_LEAST_ONCE_TOPIC).timeout(0).request(protocol -> {
+                    new MqttPublishTestProtocol(MqttQoS.AT_LEAST_ONCE, AT_LEAST_ONCE_TOPIC).request(config, protocol -> {
                         final Message.MessageHead head = protocol.requestMessage().getHead();
                         if(protocol.getExecStatus() == ExecStatus.success) {
                             logger.info(TestConst.LOGGER_PROTOCOL_DESC, "mqtt协议", MqttQoS.AT_LEAST_ONCE
@@ -150,7 +152,7 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
                     Thread.sleep(2000);
 
                     // 确保一定发送一次
-                    new MqttPublishTestProtocol(MqttQoS.EXACTLY_ONCE, EXACTLY_ONCE_TOPIC).timeout(0).request(protocol -> {
+                    new MqttPublishTestProtocol(MqttQoS.EXACTLY_ONCE, EXACTLY_ONCE_TOPIC).request(config, protocol -> {
                         final Message.MessageHead head = protocol.requestMessage().getHead();
                         if(protocol.getExecStatus() == ExecStatus.success) {
                             logger.info(TestConst.LOGGER_PROTOCOL_DESC, "mqtt协议", MqttQoS.EXACTLY_ONCE

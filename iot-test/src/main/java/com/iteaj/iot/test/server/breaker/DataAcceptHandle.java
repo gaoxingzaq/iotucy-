@@ -25,8 +25,6 @@ public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol
     @Override
     public Object handle(DataAcceptProtocol protocol) {
 
-        final int num = properties.getBreaker().getNum();
-
         if(properties.isTaosStart()) {
             final int i = RandomUtil.randomInt(1, 9);
             if(i % 2 == 0) { // 测试自动创建数据表
@@ -71,6 +69,6 @@ public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol
      */
     @Override
     public long period() {
-        return 5;
+        return 10;
     }
 }

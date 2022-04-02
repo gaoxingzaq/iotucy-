@@ -1,6 +1,8 @@
 package com.iteaj.iot.test.modbus;
 
+import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.ClientProtocolHandle;
+import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
 import com.iteaj.iot.modbus.Payload;
 import com.iteaj.iot.modbus.client.tcp.ModbusTcpClientCommonProtocol;
@@ -121,6 +123,15 @@ public class ModbusTestHandle implements ClientProtocolHandle<ModbusTcpClientCom
                         , 5==aShort && 2==readInt && 1.8f==readFloat && 3.5==readDouble && 300000l == readLong && "你好".equals(readString) ? "通过" : "失败");
 
                 return null;
+            });
+
+
+            // 自动创建客户端测试
+            ModbusTcpClientCommonProtocol.buildRead03(1, 0, 1)
+                    .request(new ClientConnectProperties("127.0.0.2", 502), protocol -> {
+                        ExecStatus execStatus = protocol.getExecStatus();
+                        System.out.println(execStatus);
+                        return null;
             });
         }, Instant.now().plusSeconds(8));
     }

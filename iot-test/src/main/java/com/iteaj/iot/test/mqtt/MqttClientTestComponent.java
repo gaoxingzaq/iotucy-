@@ -8,28 +8,35 @@ import com.iteaj.iot.test.TestMultiClientManager;
 import com.iteaj.iot.test.TestProtocolType;
 import io.netty.handler.codec.mqtt.MqttMessageBuilders;
 import io.netty.handler.codec.mqtt.MqttQoS;
+import io.netty.handler.codec.mqtt.MqttTopicSubscription;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class MqttClientTestComponent extends MqttClientComponent<MqttClientTestMessage> {
 
     public static final String WillTopic = "/willTopic/#";
+
+    public MqttClientTestComponent() { }
 
     public MqttClientTestComponent(MqttConnectProperties config) {
         super(config, new TestMultiClientManager());
     }
 
     @Override
-    protected void doSubscribe(MqttMessageBuilders.SubscribeBuilder subscribe, MqttConnectProperties client) {
+    protected List<MqttTopicSubscription> doSubscribe(MqttConnectProperties client) {
+        List<MqttTopicSubscription> subscriptionList = new ArrayList<>();
         // 订阅客户端下线的遗嘱
         if(client.getWillTopic() == null) {
-            subscribe.addSubscription(MqttQoS.AT_MOST_ONCE, WillTopic);
+            subscriptionList.add(new MqttTopicSubscription(WillTopic, MqttQoS.AT_MOST_ONCE));
 
             // 订阅对应的Qos等级
-            subscribe.addSubscription(MqttQoS.AT_MOST_ONCE, MqttClientTestHandle.AT_MOST_ONCE_TOPIC);
-            subscribe.addSubscription(MqttQoS.EXACTLY_ONCE, MqttClientTestHandle.EXACTLY_ONCE_TOPIC);
-            subscribe.addSubscription(MqttQoS.AT_LEAST_ONCE, MqttClientTestHandle.AT_LEAST_ONCE_TOPIC);
-        } else {
-            subscribe.addSubscription(MqttQoS.FAILURE, "");
+            subscriptionList.add(new MqttTopicSubscription(MqttClientTestHandle.AT_MOST_ONCE_TOPIC, MqttQoS.AT_MOST_ONCE));
+            subscriptionList.add(new MqttTopicSubscription(MqttClientTestHandle.EXACTLY_ONCE_TOPIC, MqttQoS.EXACTLY_ONCE));
+            subscriptionList.add(new MqttTopicSubscription(MqttClientTestHandle.AT_LEAST_ONCE_TOPIC, MqttQoS.AT_LEAST_ONCE));
         }
+
+        return subscriptionList;
     }
 
     @Override
