@@ -4,16 +4,16 @@ import com.iteaj.iot.ProtocolException;
 
 public class HttpProtocolException extends ProtocolException {
 
-    public HttpProtocolException(Object protocolType) {
-        super(protocolType);
+    public HttpProtocolException(Object protocol) {
+        super(protocol);
     }
 
     public HttpProtocolException(String message) {
         super(message);
     }
 
-    public HttpProtocolException(String message, Object protocolType) {
-        super(message, protocolType);
+    public HttpProtocolException(String message, Object protocol) {
+        super(message, protocol);
     }
 
     public HttpProtocolException(String message, Throwable cause) {

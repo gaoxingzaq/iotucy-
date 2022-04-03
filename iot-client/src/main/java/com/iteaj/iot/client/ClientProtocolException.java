@@ -4,20 +4,28 @@ import com.iteaj.iot.ProtocolException;
 
 public class ClientProtocolException extends ProtocolException {
 
-    public ClientProtocolException(Object protocolType) {
-        super(protocolType);
+    public ClientProtocolException(Object protocol) {
+        super(protocol);
     }
 
     public ClientProtocolException(String message) {
         super(message);
     }
 
-    public ClientProtocolException(String message, Object protocolType) {
-        super(message, protocolType);
+    public ClientProtocolException(String message, Object protocol) {
+        super(message, protocol);
     }
 
     public ClientProtocolException(String message, Throwable cause) {
         super(message, cause);
+    }
+
+    public ClientProtocolException(Throwable cause, Object protocol) {
+        super(cause, protocol);
+    }
+
+    public ClientProtocolException(String message, Throwable cause, Object protocol) {
+        super(message, cause, protocol);
     }
 
     public ClientProtocolException(Throwable cause) {

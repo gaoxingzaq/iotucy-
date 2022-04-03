@@ -10,6 +10,7 @@ import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.test.ClientSnGen;
+import com.iteaj.iot.test.IotTestProperties;
 import com.iteaj.iot.test.TestMultiClientManager;
 import com.iteaj.iot.test.TestProtocolType;
 import io.netty.buffer.ByteBuf;
@@ -38,8 +39,8 @@ public class FixedLengthClientComponent extends FixedLengthFrameClientComponent<
             @Override
             protected void doInitChannel(Channel channel) {
                 super.doInitChannel(channel);
-                long clientSn = ClientSnGen.getClientSn();
-                channel.attr(CoreConst.EQUIP_CODE).set(clientSn);
+                IotTestProperties.TestMultiConnectConfig connectConfig = (IotTestProperties.TestMultiConnectConfig) config;
+                channel.attr(CoreConst.EQUIP_CODE).set(Long.valueOf(connectConfig.getDeviceSn()));
             }
         };
     }

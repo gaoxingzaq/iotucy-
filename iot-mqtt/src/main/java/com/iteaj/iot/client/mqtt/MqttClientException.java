@@ -24,6 +24,10 @@ public class MqttClientException extends ClientProtocolException {
         super(cause);
     }
 
+    public MqttClientException(String message, Throwable cause, Object protocol) {
+        super(message, cause, protocol);
+    }
+
     public MqttClientException(String message, Throwable cause, boolean enableSuppression, boolean writableStackTrace) {
         super(message, cause, enableSuppression, writableStackTrace);
     }

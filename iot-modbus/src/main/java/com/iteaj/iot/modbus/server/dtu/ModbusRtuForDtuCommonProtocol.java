@@ -126,7 +126,7 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
             }
 
         } catch (InterruptedException e) {
-            throw new ProtocolException(e, protocolType());
+            throw new ProtocolException(e, this);
         } catch (Exception e) {
             logger.error("平台请求客户端 请求异常 - 客户端编号: {} - 协议类型: {}", getEquipCode(), protocolType(), e);
             if(e instanceof ProtocolException) {

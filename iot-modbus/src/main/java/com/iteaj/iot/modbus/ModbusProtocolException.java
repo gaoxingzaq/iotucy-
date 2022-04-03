@@ -4,16 +4,16 @@ import com.iteaj.iot.ProtocolException;
 
 public class ModbusProtocolException extends ProtocolException {
 
-    public ModbusProtocolException(Object protocolType) {
-        super(protocolType);
+    public ModbusProtocolException(Object protocol) {
+        super(protocol);
     }
 
     public ModbusProtocolException(String message) {
         super(message);
     }
 
-    public ModbusProtocolException(String message, Object protocolType) {
-        super(message, protocolType);
+    public ModbusProtocolException(String message, Object protocol) {
+        super(message, protocol);
     }
 
     public ModbusProtocolException(String message, Throwable cause) {

@@ -3,16 +3,14 @@ package com.iteaj.iot.test.client.fixed;
 import cn.hutool.core.util.RandomUtil;
 import com.iteaj.iot.CoreConst;
 import com.iteaj.iot.Message;
-import com.iteaj.iot.client.ClientConnectProperties;
-import com.iteaj.iot.client.ClientProtocolHandle;
-import com.iteaj.iot.client.IotClient;
-import com.iteaj.iot.client.IotClientBootstrap;
+import com.iteaj.iot.client.*;
 import com.iteaj.iot.client.codec.FixedLengthFrameClient;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.test.IotTestProperties;
 import com.iteaj.iot.test.TestConst;
 import com.iteaj.iot.test.TestProtocolType;
+import io.netty.channel.ChannelFuture;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -54,62 +52,58 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
     @Override
     public void afterPropertiesSet() throws Exception {
         scheduler.schedule(() -> {
-            ConnectProperties config = component.getConfig();
-            if(config instanceof IotTestProperties.TestConnectConfig) {
-                int clientNum = ((IotTestProperties.TestConnectConfig) config).getNum();
-                if(clientNum > 0) {
-                    int spiltNum = 200;
-                    do {
-                        if(clientNum > spiltNum) {
-                            clientNum = clientNum - spiltNum;
-                        } else {
-                            spiltNum = clientNum;
-                            clientNum = 0;
-                        }
-                        for(int i=0; i< spiltNum; i++) {
-                            ClientConnectProperties properties = new ClientConnectProperties();
-                            BeanUtils.copyProperties(config, properties);
-                            component.createNewClientAndConnect(properties);
-                        }
-                        try {
-                            Thread.sleep(RandomUtil.randomInt(300, 1500));
-                        } catch (InterruptedException e) {
-                            e.printStackTrace();
-                        }
-                    } while (clientNum != 0);
+            ClientConnectProperties config = component.getConfig();
+            for(int i=0; i<10; i++) {
+                ClientConnectProperties properties = new IotTestProperties.TestMultiConnectConfig();
+                BeanUtils.copyProperties(config, properties, "deviceSn");
+                component.createNewClientAndConnect(properties);
+
+                try {
+                    Thread.sleep(RandomUtil.randomInt(300, 800));
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
                 }
             }
-        }, Instant.now().plusSeconds(18));
-
-        // 定时发送报文
-        ScheduledFuture<?> scheduledFuture = scheduler.scheduleAtFixedRate(() -> {
-            List<IotClient> clients = component.clients();
-            if (clients.isEmpty()) return;
-
-            int i = RandomUtil.randomInt(0, clients.size());
-            // 对于第三条从不发送报文, 用于测试断线重连
-            if (clients.size() >= 2 && i == 2) {
-                return;
-            }
-
-            FixedLengthFrameClient client = (FixedLengthFrameClient) clients.get(i);
-            Long deviceSn = (Long)client.getChannel().attr(CoreConst.EQUIP_CODE).get();
-            FixedLengthClientMessage build = FixedLengthClientMessage.build(deviceSn, TestProtocolType.CIReq);
-            new FixedLengthRequestProtocol(build).request(client.getConfig());
-        }, Instant.now().plusSeconds(30), Duration.ofSeconds(10));
+        }, Instant.now().plusSeconds(10));
 
         // 断线重连测试
-        ScheduledFuture<?> scheduledFuture1 = scheduler.scheduleAtFixedRate(() -> {
+        scheduler.schedule(() -> {
             List<IotClient> clients = component.clients();
             if (clients.isEmpty()) return;
 
-            int i = RandomUtil.randomInt(0, clients.size());
-            if (clients.size() >= 2 && i == 2) {
-                clients.get(i).disconnect(false); // 测试断线重连
-            } else if (i == 5) {
-                clients.get(i).disconnect(true); // 移除客户端
-            }
+            int size = component.clients().size();
+            ChannelFuture future = (ChannelFuture) component.clients().get(4).disconnect(true);
+            future.addListener(future1 -> {
+                int newSize = component.clients().size();
+                Long deviceSn = (Long)future.channel().attr(CoreConst.EQUIP_CODE).get();
+                if(newSize == size - 1) {
+                    logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线移除测试", "disconnect(true)", deviceSn, "通过");
+                } else {
+                    logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线移除测试", "disconnect(true)", deviceSn, "失败");
+                }
+            });
 
-        }, Instant.now().plusSeconds(35), Duration.ofSeconds(120));
+            FixedLengthFrameClient iotClient = (FixedLengthFrameClient) component.clients().get(7);
+            ChannelFuture reconnect = iotClient.disconnect(false);
+            reconnect.addListener(future1 -> {
+               ChannelFuture channelFuture = (ChannelFuture) future1;
+                Long deviceSn = (Long)iotClient.getChannel().attr(CoreConst.EQUIP_CODE).get();
+                if(!channelFuture.channel().isActive()) {
+                   logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线测试", "isActive()", deviceSn, "通过");
+                   FixedLengthClientMessage build = FixedLengthClientMessage.build(deviceSn, TestProtocolType.CIReq);
+                   new FixedLengthRequestProtocol(build).request(iotClient.getConfig(), protocol -> {
+                        if(protocol.getExecStatus() == ExecStatus.success) {
+                            logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线发送测试", "disconnect(false) + request()", deviceSn, "通过");
+                        } else {
+                            logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线发送测试", "disconnect(false) + request()", deviceSn, "失败");
+                        }
+
+                       return null;
+                   });
+               } else {
+                   logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线测试", "isActive()", deviceSn, "失败");
+               }
+            });
+        }, Instant.now().plusSeconds(30));
     }
 }

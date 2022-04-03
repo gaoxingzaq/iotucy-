@@ -5,6 +5,8 @@ import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.IotClient;
 import com.iteaj.iot.client.MultiClientManager;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +17,7 @@ import java.util.List;
 public class SimpleMultiClientManager extends ConcurrentStorageManager<String, IotClient> implements MultiClientManager {
 
     private ClientComponent clientComponent;
-
+    protected Logger logger = LoggerFactory.getLogger(getClass());
     public SimpleMultiClientManager(ClientComponent clientComponent) {
         this.clientComponent = clientComponent;
     }
@@ -31,6 +33,10 @@ public class SimpleMultiClientManager extends ConcurrentStorageManager<String, I
 
         if(!isExists(clientKeyStr)) {
             add(clientKeyStr, value);
+        } else {
+            if(logger.isDebugEnabled()) {
+                logger.warn("客户端管理({}) 客户端已存在 - 客户端标识：{} - 当前数量：{}", this.clientComponent.getName(), clientKeyStr, size());
+            }
         }
     }
 

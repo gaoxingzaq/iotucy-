@@ -23,7 +23,7 @@ public interface IotClient<T> {
      * 断开连接
      * @param remove 是否移除 如果{@code true}将直接移除此连接  {@code false}将等待断线重连
      */
-    void disconnect(boolean remove);
+    Object disconnect(boolean remove);
 
     /**
      * 返回此客户端对应的组件

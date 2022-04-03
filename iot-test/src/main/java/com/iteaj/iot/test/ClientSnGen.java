@@ -18,6 +18,10 @@ public class ClientSnGen {
         return worker.nextId();
     }
 
+    public static String getClientSn(String prefix) {
+        return prefix + worker.nextId();
+    }
+
     public static String getMessageId() {
         return worker.nextId() + "";
     }

@@ -43,7 +43,7 @@ public class FixedLengthClientRequestHandle implements ServerProtocolHandle<Fixe
             testStatus = true; // 只测试一次
             scheduler.execute(() -> {
                 final long id = Thread.currentThread().getId();
-                new FixedLengthServerRequestProtocol(equipCode).sync(1000).request(protocol1 -> {
+                new FixedLengthServerRequestProtocol(equipCode).sync(2000).request(protocol1 -> {
                     final long id1 = Thread.currentThread().getId();
                     if(protocol1 instanceof FixedLengthServerRequestProtocol) {
                         final String messageId = protocol1.requestMessage().getHead().getMessageId();
@@ -62,7 +62,7 @@ public class FixedLengthClientRequestHandle implements ServerProtocolHandle<Fixe
                     return null;
                 });
 
-                new FixedLengthServerRequestProtocol(equipCode).timeout(1000).request(protocol2 -> {
+                new FixedLengthServerRequestProtocol(equipCode).timeout(2000).request(protocol2 -> {
                     final long id1 = Thread.currentThread().getId();
                     if(protocol2 instanceof FixedLengthServerRequestProtocol) {
                         final String messageId = protocol2.requestMessage().getHead().getMessageId();

@@ -125,14 +125,6 @@ public class ModbusTestHandle implements ClientProtocolHandle<ModbusTcpClientCom
                 return null;
             });
 
-
-            // 自动创建客户端测试
-            ModbusTcpClientCommonProtocol.buildRead03(1, 0, 1)
-                    .request(new ClientConnectProperties("127.0.0.2", 502), protocol -> {
-                        ExecStatus execStatus = protocol.getExecStatus();
-                        System.out.println(execStatus);
-                        return null;
-            });
         }, Instant.now().plusSeconds(8));
     }
 }

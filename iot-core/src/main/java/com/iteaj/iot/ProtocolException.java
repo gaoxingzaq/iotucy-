@@ -8,19 +8,19 @@ package com.iteaj.iot;
  */
 public class ProtocolException extends RuntimeException{
 
-    private Object protocolType;
+    private Object protocol;
 
-    public ProtocolException(Object protocolType) {
-        this.protocolType = protocolType;
+    public ProtocolException(Object protocol) {
+        this.protocol = protocol;
     }
 
     public ProtocolException(String message) {
         super(message);
     }
 
-    public ProtocolException(String message, Object protocolType) {
+    public ProtocolException(String message, Object protocol) {
         super(message);
-        this.protocolType = protocolType;
+        this.protocol = protocol;
     }
 
     public ProtocolException(String message, Throwable cause) {
@@ -31,20 +31,25 @@ public class ProtocolException extends RuntimeException{
         super(cause);
     }
 
-    public ProtocolException(Throwable cause, Object protocolType) {
+    public ProtocolException(Throwable cause, Object protocol) {
         super(cause);
-        this.protocolType = protocolType;
+        this.protocol = protocol;
+    }
+
+    public ProtocolException(String message, Throwable cause, Object protocol) {
+        super(message, cause);
+        this.protocol = protocol;
     }
 
     public ProtocolException(String message, Throwable cause, boolean enableSuppression, boolean writableStackTrace) {
         super(message, cause, enableSuppression, writableStackTrace);
     }
 
-    public Object getProtocolType() {
-        return protocolType;
+    public Object getProtocol() {
+        return protocol;
     }
 
-    public void setProtocolType(Object protocolType) {
-        this.protocolType = protocolType;
+    public void setProtocol(Object protocol) {
+        this.protocol = protocol;
     }
 }

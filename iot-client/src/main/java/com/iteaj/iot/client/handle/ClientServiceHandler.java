@@ -1,18 +1,14 @@
 package com.iteaj.iot.client.handle;
 
 import com.iteaj.iot.*;
-import com.iteaj.iot.client.IotClientBootstrap;
-import com.iteaj.iot.client.SocketClient;
+import com.iteaj.iot.client.*;
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
-import com.iteaj.iot.client.AbstractClientProtocol;
-import com.iteaj.iot.client.ClientComponent;
-import com.iteaj.iot.client.ClientMessage;
-import com.iteaj.iot.client.IotClient;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.event.ExceptionEvent;
 import com.iteaj.iot.event.ExceptionEventListener;
+import com.iteaj.iot.event.ProtocolExceptionEvent;
 import com.iteaj.iot.protocol.NoneDealProtocol;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandlerContext;
@@ -96,6 +92,14 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
         logger.error("客户端处理({}) 处理异常 - 错误信息: {} - 处理方式：已发送异常事件[{}], 创建监听器[{}]来监听异常事件"
                 , clientComponent.getName(), cause.getMessage(),
                 ExceptionEvent.class.getSimpleName(), ExceptionEventListener.class.getSimpleName(), cause);
+
+        if(cause instanceof ProtocolException) {
+            Object protocol = ((ProtocolException) cause).getProtocol();
+            if(protocol instanceof ClientProtocol) {
+                IotClientBootstrap.publishApplicationEvent(new ProtocolExceptionEvent((Protocol) protocol, cause.getCause()));
+                return;
+            }
+        }
 
         IotClientBootstrap.publishApplicationEvent(new ExceptionEvent(cause, null));
     }

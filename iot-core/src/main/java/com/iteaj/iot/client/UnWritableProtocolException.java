@@ -21,7 +21,7 @@ public class UnWritableProtocolException extends ProtocolException {
     }
 
     @Override
-    public Protocol getProtocolType() {
-        return (Protocol) super.getProtocolType();
+    public Protocol getProtocol() {
+        return (Protocol) super.getProtocol();
     }
 }

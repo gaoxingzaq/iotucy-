@@ -45,7 +45,7 @@ public class IotTestProperties {
     /**
      * 基于固定长度解码器测试
      */
-    private TestConnectConfig fixed;
+    private TestMultiConnectConfig fixed;
 
     /**
      * 交互测试
@@ -160,7 +160,33 @@ public class IotTestProperties {
         }
     }
 
-    public static class BreakerConnectConfig extends TestConnectConfig {
+    public static class TestMultiConnectConfig extends TestConnectConfig {
+
+        private String deviceSn;
+
+        public TestMultiConnectConfig() {
+            this.deviceSn = ClientSnGen.getClientSn() + "";
+        }
+
+        public TestMultiConnectConfig(String prefix) {
+            this.deviceSn = ClientSnGen.getClientSn(prefix);
+        }
+
+        public String getDeviceSn() {
+            return deviceSn;
+        }
+
+        public void setDeviceSn(String deviceSn) {
+            this.deviceSn = deviceSn;
+        }
+
+        @Override
+        public String connectKey() {
+            return super.connectKey() + ":" +this.deviceSn;
+        }
+    }
+
+    public static class BreakerConnectConfig extends TestMultiConnectConfig {
 
         private String deviceSn;
 
@@ -171,19 +197,6 @@ public class IotTestProperties {
 
         public BreakerConnectConfig() {
             this.deviceSn = ClientSnGen.getClientSn() + "";
-        }
-
-        @Override
-        public String connectKey() {
-            return this.deviceSn;
-        }
-
-        public String getDeviceSn() {
-            return deviceSn;
-        }
-
-        public void setDeviceSn(String deviceSn) {
-            this.deviceSn = deviceSn;
         }
 
         public int getCountOfPeer() {
@@ -225,6 +238,9 @@ public class IotTestProperties {
     }
 
     public static class TestMqttConnectProperties extends MqttConnectProperties {
+
+        private boolean start;
+
         /**
          * 测试的客户端数量
          */
@@ -236,6 +252,14 @@ public class IotTestProperties {
 
         public void setNum(int num) {
             this.num = num;
+        }
+
+        public boolean isStart() {
+            return start;
+        }
+
+        public void setStart(boolean start) {
+            this.start = start;
         }
     }
 
@@ -284,11 +308,11 @@ public class IotTestProperties {
         }
     }
 
-    public TestConnectConfig getFixed() {
+    public TestMultiConnectConfig getFixed() {
         return fixed;
     }
 
-    public void setFixed(TestConnectConfig fixed) {
+    public void setFixed(TestMultiConnectConfig fixed) {
         this.fixed = fixed;
     }
 

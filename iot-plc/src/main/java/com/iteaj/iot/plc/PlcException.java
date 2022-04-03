@@ -1,19 +1,19 @@
 package com.iteaj.iot.plc;
 
-import com.iteaj.iot.ProtocolException;
+import com.iteaj.iot.client.ClientProtocolException;
 
-public class PlcException extends ProtocolException {
+public class PlcException extends ClientProtocolException {
 
-    public PlcException(Object protocolType) {
-        super(protocolType);
+    public PlcException(Object protocol) {
+        super(protocol);
     }
 
     public PlcException(String message) {
         super(message);
     }
 
-    public PlcException(String message, Object protocolType) {
-        super(message, protocolType);
+    public PlcException(String message, Object protocol) {
+        super(message, protocol);
     }
 
     public PlcException(String message, Throwable cause) {
@@ -22,6 +22,10 @@ public class PlcException extends ProtocolException {
 
     public PlcException(Throwable cause) {
         super(cause);
+    }
+
+    public PlcException(String message, Throwable cause, Object protocol) {
+        super(message, cause, protocol);
     }
 
     public PlcException(String message, Throwable cause, boolean enableSuppression, boolean writableStackTrace) {

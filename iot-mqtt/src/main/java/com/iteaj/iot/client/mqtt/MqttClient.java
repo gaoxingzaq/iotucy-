@@ -128,13 +128,13 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
     }
 
     @Override
-    public void disconnect(boolean remove) {
+    public ChannelFuture disconnect(boolean remove) {
         MqttFixedHeader header = new MqttFixedHeader(MqttMessageType.DISCONNECT
                 ,false, MqttQoS.AT_MOST_ONCE, false, 0);
         MqttMessage disconnectMqttMessage = new MqttMessage(header);
 
         // 发送断开连接报文
-        this.getChannel().writeAndFlush(disconnectMqttMessage).addListener(future -> {
+        return this.getChannel().writeAndFlush(disconnectMqttMessage).addListener(future -> {
             if(future.isSuccess()) {
                 getChannel().close().addListener(disFuture -> {
                     if(disFuture.isSuccess()) {

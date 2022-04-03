@@ -1,5 +1,6 @@
 package com.iteaj.iot.client.codec;
 
+import com.iteaj.iot.client.ClientProtocolException;
 import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
@@ -56,10 +57,7 @@ public class ClientProtocolEncoder extends MessageToMessageEncoder<ClientSocketP
                 }
             }
         } catch (Exception e) {
-            logger.error("客户端报文编码({}) 编码异常({}) - 设备编号：{} - 协议类型：{} - 已发送异常事件[ExceptionEvent]"
-                    , clientComponent.getName(), e.getCause(), protocol.getEquipCode(), protocol.protocolType(), e);
-
-            IotClientBootstrap.publishApplicationEvent(new ExceptionEvent(e, protocol.getEquipCode()));
+            throw new ClientProtocolException("客户端协议编码异常：" + e.getMessage(), e, protocol);
         }
     }
 
