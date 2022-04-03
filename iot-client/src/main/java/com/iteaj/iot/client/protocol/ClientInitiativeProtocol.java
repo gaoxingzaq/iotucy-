@@ -127,13 +127,14 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
                     request.get(getTimeout(), TimeUnit.MILLISECONDS); // 此处用来等待报文发送成功
                 }
             } else if(request.cause() != null) { // 发送完成但是失败了
-                throw new ProtocolException("写出报文失败：" + request.cause().getMessage(), request.cause());
+                throw new ClientProtocolException("写出报文失败：" + request.cause().getMessage(), request.cause());
             }
 
             /**
              * 是同步请求
              */
             if(isSyncRequest()) {
+                // 检查是否会出现死锁
                 syncDeadValidate(client);
 
                 // 如果发送成功等待报文响应
@@ -150,26 +151,28 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
             }
 
         } catch (InterruptedException e) {
-            throw new ProtocolException(e);
+            throw new ClientProtocolException(e);
         } catch (ExecutionException e) {
             if(e.getCause() instanceof ClosedChannelException) {
-                throw new ProtocolException("请求失败 连接关闭：" + e.getMessage(), e.getCause());
+                throw new ClientProtocolException("请求失败 连接关闭" + e.getMessage(), e.getCause());
             } else {
-                throw new ProtocolException("请求失败 未知错误：" + e.getMessage(), e);
+                throw new ClientProtocolException("请求失败 未知错误" + e.getMessage(), e);
             }
         } catch (TimeoutException e) {
-            throw new ProtocolException("请求失败 请求超时：" + e.getMessage(), e);
+            throw new ClientProtocolException("请求失败 请求超时", e);
         }
     }
 
     /**
      * 同步时的死锁校验
-     * 对于同步请求, 当前同步线程和{@code Channel}的工作线程不能是同一个
+     * 对于同步请求, 释放锁的条件是等待tcp连接的返回<hr>
+     *     如果此时锁住此线程则此tcp的读操作失效只能等待超时
+     *     所以同步线程和{@code Channel}的工作线程不能是同一个
      * @param client
      */
     protected void syncDeadValidate(SocketClient client) {
         if(client.getChannel().eventLoop().inEventLoop()) {
-            throw new IllegalThreadStateException("同步线程和工作线程相同将导致死锁");
+            throw new IllegalThreadStateException("同步线程和连接工作线程相同将导致死锁");
         }
     }
 
@@ -199,7 +202,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
 
         // 当前的协议和移除不是同一个对象(已被修改)
         if(protocol != null && protocol != this) {
-            throw new ProtocolException("协议对象状态异常[已被修改]");
+            throw new ClientProtocolException("协议对象状态异常[已被修改]");
         } else if(logger.isWarnEnabled()) {
             logger.warn("协议同步超时({}) 超时移除({}ms) - 客户端编号: {} - messageId: {} - 协议类型: {}"
                     , component.getName(), getTimeout(), head.getEquipCode(), head.getMessageId(), protocolType());
@@ -213,7 +216,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
     public <T extends ClientInitiativeProtocol> void request(FreeProtocolHandle<T> handle) throws ProtocolException{
         this.freeProtocolHandle = handle;
         if(this.getFreeProtocolHandle() == null) {
-            throw new ProtocolException("[handle]不能为Null");
+            throw new ClientProtocolException("[handle]不能为Null");
         }
 
         // 指定要执行的业务后, 必须指定超时时间
@@ -301,25 +304,8 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
      * @return
      */
     public boolean isActive() {
-        return getIotClient().getChannel().isActive();
-    }
-
-    /**
-     * 先和服务端尝试链接, 如果需要的话
-     * @return
-     */
-    public Optional<ClientSocketProtocol> activeIfNeed() {
-        // 如果已经激活, 直接发送数据
-        if (!this.isActive()) {
-            // 没有激活, 先尝试激活
-            try {
-                getIotClient().doConnect(10);
-            } catch (ProtocolException e) {
-                return Optional.ofNullable(null);
-            }
-
-        }
-        return Optional.of(this);
+        return getIotClient().getChannel() != null
+                && getIotClient().getChannel().isActive();
     }
 
     /**

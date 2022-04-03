@@ -11,6 +11,7 @@ import com.iteaj.iot.codec.IotMessageDecoder;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.*;
 import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.util.concurrent.BlockingOperationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -86,14 +87,51 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
 
     @Override
     public ChannelFuture connect(Consumer<?> consumer, long timeout) {
-        return this.doConnect(consumer == null ? (future) -> {
-            if(future.isSuccess()) {
-                if (logger.isDebugEnabled()) {
-                    logger.debug("客户端({}) 连接服务器成功 - 远程主机 {}:{} - 客户端标识：{}"
-                            , getClientComponent().getName(), this.getHost(), this.getPort(), getConfig().connectKey());
+        try {
+            // 只有在未激活的情况下才进行连接
+            if(this.getChannel() == null || !this.getChannel().isActive()) {
+                return this.doConnect(consumer == null ? (future) -> {
+                    if(future.isSuccess()) {
+                        if (logger.isDebugEnabled()) {
+                            logger.debug("客户端({}) 连接服务器成功 - 远程主机 {}:{} - 客户端标识：{}"
+                                    , getClientComponent().getName(), this.getHost(), this.getPort(), getConfig().connectKey());
+                        }
+                    }
+                } : (Consumer<ChannelFuture>) consumer, timeout);
+            } else {
+                return getChannel().newSucceededFuture();
+            }
+        } catch (Exception e) {
+            return getChannel().newFailedFuture(new ProtocolException("连接失败 " + e.getMessage(), e));
+        }
+    }
+
+    /**
+     * 真正连接服务器的方法
+     * @see MultiClientManager#addClient(Object, IotClient) <br>
+     *     注意：连接成功后需要加入到客户端管理器
+     *
+     * @param consumer 可以自定义连接成功或的操作
+     * @param timeout 指定连接超时时间
+     */
+    protected ChannelFuture doConnect(Consumer<ChannelFuture> consumer, long timeout) {
+        return this.bootstrap.connect(getHost(), getPort()).addListener(future -> {
+            try {
+                consumer.accept((ChannelFuture) future);
+            } finally {
+                if (future.isSuccess()) {
+                    // 连接成功必须保存, 否则会出现获取不到客户端的情况
+                    clientComponent.addClient(getConfig(), this);
+
+                    this.successCallback((ChannelFuture) future);
+                } else {
+                    // 此处重连需要符合其中某个条件 1. 客户端是默认客户端 2. 此客户端连接成功过
+                    if(clientComponent.getClient() == this || clientComponent.getClient(getConfig()) != null) {
+                        this.reconnection(((ChannelFuture) future).channel());
+                    }
                 }
             }
-        } : (Consumer<ChannelFuture>) consumer, timeout);
+        });
     }
 
     /**
@@ -148,46 +186,6 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
         return getConfig().getHost();
     }
 
-    /**
-     * 真正连接服务器的方法
-     * @see MultiClientManager#addClient(Object, IotClient) <br>
-     *     注意：连接成功后需要加入到客户端管理器
-     *
-     * @param consumer 可以自定义连接成功或的操作
-     * @param timeout 指定连接超时时间
-     */
-    protected ChannelFuture doConnect(Consumer<ChannelFuture> consumer, long timeout) {
-        try {
-            // 只有在未激活的情况下才进行连接
-            if(this.getChannel() == null || !this.getChannel().isActive()) {
-                return this.bootstrap.connect(getHost(), getPort()).addListener(future -> {
-                    try {
-                        consumer.accept((ChannelFuture) future);
-                    } finally {
-                        if (future.isSuccess()) {
-                            // 连接成功必须保存, 否则会出现获取不到客户端的情况
-                            clientComponent.addClient(getConfig(), this);
-
-                            this.successCallback((ChannelFuture) future);
-                        } else {
-                            // 此处重连需要符合其中某个条件 1. 客户端是默认客户端 2. 此客户端连接成功过
-                            if(clientComponent.getClient() == this || clientComponent.getClient(getConfig()) != null) {
-                                this.reconnection(((ChannelFuture) future).channel());
-                            }
-                        }
-                    }
-                }).sync();
-            } else {
-                // 直接返回连接成功
-                return this.getChannel().newSucceededFuture();
-            }
-        } catch (Exception e) {
-            logger.error("客户端({}) 连接失败 - 远程主机: {}:{}", getClientComponent().getName(), this.getHost(), this.getPort(), e);
-            return this.getChannel().newFailedFuture(e);
-        }
-
-    }
-
     protected void connectLogger(ChannelFuture future) {
         if (logger.isDebugEnabled() && future.isSuccess()) {
             logger.debug("客户端({}) 连接服务器成功 - 远程主机 {}:{}"
@@ -229,48 +227,27 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
     }
 
     /**
-     * 同步链接
-     * @see #successCallback(ChannelFuture) 将不会被调用
-     * @param timeout
-     * @return
-     */
-    public void doConnect(long timeout) throws ProtocolException {
-        try {
-            boolean await = this.getBootstrap().connect().sync().await(timeout, TimeUnit.SECONDS);
-            if(!await) throw new ProtocolException("链接超时("+getClientComponent().getName()+") - " + getHost() + ":" + getPort());
-
-            logger.info("客户端({}) 连接服务器成功 - 远程主机: {}:{}", getClientComponent().getName(), getHost(), getPort());
-        } catch (InterruptedException e) {
-            throw new ProtocolException("连接中断("+getClientComponent().getName()+") - " + getHost() + ":" + getPort(), e);
-        } catch (Exception e) {
-            Throwable cause = e.getCause();
-            if(cause instanceof ConnectException) {
-                throw new ProtocolException("服务端拒绝连接", cause);
-            } else if(cause instanceof NoRouteToHostException) {
-                throw new ProtocolException(e.getMessage(), cause);
-            } else {
-                throw new ProtocolException("连接服务器失败", e);
-            }
-        }
-    }
-
-    /**
      * 写出协议报文
      * @see ClientProtocolEncoder 协议编码器, 此处是真正写出报文的地方
      * @param clientProtocol
      * @return
      */
     public ChannelFuture writeAndFlush(ClientSocketProtocol clientProtocol) {
-        if(!this.getChannel().isActive()) {
-            // 尝试重连, 并且等待
-            return connect((future) -> {
-                final ChannelFuture channelFuture = (ChannelFuture) future;
-                // 重连成功后写出报文
-                if(channelFuture.isSuccess()) {
-                    this.getChannel().writeAndFlush(clientProtocol);
-                }
-            }, 0).syncUninterruptibly();
-
+        if(this.getChannel() == null || !this.getChannel().isActive()) {
+            try {
+                // 尝试重连, 并且等待
+                return connect((future) -> {
+                    final ChannelFuture channelFuture = (ChannelFuture) future;
+                    // 重连成功后写出报文
+                    if(channelFuture.isSuccess()) {
+                        this.writeAndFlush(clientProtocol);
+                    }
+                }, 0).syncUninterruptibly();
+            } catch (BlockingOperationException e) {
+                throw new ProtocolException("写报文尝试重连失败 连接同步死锁", e);
+            } catch (Exception e) {
+                throw new ProtocolException("写报文尝试重连失败", e);
+            }
         } else if(this.getChannel().isWritable()){
             return this.getChannel().writeAndFlush(clientProtocol);
         } else {

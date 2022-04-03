@@ -6,6 +6,7 @@ import com.iteaj.iot.plc.DataTransfer;
 import com.iteaj.iot.plc.ReadAddress;
 import com.iteaj.iot.plc.siemens.SiemensDataTransfer;
 import com.iteaj.iot.plc.siemens.SiemensS7Protocol;
+import com.iteaj.iot.test.IotTestHandle;
 import com.iteaj.iot.test.plc.TestPlcUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,7 +19,7 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 
-public class SiemensS7TestHandle implements ClientProtocolHandle<SiemensS7Protocol>, InitializingBean {
+public class SiemensS7TestHandle implements ClientProtocolHandle<SiemensS7Protocol>, IotTestHandle {
 
     @Autowired
     private ThreadPoolTaskScheduler scheduler;
@@ -32,7 +33,7 @@ public class SiemensS7TestHandle implements ClientProtocolHandle<SiemensS7Protoc
     }
 
     @Override
-    public void afterPropertiesSet() throws Exception {
+    public void start() {
         scheduler.schedule(() -> {
             long currentTimeMillis = System.currentTimeMillis();
             new SiemensS7Protocol().write("DB1.0.2", false);

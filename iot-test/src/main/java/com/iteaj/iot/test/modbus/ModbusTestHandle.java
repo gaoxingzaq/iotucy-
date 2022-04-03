@@ -1,25 +1,23 @@
 package com.iteaj.iot.test.modbus;
 
-import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.ClientProtocolHandle;
-import com.iteaj.iot.consts.ExecStatus;
-import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
 import com.iteaj.iot.modbus.Payload;
 import com.iteaj.iot.modbus.client.tcp.ModbusTcpClientCommonProtocol;
 import com.iteaj.iot.modbus.client.tcp.ModbusTcpClientComponent;
 import com.iteaj.iot.modbus.consts.ModbusBitStatus;
 import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
+import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
+import com.iteaj.iot.test.IotTestHandle;
 import com.iteaj.iot.test.TestConst;
 import com.iteaj.iot.utils.ByteUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 import java.time.Instant;
 
-public class ModbusTestHandle implements ClientProtocolHandle<ModbusTcpClientCommonProtocol>, InitializingBean {
+public class ModbusTestHandle implements ClientProtocolHandle<ModbusTcpClientCommonProtocol>, IotTestHandle {
 
     @Autowired
     private ThreadPoolTaskScheduler scheduler;
@@ -34,7 +32,7 @@ public class ModbusTestHandle implements ClientProtocolHandle<ModbusTcpClientCom
     }
 
     @Override
-    public void afterPropertiesSet() throws Exception {
+    public void start() {
         scheduler.schedule(() -> {
             System.out.println("------------------ modbus客户端测试时使用的服务端模拟工具地址(https://gitee.com/qsaker/QtSwissArmyKnife) -------------");
 
@@ -125,6 +123,6 @@ public class ModbusTestHandle implements ClientProtocolHandle<ModbusTcpClientCom
                 return null;
             });
 
-        }, Instant.now().plusSeconds(8));
+        }, Instant.now().plusSeconds(18));
     }
 }

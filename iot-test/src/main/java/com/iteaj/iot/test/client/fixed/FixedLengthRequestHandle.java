@@ -7,6 +7,7 @@ import com.iteaj.iot.client.*;
 import com.iteaj.iot.client.codec.FixedLengthFrameClient;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.consts.ExecStatus;
+import com.iteaj.iot.test.IotTestHandle;
 import com.iteaj.iot.test.IotTestProperties;
 import com.iteaj.iot.test.TestConst;
 import com.iteaj.iot.test.TestProtocolType;
@@ -24,7 +25,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.ScheduledFuture;
 
-public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengthRequestProtocol>, InitializingBean {
+public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengthRequestProtocol>, IotTestHandle {
 
     @Autowired
     private ThreadPoolTaskScheduler scheduler;
@@ -50,7 +51,7 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
     }
 
     @Override
-    public void afterPropertiesSet() throws Exception {
+    public void start() {
         scheduler.schedule(() -> {
             ClientConnectProperties config = component.getConfig();
             for(int i=0; i<10; i++) {
@@ -86,23 +87,23 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
             FixedLengthFrameClient iotClient = (FixedLengthFrameClient) component.clients().get(7);
             ChannelFuture reconnect = iotClient.disconnect(false);
             reconnect.addListener(future1 -> {
-               ChannelFuture channelFuture = (ChannelFuture) future1;
+                ChannelFuture channelFuture = (ChannelFuture) future1;
                 Long deviceSn = (Long)iotClient.getChannel().attr(CoreConst.EQUIP_CODE).get();
                 if(!channelFuture.channel().isActive()) {
-                   logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线测试", "isActive()", deviceSn, "通过");
-                   FixedLengthClientMessage build = FixedLengthClientMessage.build(deviceSn, TestProtocolType.CIReq);
-                   new FixedLengthRequestProtocol(build).request(iotClient.getConfig(), protocol -> {
+                    logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线测试", "isActive()", deviceSn, "通过");
+                    FixedLengthClientMessage build = FixedLengthClientMessage.build(deviceSn, TestProtocolType.CIReq);
+                    new FixedLengthRequestProtocol(build).request(iotClient.getConfig(), protocol -> {
                         if(protocol.getExecStatus() == ExecStatus.success) {
                             logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线发送测试", "disconnect(false) + request()", deviceSn, "通过");
                         } else {
                             logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线发送测试", "disconnect(false) + request()", deviceSn, "失败");
                         }
 
-                       return null;
-                   });
-               } else {
-                   logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线测试", "isActive()", deviceSn, "失败");
-               }
+                        return null;
+                    });
+                } else {
+                    logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线测试", "isActive()", deviceSn, "失败");
+                }
             });
         }, Instant.now().plusSeconds(30));
     }

@@ -10,6 +10,8 @@ public class ModbusTcpClientComponent<M extends ModbusTcpClientMessage> extends 
 
     private static final String DESC = "基于Modbus Tcp协议的Iot客户端实现";
 
+    public ModbusTcpClientComponent() { }
+
     public ModbusTcpClientComponent(ClientConnectProperties config) {
         super(config);
     }

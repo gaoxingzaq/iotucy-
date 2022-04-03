@@ -5,6 +5,7 @@ import com.iteaj.iot.client.proxy.ProxyClientProtocol;
 import com.iteaj.iot.proxy.ProxyClientJsonMessageBody;
 import com.iteaj.iot.proxy.ProxyClientMessage;
 import com.iteaj.iot.proxy.ProxyClientMessageHead;
+import com.iteaj.iot.test.IotTestHandle;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
@@ -12,7 +13,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import java.time.Duration;
 import java.time.Instant;
 
-public class ProxyClientCase implements InitializingBean {
+public class ProxyClientCase implements IotTestHandle {
 
     @Autowired
     private ClientProperties properties;
@@ -20,7 +21,7 @@ public class ProxyClientCase implements InitializingBean {
     private ThreadPoolTaskScheduler scheduler;
 
     @Override
-    public void afterPropertiesSet() throws Exception {
+    public void start() {
         scheduler.schedule(() -> {
             // 代理客户端参数解析测试
             ProxyClientMessage message = new ProxyClientMessage(new ProxyClientMessageHead()

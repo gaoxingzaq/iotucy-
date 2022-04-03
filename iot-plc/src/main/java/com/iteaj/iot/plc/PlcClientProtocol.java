@@ -1,23 +1,15 @@
 package com.iteaj.iot.plc;
 
 import com.iteaj.iot.ProtocolException;
-import com.iteaj.iot.ProtocolHandle;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
-import com.iteaj.iot.consts.ExecStatus;
-import com.iteaj.iot.message.DefaultMessageHead;
 import com.iteaj.iot.plc.siemens.AddressType;
 import com.iteaj.iot.utils.ByteUtil;
-import io.netty.channel.ChannelFuture;
 import org.springframework.util.CollectionUtils;
 
-import java.nio.channels.ClosedChannelException;
 import java.nio.charset.Charset;
 import java.util.Arrays;
 import java.util.List;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 import java.util.function.Function;
 
 /**
@@ -82,63 +74,6 @@ public abstract class PlcClientProtocol<M extends PlcClientMessage> extends Clie
         }
 
         this.setTimeout(timeout);
-    }
-
-    @Override
-    protected void sendRequest() throws ProtocolException {
-        try {
-            // 构建请求报文
-            buildRequestMessage();
-
-            /**
-             * 获取对应的客户端 {@link #getClientKey()}
-             */
-            PlcTcpClient client = getIotClient();
-            this.syncDeadValidate(client);
-
-            /**
-             * 对于plc请求对同一客户端使用同步
-             */
-            synchronized (client) {
-                // 使用通道id作为messageId
-                String messageId = client.getChannel().id().asShortText();
-                DefaultMessageHead head = (DefaultMessageHead) this.requestMessage().getHead();
-                head.setMessageId(messageId);
-                head.setEquipCode(client.getConfig().connectKey());
-
-                // 发起请求, 写出请求报文
-                ChannelFuture request = client.writeAndFlush(this);
-                if(!request.isDone()) { // 还没有发送完成
-                    if(getTimeout() > 0) {
-                        request.get(getTimeout(), TimeUnit.MILLISECONDS); // 此处用来等待报文发送成功
-                    }
-                } else if(request.cause() != null) { // 发送完成但是失败了
-                    throw new ProtocolException("写出报文失败", request.cause());
-                }
-
-                // 如果发送成功等待报文响应
-                boolean await = getDownLatch().await(getTimeout(), TimeUnit.MILLISECONDS);
-                if(!await) { // 响应超时
-                    this.execTimeoutHandle();
-                }
-
-                // 同步执行业务
-                ProtocolHandle protocolHandle = getProtocolHandle();
-                if(protocolHandle != null) {
-                    protocolHandle.handle(this);
-                }
-            }
-        } catch (InterruptedException e) {
-            throw new ProtocolException(e);
-        } catch (ExecutionException e) {
-            if(e.getCause() instanceof ClosedChannelException) {
-                throw new ProtocolException("连接异常, 通道关闭", e.getCause());
-            } else {
-                throw new ProtocolException("请求失败", e);
-            }
-        } catch (TimeoutException e) {
-            throw new ProtocolException("网络异常, 请求超时", e);
-        }
     }
 
     @Override

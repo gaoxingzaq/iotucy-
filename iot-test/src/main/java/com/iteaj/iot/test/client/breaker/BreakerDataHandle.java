@@ -1,15 +1,11 @@
 package com.iteaj.iot.test.client.breaker;
 
 import cn.hutool.core.util.RandomUtil;
-import com.iteaj.iot.client.ClientConnectProperties;
-import com.iteaj.iot.client.IotClient;
 import com.iteaj.iot.client.SocketClient;
-import com.iteaj.iot.client.TcpSocketClient;
-import com.iteaj.iot.taos.DefaultTaosSqlManager;
 import com.iteaj.iot.taos.TaosSqlManager;
+import com.iteaj.iot.test.IotTestHandle;
 import com.iteaj.iot.test.IotTestProperties;
 import com.iteaj.iot.test.taos.TaosBreakerUsingStable;
-import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
@@ -21,7 +17,7 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
-public class BreakerDataHandle implements InitializingBean {
+public class BreakerDataHandle implements IotTestHandle {
 
     @Autowired
     private IotTestProperties properties;
@@ -42,7 +38,7 @@ public class BreakerDataHandle implements InitializingBean {
     }
 
     @Override
-    public void afterPropertiesSet() throws Exception {
+    public void start() {
         scheduler.execute(() -> {
             // 创建客户端
             int num = config.getNum();
@@ -92,17 +88,16 @@ public class BreakerDataHandle implements InitializingBean {
                 }
             } else {
                 component.clients().stream()
-                    .map(item -> (SocketClient) item).forEach(item -> {
+                        .map(item -> (SocketClient) item).forEach(item -> {
 
-                        // 每30秒发送一次数据
-                        scheduler.scheduleWithFixedDelay(new PushTask(Arrays.asList(item), config.getCountOfPeer())
-                                , Instant.now().plusSeconds(3), Duration.ofSeconds(30));
-                    });
+                    // 每30秒发送一次数据
+                    scheduler.scheduleWithFixedDelay(new PushTask(Arrays.asList(item), config.getCountOfPeer())
+                            , Instant.now().plusSeconds(3), Duration.ofSeconds(30));
+                });
 
             }
 
         }, 10000);
-
     }
 
     public class PushTask implements Runnable {

@@ -336,22 +336,21 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
         ctx.fireExceptionCaught(cause);
     }
 
-
     @Override
-    protected ChannelFuture doConnect(Consumer<ChannelFuture> consumer, long timeout) {
+    public ChannelFuture connect(Consumer<?> consumer, long timeout) {
         // 说明此客户端已经发起了连接但是还没有得到mqtt服务器的conn_ack回复
         if(this.connAckFinished != null) {
             return this.connAckFinished;
         }
 
-        ChannelFuture channelFuture = super.doConnect(consumer, timeout);
-        Attribute<Boolean> attr = channelFuture.channel().attr(CONN_ACK);
+        final ChannelFuture connect = super.connect(consumer, timeout);
+        Attribute<Boolean> attr = connect.channel().attr(CONN_ACK);
         if(attr.get() != null) { // 说明已经CONN_ACK
-            return channelFuture;
+            return connect;
         }
 
-        ChannelPromise resultPromise = channelFuture.channel().newPromise();
-        channelFuture.addListener(future -> {
+        ChannelPromise resultPromise = connect.channel().newPromise();
+        connect.addListener(future -> {
             if(future.isSuccess()) {
                 if(attr.get() != null) { // 说明已经接收到服务器的CONN_ACK
                     this.connAckFinished = null;
@@ -367,7 +366,7 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
                         synchronized (MqttClient.this) {
                             if(attr.get() == null && this.connAckFinished == null) {
                                 this.connAckFinished = resultPromise; // 用来标记此连接还没有接收到服务器的CONN_ACK
-                                channelFuture.channel().eventLoop().schedule(() -> {
+                                connect.channel().eventLoop().schedule(() -> {
                                     ChannelPromise connAckFinished = MqttClient.this.connAckFinished;
                                     if(connAckFinished != null) {
                                         this.connAckFinished = null;

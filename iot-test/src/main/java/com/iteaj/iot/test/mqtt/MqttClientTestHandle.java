@@ -5,6 +5,7 @@ import com.iteaj.iot.client.ClientProtocolHandle;
 import com.iteaj.iot.client.mqtt.MqttClient;
 import com.iteaj.iot.client.mqtt.MqttConnectProperties;
 import com.iteaj.iot.consts.ExecStatus;
+import com.iteaj.iot.test.IotTestHandle;
 import com.iteaj.iot.test.IotTestProperties;
 import com.iteaj.iot.test.TestConst;
 import io.netty.handler.codec.mqtt.MqttQoS;
@@ -24,7 +25,7 @@ import java.time.Instant;
  * @author iteaj
  * @since 1.0
  */
-public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTestProtocol>, InitializingBean {
+public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTestProtocol>, IotTestHandle {
 
     @Autowired
     private IotTestProperties properties;
@@ -45,7 +46,7 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
     }
 
     @Override
-    public void afterPropertiesSet() throws Exception {
+    public void start() {
         IotTestProperties.TestMqttConnectProperties config = properties.getMqtt();
 
         scheduler.schedule(() -> {

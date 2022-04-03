@@ -2,6 +2,7 @@ package com.iteaj.iot.test.client.line;
 
 import com.iteaj.iot.client.ClientProtocolHandle;
 import com.iteaj.iot.consts.ExecStatus;
+import com.iteaj.iot.test.IotTestHandle;
 import com.iteaj.iot.test.ServerInfoUtil;
 import com.iteaj.iot.test.TestConst;
 import com.iteaj.iot.test.message.line.LineMessageHead;
@@ -15,7 +16,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import java.time.Duration;
 import java.time.Instant;
 
-public class LineClientHandle implements InitializingBean, ClientProtocolHandle<LineClientRequestProtocol> {
+public class LineClientHandle implements IotTestHandle, ClientProtocolHandle<LineClientRequestProtocol> {
 
     private Logger logger = LoggerFactory.getLogger(getClass());
 
@@ -23,13 +24,6 @@ public class LineClientHandle implements InitializingBean, ClientProtocolHandle<
     private ThreadPoolTaskScheduler scheduler;
     @Autowired
     private LineClientComponent clientComponent;
-    @Override
-    public void afterPropertiesSet() throws Exception {
-        String deviceSn = "LTD:"+ UniqueIdGen.deviceSn();
-        scheduler.scheduleAtFixedRate(() -> {
-            new LineClientRequestProtocol(deviceSn).request();
-        }, Instant.now().plusSeconds(10), Duration.ofSeconds(5));
-    }
 
     @Override
     public Object handle(LineClientRequestProtocol protocol) {
@@ -48,5 +42,13 @@ public class LineClientHandle implements InitializingBean, ClientProtocolHandle<
         }
 
         return null;
+    }
+
+    @Override
+    public void start() {
+        String deviceSn = "LTD:"+ UniqueIdGen.deviceSn();
+        scheduler.scheduleAtFixedRate(() -> {
+            new LineClientRequestProtocol(deviceSn).request();
+        }, Instant.now().plusSeconds(10), Duration.ofSeconds(5));
     }
 }

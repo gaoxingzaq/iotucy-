@@ -41,11 +41,6 @@ public abstract class UdpSocketClient extends SocketClient {
     }
 
     @Override
-    public void doConnect(long timeout) throws ProtocolException {
-        /*doing nothing*/
-    }
-
-    @Override
     protected abstract DatagramPacketToMessageDecoder createProtocolDecoder();
 
     /**

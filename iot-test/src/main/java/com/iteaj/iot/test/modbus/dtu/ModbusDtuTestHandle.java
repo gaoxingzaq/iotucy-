@@ -16,6 +16,7 @@ import com.iteaj.iot.modbus.server.dtu.ModbusTcpForDtuServerComponent;
 import com.iteaj.iot.server.ServerProtocolHandle;
 import com.iteaj.iot.server.dtu.DtuCommonProtocolType;
 import com.iteaj.iot.server.dtu.DtuDeviceSnProtocol;
+import com.iteaj.iot.test.IotTestHandle;
 import com.iteaj.iot.test.IotTestProperties;
 import com.iteaj.iot.test.TestConst;
 import com.iteaj.iot.test.plc.TestPlcUtils;
@@ -25,7 +26,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
-public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProtocol> {
+public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProtocol>, IotTestHandle {
 
     @Autowired(required = false)
     private ModbusTcpForDtuServerComponent component;
@@ -294,5 +295,10 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
             logger.error(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
                     , "Write10(args) -> Read03", head.getEquipCode(), head.getMessageId(), "失败");
         }
+    }
+
+    @Override
+    public void start() {
+
     }
 }
