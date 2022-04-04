@@ -5,6 +5,8 @@ import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
 import io.netty.channel.Channel;
 import io.netty.util.Attribute;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 /**
  * ModbusTcp协议的Server端报文构建
  */
@@ -161,26 +163,17 @@ public class ModbusTcpMessageBuilder {
     public static short getNextId(Channel channel) {
         synchronized (channel) {
             Attribute<Object> attribute = channel.attr(ModbusTcpMessage.NEXT_KEY);
-            Short nextId = (Short) attribute.get();
-            if(nextId == null || nextId >= Short.MAX_VALUE) {
-                nextId = Short.valueOf((short) 0);
-            }  else {
-                nextId = (short) (nextId + 1);
+            AtomicInteger nextId = (AtomicInteger) attribute.get();
+            if(nextId == null || nextId.get() >= Short.MAX_VALUE) {
+                attribute.set(nextId = new AtomicInteger(0));
             }
 
-            attribute.set(nextId);
-            return nextId;
+            return (short) nextId.incrementAndGet();
         }
     }
 
     public static void buildMessageHeadByNextId(short nextId, ModbusTcpHeader header) {
         // 设置Modbus的递增值和messageId
-        if(header.getNextId() == null) {
-            header.buildNextId(nextId);
-        }
-
-        if(header.getMessageId() == null) {
-            header.buildMessageId();
-        }
+        header.buildNextId(nextId).buildMessageId();
     }
 }

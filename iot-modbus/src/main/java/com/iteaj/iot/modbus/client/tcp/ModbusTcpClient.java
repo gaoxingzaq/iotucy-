@@ -59,7 +59,6 @@ public class ModbusTcpClient extends TcpSocketClient {
         ClientMessage clientMessage = clientProtocol.requestMessage();
         if(clientMessage instanceof ModbusTcpClientMessage && getChannel() != null) {
             short nextId = ModbusTcpMessageBuilder.getNextId(getChannel());
-
             clientMessage.setChannelId(getChannel().id().asShortText());
             // 使用Channel id作为设备编号
             String equipCode = clientMessage.getChannelId();

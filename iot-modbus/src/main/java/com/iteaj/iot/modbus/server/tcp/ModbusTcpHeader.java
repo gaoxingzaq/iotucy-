@@ -104,7 +104,7 @@ public class ModbusTcpHeader extends DefaultMessageHead {
         return nextId;
     }
 
-    public void setNextId(short nextId) {
+    public void setNextId(Short nextId) {
         this.nextId = nextId;
     }
 
