@@ -77,16 +77,21 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
             final String target = address.getHostString()+":"+address.getPort();
 
             if(future.isSuccess()){
+                InetSocketAddress localAddress = (InetSocketAddress) ctx.channel().localAddress();
+                ServerComponent component = componentFactory.getByPort(localAddress.getPort());
+
                 //链接关闭的时候移除对应的设备
                 if(StringUtils.isNotBlank(equipCode)) {
-                    InetSocketAddress localAddress = (InetSocketAddress) ctx.channel().localAddress();
-                    DeviceManager deviceManager = componentFactory.getByPort(localAddress.getPort()).getDeviceManager();
+                    DeviceManager deviceManager = component.getDeviceManager();
                     deviceManager.remove(equipCode);
                 }
 
-                logger.warn("客户端超时下线({}) - 客户端编号: {} - 客户端地址: {} - 状态: 下线成功", desc, equipCode, target);
-            } else {
-                logger.warn("客户端超时下线({}) - 客户端编号: {} - 客户端地址: {} - 状态: 下线失败", desc, equipCode, target);
+                if(logger.isDebugEnabled()) {
+                    logger.debug("客户端超时下线({}) {} - 客户端编号: {} - 客户端地址: {} - 状态: 下线成功"
+                            , component.getName(), desc, equipCode, target);
+                }
+            } else if(logger.isWarnEnabled()) {
+                logger.warn("客户端超时下线({}) {} - 客户端编号: {} - 客户端地址: {} - 状态: 下线失败", desc, equipCode, target);
             }
         });
 

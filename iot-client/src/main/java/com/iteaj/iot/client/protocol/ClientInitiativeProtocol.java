@@ -148,15 +148,20 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
                 if(protocolHandle != null) {
                     protocolHandle.handle(this);
                 }
+            } else if(!isRelation()) { // 既不是同步也不是异步, 直接执行业务
+                ProtocolHandle protocolHandle = getProtocolHandle();
+                if(protocolHandle != null) {
+                    protocolHandle.handle(this);
+                }
             }
 
         } catch (InterruptedException e) {
             throw new ClientProtocolException(e);
         } catch (ExecutionException e) {
             if(e.getCause() instanceof ClosedChannelException) {
-                throw new ClientProtocolException("请求失败 连接关闭" + e.getMessage(), e.getCause());
+                throw new ClientProtocolException("请求失败 连接关闭", e.getCause());
             } else {
-                throw new ClientProtocolException("请求失败 未知错误" + e.getMessage(), e);
+                throw new ClientProtocolException("请求失败 未知错误", e);
             }
         } catch (TimeoutException e) {
             throw new ClientProtocolException("请求失败 请求超时", e);

@@ -207,19 +207,18 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
         // 指定了重连时间并且客户端未激活
         if(!this.reconnectFlag && reconnectTime > 0 && !this.getChannel().isActive()) {
             this.reconnectFlag = true;
-            logger.warn("客户端({}) 断线重连 - 等待重连时间：{}(s) - 远程主机 {}:{}"
-                    , getClientComponent().getName(), reconnectTime, this.getHost(), this.getPort());
+            logger.warn("客户端({}) 断线重连 - 等待重连时间：{}(s) - 远程主机 {}:{} - 客户端标识：{}"
+                    , getClientComponent().getName(), reconnectTime, this.getHost(), this.getPort(), getConfig().connectKey());
             IotThreadManager.instance().getDeviceManageEventExecutor().schedule(() -> {
                 this.reconnectFlag = false;
                 this.connect((future) -> {
                     final ChannelFuture channelFuture = (ChannelFuture) future;
                     if(channelFuture.isSuccess()) {
-                        logger.info("客户端({}) 重连成功 - 远程主机 {}:{}"
-                                , getClientComponent().getName(), reconnectTime, this.getHost(), this.getPort());
+                        logger.info("客户端({}) 重连成功 - 远程主机 {}:{} - 客户端标识：{}", getClientComponent().getName()
+                                , this.getHost(), this.getPort(), getConfig().connectKey());
                     } else {
-                        logger.error("客户端({}) 重连失败 - 远程主机 {}:{}"
-                                , getClientComponent().getName(), reconnectTime
-                                , this.getHost(), this.getPort(), channelFuture.cause());
+                        logger.error("客户端({}) 重连失败 - 远程主机 {}:{} - 客户端标识：{}", getClientComponent().getName()
+                                , this.getHost(), this.getPort(), getConfig().connectKey(), channelFuture.cause());
                     }
                 }, 2000);
             }, reconnectTime, TimeUnit.SECONDS);
@@ -236,17 +235,23 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
         if(this.getChannel() == null || !this.getChannel().isActive()) {
             try {
                 // 尝试重连, 并且等待
-                return connect((future) -> {
+                return connect((arg) -> {
+                    ChannelFuture future = (ChannelFuture) arg;
+                    if(future.isSuccess() && logger.isDebugEnabled()) {
+                        logger.debug("客户端({}) 写报文重连成功 - 远程主机 {}:{} - 客户端标识：{}"
+                                , getClientComponent().getName(), this.getHost(), this.getPort(), getConfig().connectKey());
+                    }
+                }, 3000).addListener((future) -> {
                     final ChannelFuture channelFuture = (ChannelFuture) future;
                     // 重连成功后写出报文
                     if(channelFuture.isSuccess()) {
                         this.writeAndFlush(clientProtocol);
                     }
-                }, 0).syncUninterruptibly();
+                }).syncUninterruptibly();
             } catch (BlockingOperationException e) {
                 throw new ProtocolException("写报文尝试重连失败 连接同步死锁", e);
             } catch (Exception e) {
-                throw new ProtocolException("写报文尝试重连失败", e);
+                throw new ProtocolException("写报文尝试重连失败 " + e.getMessage() , e);
             }
         } else if(this.getChannel().isWritable()){
             return this.getChannel().writeAndFlush(clientProtocol);
