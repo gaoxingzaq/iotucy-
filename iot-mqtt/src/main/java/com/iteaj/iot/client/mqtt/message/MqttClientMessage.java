@@ -70,8 +70,7 @@ public abstract class MqttClientMessage extends ClientMessage {
 
         ByteBuf payload = this.mqttMessage.payload();
         this.message = new byte[payload.readableBytes()];
-        payload.readBytes(this.message);
-        payload.release();
+        payload.readBytes(this.message).release();
 
         this.messageHead = this.doBuild(this.message);
         headValidate(this.messageHead);

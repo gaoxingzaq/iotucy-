@@ -7,6 +7,7 @@ import com.iteaj.iot.ProtocolPreservable;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.ClientMessage;
 import com.iteaj.iot.client.TcpSocketClient;
+import com.iteaj.iot.client.mqtt.impl.MqttDefaultClientComponent;
 import com.iteaj.iot.client.mqtt.message.MqttClientMessage;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
@@ -278,7 +279,7 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
             // 连接确认
             case CONNACK: connAck((MqttConnAckMessage) msg, ctx); break;
 
-            // 发布
+            // 服务端 发布
             case PUBLISH: publish((MqttPublishMessage) msg, ctx); break;
 
             // 客户端发布确认(QoS1)
@@ -362,7 +363,7 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
                      * mqtt在连接之后还不能直接发布报文(会导致mqtt服务器主动断开连接), 需要等待服务端ConnAck
                      */
                     if(attr.get() == null && this.connAckFinished == null) {
-                        long ackTimeout = timeout == 0 ? 2000 : timeout;
+                        long ackTimeout = timeout == 0 ? 3000 : timeout;
                         synchronized (MqttClient.this) {
                             if(attr.get() == null && this.connAckFinished == null) {
                                 this.connAckFinished = resultPromise; // 用来标记此连接还没有接收到服务器的CONN_ACK
@@ -370,7 +371,7 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
                                     ChannelPromise connAckFinished = MqttClient.this.connAckFinished;
                                     if(connAckFinished != null) {
                                         this.connAckFinished = null;
-                                        connAckFinished.setFailure(new TimeoutException("Mqtt服务器CONNACK超时("+ackTimeout+"ms)"));
+                                        connAckFinished.setFailure(new TimeoutException("Mqtt服务CONNACK超时("+ackTimeout+"ms)"));
                                     }
                                 }, ackTimeout, TimeUnit.MILLISECONDS);
                             }
@@ -425,8 +426,6 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
         final MqttFixedHeader fixedHeader = msg.fixedHeader();
         final int packetId = msg.variableHeader().packetId();
 
-        Class<MqttClientMessage> messageClass = getClientComponent().getMessageClass();
-
         ConnectProperties properties = ctx.channel().attr(CoreConst.CLIENT_KEY).get();
         if(logger.isTraceEnabled()) {
             logger.trace("mqtt({}) {}(SERVER {}) - PacketId：{} - 主机：{}"
@@ -456,8 +455,7 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
              * @see com.iteaj.iot.client.handle.ClientServiceHandler
              * @see MqttClientMessage#MqttClientMessage(MqttPublishMessage)
              */
-            final Constructor<MqttClientMessage> constructor = messageClass.getConstructor(MqttPublishMessage.class);
-            ctx.fireChannelRead(BeanUtils.instantiateClass(constructor, msg).readBuild());
+            ctx.fireChannelRead(this.buildPublishMessage(msg));
             return;
         }
 
@@ -465,8 +463,7 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
             /**
              * @see MqttClientMessage#MqttClientMessage(MqttPublishMessage)
              */
-            final Constructor<MqttClientMessage> constructor = messageClass.getConstructor(MqttPublishMessage.class);
-            final MqttClientMessage message = BeanUtils.instantiateClass(constructor, msg).readBuild();
+            final MqttClientMessage message = this.buildPublishMessage(msg);
 
             // 保存当前报文
             final MessageMapper mapper = new MessageMapper((MqttConnectProperties) properties, message, packetId);
@@ -482,7 +479,6 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
                     // 如果ACK确认报文发送成功则移除对应的报文
                     if(future.isSuccess()) {
                         getMessageIdManager().removeServer(packetId);
-
                         if(logger.isTraceEnabled()) {
                             logger.trace("mqtt({}) {}(CLIENT) - PacketId：{} - 远程主机：{}"
                                     , getName(), MqttMessageType.PUBACK, packetId, remoteKey());
@@ -517,10 +513,25 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
                     }
                 });
             }
-
-
         } catch (NoSuchMethodException e) {
-            throw new NoSuchMethodException("没有找到匹配的构造函数["+messageClass.getSimpleName()+"(MqttMessage)]");
+            throw new NoSuchMethodException("没有匹配的构造函数["+getClientComponent().getMessageClass().getSimpleName()+"(MqttMessage)]");
+        }
+    }
+
+    /**
+     * 构建服务端发布的报文
+     * @param message
+     * @return
+     * @throws NoSuchMethodException
+     */
+    protected MqttClientMessage buildPublishMessage(MqttPublishMessage message) throws NoSuchMethodException {
+        MqttClientComponent component = getClientComponent();
+        if(component instanceof MqttDefaultClientComponent) {
+            return ((MqttDefaultClientComponent) component).getMatcher().newInstance(message).readBuild();
+        } else {
+            Class<MqttClientMessage> messageClass = component.getMessageClass();
+            final Constructor<MqttClientMessage> constructor = messageClass.getConstructor(MqttPublishMessage.class);
+            return BeanUtils.instantiateClass(constructor, message).readBuild();
         }
     }
 
