@@ -1,6 +1,7 @@
 package com.iteaj.iot.test;
 
 import com.iteaj.iot.client.ClientConnectProperties;
+import com.iteaj.iot.client.mqtt.impl.MqttDefaultClientComponent;
 import com.iteaj.iot.client.proxy.ProxyClientComponent;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.modbus.client.tcp.ModbusTcpClientComponent;
@@ -23,6 +24,7 @@ import com.iteaj.iot.test.modbus.dtu.ModbusTcpForDtuClientTestComponent;
 import com.iteaj.iot.test.modbus.dtu.ModbusDtuTestHandle;
 import com.iteaj.iot.test.mqtt.MqttClientTestComponent;
 import com.iteaj.iot.test.mqtt.MqttClientTestHandle;
+import com.iteaj.iot.test.mqtt.MqttTestMatcher;
 import com.iteaj.iot.test.plc.omron.OmronTcpTestHandle;
 import com.iteaj.iot.test.plc.siemens.SiemensS7TestHandle;
 import com.iteaj.iot.test.proxy.ProxyClientCase;
@@ -126,14 +128,19 @@ public class IotTestAutoConfiguration {
     }
 
     /**
-     * mqtt协议客户端测试组件
+     * 自定义的mqtt协议客户端测试组件
      * @return
      */
     @Bean
     @ConditionalOnExpression("${iot.test.client:false} and ${iot.test.mqtt.start:false}")
     public MqttClientTestComponent mqttClientTestComponent() {
-        properties.getMqtt();
         return new MqttClientTestComponent();
+    }
+
+    @Bean
+    @ConditionalOnExpression("${iot.test.client:false} and ${iot.test.mqtt.start:false}")
+    public MqttDefaultClientComponent mqttDefaultClientComponent() {
+        return new MqttDefaultClientComponent(properties.getMqtt(), new MqttTestMatcher());
     }
 
     @Bean

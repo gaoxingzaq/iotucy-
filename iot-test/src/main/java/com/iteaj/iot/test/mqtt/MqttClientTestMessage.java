@@ -42,6 +42,10 @@ public class MqttClientTestMessage extends MqttClientMessage {
             JSONObject jsonObject = JSONUtil.parseObj(ByteUtil.bytesToString(payload));
             return new MqttMessageHead(jsonObject.getStr("equipCode")
                     , jsonObject.getStr("messageId"), TestProtocolType.PIReq);
+        } else if(this.getTopic().equals(MqttClientTestHandle.TOPIC_RESPONSE)) {
+            JSONObject jsonObject = JSONUtil.parseObj(ByteUtil.bytesToString(payload));
+            return new MqttMessageHead(jsonObject.getStr("equipCode")
+                    , jsonObject.getStr("messageId"), TestProtocolType.CIReq);
         } else {
             JSONObject jsonObject = JSONUtil.parseObj(ByteUtil.bytesToString(payload));
             TestProtocolType type = jsonObject.get("type", TestProtocolType.class);

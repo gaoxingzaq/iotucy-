@@ -22,19 +22,21 @@ public class MqttPublishTestProtocol extends ClientInitiativeProtocol<MqttClient
 
     private MqttQoS qoS;
     private String topic;
+    private String deviceSn;
 
     public MqttPublishTestProtocol(String topic) {
-        this(MqttQoS.AT_MOST_ONCE, topic);
+        this(MqttQoS.AT_MOST_ONCE, topic, "MqttTestSn");
     }
 
-    public MqttPublishTestProtocol(MqttQoS qoS, String topic) {
+    public MqttPublishTestProtocol(MqttQoS qoS, String topic, String deviceSn) {
         this.qoS = qoS;
         this.topic = topic;
+        this.deviceSn = deviceSn;
     }
 
     @Override
     protected MqttClientTestMessage doBuildRequestMessage() {
-        MqttMessageHead messageHead = new MqttMessageHead("MqttTestSn", ClientSnGen.getMessageId(), protocolType());
+        MqttMessageHead messageHead = new MqttMessageHead(this.deviceSn, ClientSnGen.getMessageId(), protocolType());
 
         messageHead.setMessage(JSONUtil.toJsonStr(messageHead).getBytes(StandardCharsets.UTF_8));
         return new MqttClientTestMessage(messageHead, this.qoS, this.topic);
@@ -53,4 +55,5 @@ public class MqttPublishTestProtocol extends ClientInitiativeProtocol<MqttClient
     public String getTopic() {
         return topic;
     }
+
 }

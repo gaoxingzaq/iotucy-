@@ -4,18 +4,22 @@ import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.client.mqtt.MqttClientComponent;
 import com.iteaj.iot.client.mqtt.MqttConnectProperties;
 import com.iteaj.iot.client.mqtt.message.MqttMessageHead;
+import com.iteaj.iot.test.IotTestProperties;
 import com.iteaj.iot.test.TestMultiClientManager;
 import com.iteaj.iot.test.TestProtocolType;
 import io.netty.handler.codec.mqtt.MqttMessageBuilders;
 import io.netty.handler.codec.mqtt.MqttQoS;
 import io.netty.handler.codec.mqtt.MqttTopicSubscription;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class MqttClientTestComponent extends MqttClientComponent<MqttClientTestMessage> {
 
-    public static final String WillTopic = "/willTopic/#";
+    @Autowired
+    private IotTestProperties properties;
+
 
     public MqttClientTestComponent() { }
 
@@ -26,15 +30,8 @@ public class MqttClientTestComponent extends MqttClientComponent<MqttClientTestM
     @Override
     protected List<MqttTopicSubscription> doSubscribe(MqttConnectProperties client) {
         List<MqttTopicSubscription> subscriptionList = new ArrayList<>();
-        // 订阅客户端下线的遗嘱
-        if(client.getWillTopic() == null) {
-            subscriptionList.add(new MqttTopicSubscription(WillTopic, MqttQoS.AT_MOST_ONCE));
-
-            // 订阅对应的Qos等级
-            subscriptionList.add(new MqttTopicSubscription(MqttClientTestHandle.AT_MOST_ONCE_TOPIC, MqttQoS.AT_MOST_ONCE));
-            subscriptionList.add(new MqttTopicSubscription(MqttClientTestHandle.EXACTLY_ONCE_TOPIC, MqttQoS.EXACTLY_ONCE));
-            subscriptionList.add(new MqttTopicSubscription(MqttClientTestHandle.AT_LEAST_ONCE_TOPIC, MqttQoS.AT_LEAST_ONCE));
-        }
+        IotTestProperties.TestMqttConnectProperties properties = (IotTestProperties.TestMqttConnectProperties) client;
+        subscriptionList.add(new MqttTopicSubscription(MqttClientTestHandle.TOPIC_RESPONSE+"/"+properties.getDeviceSn(), MqttQoS.AT_LEAST_ONCE));
 
         return subscriptionList;
     }
@@ -54,10 +51,6 @@ public class MqttClientTestComponent extends MqttClientComponent<MqttClientTestM
         MqttMessageHead head = message.getHead();
         if(head.getType() == TestProtocolType.CIReq) {
             return remove(head.getMessageId());
-        } else if(head.getType() == TestProtocolType.PIReq){
-            return new MqttSubscribeTestProtocol(message);
-        } else if(head.getType() == TestProtocolType.WillTop) {
-            return new MqttSubscribeTestProtocol(message);
         } else {
             return null;
         }

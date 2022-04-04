@@ -26,6 +26,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
+import java.time.Instant;
+
 public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProtocol>, IotTestHandle {
 
     @Autowired(required = false)
@@ -161,9 +163,8 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
         }
 
         if(equipCode.startsWith("RTU")) {
-            scheduler.execute(() -> {
+            scheduler.schedule(() -> {
                 System.out.println("-------------------------------------- Modbus Rtu For Dtu 测试 ----------------------------------------------");
-
                 if(properties.isDtuAtStart()) {
                     System.out.println("发送AT指令(Modbus Rtu)：@DTU:0000:GSN");
                     ModbusRtuForDtuCommonProtocol.build(equipCode, "@DTU:0000:GSN".getBytes(), DtuCommonProtocolType.AT).request(protocol -> {
@@ -272,7 +273,7 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
                     modbusWrite10BatchTest(commonProtocol, protocol.getExecStatus());
                     return null;
                 });
-            });
+            }, Instant.now().plusSeconds(3));
         }
 
         return null;

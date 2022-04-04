@@ -241,17 +241,18 @@ public class IotTestProperties {
 
         private boolean start;
 
-        /**
-         * 测试的客户端数量
-         */
-        private int num;
+        private String deviceSn;
 
-        public int getNum() {
-            return num;
+        public TestMqttConnectProperties() {
+            this.deviceSn = ClientSnGen.getClientSn("MQTT::");
         }
 
-        public void setNum(int num) {
-            this.num = num;
+        public String getDeviceSn() {
+            return deviceSn;
+        }
+
+        public void setDeviceSn(String deviceSn) {
+            this.deviceSn = deviceSn;
         }
 
         public boolean isStart() {
