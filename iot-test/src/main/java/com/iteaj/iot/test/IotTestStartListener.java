@@ -13,6 +13,12 @@ public class IotTestStartListener implements ApplicationListener<ApplicationStar
         final Map<String, IotTestHandle> beans = applicationStartedEvent.getApplicationContext().getBeansOfType(IotTestHandle.class);
         if(CollectionUtils.isEmpty(beans)) return;
 
-        beans.values().forEach(item -> item.start());
+        new Thread(() -> beans.values().forEach(item -> {
+            try {
+                item.start();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        })).start();
     }
 }
