@@ -91,15 +91,17 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
                 Long deviceSn = (Long)iotClient.getChannel().attr(CoreConst.EQUIP_CODE).get();
                 if(!channelFuture.channel().isActive()) {
                     logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线测试", "isActive()", deviceSn, "通过");
-                    FixedLengthClientMessage build = FixedLengthClientMessage.build(deviceSn, TestProtocolType.CIReq);
-                    new FixedLengthRequestProtocol(build).request(iotClient.getConfig(), protocol -> {
-                        if(protocol.getExecStatus() == ExecStatus.success) {
-                            logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线发送测试", "disconnect(false) + request()", deviceSn, "通过");
-                        } else {
-                            logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线发送测试", "disconnect(false) + request()", deviceSn, "失败");
-                        }
+                    scheduler.execute(() -> { // 避免测试时出现死锁错误提示
+                        FixedLengthClientMessage build = FixedLengthClientMessage.build(deviceSn, TestProtocolType.CIReq);
+                        new FixedLengthRequestProtocol(build).request(iotClient.getConfig(), protocol -> {
+                            if(protocol.getExecStatus() == ExecStatus.success) {
+                                logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线请求测试", "disconnect(false) + request()", deviceSn, "通过");
+                            } else {
+                                logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线请求测试", "disconnect(false) + request()", deviceSn, "失败");
+                            }
 
-                        return null;
+                            return null;
+                        });
                     });
                 } else {
                     logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线测试", "isActive()", deviceSn, "失败");
