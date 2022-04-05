@@ -140,17 +140,16 @@ public abstract class SocketClientComponent<M extends ClientMessage> extends Pro
         SocketClient newClient = createNewClient(config);
         EventLoopGroup workerGroup = threadManager.getWorkerGroup();
         newClient.init((NioEventLoopGroup) workerGroup);
+        // 创建连接
         newClient.connect((future) -> {
             final ChannelFuture channelFuture = (ChannelFuture) future;
             channelFuture.addListener(future1 -> {
-                if(future1.isSuccess()) {
-                    if (logger.isDebugEnabled()) {
-                        logger.debug("新客户端({}) 连接服务器成功 - 远程主机 {}:{} - 客户端标识：{}"
-                                , getClientComponent().getName(), this.config.getHost(), this.config.getPort(), getConfig().connectKey());
-                    }
+                if(future1.isSuccess() && logger.isDebugEnabled()) {
+                    logger.debug("客户端({}) 连接服务器成功 - 远程主机 {}:{} - 客户端标识：{}"
+                            , getClientComponent().getName(), this.config.getHost(), this.config.getPort(), getConfig().connectKey());
                 }
             });
-        }, 3000);
+        }, 3000).syncUninterruptibly();
         return newClient;
     }
 
