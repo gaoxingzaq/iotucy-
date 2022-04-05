@@ -15,25 +15,32 @@ public class OmronConnectProperties extends ClientConnectProperties {
      */
     private byte DA1;
 
+    private String omronConnectKey;
+
     protected OmronConnectProperties() { }
 
     public OmronConnectProperties(String host, Integer port) {
-        this(host, port, host+":"+port);
+        this(host, port, (byte) 0);
     }
 
-    /**
-     *
-     * @param host
-     * @param port
-     * @param connectKey 用来声明客户端的唯一性
-     */
-    public OmronConnectProperties(String host, Integer port, String connectKey) {
-        super(host, port, connectKey);
+    public OmronConnectProperties(String host, Integer port, byte sa1) {
+        super(host, port);
+        this.SA1 = sa1;
     }
 
     public OmronConnectProperties(String host, Integer port, long allIdleTime, long readerIdleTime, long writerIdleTime) {
         super(host, port, allIdleTime, readerIdleTime, writerIdleTime);
         this.setHost(host);
+    }
+
+    @Override
+    public String connectKey() {
+        if(this.omronConnectKey == null) {
+            this.omronConnectKey = super.connectKey() + ":" + SA1 + ":" + DA1;
+            this.setConnectKey(this.omronConnectKey);
+        }
+
+        return this.omronConnectKey;
     }
 
     public byte getSA1() {
