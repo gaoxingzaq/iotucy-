@@ -1,15 +1,18 @@
 package com.iteaj.iot.plc;
 
-import com.iteaj.iot.client.ClientComponent;
-import com.iteaj.iot.client.ClientConnectProperties;
-import com.iteaj.iot.client.ClientMessage;
-import com.iteaj.iot.client.TcpSocketClient;
+import com.iteaj.iot.client.*;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.message.DefaultMessageHead;
 import io.netty.channel.ChannelFuture;
+import io.netty.channel.ChannelInboundHandler;
+import io.netty.channel.ChannelPromise;
 
-public abstract class PlcTcpClient extends TcpSocketClient {
+import java.util.function.Consumer;
+
+public abstract class PlcTcpClient extends TcpSocketClient implements MultiStageConnect {
+
+    private ChannelPromise connectFinishedPromise;
 
     public PlcTcpClient(ClientComponent clientComponent, ClientConnectProperties config) {
         super(clientComponent, config);
@@ -28,5 +31,27 @@ public abstract class PlcTcpClient extends TcpSocketClient {
         }
 
         return super.writeAndFlush(clientProtocol);
+    }
+
+
+    @Override
+    public ChannelPromise getConnectFinishedFlag() {
+        return this.connectFinishedPromise;
+    }
+
+    @Override
+    public MultiStageConnect setConnectFinishedFlag(ChannelPromise promise) {
+        this.connectFinishedPromise = promise;
+        return this;
+    }
+
+    @Override
+    public ChannelFuture connect(Consumer<?> consumer, long timeout) {
+        return this.stageConnect(consumer == null ? a -> {} : consumer, timeout);
+    }
+
+    @Override
+    public ChannelFuture doConnect(Consumer<ChannelFuture> consumer, long timeout) {
+        return PlcTcpClient.super.doConnect(consumer, timeout);
     }
 }

@@ -30,6 +30,8 @@ public abstract class SocketClientComponent<M extends ClientMessage> extends Pro
     private IotThreadManager threadManager;
     private ClientConnectProperties config;
     private MultiClientManager clientManager;
+    protected Logger logger = LoggerFactory.getLogger(getClass());
+
     public SocketClientComponent() {
         this(null);
     }
@@ -61,7 +63,17 @@ public abstract class SocketClientComponent<M extends ClientMessage> extends Pro
     @Override
     public void connect() {
         if(this.getConfig() != null) {
-            this.getClient().connect(null, 3000);
+            this.getClient().connect((future) -> {
+                final ChannelFuture channelFuture = (ChannelFuture) future;
+                channelFuture.addListener(future1 -> {
+                    if(future1.isSuccess()) {
+                        if (logger.isDebugEnabled()) {
+                            logger.debug("默认客户端({}) 连接服务器成功 - 远程主机 {}:{} - 客户端标识：{}"
+                                    , getClientComponent().getName(), this.config.getHost(), this.config.getPort(), getConfig().connectKey());
+                        }
+                    }
+                });
+            }, 3000);
         }
     }
 
@@ -128,7 +140,17 @@ public abstract class SocketClientComponent<M extends ClientMessage> extends Pro
         SocketClient newClient = createNewClient(config);
         EventLoopGroup workerGroup = threadManager.getWorkerGroup();
         newClient.init((NioEventLoopGroup) workerGroup);
-        newClient.connect(null, 3000);
+        newClient.connect((future) -> {
+            final ChannelFuture channelFuture = (ChannelFuture) future;
+            channelFuture.addListener(future1 -> {
+                if(future1.isSuccess()) {
+                    if (logger.isDebugEnabled()) {
+                        logger.debug("新客户端({}) 连接服务器成功 - 远程主机 {}:{} - 客户端标识：{}"
+                                , getClientComponent().getName(), this.config.getHost(), this.config.getPort(), getConfig().connectKey());
+                    }
+                }
+            });
+        }, 3000);
         return newClient;
     }
 

@@ -31,7 +31,7 @@ public class MqttClientTestComponent extends MqttClientComponent<MqttClientTestM
     protected List<MqttTopicSubscription> doSubscribe(MqttConnectProperties client) {
         List<MqttTopicSubscription> subscriptionList = new ArrayList<>();
         IotTestProperties.TestMqttConnectProperties properties = (IotTestProperties.TestMqttConnectProperties) client;
-        subscriptionList.add(new MqttTopicSubscription(MqttClientTestHandle.TOPIC_RESPONSE+"/"+properties.getDeviceSn(), MqttQoS.AT_LEAST_ONCE));
+        subscriptionList.add(new MqttTopicSubscription(MqttClientTestHandle.TOPIC_RESPONSE+"/"+properties.getDeviceSn(), MqttQoS.AT_MOST_ONCE));
 
         return subscriptionList;
     }

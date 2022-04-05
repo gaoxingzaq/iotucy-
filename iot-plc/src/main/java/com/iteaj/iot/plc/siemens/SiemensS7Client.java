@@ -3,6 +3,7 @@ package com.iteaj.iot.plc.siemens;
 import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.codec.adapter.LengthFieldBasedFrameMessageDecoderAdapter;
+import com.iteaj.iot.plc.PlcException;
 import com.iteaj.iot.plc.PlcTcpClient;
 import com.iteaj.iot.utils.ByteUtil;
 import io.netty.buffer.ByteBuf;
@@ -69,11 +70,13 @@ public class SiemensS7Client extends PlcTcpClient {
                                         , getName(), getConfig().getModel(), "成功", ByteUtil.bytesToHex(SURE_MESSAGE));
                             }
                         } else {
+                            SiemensS7Client.this.setFailure(new PlcException("报文协商第二阶段失败", call.cause()));
                             logger.error("PLC({}) 报文协商请求 - 型号：{} - 状态：{} - 报文：{}"
                                     , getName(), getConfig().getModel(), "失败", ByteUtil.bytesToHex(SURE_MESSAGE));
                         }
                     });
                 } else {
+                    SiemensS7Client.this.setSuccess();
                     if(logger.isDebugEnabled()) {
                         logger.debug("PLC({}) 报文协商响应(初始化完成) - 型号：{} - 状态：{} - 报文：{}", getName(), getConfig().getModel(), "成功", ByteUtil.bytesToHex(message));
                     }
@@ -96,6 +99,7 @@ public class SiemensS7Client extends PlcTcpClient {
                             , getName(), getConfig().getModel(), "成功", ByteUtil.bytesToHex(INIT_MESSAGE));
                 }
             } else {
+                this.setFailure(new PlcException("报文协商第一阶段失败", call.cause()));
                 logger.error("PLC({}) 连接初始化请求 - 型号：{} - 状态：{} - 报文：{}"
                         , getName(), getConfig().getModel(), "失败", ByteUtil.bytesToHex(INIT_MESSAGE));
             }

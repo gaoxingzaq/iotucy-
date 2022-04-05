@@ -62,7 +62,7 @@ public class MqttSubscribeTestProtocol extends ServerInitiativeProtocol<MqttDefa
         if(head.getType() != TestProtocolType.WillTop) {
             MqttMessageHead messageHead = new MqttMessageHead(head.getEquipCode(), head.getMessageId(), TestProtocolType.CIReq);
             messageHead.setMessage(JSONUtil.toJsonStr(messageHead).getBytes(StandardCharsets.UTF_8));
-            return new MqttDefaultClientMessage(messageHead, MqttQoS.AT_LEAST_ONCE, MqttClientTestHandle.TOPIC_RESPONSE+"/"+head.getEquipCode());
+            return new MqttDefaultClientMessage(messageHead, MqttQoS.AT_MOST_ONCE, MqttClientTestHandle.TOPIC_RESPONSE+"/"+head.getEquipCode());
         }
 
         return null;

@@ -6,6 +6,7 @@ import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.ProtocolPreservable;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.ClientMessage;
+import com.iteaj.iot.client.MultiStageConnect;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.mqtt.impl.MqttDefaultClientComponent;
 import com.iteaj.iot.client.mqtt.message.MqttClientMessage;
@@ -40,7 +41,8 @@ import java.util.function.Consumer;
  * @see MqttEncoder
  * @see MqttDecoder
  */
-public class MqttClient extends TcpSocketClient implements ChannelInboundHandler, ChannelOutboundHandler {
+public class MqttClient extends TcpSocketClient implements
+        ChannelInboundHandler, ChannelOutboundHandler, MultiStageConnect {
 
     /**
      * 用来标识mqtt客户端是否已经得到服务端的connAck
@@ -338,53 +340,24 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
     }
 
     @Override
+    public ChannelPromise getConnectFinishedFlag() {
+        return this.connAckFinished;
+    }
+
+    @Override
+    public MultiStageConnect setConnectFinishedFlag(ChannelPromise promise) {
+        this.connAckFinished = promise;
+        return this;
+    }
+
+    @Override
+    public ChannelFuture doConnect(Consumer<ChannelFuture> consumer, long timeout) {
+        return super.doConnect(consumer, timeout);
+    }
+
+    @Override
     public ChannelFuture connect(Consumer<?> consumer, long timeout) {
-        // 说明此客户端已经发起了连接但是还没有得到mqtt服务器的conn_ack回复
-        if(this.connAckFinished != null) {
-            return this.connAckFinished;
-        }
-
-        final ChannelFuture connect = super.connect(consumer, timeout);
-        Attribute<Boolean> attr = connect.channel().attr(CONN_ACK);
-        if(attr.get() != null) { // 说明已经CONN_ACK
-            return connect;
-        }
-
-        ChannelPromise resultPromise = connect.channel().newPromise();
-        connect.addListener(future -> {
-            if(future.isSuccess()) {
-                if(attr.get() != null) { // 说明已经接收到服务器的CONN_ACK
-                    this.connAckFinished = null;
-                    resultPromise.setSuccess();
-                } else {
-
-                    /**
-                     * @see #connAck(MqttConnAckMessage, ChannelHandlerContext) 改变{@code #writeable}状态
-                     * mqtt在连接之后还不能直接发布报文(会导致mqtt服务器主动断开连接), 需要等待服务端ConnAck
-                     */
-                    if(attr.get() == null && this.connAckFinished == null) {
-                        long ackTimeout = timeout == 0 ? 3000 : timeout;
-                        synchronized (MqttClient.this) {
-                            if(attr.get() == null && this.connAckFinished == null) {
-                                this.connAckFinished = resultPromise; // 用来标记此连接还没有接收到服务器的CONN_ACK
-                                connect.channel().eventLoop().schedule(() -> {
-                                    ChannelPromise connAckFinished = MqttClient.this.connAckFinished;
-                                    if(connAckFinished != null) {
-                                        this.connAckFinished = null;
-                                        connAckFinished.setFailure(new TimeoutException("Mqtt服务CONNACK超时("+ackTimeout+"ms)"));
-                                    }
-                                }, ackTimeout, TimeUnit.MILLISECONDS);
-                            }
-                        }
-                    }
-                }
-            } else {
-                resultPromise.setFailure(future.cause());
-                this.connAckFinished = null;
-            }
-        });
-
-        return resultPromise;
+        return this.stageConnect(consumer == null ? a -> {} : consumer, timeout);
     }
 
     /**
@@ -396,10 +369,7 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
         MqttConnectReturnCode mqttConnectReturnCode = msg.variableHeader().connectReturnCode();
         // 连接成功, 发送订阅报文
         if(mqttConnectReturnCode == MqttConnectReturnCode.CONNECTION_ACCEPTED) {
-            ctx.channel().attr(CONN_ACK).set(true); // 标记此连接已经ConnAck
-            this.connAckFinished.setSuccess(); // 成功处理
-            this.connAckFinished = null;
-
+            this.setSuccess(); // 标记已经成功
             MqttConnectProperties client = (MqttConnectProperties)ctx.channel().attr(CoreConst.CLIENT_KEY).get();
             List<MqttTopicSubscription> list = this.getClientComponent().doSubscribe(client);// 交由实现者新增订阅
             if(!CollectionUtils.isEmpty(list)) {
@@ -411,8 +381,7 @@ public class MqttClient extends TcpSocketClient implements ChannelInboundHandler
                 this.doWriteAndFlush(MqttMessageType.SUBSCRIBE, ctx.channel(), subscribe.build(), messageId);
             }
         } else {
-            this.connAckFinished.setFailure(new MqttClientException("CONN_ACK失败：" + mqttConnectReturnCode));
-            this.connAckFinished = null;
+            this.setFailure(new MqttClientException("CONN_ACK失败：" + mqttConnectReturnCode));
             logger.warn("mqtt({}) {} - 状态: {}", getName(), MqttMessageType.CONNACK, mqttConnectReturnCode);
         }
     }
