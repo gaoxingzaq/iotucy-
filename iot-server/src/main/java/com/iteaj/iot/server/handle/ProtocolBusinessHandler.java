@@ -53,7 +53,7 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
 
         ServerComponent serverComponent = componentFactory.getByClass(msg.getClass());
         if(serverComponent == null) {
-            logger.error("没有与报文类型: {} 对应的服务组件", msg.getClass());
+            logger.error("获取服务组件失败 对应报文类型: {}", msg.getClass());
             return;
         }
 
@@ -96,8 +96,8 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
                 return;
             } else {
                 if(logger.isWarnEnabled()) {
-                    logger.warn("描述：找不到指定协议 - 协议类型：{} - 客户端编号：{} - messageId: {}"
-                            , head.getType(), head.getEquipCode(), head.getMessageId());
+                    logger.warn("找不到协议({}) - 协议类型：{} - 客户端编号：{} - messageId: {}"
+                            , serverComponent.getName(), head.getType(), head.getEquipCode(), head.getMessageId());
                 }
             }
         } catch (Exception e) {
