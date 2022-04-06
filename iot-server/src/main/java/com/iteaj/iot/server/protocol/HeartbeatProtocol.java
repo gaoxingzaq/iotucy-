@@ -1,6 +1,7 @@
 package com.iteaj.iot.server.protocol;
 
 import com.iteaj.iot.Message;
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.protocol.CommonProtocolType;
 import com.iteaj.iot.server.ServerComponent;
 import com.iteaj.iot.server.ServerMessage;
@@ -28,7 +29,7 @@ public class HeartbeatProtocol extends ClientInitiativeProtocol<ServerMessage> {
     }
 
     @Override
-    public CommonProtocolType protocolType() {
+    public ProtocolType protocolType() {
         return CommonProtocolType.Common_Heart;
     }
 
@@ -50,7 +51,7 @@ public class HeartbeatProtocol extends ClientInitiativeProtocol<ServerMessage> {
     protected void doBuildRequestMessage(ServerMessage requestMessage) {
         if(logger.isTraceEnabled()) {
             Message.MessageHead head = requestMessage.getHead();
-            logger.trace("心跳({}) 设备编号：{} - messageId：{} 协议：{}", serverComponent.getName()
+            logger.trace("客户端心跳({}) 客户端编号：{} - messageId：{} - 协议：{}", serverComponent.getName()
                     , head.getEquipCode(), head.getMessageId(), head.getType());
         }
     }

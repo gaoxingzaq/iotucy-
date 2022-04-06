@@ -1,9 +1,12 @@
 package com.iteaj.iot.server.protocol;
 
-import com.iteaj.iot.*;
+import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.Message;
+import com.iteaj.iot.ProtocolHandle;
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.business.BusinessFactory;
-import com.iteaj.iot.server.ServerSocketProtocol;
 import com.iteaj.iot.server.ServerMessage;
+import com.iteaj.iot.server.ServerSocketProtocol;
 
 /**
  * 首先此协议是一个服务端协议
@@ -33,7 +36,7 @@ public abstract class ClientInitiativeProtocol<M extends ServerMessage> extends 
             business.handle(this);
         } else {
             if(logger.isDebugEnabled()) {
-                logger.debug("客户端主动请求 没有指定业务处理器 - 协议类型: {} - 协议描述: {} - 说明: 此协议将无业务处理"
+                logger.debug("客户端主动请求 没有指定[ServerProtocolHandle] - 协议类型: {} - 协议描述: {} - 说明: 不对此协议做业务处理"
                         , protocolType().getType(), desc());
             }
         }

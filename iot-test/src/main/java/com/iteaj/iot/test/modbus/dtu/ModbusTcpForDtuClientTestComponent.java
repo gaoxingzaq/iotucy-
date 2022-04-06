@@ -10,8 +10,12 @@ import com.iteaj.iot.server.dtu.DtuDeviceSnProtocol;
 import com.iteaj.iot.test.ClientSnGen;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelFuture;
+import io.netty.util.AttributeKey;
+import io.netty.util.concurrent.ScheduledFuture;
 
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class ModbusTcpForDtuClientTestComponent extends ModbusTcpClientComponent<ModbusTcpForDtuClientTestMessage> {
 
@@ -44,6 +48,20 @@ public class ModbusTcpForDtuClientTestComponent extends ModbusTcpClientComponent
 
                 // 第一包报文必须是设备编号
                 getChannel().writeAndFlush(Unpooled.wrappedBuffer(deviceSn.getBytes(StandardCharsets.UTF_8)));
+
+                // 测试心跳(心跳包 == 设备编号)
+                AtomicInteger count = new AtomicInteger();
+                ScheduledFuture<?> scheduledFuture = future.channel().eventLoop().scheduleWithFixedDelay(() -> {
+                    if(count.get() <= 5) {
+                        count.getAndIncrement();
+                        getChannel().writeAndFlush(Unpooled.wrappedBuffer(deviceSn.getBytes(StandardCharsets.UTF_8)));
+                    } else {
+                        future.channel().attr(AttributeKey.<ScheduledFuture>
+                                valueOf("IOT:Tcp:ScheduledFuture")).get().cancel(false);
+                    }
+                }, 3, 30, TimeUnit.SECONDS);
+
+                future.channel().attr(AttributeKey.valueOf("IOT:Tcp:ScheduledFuture")).set(scheduledFuture);
             }
         };
     }

@@ -65,7 +65,7 @@ public class DefaultDtuMessageAware<M extends ServerMessage> implements DtuMessa
      * @return
      */
     protected AbstractProtocol getHeartbeatProtocol(M message) {
-        return HeartbeatProtocol.getInstance(message);
+        return new DtuHeartbeatProtocol(message);
     }
 
     /**
