@@ -35,6 +35,7 @@ public class SiemensS7TestHandle implements ClientProtocolHandle<SiemensS7Protoc
     @Override
     public void start() {
         scheduler.schedule(() -> {
+            System.out.println("--------------------------------------- 开始西门子PLC测试 ------------------------------------------");
             long currentTimeMillis = System.currentTimeMillis();
             new SiemensS7Protocol().write("DB1.0.2", false);
             Boolean aBoolean = new SiemensS7Protocol().readBool("DB1.0.2");
@@ -118,7 +119,12 @@ public class SiemensS7TestHandle implements ClientProtocolHandle<SiemensS7Protoc
             double[] readDouble = new SiemensS7Protocol().readDouble("DB1.900", (short) 2);
             logger.info("读写连续的Double - 地址：{} - 写：{} - 读：{} - 状态：{}", "DB1.900", doubles, readDouble, TestPlcUtils.arrayEquals(doubles, readDouble));
 
-            System.out.println("总测试时间：" + (System.currentTimeMillis() - currentTimeMillis) + " (ms)");
+            System.out.println("------------------------------ 西门子PLC总测试时间：" + (System.currentTimeMillis() - currentTimeMillis) + " (ms)-------------------------------");
         }, Instant.now().plusSeconds(5));
+    }
+
+    @Override
+    public int getOrder() {
+        return 1000 * 10;
     }
 }

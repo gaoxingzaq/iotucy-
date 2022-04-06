@@ -52,61 +52,63 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
 
     @Override
     public void start() {
-        scheduler.schedule(() -> {
-            ClientConnectProperties config = component.getConfig();
-            for(int i=0; i<10; i++) {
-                ClientConnectProperties properties = new IotTestProperties.TestMultiConnectConfig();
-                BeanUtils.copyProperties(config, properties, "deviceSn");
-                component.createNewClientAndConnect(properties);
+        System.out.println("------------------------------------------------ 协议API测试(固定长度解码器) -----------------------------------------------------");
+        ClientConnectProperties config = component.getConfig();
+        for(int i=0; i<10; i++) {
+            ClientConnectProperties properties = new IotTestProperties.TestMultiConnectConfig();
+            BeanUtils.copyProperties(config, properties, "deviceSn");
+            component.createNewClientAndConnect(properties);
 
-                try {
-                    Thread.sleep(RandomUtil.randomInt(300, 800));
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                }
+            try {
+                Thread.sleep(RandomUtil.randomInt(300, 800));
+            } catch (InterruptedException e) {
+                e.printStackTrace();
             }
-        }, Instant.now().plusSeconds(10));
+        }
 
         // 断线重连测试
-        scheduler.schedule(() -> {
-            List<IotClient> clients = component.clients();
-            if (clients.isEmpty()) return;
+        List<IotClient> clients = component.clients();
+        if (clients.isEmpty()) return;
 
-            int size = component.clients().size();
-            ChannelFuture future = (ChannelFuture) component.clients().get(4).disconnect(true);
-            future.addListener(future1 -> {
-                int newSize = component.clients().size();
-                Long deviceSn = (Long)future.channel().attr(CoreConst.EQUIP_CODE).get();
-                if(newSize == size - 1) {
-                    logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线移除测试", "disconnect(true)", deviceSn, "通过");
-                } else {
-                    logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线移除测试", "disconnect(true)", deviceSn, "失败");
-                }
-            });
+        int size = component.clients().size();
+        ChannelFuture future = (ChannelFuture) component.clients().get(4).disconnect(true);
+        future.addListener(future1 -> {
+            int newSize = component.clients().size();
+            Long deviceSn = (Long)future.channel().attr(CoreConst.EQUIP_CODE).get();
+            if(newSize == size - 1) {
+                logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线移除测试", "disconnect(true)", deviceSn, "通过");
+            } else {
+                logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线移除测试", "disconnect(true)", deviceSn, "失败");
+            }
+        });
 
-            FixedLengthFrameClient iotClient = (FixedLengthFrameClient) component.clients().get(7);
-            ChannelFuture reconnect = iotClient.disconnect(false);
-            reconnect.addListener(future1 -> {
-                ChannelFuture channelFuture = (ChannelFuture) future1;
-                Long deviceSn = (Long)iotClient.getChannel().attr(CoreConst.EQUIP_CODE).get();
-                if(!channelFuture.channel().isActive()) {
-                    logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线测试", "isActive()", deviceSn, "通过");
-                    scheduler.execute(() -> { // 避免测试时出现死锁错误提示
-                        FixedLengthClientMessage build = FixedLengthClientMessage.build(deviceSn, TestProtocolType.CIReq);
-                        new FixedLengthRequestProtocol(build).request(iotClient.getConfig(), protocol -> {
-                            if(protocol.getExecStatus() == ExecStatus.success) {
-                                logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线请求测试", "disconnect(false) + request()", deviceSn, "通过");
-                            } else {
-                                logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线请求测试", "disconnect(false) + request()", deviceSn, "失败");
-                            }
+        FixedLengthFrameClient iotClient = (FixedLengthFrameClient) component.clients().get(7);
+        ChannelFuture reconnect = iotClient.disconnect(false);
+        reconnect.addListener(future1 -> {
+            ChannelFuture channelFuture = (ChannelFuture) future1;
+            Long deviceSn = (Long)iotClient.getChannel().attr(CoreConst.EQUIP_CODE).get();
+            if(!channelFuture.channel().isActive()) {
+                logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线测试", "isActive()", deviceSn, "通过");
+                scheduler.execute(() -> { // 避免测试时出现死锁错误提示
+                    FixedLengthClientMessage build = FixedLengthClientMessage.build(deviceSn, TestProtocolType.CIReq);
+                    new FixedLengthRequestProtocol(build).request(iotClient.getConfig(), protocol -> {
+                        if(protocol.getExecStatus() == ExecStatus.success) {
+                            logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线请求测试", "disconnect(false) + request()", deviceSn, "通过");
+                        } else {
+                            logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线请求测试", "disconnect(false) + request()", deviceSn, "失败");
+                        }
 
-                            return null;
-                        });
+                        return null;
                     });
-                } else {
-                    logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线测试", "isActive()", deviceSn, "失败");
-                }
-            });
-        }, Instant.now().plusSeconds(30));
+                });
+            } else {
+                logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线测试", "isActive()", deviceSn, "失败");
+            }
+        });
+    }
+
+    @Override
+    public int getOrder() {
+        return 1000 * 40;
     }
 }

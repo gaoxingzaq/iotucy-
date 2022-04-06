@@ -51,4 +51,9 @@ public class LineClientHandle implements IotTestHandle, ClientProtocolHandle<Lin
             new LineClientRequestProtocol(deviceSn).request();
         }, Instant.now().plusSeconds(10), Duration.ofSeconds(5));
     }
+
+    @Override
+    public int getOrder() {
+        return 1000 * 50;
+    }
 }

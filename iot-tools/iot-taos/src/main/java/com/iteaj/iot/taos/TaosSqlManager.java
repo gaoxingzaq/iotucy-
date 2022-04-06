@@ -48,6 +48,16 @@ public interface TaosSqlManager {
      */
     int batchUpdate(Class entityClazz, List<Object> entities);
 
+
+    /**
+     * 批量数据入库
+     * @param entityClazz
+     * @param entities
+     * @param size 每次入库条数
+     * @return
+     */
+    int batchUpdate(Class entityClazz, List<Object> entities, int size);
+
     /**
      * 执行
      * @param entity

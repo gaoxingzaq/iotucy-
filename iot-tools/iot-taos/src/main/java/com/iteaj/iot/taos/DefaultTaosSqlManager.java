@@ -12,6 +12,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.SqlParameterValue;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
+import org.springframework.util.CollectionUtils;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -111,6 +112,32 @@ public class DefaultTaosSqlManager implements TaosSqlManager, BeanFactoryAware, 
 
         final SqlExecContext execContext = sqlContext.getExecContext(entitySqls, 0);
         return sqlContext.doUpdate(execContext, defaultJdbcTemplate);
+    }
+
+    @Override
+    public int batchUpdate(Class entityClazz, List<Object> entities, int size) {
+        if(CollectionUtils.isEmpty(entities)) {
+            return 0;
+        } else if(entities.size() < size) {
+            return batchUpdate(entityClazz, entities);
+        } else {
+            int updateIndex = 0;
+            int index = entities.size() / size;
+            int remain = entities.size() % size;
+            index = remain == 0 ? index : index + 1;
+            List<Object> objects;
+            for(int i=0; i < index; i++) {
+                if(i == index - 1) { // 最后一次
+                    objects = entities.subList(i * size, entities.size());
+                } else {
+                    objects = entities.subList(i * size, i * size + size);
+                }
+
+                updateIndex += this.batchUpdate(entityClazz, objects);
+            }
+
+            return updateIndex;
+        }
     }
 
     @Override

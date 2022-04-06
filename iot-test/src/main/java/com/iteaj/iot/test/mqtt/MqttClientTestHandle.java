@@ -150,4 +150,9 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
 
         }, Instant.now().plusSeconds(18), Duration.ofSeconds(30));
     }
+
+    @Override
+    public int getOrder() {
+        return 1000 * 30;
+    }
 }

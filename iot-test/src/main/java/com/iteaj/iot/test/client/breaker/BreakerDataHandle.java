@@ -39,65 +39,68 @@ public class BreakerDataHandle implements IotTestHandle {
 
     @Override
     public void start() {
-        scheduler.execute(() -> {
-            // 创建客户端
-            int num = config.getNum();
-            if(num <= 0) return;
+        System.out.println("-------------------------------------------- 断路器模拟测试(高并发、大数据、存储[redis、taos]) ---------------------------------------------");
+        // 创建客户端
+        int num = config.getNum();
+        if(num <= 0) return;
 
-            List<Object> usingStables = new ArrayList<>();
-            for (int i = 0; i < num; i++) {
-                IotTestProperties.BreakerConnectConfig connectConfig = new IotTestProperties.BreakerConnectConfig();
-                connectConfig.setPort(config.getPort());
-                connectConfig.setHost(config.getHost());
+        List<Object> usingStables = new ArrayList<>();
+        for (int i = 0; i < num; i++) {
+            IotTestProperties.BreakerConnectConfig connectConfig = new IotTestProperties.BreakerConnectConfig();
+            connectConfig.setPort(config.getPort());
+            connectConfig.setHost(config.getHost());
 
-                usingStables.add(new TaosBreakerUsingStable(connectConfig.getDeviceSn()));
-                component.createNewClientAndConnect(connectConfig);
-            }
+            usingStables.add(new TaosBreakerUsingStable(connectConfig.getDeviceSn()));
+            component.createNewClientAndConnect(connectConfig);
+        }
 
-            // 如果启用taos测试, 先创建数据表
-            if(properties.isTaosStart()) {
-                IotTestProperties.BreakerConnectConfig config = (IotTestProperties.BreakerConnectConfig) component.getConfig();
-                usingStables.add(new TaosBreakerUsingStable(config.getDeviceSn()));
-                taosSqlManager.batchUpdate(TaosBreakerUsingStable.class, usingStables);
-            }
+        // 如果启用taos测试, 先创建数据表
+        if(properties.isTaosStart()) {
+            IotTestProperties.BreakerConnectConfig config = (IotTestProperties.BreakerConnectConfig) component.getConfig();
+            usingStables.add(new TaosBreakerUsingStable(config.getDeviceSn()));
+            taosSqlManager.batchUpdate(TaosBreakerUsingStable.class, usingStables, 300);
+        }
 
-            try {
-                TimeUnit.SECONDS.sleep(3);
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-            }
+        try {
+            TimeUnit.SECONDS.sleep(3);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
 
-            int poolSize = scheduler.getScheduledThreadPoolExecutor().getCorePoolSize();
-            if(num > poolSize) {
-                int numThreadOfPeer = component.clients().size() / poolSize;
-                for(int i=0; i < poolSize; i++) {
-                    int startIndex = i * numThreadOfPeer;
-                    int endIndex = startIndex + numThreadOfPeer;
-                    if(i == poolSize - 1) {
-                        endIndex = endIndex + component.clients().size() % poolSize;
-                    }
-
-                    List<SocketClient> iotClients = component.clients().subList(startIndex, endIndex)
-                            .stream().map(item -> (SocketClient) item).collect(Collectors.toList());
-
-
-                    // 每随机定时任务周期
-                    int delay = RandomUtil.randomInt(28, 88);
-                    scheduler.scheduleWithFixedDelay(new PushTask(iotClients, config.getCountOfPeer())
-                            , Instant.now().plusSeconds(3), Duration.ofSeconds(delay));
+        int poolSize = scheduler.getScheduledThreadPoolExecutor().getCorePoolSize();
+        if(num > poolSize) {
+            int numThreadOfPeer = component.clients().size() / poolSize;
+            for(int i=0; i < poolSize; i++) {
+                int startIndex = i * numThreadOfPeer;
+                int endIndex = startIndex + numThreadOfPeer;
+                if(i == poolSize - 1) {
+                    endIndex = endIndex + component.clients().size() % poolSize;
                 }
-            } else {
-                component.clients().stream()
-                        .map(item -> (SocketClient) item).forEach(item -> {
 
-                    // 每30秒发送一次数据
-                    scheduler.scheduleWithFixedDelay(new PushTask(Arrays.asList(item), config.getCountOfPeer())
-                            , Instant.now().plusSeconds(3), Duration.ofSeconds(30));
-                });
+                List<SocketClient> iotClients = component.clients().subList(startIndex, endIndex)
+                        .stream().map(item -> (SocketClient) item).collect(Collectors.toList());
 
+
+                // 每随机定时任务周期
+                int delay = RandomUtil.randomInt(28, 88);
+                scheduler.scheduleWithFixedDelay(new PushTask(iotClients, config.getCountOfPeer())
+                        , Instant.now().plusSeconds(3), Duration.ofSeconds(delay));
             }
+        } else {
+            component.clients().stream()
+                    .map(item -> (SocketClient) item).forEach(item -> {
 
-        }, 10000);
+                // 每30秒发送一次数据
+                scheduler.scheduleWithFixedDelay(new PushTask(Arrays.asList(item), config.getCountOfPeer())
+                        , Instant.now().plusSeconds(3), Duration.ofSeconds(30));
+            });
+
+        }
+    }
+
+    @Override
+    public int getOrder() {
+        return 1000 * 60;
     }
 
     public class PushTask implements Runnable {

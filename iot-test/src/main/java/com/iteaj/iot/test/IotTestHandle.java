@@ -1,6 +1,8 @@
 package com.iteaj.iot.test;
 
-public interface IotTestHandle {
+import org.springframework.core.Ordered;
+
+public interface IotTestHandle extends Ordered {
 
     void start();
 }

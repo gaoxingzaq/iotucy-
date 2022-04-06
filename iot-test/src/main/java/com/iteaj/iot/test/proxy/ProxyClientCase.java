@@ -34,4 +34,9 @@ public class ProxyClientCase implements IotTestHandle {
             new ProxyClientProtocol(sync).request(protocol -> null);
         }, Instant.now().plusSeconds(15));
     }
+
+    @Override
+    public int getOrder() {
+        return 1000 * 1000;
+    }
 }
