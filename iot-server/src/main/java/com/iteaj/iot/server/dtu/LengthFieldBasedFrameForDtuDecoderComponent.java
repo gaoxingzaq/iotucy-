@@ -39,5 +39,10 @@ public abstract class LengthFieldBasedFrameForDtuDecoderComponent<M extends Serv
 
     public void setDtuMessageAware(DtuMessageAware<M> dtuMessageAware) {
         this.dtuMessageAware = dtuMessageAware;
+        if(this.dtuMessageAware instanceof DefaultDtuMessageAware) {
+            if(((DefaultDtuMessageAware<M>) this.dtuMessageAware).getDecoder() == null) {
+                ((DefaultDtuMessageAware<M>) this.dtuMessageAware).setDecoder(this);
+            }
+        }
     }
 }
