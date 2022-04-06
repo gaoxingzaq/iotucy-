@@ -121,6 +121,12 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
                         this.execTimeoutHandle(component);
                     }
 
+                    // 不在主线程调用问题 https://gitee.com/iteaj/iot/issues/I517T3
+                    // 不在主线程捕获问题 https://gitee.com/iteaj/iot/issues/I517Y0
+                    // 构建响应报文
+                    this.doBuildResponseMessage(responseMessage());
+
+                    // 执行业务
                     exec(getProtocolHandle());
                 }
             }
@@ -144,10 +150,10 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
 
     @Override
     protected void doBuildResponseMessage(ModbusRtuForDtuMessage message) {
-        if(this.type instanceof ModbusCode) { // 属于Modbus协议
+        if(this.getExecStatus() == ExecStatus.success && this.protocolType() instanceof ModbusCode) { // 属于Modbus协议
             byte[] content = message.getBody().getContent();
             if(message.getBody().getErrCode() != null) {
-                throw new ModbusProtocolException("设备响应失败["+message.getBody().getErrCode().getDesc()+"]");
+                return;
             }
 
             switch (this.code) {

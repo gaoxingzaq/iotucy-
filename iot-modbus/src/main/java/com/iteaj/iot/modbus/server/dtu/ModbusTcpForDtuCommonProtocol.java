@@ -1,6 +1,7 @@
 package com.iteaj.iot.modbus.server.dtu;
 
 import com.iteaj.iot.ProtocolType;
+import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.modbus.*;
 import com.iteaj.iot.modbus.consts.ModbusCode;
 import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
@@ -57,13 +58,14 @@ public class ModbusTcpForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
 
     @Override
     protected void doBuildResponseMessage(ModbusTcpForDtuMessage message) {
-        ModbusTcpBody body = message.getBody();
-        if(this.protocolType() instanceof ModbusCode) {
-            ModbusCode code = (ModbusCode) protocolType();
+        if(this.getExecStatus() == ExecStatus.success && this.protocolType() instanceof ModbusCode) {
+            ModbusTcpBody body = message.getBody();
+            // 异常交由开发者自己处理 https://gitee.com/iteaj/iot/issues/I517Y0
             if(body.getErrCode() != null) {
-                throw new ModbusProtocolException("设备响应失败["+ body.getErrCode().getDesc()+"]");
+                return;
             }
 
+            ModbusCode code = (ModbusCode) protocolType();
             switch (code) {
                 case Read01:
                 case Read02:

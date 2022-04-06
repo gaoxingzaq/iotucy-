@@ -81,23 +81,23 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
      */
     @Override
     public ServerInitiativeProtocol buildResponseMessage() {
-        if(this.responseMessage() == null)
-            throw new ProtocolException("未设置客户端端响应的报文");
+        // 如果是同步请求先释放锁, 由调用线程执行
+        if(this.isSyncRequest()) {
+            // 对于同步请求没有在主线程释放的问题 https://gitee.com/iteaj/iot/issues/I517T3
+            this.releaseLock();
+        } else { // 异步执行交由工作线程处理
+            try {
+                doBuildResponseMessage(responseMessage());
 
-        try {
-            doBuildResponseMessage(responseMessage());
-
-            if(logger.isDebugEnabled() && this.responseMessage() != null) {
-                Message.MessageHead head = this.responseMessage().getHead();
-                String messageId = head != null ? head.getMessageId() : null;
-                logger.debug("服务端主动协议 客户端响应平台 - 客户端编号: {} - 协议类型: {} - messageId: {} - 响应报文: {}"
-                        , getEquipCode(), protocolType().getType(), messageId, this.responseMessage());
+                if(logger.isDebugEnabled() && this.responseMessage() != null) {
+                    Message.MessageHead head = this.responseMessage().getHead();
+                    String messageId = head != null ? head.getMessageId() : null;
+                    logger.debug("服务端主动协议 客户端响应平台 - 客户端编号: {} - 协议类型: {} - messageId: {} - 响应报文: {}"
+                            , getEquipCode(), protocolType().getType(), messageId, this.responseMessage());
+                }
+            } catch (Exception e) {
+                throw new ProtocolException(e);
             }
-        } catch (Exception e) {
-            throw new ProtocolException(e);
-        } finally {
-            // 释放锁
-            releaseLock();
         }
 
         return this;
@@ -172,6 +172,12 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
                     this.execTimeoutHandle(component);
                 }
 
+                // 构建响应报文
+                // 不在主线程调用问题 https://gitee.com/iteaj/iot/issues/I517T3
+                // 不在主线程捕获问题 https://gitee.com/iteaj/iot/issues/I517Y0
+                this.doBuildResponseMessage(responseMessage());
+
+                // 执行业务
                 exec(getProtocolHandle());
             }
 

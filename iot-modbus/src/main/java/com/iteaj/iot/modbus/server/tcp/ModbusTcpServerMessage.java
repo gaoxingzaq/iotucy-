@@ -29,6 +29,9 @@ public abstract class ModbusTcpServerMessage extends ServerMessage implements Mo
 
         ModbusTcpHeader modbusTcpHeader = ModbusTcpHeader.buildResponseHeader(message);
         modbusTcpHeader.setEquipCode(this.equipCode);
+        // #解决头部没有设置协议类型问题
+        modbusTcpHeader.setType(getBody().getCode());
+
         return modbusTcpHeader.buildMessageId();
     }
 

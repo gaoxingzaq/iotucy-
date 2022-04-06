@@ -51,6 +51,10 @@ public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<Modb
     public void doBuildResponseMessage(ModbusTcpClientMessage message) {
         ModbusCode code = message.getBody().getCode();
         byte[] content = message.getBody().getContent();
+        // 异常交由开发者自己处理 https://gitee.com/iteaj/iot/issues/I517Y0
+        if(message.getBody().getErrCode() != null) {
+            return;
+        }
 
         switch (code) {
             case Read01:
