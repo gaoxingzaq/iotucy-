@@ -10,7 +10,7 @@ import org.springframework.context.annotation.PropertySource;
  * @author iteaj
  * @since 1.0
  */
-@PropertySource("/IOTCore.properties")
+@PropertySource("classpath:IOTCore.properties")
 @EnableConfigurationProperties(IotCoreProperties.class)
 public class IotCoreConfiguration {
 
