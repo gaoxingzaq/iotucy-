@@ -13,8 +13,10 @@ import com.iteaj.iot.server.handle.ProtocolBusinessHandler;
 import io.netty.bootstrap.AbstractBootstrap;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.bootstrap.ServerBootstrap;
-import io.netty.channel.*;
-import io.netty.channel.epoll.EpollChannelOption;
+import io.netty.channel.ChannelHandler;
+import io.netty.channel.ChannelInboundHandlerAdapter;
+import io.netty.channel.ChannelInitializer;
+import io.netty.channel.ChannelPipeline;
 import io.netty.channel.socket.SocketChannel;
 import io.netty.channel.socket.nio.NioDatagramChannel;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
@@ -31,13 +33,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.context.event.ApplicationStartedEvent;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationEvent;
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.util.CollectionUtils;
 
 import java.util.List;
@@ -55,9 +57,8 @@ import static com.iteaj.iot.CoreConst.*;
 
 @EnableConfigurationProperties(IotServerProperties.class)
 public class IotServeBootstrap implements InitializingBean
-        , BeanFactoryAware, ApplicationListener<ContextRefreshedEvent> {
+        , BeanFactoryAware, ApplicationListener<ApplicationStartedEvent> {
 
-    private final IotServerProperties properties;
     private final IotCoreProperties coreProperties;
     public static BeanFactory BEAN_FACTORY; //spring bean factory
 
@@ -75,8 +76,7 @@ public class IotServeBootstrap implements InitializingBean
 
     private static Logger logger = LoggerFactory.getLogger(IotServeBootstrap.class);
 
-    public IotServeBootstrap(IotServerProperties properties, IotCoreProperties coreProperties) {
-        this.properties = properties;
+    public IotServeBootstrap(IotCoreProperties coreProperties) {
         this.coreProperties = coreProperties;
     }
 
@@ -92,7 +92,7 @@ public class IotServeBootstrap implements InitializingBean
     }
 
     @Override
-    public void onApplicationEvent(ContextRefreshedEvent event) {
+    public void onApplicationEvent(ApplicationStartedEvent event) {
         IotServeBootstrap.applicationContext = event.getApplicationContext();
 
         try {

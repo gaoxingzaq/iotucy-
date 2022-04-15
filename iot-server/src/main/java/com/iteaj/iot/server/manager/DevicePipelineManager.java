@@ -7,6 +7,8 @@ import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelPipeline;
 import io.netty.channel.group.DefaultChannelGroup;
 import io.netty.util.concurrent.EventExecutor;
+import io.netty.util.concurrent.Future;
+import io.netty.util.concurrent.SucceededFuture;
 import io.netty.util.internal.PlatformDependent;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -28,15 +30,18 @@ public class DevicePipelineManager extends DefaultChannelGroup implements Device
     /**
      * 存储客户端编号和对应的连接
      */
+    private final EventExecutor executor;
     private final ConcurrentMap<String, Channel> clientChannels = PlatformDependent.newConcurrentHashMap();
     private static Logger logger = LoggerFactory.getLogger(DevicePipelineManager.class);
 
     public DevicePipelineManager(String name, EventExecutor executor) {
         super(name, executor);
+        this.executor = executor;
     }
 
     public DevicePipelineManager(String name, EventExecutor executor, boolean stayClosed) {
         super(name, executor, stayClosed);
+        this.executor = executor;
     }
 
     /**
@@ -72,6 +77,45 @@ public class DevicePipelineManager extends DefaultChannelGroup implements Device
     public static int getUseTcpLink() {
         return IotServeBootstrap.COMPONENT_FACTORY.getServerComponents()
                 .stream().map(item -> item.getDeviceManager().useSize()).reduce((a, b) -> a+b).get();
+    }
+
+    /**
+     * 获取指定客户端的Tcp连接
+     * @param equipCode
+     * @return 符合条件的通道列表
+     */
+    public static List<Channel> findChannel(String equipCode) {
+        return IotServeBootstrap.COMPONENT_FACTORY.getServerComponents()
+                .stream().map(item -> item.getDeviceManager().find(equipCode)).collect(Collectors.toList());
+    }
+
+    /**
+     * 获取指定客户端的Tcp连接
+     * @param equipCode 客户端编号
+     * @param clazz 在哪个服务端组件下查找
+     * @return Tcp连接
+     */
+    public static Channel getChannel(String equipCode, Class<? extends ServerMessage> clazz) {
+        return getInstance(clazz).find(equipCode);
+    }
+
+    /**
+     * 关闭客户端的Tcp连接
+     * @param equipCode 要关闭的客户端的客户端编号
+     * @param clazz 在哪个服务端组件下查找
+     * @return {@link org.springframework.lang.Nullable}
+     */
+    public static Future close(String equipCode, Class<? extends ServerMessage> clazz) {
+        Channel channel = getChannel(equipCode, clazz);
+        if(channel != null) {
+            if(channel.isOpen()) {
+                return channel.close();
+            } else {
+                channel.newSucceededFuture();
+            }
+        }
+
+        return null;
     }
 
     @Override
@@ -181,5 +225,13 @@ public class DevicePipelineManager extends DefaultChannelGroup implements Device
         }
 
         return channel.writeAndFlush(protocol);
+    }
+
+    protected EventExecutor getExecutor() {
+        return executor;
+    }
+
+    protected ConcurrentMap<String, Channel> getClientChannels() {
+        return clientChannels;
     }
 }
