@@ -1,5 +1,7 @@
 package com.iteaj.iot.config;
 
+import com.iteaj.iot.ssl.SslConfig;
+
 public class ConnectProperties {
 
     /**
@@ -26,6 +28,11 @@ public class ConnectProperties {
      * 多久没写判断失活的时间(秒)
      */
     private long writerIdleTime;
+
+    /**
+     * ssl证书路径
+     */
+    private SslConfig ssl;
 
     public ConnectProperties() {
         this(0);
@@ -97,6 +104,14 @@ public class ConnectProperties {
 
     public void setWriterIdleTime(long writerIdleTime) {
         this.writerIdleTime = writerIdleTime;
+    }
+
+    public SslConfig getSsl() {
+        return ssl;
+    }
+
+    public void setSsl(SslConfig ssl) {
+        this.ssl = ssl;
     }
 
     @Override

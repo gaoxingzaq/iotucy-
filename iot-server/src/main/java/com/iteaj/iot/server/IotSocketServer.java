@@ -7,6 +7,7 @@ import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.channel.ChannelPipeline;
 import io.netty.channel.socket.SocketChannel;
+import io.netty.handler.ssl.SslHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
@@ -75,7 +76,12 @@ public interface IotSocketServer {
      * @see IotServeBootstrap#doSocketChannelInitializer(SocketChannel, ChannelPipeline, int)
      * @param p
      */
-    default void doInitChannel(ChannelPipeline p) { }
+    default void doInitChannel(ChannelPipeline p) {
+        // 加入ssl支持
+        if(config().getSsl() != null) {
+            p.addFirst("IOT_SSL", new SslHandler(null));
+        }
+    }
 
     /**
      * 返回设备解码器
