@@ -42,6 +42,10 @@ public final class OmronUtils {
                     // AR区
                     result[0] = getModel(OmronFinsModel.AR, isBit);
                     break;
+                case 'T':
+                case 't':
+                    result[0] =getModel(OmronFinsModel.TIM, isBit);
+                    break;
                 case 'E':
                 case 'e':
                     String[] splits = address.split("\\.");

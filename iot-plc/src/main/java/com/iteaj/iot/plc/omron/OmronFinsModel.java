@@ -26,6 +26,11 @@ public enum OmronFinsModel {
      * Auxiliary Bit Area
      */
     AR((byte)0x33,  (byte)0xB3),
+
+    /**
+     * Tim Or CNT Area
+     */
+    TIM((byte)0x09, (byte) 0x89)
     ;
 
     private byte bit = 0;
