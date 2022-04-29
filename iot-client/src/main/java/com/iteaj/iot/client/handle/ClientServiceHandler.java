@@ -6,9 +6,7 @@ import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.config.ConnectProperties;
-import com.iteaj.iot.event.ExceptionEvent;
-import com.iteaj.iot.event.ExceptionEventListener;
-import com.iteaj.iot.event.ProtocolExceptionEvent;
+import com.iteaj.iot.event.*;
 import com.iteaj.iot.protocol.NoneDealProtocol;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandlerContext;
@@ -116,6 +114,9 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
          */
         if(client instanceof SocketClient) {
             ((SocketClient) client).reconnection(ctx.channel());
+
+            // 发布掉线事件
+            IotClientBootstrap.publishApplicationEvent(new ClientStatusEvent(client, ClientStatus.offline, clientComponent));
         }
     }
 }

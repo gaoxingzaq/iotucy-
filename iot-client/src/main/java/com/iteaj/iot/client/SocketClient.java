@@ -8,6 +8,8 @@ import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.codec.IotMessageDecoder;
+import com.iteaj.iot.event.ClientStatus;
+import com.iteaj.iot.event.ClientStatusEvent;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.*;
 import io.netty.channel.nio.NioEventLoopGroup;
@@ -121,11 +123,12 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
             } finally {
                 if (future.isSuccess()) {
                     // 连接成功必须保存, 否则会出现获取不到客户端的情况
+                    // 新增客户端会判断此客户端是否已经存在的情况
                     clientComponent.addClient(getConfig(), this);
 
                     this.successCallback((ChannelFuture) future);
                 } else {
-                    // 此处重连需要符合其中某个条件 1. 客户端是默认客户端 2. 此客户端连接成功过
+                    // 此处重连需要符合其中某个条件 1. 客户端是默认客户端 2. 此客户端曾经连接成功过
                     if(clientComponent.getClient() == this || clientComponent.getClient(getConfig()) != null) {
                         this.reconnection(((ChannelFuture) future).channel());
                     }
@@ -266,7 +269,10 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
      * 连接成功后的回调
      * @param future
      */
-    protected void successCallback(ChannelFuture future) { }
+    protected void successCallback(ChannelFuture future) {
+        // 发布客户端上线事件
+        IotClientBootstrap.publishApplicationEvent(new ClientStatusEvent(this, ClientStatus.online, getClientComponent()));
+    }
 
     /**
      * 创建客户端socket解码器
