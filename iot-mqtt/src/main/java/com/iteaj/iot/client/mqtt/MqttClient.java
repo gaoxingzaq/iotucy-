@@ -4,15 +4,14 @@ import com.iteaj.iot.CoreConst;
 import com.iteaj.iot.Protocol;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.ProtocolPreservable;
-import com.iteaj.iot.client.ClientConnectProperties;
-import com.iteaj.iot.client.ClientMessage;
-import com.iteaj.iot.client.MultiStageConnect;
-import com.iteaj.iot.client.TcpSocketClient;
+import com.iteaj.iot.client.*;
 import com.iteaj.iot.client.mqtt.impl.MqttDefaultClientComponent;
 import com.iteaj.iot.client.mqtt.message.MqttClientMessage;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.event.ClientStatus;
+import com.iteaj.iot.event.ClientStatusEvent;
 import com.iteaj.iot.utils.ByteUtil;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.*;
@@ -380,6 +379,9 @@ public class MqttClient extends TcpSocketClient implements
                 list.forEach(item -> subscribe.addSubscription(item.qualityOfService(), item.topicName()));
                 this.doWriteAndFlush(MqttMessageType.SUBSCRIBE, ctx.channel(), subscribe.build(), messageId);
             }
+
+            // 发布客户端上线事件
+            IotClientBootstrap.publishApplicationEvent(new ClientStatusEvent(this, ClientStatus.online, getClientComponent()));
         } else {
             this.setFailure(new MqttClientException("CONN_ACK失败：" + mqttConnectReturnCode));
             logger.warn("mqtt({}) {} - 状态: {}", getName(), MqttMessageType.CONNACK, mqttConnectReturnCode);

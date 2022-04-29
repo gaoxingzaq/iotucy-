@@ -2,7 +2,10 @@ package com.iteaj.iot.plc.siemens;
 
 import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.client.ClientComponent;
+import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.codec.adapter.LengthFieldBasedFrameMessageDecoderAdapter;
+import com.iteaj.iot.event.ClientStatus;
+import com.iteaj.iot.event.ClientStatusEvent;
 import com.iteaj.iot.plc.PlcException;
 import com.iteaj.iot.plc.PlcTcpClient;
 import com.iteaj.iot.utils.ByteUtil;
@@ -77,6 +80,9 @@ public class SiemensS7Client extends PlcTcpClient {
                     });
                 } else {
                     SiemensS7Client.this.setSuccess();
+                    // 发布客户端上线事件
+                    IotClientBootstrap.publishApplicationEvent(new ClientStatusEvent(this, ClientStatus.online, getClientComponent()));
+
                     if(logger.isDebugEnabled()) {
                         logger.debug("PLC({}) 报文协商响应(初始化完成) - 型号：{} - 状态：{} - 报文：{}", getName(), getConfig().getModel(), "成功", ByteUtil.bytesToHex(message));
                     }

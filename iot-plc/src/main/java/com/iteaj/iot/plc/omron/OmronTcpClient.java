@@ -3,7 +3,10 @@ package com.iteaj.iot.plc.omron;
 import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.ClientConnectProperties;
+import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.codec.adapter.LengthFieldBasedFrameMessageDecoderAdapter;
+import com.iteaj.iot.event.ClientStatus;
+import com.iteaj.iot.event.ClientStatusEvent;
 import com.iteaj.iot.plc.PlcTcpClient;
 import com.iteaj.iot.utils.ByteUtil;
 import io.netty.buffer.ByteBuf;
@@ -54,6 +57,9 @@ public class OmronTcpClient extends PlcTcpClient {
                     return new OmronMessage(message).setChannelId(channelId);
                 } else {
                     OmronTcpClient.this.setSuccess();
+
+                    // 发布客户端上线事件
+                    IotClientBootstrap.publishApplicationEvent(new ClientStatusEvent(this, ClientStatus.online, getClientComponent()));
                     if(logger.isDebugEnabled()) {
                         logger.debug("PLC({}) 握手响应 - 状态：{} - 报文：{}"
                                 , getName(), "成功", ByteUtil.bytesToHex(message));
