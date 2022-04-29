@@ -17,6 +17,8 @@ import com.iteaj.iot.test.client.fixed.FixedLengthRequestHandle;
 import com.iteaj.iot.test.client.line.LineClientComponent;
 import com.iteaj.iot.test.client.line.LineClientHandle;
 import com.iteaj.iot.test.client.mutual.MutualClientTestComponent;
+import com.iteaj.iot.test.listener.AsyncServerTestListener;
+import com.iteaj.iot.test.listener.ClientTestListener;
 import com.iteaj.iot.test.modbus.ModbusTestHandle;
 import com.iteaj.iot.test.modbus.dtu.DtuAtTestAware;
 import com.iteaj.iot.test.modbus.dtu.ModbusRtuForDtuClientTestComponent;
@@ -39,6 +41,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.scheduling.annotation.EnableAsync;
 
 /**
  * create time: 2021/9/4
@@ -46,6 +49,7 @@ import org.springframework.context.annotation.Bean;
  * @author iteaj
  * @since 1.0
  */
+@EnableAsync
 @EnableConfigurationProperties(IotTestProperties.class)
 public class IotTestAutoConfiguration {
 
@@ -68,7 +72,7 @@ public class IotTestAutoConfiguration {
     }
 
     @Bean
-    @ConditionalOnExpression("${iot.test.line.port:null}!=null and ${iot.test.server:false}")
+    @ConditionalOnExpression("${iot.test.line.start:false} and ${iot.test.server:false}")
     public TestLineBasedFrameDecoderComponent lineBasedFrameDecoderComponent() {
         ConnectProperties connectProperties = new ConnectProperties();
         BeanUtils.copyProperties(properties.getLine(), connectProperties, "host");
@@ -82,7 +86,7 @@ public class IotTestAutoConfiguration {
     }
 
     @Bean
-    @ConditionalOnExpression("${iot.test.client:false} and ${iot.test.line.port:null}!=null")
+    @ConditionalOnExpression("${iot.test.client:false} and ${iot.test.line.start:false}")
     public LineClientComponent lineClientComponent() {
         return new LineClientComponent(properties.getLine());
     }
@@ -257,5 +261,17 @@ public class IotTestAutoConfiguration {
     @ConditionalOnExpression("${iot.test.breaker.start:false} and ${iot.test.client:false}")
     public BreakerDataHandle breakerDataHandle() {
         return new BreakerDataHandle(properties.getBreaker());
+    }
+
+    @Bean
+    @ConditionalOnExpression("${iot.test.start-listener:false}")
+    public ClientTestListener clientTestListener() {
+        return new ClientTestListener();
+    }
+
+    @Bean
+    @ConditionalOnExpression("${iot.test.start-listener:false}")
+    public AsyncServerTestListener asyncServerTestListener() {
+        return new AsyncServerTestListener();
     }
 }

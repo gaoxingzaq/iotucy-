@@ -38,6 +38,11 @@ public class IotTestProperties {
     private boolean dtuAtStart;
 
     /**
+     * 启用事件监听测试
+     */
+    private boolean startListener;
+
+    /**
      * 基于换行符解码组件测试
      */
     private TestConnectConfig line;
@@ -403,5 +408,13 @@ public class IotTestProperties {
 
     public void setDtuAtStart(boolean dtuAtStart) {
         this.dtuAtStart = dtuAtStart;
+    }
+
+    public boolean isStartListener() {
+        return startListener;
+    }
+
+    public void setStartListener(boolean startListener) {
+        this.startListener = startListener;
     }
 }
