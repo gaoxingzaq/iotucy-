@@ -20,13 +20,6 @@
 4. 新增plc(西门子、欧姆龙)支持(已完成/v2.4.0)
 5. taos数据库适配(已完成/v2.4.0)
     - 支持单条写入、批量写入
-#### 更新日志(最新 v2.4.1)
-1. 完成和测试通过modbus tcp客户端协议实现(2021/9/11)
-2. 完成和测试通过mqtt协议的客户端实现(2021/9/7)
-3. 完成西门子plc的开发和模拟调试(2021/12/17)
-4. 完成欧姆龙plc的开发和模拟调试(2021/12/28)
-5. 重新构建modbus tcp client以及新增modbus tcp for dtu功能【v2.4.0+】(2022/4/5)
-6. 重新构建modbus以及新增modbus rtu for dtu功能并新增DTU AT协议和自定义协议支持【v2.4.0+】(2022/4/5)
 #### 并发测试
 1. [测试包下载地址](https://gitee.com/iteaj/iot/attach_files/929239/download)
 2. 使用方法：测试包是一个springboot应用，需要安装jdk环境，下载下来后在控制台输入运行命令：`java -jar -Diot.num=5000 iot-test-2.3.0.jar`。 其中iot.num参数用来指定要创建的连接数。此测试应用是用iot-test打包的源码请看iot-test模块
@@ -43,3 +36,17 @@
 // 注springboot 2.6以上的需要添加一下配置
 spring.main.allow-circular-references=true
 ```
+#### 更新日志
+##### v2.4.2
+1. 新增客户端事件的发布和监听
+2. 新增事件异步监听机制
+3. 修改发布的事件中包含对应的组件
+4. 新增读取欧姆龙plc的TIM区
+5. 修改其他bug
+##### v2.4.1
+1. 完成和测试通过modbus tcp客户端协议实现(2021/9/11)
+2. 完成和测试通过mqtt协议的客户端实现(2021/9/7)
+3. 完成西门子plc的开发和模拟调试(2021/12/17)
+4. 完成欧姆龙plc的开发和模拟调试(2021/12/28)
+5. 重新构建modbus tcp client以及新增modbus tcp for dtu功能【v2.4.0+】(2022/4/5)
+6. 重新构建modbus以及新增modbus rtu for dtu功能并新增DTU AT协议和自定义协议支持【v2.4.0+】(2022/4/5)
