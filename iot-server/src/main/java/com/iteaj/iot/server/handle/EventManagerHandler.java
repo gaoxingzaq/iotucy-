@@ -3,12 +3,11 @@ package com.iteaj.iot.server.handle;
 import com.iteaj.iot.CoreConst;
 import com.iteaj.iot.DeviceManager;
 import com.iteaj.iot.IotServeBootstrap;
-import com.iteaj.iot.event.DeviceEvent;
-import com.iteaj.iot.event.DeviceEventType;
+import com.iteaj.iot.event.ClientStatusEvent;
+import com.iteaj.iot.event.ClientStatus;
 import com.iteaj.iot.message.UnParseBodyMessage;
 import com.iteaj.iot.server.ServerComponent;
 import com.iteaj.iot.server.ServerComponentFactory;
-import com.iteaj.iot.server.manager.DevicePipelineManager;
 import io.netty.channel.*;
 import io.netty.handler.timeout.IdleState;
 import io.netty.handler.timeout.IdleStateEvent;
@@ -122,8 +121,8 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
             deviceManager.add(equipCode, ctx.pipeline().channel());
 
             //触发设备上线事件
-            IotServeBootstrap.publishApplicationEvent(new DeviceEvent(equipCode
-                    , DeviceEventType.online).setComponent(component));
+            IotServeBootstrap.publishApplicationEvent(new ClientStatusEvent(equipCode
+                    , ClientStatus.online, component));
 
             if(logger.isDebugEnabled()) {
                 logger.debug("客户端上线({}) - 客户端编号: {} - 服务: {}"
@@ -148,8 +147,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
                 deviceManager.add(equipCode, ctx.pipeline().channel());
 
                 //触发设备上线事件
-                IotServeBootstrap.publishApplicationEvent(new DeviceEvent(equipCode
-                        , DeviceEventType.online).setComponent(component));
+                IotServeBootstrap.publishApplicationEvent(new ClientStatusEvent(equipCode, ClientStatus.online, component));
             }
         }
 
@@ -182,8 +180,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
             if(equipCode != null) {
                 //触发设备下线事件
                 InetSocketAddress remoteAddress = (InetSocketAddress) ctx.channel().remoteAddress();
-                IotServeBootstrap.publishApplicationEvent(new DeviceEvent(
-                        (String) equipCode, DeviceEventType.offline).setComponent(serverComponent));
+                IotServeBootstrap.publishApplicationEvent(new ClientStatusEvent(equipCode, ClientStatus.offline, serverComponent));
 
                 logger.warn("客户端断线({}) 客户端编号: {} - 客户端地址: {}", serverComponent.getName()
                         , equipCode, remoteAddress.getHostString()+":"+remoteAddress.getPort());

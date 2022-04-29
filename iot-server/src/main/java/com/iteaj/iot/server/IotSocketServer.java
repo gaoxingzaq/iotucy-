@@ -7,6 +7,7 @@ import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.channel.ChannelPipeline;
 import io.netty.channel.socket.SocketChannel;
+import io.netty.handler.ssl.SslContextBuilder;
 import io.netty.handler.ssl.SslHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -73,12 +74,13 @@ public interface IotSocketServer {
     /**
      * 自定义Handler
      * 注：自定义handler的时候需要指定放到那个handler的后面, 整个iot框架对handler的顺序是有要求的
-     * @see IotServeBootstrap#doSocketChannelInitializer(SocketChannel, ChannelPipeline, int)
+     * @see IotServeBootstrap#afterPropertiesSet()
      * @param p
      */
     default void doInitChannel(ChannelPipeline p) {
         // 加入ssl支持
         if(config().getSsl() != null) {
+//            SslContextBuilder.forServer()
             p.addFirst("IOT_SSL", new SslHandler(null));
         }
     }
