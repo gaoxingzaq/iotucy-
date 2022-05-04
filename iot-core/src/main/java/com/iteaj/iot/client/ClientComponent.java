@@ -1,11 +1,9 @@
 package com.iteaj.iot.client;
 
 import com.iteaj.iot.*;
-import com.iteaj.iot.codec.IotMessageDecoder;
-import com.iteaj.iot.config.ConnectProperties;
 import org.springframework.core.GenericTypeResolver;
 
-public interface ClientComponent<M extends ClientMessage> extends FrameworkComponent, IotMessageDecoder, MultiClientManager {
+public interface ClientComponent<M extends ClientMessage> extends FrameworkComponent, MultiClientManager {
 
     /**
      * 获取默认客户端配置

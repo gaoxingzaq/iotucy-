@@ -1,14 +1,14 @@
 package com.iteaj.iot.codec.adapter;
 
 import com.iteaj.iot.SocketMessage;
-import com.iteaj.iot.codec.IotMessageDecoder;
+import com.iteaj.iot.codec.SocketMessageDecoder;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.LengthFieldBasedFrameDecoder;
 
 import java.nio.ByteOrder;
 
-public abstract class LengthFieldBasedFrameMessageDecoderAdapter extends LengthFieldBasedFrameDecoder implements IotMessageDecoder {
+public abstract class LengthFieldBasedFrameMessageDecoderAdapter extends LengthFieldBasedFrameDecoder implements SocketMessageDecoder<ByteBuf> {
 
     public LengthFieldBasedFrameMessageDecoderAdapter(int maxFrameLength, int lengthFieldOffset, int lengthFieldLength) {
         super(maxFrameLength, lengthFieldOffset, lengthFieldLength);

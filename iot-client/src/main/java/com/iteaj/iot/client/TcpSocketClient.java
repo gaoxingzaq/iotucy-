@@ -1,7 +1,7 @@
 package com.iteaj.iot.client;
 
-import com.iteaj.iot.codec.IotMessageDecoder;
-import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.client.component.TcpClientComponent;
+import com.iteaj.iot.codec.SocketMessageDecoder;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelInboundHandler;
 import io.netty.channel.socket.nio.NioSocketChannel;
@@ -14,7 +14,7 @@ import io.netty.channel.socket.nio.NioSocketChannel;
  */
 public abstract class TcpSocketClient extends SocketClient {
 
-    public TcpSocketClient(ClientComponent clientComponent, ClientConnectProperties config) {
+    public TcpSocketClient(TcpClientComponent clientComponent, ClientConnectProperties config) {
         super(clientComponent, config);
     }
 
@@ -22,8 +22,13 @@ public abstract class TcpSocketClient extends SocketClient {
         return NioSocketChannel.class;
     }
 
+    @Override
+    public TcpClientComponent getClientComponent() {
+        return (TcpClientComponent) super.getClientComponent();
+    }
+
     /**
-     * @see IotMessageDecoder 基于netty的常用tcp解码器适配
+     * @see SocketMessageDecoder 基于netty的常用tcp解码器适配
      * @return
      */
     @Override

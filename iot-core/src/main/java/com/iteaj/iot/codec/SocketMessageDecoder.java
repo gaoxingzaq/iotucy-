@@ -2,78 +2,54 @@ package com.iteaj.iot.codec;
 
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.SocketMessage;
+import com.iteaj.iot.codec.adapter.DelimiterBasedFrameMessageDecoderAdapter;
+import com.iteaj.iot.codec.adapter.FixedLengthFrameDecoderAdapter;
+import com.iteaj.iot.codec.adapter.LengthFieldBasedFrameMessageDecoderAdapter;
+import com.iteaj.iot.codec.adapter.LineBasedFrameMessageDecoderAdapter;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.socket.DatagramPacket;
 import io.netty.util.ReferenceCounted;
 import org.springframework.beans.BeanUtils;
 
-import java.lang.reflect.Constructor;
 import java.util.Arrays;
 import java.util.List;
 
 /**
- * create time: 2021/2/21
- *  基于套接字的解码器
- * @author iteaj
- * @since 1.0
+ * IOT框架的客户端解码器
+ * 报文{@link SocketMessage}解码器
+ * 使用此解码器务必保留默认的报文构造函数{@link SocketMessage#SocketMessage(byte[])}
  */
-public interface SocketMessageDecoder<M extends SocketMessage, R extends ReferenceCounted> {
+public interface SocketMessageDecoder<R extends ReferenceCounted> {
 
     /**
-     *
-     * 对decode方法进行代理
-     * @see #decode(ChannelHandlerContext, R)
+     * 使用默认的构造函数 {@link SocketMessage#SocketMessage(byte[])} 构造实体报文
      * @param ctx
-     * @param in
-     * @return
-     */
-    default M proxy(ChannelHandlerContext ctx, R in) throws Exception {
-        M message = decode(ctx, in);
-        if(message instanceof SocketMessage) {
-            // {@code SocketMessage#setChannelId(String)}必须在{@code AbstractMessage#readBuild()}之前调用
-            message.setChannelId(ctx.channel().id().asShortText());
-
-            // 构建报文
-            message = (M) message.readBuild();
-        }
-
-        return message;
-    }
-
-    /**
-     * 解码单条报文
-     * @param ctx
-     * @param in
-     * @return
+     * @param in 可以是类型 ByteBuf、SocketMessage、null
+     * @return SocketMessage 使用默认的构造函数 {@link SocketMessage#SocketMessage(byte[])}
      * @throws Exception
      */
-    default M decode(ChannelHandlerContext ctx, R in) throws Exception {
+    default SocketMessage proxy(ChannelHandlerContext ctx, R in) throws Exception {
+        if(in == null) {
+            return null;
+        }
+
+        SocketMessage message;
         if(in instanceof ByteBuf) {
-            final int readableBytes = ((ByteBuf) in).readableBytes();
-            byte[] message = new byte[readableBytes];
-            ((ByteBuf) in).readBytes(message);
-            return createMessage(message);
+            message = this.doTcpDecode(ctx, (ByteBuf) in);
+        } else if(in instanceof DatagramPacket) {
+            message = this.doUdpDecode(ctx, (DatagramPacket) in);
         } else {
             throw new IllegalStateException("不支持的报文["+in.getClass().getSimpleName()+"]");
         }
+
+        // {@code SocketMessage#setChannelId(String)}必须在{@code AbstractMessage#readBuild()}之前调用
+        message.setChannelId(ctx.channel().id().asShortText());
+
+        // 构建报文
+        return message.readBuild();
     }
 
-    /**
-     * 创建报文, 默认使用带有参数{@link byte[]}的构造函数创建
-     * @since 2.3.0 方便使用者覆写此方法
-     * @param message
-     * @return
-     */
-    default M createMessage(byte[] message) {
-        try {
-            Constructor<M> constructor = getMessageClass().getConstructor(byte[].class);
-            return BeanUtils.instantiateClass(constructor, message);
-        } catch (Exception e) {
-            throw new ProtocolException("找不到构造函数["+getMessageClass().getSimpleName()+"(byte[].class)], 请增加对应的构造函数或者自定义解码", e.getCause());
-        }
-    }
-
-    Class<M> getMessageClass();
 
     /**
      * 解码报文列表
@@ -82,12 +58,62 @@ public interface SocketMessageDecoder<M extends SocketMessage, R extends Referen
      * @return
      * @throws Exception
      */
-    default List<M> decodes(ChannelHandlerContext ctx, R in) throws Exception {
-        M decode = proxy(ctx, in);
+    default List<? extends SocketMessage> decodes(ChannelHandlerContext ctx, R in) throws Exception {
+        SocketMessage decode = proxy(ctx, in);
         if(decode != null) {
             return Arrays.asList(decode);
         } else {
             return null;
+        }
+    }
+
+    default SocketMessage doUdpDecode(ChannelHandlerContext ctx, DatagramPacket in) {
+        final int readableBytes = in.content().readableBytes();
+        final byte[] message = new byte[readableBytes];
+        return createMessage(message);
+    }
+
+    /**
+     * 使用默认构造器创建报文 {@link SocketMessage#SocketMessage(byte[])}
+     *
+     * 获取所有可以读的报文, 默认不进行粘包处理<hr>
+     *     粘包问题再各自的适配器进行处理
+     * @see FixedLengthFrameDecoderAdapter#decode(ChannelHandlerContext, ByteBuf)
+     * @see LineBasedFrameMessageDecoderAdapter#decode(ChannelHandlerContext, ByteBuf)
+     * @see DelimiterBasedFrameMessageDecoderAdapter#decode(ChannelHandlerContext, ByteBuf)
+     * @see LengthFieldBasedFrameMessageDecoderAdapter#decode(ChannelHandlerContext, ByteBuf)
+     * @param ctx
+     * @param in
+     * @return
+     */
+    default SocketMessage doTcpDecode(ChannelHandlerContext ctx, ByteBuf in) {
+        final int readableBytes = in.readableBytes();
+        if(readableBytes > 0) {
+            try {
+                byte[] message = new byte[readableBytes];
+                in.readBytes(message);
+                return createMessage(message);
+            } finally {
+                in.release();
+            }
+        } else {
+            return null;
+        }
+    }
+
+    Class<? extends SocketMessage> getMessageClass();
+
+    /**
+     * 创建报文对象
+     * @param message
+     * @return
+     */
+    default SocketMessage createMessage(byte[] message) {
+        // 报文必须保留默认的构造函数
+        try {
+            return BeanUtils.instantiateClass(getMessageClass().getConstructor(byte[].class), message);
+        } catch (Exception e) {
+            throw new ProtocolException("找不到构造函数["+getMessageClass().getSimpleName()+"(byte[])], 请增加对应的构造函数或者自定义解码", e.getCause());
         }
     }
 }

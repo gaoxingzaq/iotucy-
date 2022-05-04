@@ -1,11 +1,13 @@
 package com.iteaj.iot.plc;
 
-import com.iteaj.iot.client.*;
+import com.iteaj.iot.client.ClientConnectProperties;
+import com.iteaj.iot.client.ClientMessage;
+import com.iteaj.iot.client.MultiStageConnect;
+import com.iteaj.iot.client.TcpSocketClient;
+import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
-import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.message.DefaultMessageHead;
 import io.netty.channel.ChannelFuture;
-import io.netty.channel.ChannelInboundHandler;
 import io.netty.channel.ChannelPromise;
 
 import java.util.function.Consumer;
@@ -14,7 +16,7 @@ public abstract class PlcTcpClient extends TcpSocketClient implements MultiStage
 
     private ChannelPromise connectFinishedPromise;
 
-    public PlcTcpClient(ClientComponent clientComponent, ClientConnectProperties config) {
+    public PlcTcpClient(TcpClientComponent clientComponent, ClientConnectProperties config) {
         super(clientComponent, config);
     }
 

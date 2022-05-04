@@ -1,5 +1,7 @@
 package com.iteaj.iot.server.component;
 
+import com.iteaj.iot.SocketMessage;
+import com.iteaj.iot.codec.adapter.FixedLengthFrameDecoderAdapter;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.ServerMessage;
 import io.netty.buffer.ByteBuf;
@@ -22,34 +24,11 @@ public abstract class FixedLengthFrameDecoderComponent<M extends ServerMessage> 
 
     @Override
     public ChannelInboundHandlerAdapter getMessageDecoder() {
-        return new FixedLengthFrameDecoderAdapter(this.frameLength);
-    }
-
-    protected class FixedLengthFrameDecoderAdapter extends FixedLengthFrameDecoder {
-
-        /**
-         * Creates a new instance.
-         *
-         * @param frameLength the length of the frame
-         */
-        public FixedLengthFrameDecoderAdapter(int frameLength) {
-            super(frameLength);
-        }
-
-        @Override
-        protected Object decode(ChannelHandlerContext ctx, ByteBuf in) throws Exception {
-            Object decode = super.decode(ctx, in);
-            if(decode instanceof ByteBuf) {
-                try {
-                    M message = FixedLengthFrameDecoderComponent.this.proxy(ctx, (ByteBuf) decode);
-
-                    return message != null ? message : decode;
-                } finally {
-                    ((ByteBuf) decode).release();
-                }
+        return new FixedLengthFrameDecoderAdapter(this.frameLength) {
+            @Override
+            public Class<? extends SocketMessage> getMessageClass() {
+                return FixedLengthFrameDecoderComponent.this.getMessageClass();
             }
-
-            return decode;
-        }
+        };
     }
 }

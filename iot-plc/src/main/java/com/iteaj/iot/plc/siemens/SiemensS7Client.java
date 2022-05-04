@@ -1,8 +1,8 @@
 package com.iteaj.iot.plc.siemens;
 
 import com.iteaj.iot.SocketMessage;
-import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.IotClientBootstrap;
+import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.codec.adapter.LengthFieldBasedFrameMessageDecoderAdapter;
 import com.iteaj.iot.event.ClientStatus;
 import com.iteaj.iot.event.ClientStatusEvent;
@@ -11,7 +11,6 @@ import com.iteaj.iot.plc.PlcTcpClient;
 import com.iteaj.iot.utils.ByteUtil;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
-import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandler;
@@ -30,7 +29,7 @@ public class SiemensS7Client extends PlcTcpClient {
             (byte) 0xF0, 0x00, 0x00, 0x01, 0x00, 0x01, 0x01, (byte) 0xE0
     };
 
-    public SiemensS7Client(ClientComponent clientComponent, SiemensConnectProperties config) {
+    public SiemensS7Client(TcpClientComponent clientComponent, SiemensConnectProperties config) {
         super(clientComponent, config);
     }
 
@@ -50,7 +49,7 @@ public class SiemensS7Client extends PlcTcpClient {
             }
 
             @Override
-            public SocketMessage doDecode(ChannelHandlerContext ctx, ByteBuf decode) {
+            public SocketMessage doTcpDecode(ChannelHandlerContext ctx, ByteBuf decode) {
                 int readableBytes = (decode).readableBytes();
                 byte[] message = new byte[readableBytes];
                 (decode).readBytes(message);

@@ -1,9 +1,8 @@
 package com.iteaj.iot.plc.omron;
 
 import com.iteaj.iot.SocketMessage;
-import com.iteaj.iot.client.ClientComponent;
-import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.IotClientBootstrap;
+import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.codec.adapter.LengthFieldBasedFrameMessageDecoderAdapter;
 import com.iteaj.iot.event.ClientStatus;
 import com.iteaj.iot.event.ClientStatusEvent;
@@ -31,7 +30,7 @@ public class OmronTcpClient extends PlcTcpClient {
         0x00, 0x00, 0x00, 0x01  // 节点号
     };
 
-    public OmronTcpClient(ClientComponent clientComponent, OmronConnectProperties config) {
+    public OmronTcpClient(TcpClientComponent clientComponent, OmronConnectProperties config) {
         super(clientComponent, config);
         this.handSingleMessage[19] = config.getSA1();
     }
@@ -47,7 +46,7 @@ public class OmronTcpClient extends PlcTcpClient {
             }
 
             @Override
-            public SocketMessage doDecode(ChannelHandlerContext ctx, ByteBuf decode) {
+            public SocketMessage doTcpDecode(ChannelHandlerContext ctx, ByteBuf decode) {
                 int readableBytes = (decode).readableBytes();
                 byte[] message = new byte[readableBytes];
                 (decode).readBytes(message);

@@ -1,13 +1,8 @@
 package com.iteaj.iot.client.component;
 
 import com.iteaj.iot.client.*;
-import com.iteaj.iot.*;
-import com.iteaj.iot.codec.IotMessageDecoder;
-import com.iteaj.iot.config.ConnectProperties;
 import io.netty.channel.ChannelInboundHandler;
-import io.netty.channel.nio.NioEventLoopGroup;
 
-import java.util.Collection;
 import java.util.List;
 
 /**
@@ -16,107 +11,75 @@ import java.util.List;
  * @see MultiClientManager 无效
  * @param <M>
  */
-public abstract class SingleTcpClientComponent<M extends ClientMessage> extends TcpSocketClient
-        implements IotProtocolFactory<M>, ClientComponent<M> {
+public abstract class SingleTcpClientComponent<M extends ClientMessage> extends TcpClientComponent<M> {
 
-    private ProtocolFactory<M> delegation;
+    private TcpSocketClient tcpSocketClient;
+    private static final MultiClientManager clientManager = new SingleClientManager();
 
     public SingleTcpClientComponent(ClientConnectProperties config) {
-        super(null, config);
+        super(config, clientManager);
         this.setClientComponent(this);
-        this.delegation = new ProtocolFactoryDelegation(this, new ProtocolTimeoutStorage(getDesc()));
+        this.tcpSocketClient = new TcpSocketClient(this, config) {
+            @Override
+            protected ChannelInboundHandler createProtocolDecoder() {
+                return SingleTcpClientComponent.this.createProtocolDecoder();
+            }
+        };
     }
-
-    @Override
-    public void addClient(Object clientKey, IotClient value) { }
 
     @Override
     public IotClient getClient(Object clientKey) {
-        return this;
+        return tcpSocketClient;
     }
 
-    @Override
-    public IotClient removeClient(Object clientKey) { return null; }
+    protected abstract ChannelInboundHandler createProtocolDecoder();
 
-    @Override
-    public List<IotClient> clients() {
-        return null;
-    }
-
-    @Override
-    public final void init(NioEventLoopGroup clientGroup) {
-        super.init(clientGroup);
-    }
-
-    @Override
-    public void connect() {
-        this.getClient().connect(null, 3000);
-    }
-
-    /**
-     * 默认使用单客户端, 需要多客户端请自行覆写实现
-     * @param config
-     * @return
-     */
     @Override
     public TcpSocketClient createNewClient(ClientConnectProperties config) {
-        return this;
+        throw new UnsupportedOperationException("不支持此操作");
     }
-
-    @Override
-    public abstract String getName();
-
-    @Override
-    public AbstractProtocol get(String key) {
-        return delegation.get(key);
-    }
-
-    @Override
-    public AbstractProtocol add(String key, Protocol val) {
-        return delegation.add(key, val);
-    }
-
-    @Override
-    public AbstractProtocol add(String key, Protocol protocol, long timeout) {
-        return delegation.add(key, protocol, timeout);
-    }
-
-    @Override
-    public AbstractProtocol remove(String key) {
-        return delegation.remove(key);
-    }
-
-    @Override
-    public boolean isExists(String key) {
-        return delegation.isExists(key);
-    }
-
-    @Override
-    public Object getStorage() {
-        return delegation.getStorage();
-    }
-
-    @Override
-    protected abstract ChannelInboundHandler createProtocolDecoder();
 
     @Override
     public String getDesc() {
         return "Tcp客户端组件("+this.getClass().getSimpleName()+")";
     }
 
-    @Override
-    public void init(Object... args) {
-        super.init((NioEventLoopGroup) args[0]);
-    }
 
     @Override
     public TcpSocketClient getClient() {
-        return this;
+        return this.tcpSocketClient;
     }
 
-    @Override
-    public IotProtocolFactory protocolFactory() {
-        return this.delegation;
-    }
+    protected static class SingleClientManager implements MultiClientManager {
 
+        @Override
+        public void addClient(Object clientKey, IotClient value) {
+
+        }
+
+        @Override
+        public IotClient getClient(Object clientKey) {
+            return null;
+        }
+
+        @Override
+        public IotClient removeClient(Object clientKey) {
+            throw new UnsupportedOperationException("不支持此操作");
+        }
+
+        @Override
+        public List<IotClient> clients() {
+            throw new UnsupportedOperationException("不支持此操作");
+        }
+
+        @Override
+        public ClientComponent getClientComponent() {
+            return null;
+        }
+
+        @Override
+        public void setClientComponent(ClientComponent component) {
+
+        }
+    }
 }

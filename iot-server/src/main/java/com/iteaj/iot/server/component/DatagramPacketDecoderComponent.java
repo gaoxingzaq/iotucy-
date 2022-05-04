@@ -5,11 +5,10 @@ import com.iteaj.iot.codec.SocketMessageDecoder;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.message.UnParseBodyMessage;
 import com.iteaj.iot.server.AbstractUdpServer;
-import com.iteaj.iot.server.UdpServerComponent;
 import com.iteaj.iot.server.IotSocketServer;
+import com.iteaj.iot.server.UdpServerComponent;
 import io.netty.channel.*;
 import io.netty.channel.socket.DatagramPacket;
-import org.springframework.beans.BeanUtils;
 import org.springframework.core.GenericTypeResolver;
 
 import java.lang.reflect.Constructor;
@@ -19,7 +18,7 @@ import java.lang.reflect.Constructor;
  * @param <M>
  */
 public abstract class DatagramPacketDecoderComponent<M extends UnParseBodyMessage> extends UdpServerComponent
-        implements IotSocketServer, IotProtocolFactory<M>, SocketMessageDecoder<M, DatagramPacket> {
+        implements IotSocketServer, IotProtocolFactory<M>, SocketMessageDecoder<DatagramPacket> {
 
     private ConnectProperties config;
     private Constructor<M> constructor;
@@ -101,27 +100,6 @@ public abstract class DatagramPacketDecoderComponent<M extends UnParseBodyMessag
         udpServerWrapper.doInitChannel((ChannelPipeline) args[0]);
     }
 
-    /**
-     * 将DatagramPacket解码到UnParseBodyMessage对象
-     * 注：此解码方法默认每个包都是完整的报文, 没有存在拆包
-     * @param ctx
-     * @param in
-     * @return
-     * @throws Exception
-     */
-    @Override
-    public M decode(ChannelHandlerContext ctx, DatagramPacket in) throws Exception {
-        final int readableBytes = in.content().readableBytes();
-        byte[] message = new byte[readableBytes];
-        in.content().readBytes(message);
-
-        return this.newInstantiateMessage(this.constructor, message);
-    }
-
-    protected M newInstantiateMessage(Constructor<M> constructor, byte[] message) {
-        return BeanUtils.instantiateClass(constructor, message);
-    }
-
     @Override
     public Class<M> getMessageClass() {
         Class<M> aClass = (Class<M>) GenericTypeResolver.resolveTypeArgument(getClass()
@@ -158,7 +136,7 @@ public abstract class DatagramPacketDecoderComponent<M extends UnParseBodyMessag
 
         @Override
         protected void channelRead0(ChannelHandlerContext ctx, DatagramPacket msg) throws Exception {
-            final M decode = DatagramPacketDecoderComponent.this.proxy(ctx, msg);
+            final SocketMessage decode = DatagramPacketDecoderComponent.this.proxy(ctx, msg);
             if(decode != null) {
                 ctx.fireChannelRead(msg);
             }

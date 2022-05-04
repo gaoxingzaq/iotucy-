@@ -1,10 +1,9 @@
 package com.iteaj.iot.client.codec;
 
 import com.iteaj.iot.SocketMessage;
-import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.TcpSocketClient;
-import com.iteaj.iot.codec.adapter.FixedLengthFrameDecoderAdapter;
+import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.codec.adapter.LineBasedFrameMessageDecoderAdapter;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
@@ -16,11 +15,11 @@ public class LineBaseFrameClient extends TcpSocketClient {
     private boolean failFast;
     private boolean stripDelimiter;
 
-    public LineBaseFrameClient(ClientComponent clientComponent, ClientConnectProperties config, int maxLength) {
+    public LineBaseFrameClient(TcpClientComponent clientComponent, ClientConnectProperties config, int maxLength) {
         this(clientComponent, config, maxLength, false, true);
     }
 
-    public LineBaseFrameClient(ClientComponent clientComponent, ClientConnectProperties config
+    public LineBaseFrameClient(TcpClientComponent clientComponent, ClientConnectProperties config
             , int maxLength, boolean failFast, boolean stripDelimiter) {
         super(clientComponent, config);
         this.failFast = failFast;
@@ -30,26 +29,27 @@ public class LineBaseFrameClient extends TcpSocketClient {
 
     @Override
     protected ChannelInboundHandler createProtocolDecoder() {
+        final TcpClientComponent clientComponent = this.getClientComponent();
         return new LineBasedFrameMessageDecoderAdapter(this.maxLength, stripDelimiter, failFast) {
 
             @Override
             public Class<? extends SocketMessage> getMessageClass() {
-                return LineBaseFrameClient.this.getClientComponent().getMessageClass();
+                return clientComponent.getMessageClass();
             }
 
             @Override
             public SocketMessage proxy(ChannelHandlerContext ctx, ByteBuf decode) throws Exception {
-                return LineBaseFrameClient.this.getClientComponent().proxy(ctx, decode);
+                return clientComponent.proxy(ctx, decode);
             }
 
             @Override
-            public SocketMessage doDecode(ChannelHandlerContext ctx, ByteBuf decode) {
-                return LineBaseFrameClient.this.getClientComponent().doDecode(ctx, decode);
+            public SocketMessage doTcpDecode(ChannelHandlerContext ctx, ByteBuf decode) {
+                return clientComponent.doTcpDecode(ctx, decode);
             }
 
             @Override
             public SocketMessage createMessage(byte[] message) {
-                return LineBaseFrameClient.this.getClientComponent().createMessage(message);
+                return clientComponent.createMessage(message);
             }
         };
     }

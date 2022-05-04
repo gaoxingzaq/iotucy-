@@ -1,14 +1,14 @@
 package com.iteaj.iot.codec.adapter;
 
 import com.iteaj.iot.SocketMessage;
-import com.iteaj.iot.codec.IotMessageDecoder;
+import com.iteaj.iot.codec.SocketMessageDecoder;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.ByteToMessageDecoder;
 
 import java.util.List;
 
-public abstract class ByteToMessageDecoderAdapter extends ByteToMessageDecoder implements IotMessageDecoder {
+public abstract class ByteToMessageDecoderAdapter extends ByteToMessageDecoder implements SocketMessageDecoder<ByteBuf> {
 
     @Override
     protected final void decode(ChannelHandlerContext ctx, ByteBuf in, List<Object> out) throws Exception {
@@ -19,5 +19,5 @@ public abstract class ByteToMessageDecoderAdapter extends ByteToMessageDecoder i
     }
 
     @Override
-    public abstract SocketMessage doDecode(ChannelHandlerContext ctx, ByteBuf in);
+    public abstract SocketMessage doTcpDecode(ChannelHandlerContext ctx, ByteBuf in);
 }

@@ -5,8 +5,9 @@ import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.ClientMessage;
 import com.iteaj.iot.client.MultiClientManager;
 import com.iteaj.iot.config.ConnectProperties;
+import io.netty.buffer.ByteBuf;
 
-public abstract class TcpClientComponent<M extends ClientMessage> extends SocketClientComponent<M> {
+public abstract class TcpClientComponent<M extends ClientMessage> extends SocketClientComponent<M, ByteBuf> {
 
     public TcpClientComponent() { }
 

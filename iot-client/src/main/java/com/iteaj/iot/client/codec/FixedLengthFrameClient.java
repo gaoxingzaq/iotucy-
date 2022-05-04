@@ -1,9 +1,9 @@
 package com.iteaj.iot.client.codec;
 
 import com.iteaj.iot.SocketMessage;
-import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.TcpSocketClient;
+import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.codec.adapter.FixedLengthFrameDecoderAdapter;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
@@ -13,33 +13,34 @@ public class FixedLengthFrameClient extends TcpSocketClient {
 
     private int frameLength;
 
-    public FixedLengthFrameClient(ClientComponent clientComponent, ClientConnectProperties config, int frameLength) {
+    public FixedLengthFrameClient(TcpClientComponent clientComponent, ClientConnectProperties config, int frameLength) {
         super(clientComponent, config);
         this.frameLength = frameLength;
     }
 
     @Override
     protected ChannelInboundHandler createProtocolDecoder() {
+        final TcpClientComponent clientComponent = this.getClientComponent();
         return new FixedLengthFrameDecoderAdapter(frameLength) {
 
             @Override
             public Class<? extends SocketMessage> getMessageClass() {
-                return FixedLengthFrameClient.this.getClientComponent().getMessageClass();
+                return clientComponent.getMessageClass();
             }
 
             @Override
             public SocketMessage proxy(ChannelHandlerContext ctx, ByteBuf decode) throws Exception {
-                return FixedLengthFrameClient.this.getClientComponent().proxy(ctx, decode);
+                return clientComponent.proxy(ctx, decode);
             }
 
             @Override
-            public SocketMessage doDecode(ChannelHandlerContext ctx, ByteBuf decode) {
-                return FixedLengthFrameClient.this.getClientComponent().doDecode(ctx, decode);
+            public SocketMessage doTcpDecode(ChannelHandlerContext ctx, ByteBuf decode) {
+                return clientComponent.doTcpDecode(ctx, decode);
             }
 
             @Override
             public SocketMessage createMessage(byte[] message) {
-                return FixedLengthFrameClient.this.getClientComponent().createMessage(message);
+                return clientComponent.createMessage(message);
             }
         };
     }

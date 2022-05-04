@@ -4,6 +4,7 @@ import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.TcpSocketClient;
+import com.iteaj.iot.client.component.TcpClientComponent;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandler;
@@ -11,7 +12,7 @@ import io.netty.channel.SimpleChannelInboundHandler;
 
 public class SimpleChannelInboundClient extends TcpSocketClient {
 
-    public SimpleChannelInboundClient(ClientComponent clientComponent, ClientConnectProperties config) {
+    public SimpleChannelInboundClient(TcpClientComponent clientComponent, ClientConnectProperties config) {
         super(clientComponent, config);
     }
 

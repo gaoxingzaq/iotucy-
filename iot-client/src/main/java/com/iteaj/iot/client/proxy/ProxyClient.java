@@ -3,7 +3,7 @@ package com.iteaj.iot.client.proxy;
 import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.client.ClientProperties;
 import com.iteaj.iot.client.TcpSocketClient;
-import com.iteaj.iot.client.ClientComponent;
+import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.codec.adapter.LengthFieldBasedFrameMessageDecoderAdapter;
 import com.iteaj.iot.proxy.ProxyClientMessage;
 import com.iteaj.iot.utils.UniqueIdGen;
@@ -19,7 +19,7 @@ public class ProxyClient extends TcpSocketClient {
     private String deviceSn;
     private ScheduledFuture<?> scheduledFuture;
 
-    public ProxyClient(ClientComponent clientComponent, ClientProperties.ClientProxyConnectProperties config) {
+    public ProxyClient(TcpClientComponent clientComponent, ClientProperties.ClientProxyConnectProperties config) {
         super(clientComponent, config);
         final String deviceSn = config.getDeviceSn();
         this.deviceSn = deviceSn != null ? deviceSn : UniqueIdGen.deviceSn();

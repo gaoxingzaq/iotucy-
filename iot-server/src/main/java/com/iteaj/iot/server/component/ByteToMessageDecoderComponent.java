@@ -1,5 +1,7 @@
 package com.iteaj.iot.server.component;
 
+import com.iteaj.iot.SocketMessage;
+import com.iteaj.iot.codec.adapter.ByteToMessageDecoderAdapter;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.DeviceServerComponent;
 import com.iteaj.iot.server.ServerMessage;
@@ -7,8 +9,6 @@ import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.handler.codec.ByteToMessageDecoder;
-
-import java.util.List;
 
 /**
  * create time: 2021/2/21
@@ -24,7 +24,18 @@ public abstract class ByteToMessageDecoderComponent<M extends ServerMessage> ext
 
     @Override
     public ChannelInboundHandlerAdapter getMessageDecoder() {
-        return new ByteToMessageDecoderWrapper();
+        return new ByteToMessageDecoderAdapter() {
+
+            @Override
+            public ServerMessage doTcpDecode(ChannelHandlerContext ctx, ByteBuf in) {
+                return ByteToMessageDecoderComponent.this.doTcpDecode(ctx, in);
+            }
+
+            @Override
+            public Class<? extends SocketMessage> getMessageClass() {
+                return ByteToMessageDecoderComponent.this.getMessageClass();
+            }
+        };
     }
 
     /**
@@ -35,16 +46,5 @@ public abstract class ByteToMessageDecoderComponent<M extends ServerMessage> ext
      * @throws Exception
      */
     @Override
-    public abstract M decode(ChannelHandlerContext ctx, ByteBuf in) throws Exception;
-
-    protected class ByteToMessageDecoderWrapper extends ByteToMessageDecoder {
-
-        @Override
-        protected void decode(ChannelHandlerContext ctx, ByteBuf in, List<Object> out) throws Exception {
-            List<M> decodes = ByteToMessageDecoderComponent.this.decodes(ctx, in);
-            if(decodes != null) {
-                out.addAll(decodes);
-            }
-        }
-    }
+    public abstract M doTcpDecode(ChannelHandlerContext ctx, ByteBuf in);
 }

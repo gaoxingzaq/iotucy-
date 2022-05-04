@@ -30,8 +30,4 @@ public abstract class ClientMessage extends UnParseBodyMessage {
         return head != null ? head.getMessageId() : null;
     }
 
-    @Override
-    public String toString() {
-        return this.message == null ? "" : ByteUtil.bytesToHexByFormat(this.message);
-    }
 }

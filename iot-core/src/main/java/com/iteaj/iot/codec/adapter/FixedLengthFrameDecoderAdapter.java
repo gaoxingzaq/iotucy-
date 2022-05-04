@@ -1,7 +1,7 @@
 package com.iteaj.iot.codec.adapter;
 
 import com.iteaj.iot.SocketMessage;
-import com.iteaj.iot.codec.IotMessageDecoder;
+import com.iteaj.iot.codec.SocketMessageDecoder;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.FixedLengthFrameDecoder;
@@ -12,7 +12,7 @@ import io.netty.handler.codec.FixedLengthFrameDecoder;
  * @author iteaj
  * @since 1.0
  */
-public abstract class FixedLengthFrameDecoderAdapter extends FixedLengthFrameDecoder implements IotMessageDecoder {
+public abstract class FixedLengthFrameDecoderAdapter extends FixedLengthFrameDecoder implements SocketMessageDecoder<ByteBuf> {
 
     /**
      * Creates a new instance.
@@ -25,7 +25,7 @@ public abstract class FixedLengthFrameDecoderAdapter extends FixedLengthFrameDec
 
 
     @Override
-    protected SocketMessage decode(ChannelHandlerContext ctx, ByteBuf in) throws Exception {
+    public SocketMessage decode(ChannelHandlerContext ctx, ByteBuf in) throws Exception {
         return this.proxy(ctx, (ByteBuf) super.decode(ctx, in));
     }
 

@@ -20,7 +20,7 @@ import java.lang.reflect.Constructor;
  * @since 1.0
  */
 public abstract class SocketDecoderComponent<M extends ServerMessage> extends DeviceServerComponent
-        implements IotSocketServer, IotProtocolFactory<M>, SocketMessageDecoder<M, ByteBuf> {
+        implements IotSocketServer, IotProtocolFactory<M>, SocketMessageDecoder<ByteBuf> {
 
     private Class<M> messageClass;
     private Constructor<M> constructor;

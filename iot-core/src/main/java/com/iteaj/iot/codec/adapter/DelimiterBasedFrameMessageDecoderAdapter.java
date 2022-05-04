@@ -1,12 +1,12 @@
 package com.iteaj.iot.codec.adapter;
 
 import com.iteaj.iot.SocketMessage;
-import com.iteaj.iot.codec.IotMessageDecoder;
+import com.iteaj.iot.codec.SocketMessageDecoder;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.DelimiterBasedFrameDecoder;
 
-public abstract class DelimiterBasedFrameMessageDecoderAdapter extends DelimiterBasedFrameDecoder implements IotMessageDecoder {
+public abstract class DelimiterBasedFrameMessageDecoderAdapter extends DelimiterBasedFrameDecoder implements SocketMessageDecoder<ByteBuf> {
 
     public DelimiterBasedFrameMessageDecoderAdapter(int maxFrameLength, ByteBuf delimiter) {
         super(maxFrameLength, delimiter);
@@ -33,7 +33,7 @@ public abstract class DelimiterBasedFrameMessageDecoderAdapter extends Delimiter
     }
 
     @Override
-    protected SocketMessage decode(ChannelHandlerContext ctx, ByteBuf buffer) throws Exception {
+    public SocketMessage decode(ChannelHandlerContext ctx, ByteBuf buffer) throws Exception {
         return this.proxy(ctx, (ByteBuf) super.decode(ctx, buffer));
     }
 

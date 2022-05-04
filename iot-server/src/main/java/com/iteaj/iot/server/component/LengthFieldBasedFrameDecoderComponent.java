@@ -1,5 +1,7 @@
 package com.iteaj.iot.server.component;
 
+import com.iteaj.iot.SocketMessage;
+import com.iteaj.iot.codec.adapter.LengthFieldBasedFrameMessageDecoderAdapter;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.ServerMessage;
 import io.netty.buffer.ByteBuf;
@@ -52,34 +54,16 @@ public abstract class LengthFieldBasedFrameDecoderComponent<M extends ServerMess
 
     @Override
     public ChannelInboundHandlerAdapter getMessageDecoder() {
-        return new LengthFieldBasedFrameDecoderWrapper(byteOrder, maxFrameLength, lengthFieldOffset, lengthFieldLength, lengthAdjustment, initialBytesToStrip, failFast);
+        return new LengthFieldBasedFrameMessageDecoderAdapter(byteOrder, maxFrameLength, lengthFieldOffset, lengthFieldLength, lengthAdjustment, initialBytesToStrip, failFast) {
+            @Override
+            public Class<? extends SocketMessage> getMessageClass() {
+                return LengthFieldBasedFrameDecoderComponent.this.getMessageClass();
+            }
+        };
     }
 
     @Override
     public List<M> decodes(ChannelHandlerContext ctx, ByteBuf in) throws Exception {
         throw new UnsupportedOperationException("不支持此方法, 请使用方法：DeviceMessageDecoder.decode(ctx, in)");
-    }
-
-    protected class LengthFieldBasedFrameDecoderWrapper extends LengthFieldBasedFrameDecoder {
-
-        public LengthFieldBasedFrameDecoderWrapper(ByteOrder byteOrder, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength, int lengthAdjustment, int initialBytesToStrip, boolean failFast) {
-            super(byteOrder, maxFrameLength, lengthFieldOffset, lengthFieldLength, lengthAdjustment, initialBytesToStrip, failFast);
-        }
-
-        @Override
-        protected Object decode(ChannelHandlerContext ctx, ByteBuf in) throws Exception {
-            Object decode = super.decode(ctx, in);
-            if(decode instanceof ByteBuf) {
-                try {
-                    M message = LengthFieldBasedFrameDecoderComponent.this.proxy(ctx, (ByteBuf) decode);
-
-                    return message != null ? message : decode;
-                } finally {
-                    ((ByteBuf) decode).release();
-                }
-            }
-
-            return decode;
-        }
     }
 }

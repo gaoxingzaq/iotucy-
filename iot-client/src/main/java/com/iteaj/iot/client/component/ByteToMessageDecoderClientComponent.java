@@ -26,5 +26,5 @@ public abstract class ByteToMessageDecoderClientComponent<M extends ClientMessag
     }
 
     @Override
-    public abstract SocketMessage doDecode(ChannelHandlerContext ctx, ByteBuf decode);
+    public abstract SocketMessage doTcpDecode(ChannelHandlerContext ctx, ByteBuf decode);
 }

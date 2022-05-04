@@ -1,25 +1,28 @@
 package com.iteaj.iot.client.component;
 
+import com.iteaj.iot.IotProtocolFactory;
+import com.iteaj.iot.IotThreadManager;
+import com.iteaj.iot.ProtocolFactory;
+import com.iteaj.iot.ProtocolTimeoutStorage;
 import com.iteaj.iot.client.*;
-import com.iteaj.iot.*;
-import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.codec.SocketMessageDecoder;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.EventLoopGroup;
 import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.util.ReferenceCounted;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import java.util.Collection;
 import java.util.List;
 
 /**
  * 基于socket的客户端组件 主要tcp, upd等
  * @param <M>
  */
-public abstract class SocketClientComponent<M extends ClientMessage> extends ProtocolFactory<M>
-        implements ClientComponent<M>, IotProtocolFactory<M>, InitializingBean {
+public abstract class SocketClientComponent<M extends ClientMessage, R extends ReferenceCounted> extends ProtocolFactory<M>
+        implements ClientComponent<M>, SocketMessageDecoder<R>, IotProtocolFactory<M>, InitializingBean {
 
     /**
      * 默认客户端
@@ -69,7 +72,7 @@ public abstract class SocketClientComponent<M extends ClientMessage> extends Pro
                     if(future1.isSuccess()) {
                         if (logger.isDebugEnabled()) {
                             logger.debug("默认客户端({}) 连接服务器成功 - 远程主机 {}:{} - 客户端标识：{}"
-                                    , getClientComponent().getName(), this.config.getHost(), this.config.getPort(), getConfig().connectKey());
+                                    , this.getName(), this.config.getHost(), this.config.getPort(), getConfig().connectKey());
                         }
                     }
                 });
@@ -146,7 +149,7 @@ public abstract class SocketClientComponent<M extends ClientMessage> extends Pro
             channelFuture.addListener(future1 -> {
                 if(future1.isSuccess() && logger.isDebugEnabled()) {
                     logger.debug("客户端({}) 连接服务器成功 - 远程主机 {}:{} - 客户端标识：{}"
-                            , getClientComponent().getName(), this.config.getHost(), this.config.getPort(), getConfig().connectKey());
+                            , this.getName(), this.config.getHost(), this.config.getPort(), getConfig().connectKey());
                 }
             });
         }, 3000).syncUninterruptibly();

@@ -1,12 +1,12 @@
 package com.iteaj.iot.codec.adapter;
 
 import com.iteaj.iot.SocketMessage;
-import com.iteaj.iot.codec.IotMessageDecoder;
+import com.iteaj.iot.codec.SocketMessageDecoder;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.LineBasedFrameDecoder;
 
-public abstract class LineBasedFrameMessageDecoderAdapter extends LineBasedFrameDecoder implements IotMessageDecoder {
+public abstract class LineBasedFrameMessageDecoderAdapter extends LineBasedFrameDecoder implements SocketMessageDecoder<ByteBuf> {
 
     public LineBasedFrameMessageDecoderAdapter(int maxLength) {
         super(maxLength);

@@ -36,7 +36,7 @@ public class ModbusRtuForDtuClientTestComponent extends SimpleChannelInboundClie
     }
 
     @Override
-    public SocketMessage doDecode(ChannelHandlerContext ctx, ByteBuf decode) {
+    public SocketMessage doTcpDecode(ChannelHandlerContext ctx, ByteBuf decode) {
         int i = decode.readableBytes();
         byte[] message = new byte[i];
         decode.readBytes(message);

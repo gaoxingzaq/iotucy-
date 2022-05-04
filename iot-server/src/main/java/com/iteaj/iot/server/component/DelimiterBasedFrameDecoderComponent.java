@@ -1,5 +1,7 @@
 package com.iteaj.iot.server.component;
 
+import com.iteaj.iot.SocketMessage;
+import com.iteaj.iot.codec.adapter.DelimiterBasedFrameMessageDecoderAdapter;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.DeviceServerComponent;
 import com.iteaj.iot.server.ServerMessage;
@@ -7,7 +9,6 @@ import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.handler.codec.DelimiterBasedFrameDecoder;
-import io.netty.util.ReferenceCountUtil;
 
 import java.util.List;
 
@@ -42,7 +43,12 @@ public abstract class DelimiterBasedFrameDecoderComponent<M extends ServerMessag
 
     @Override
     public ChannelInboundHandlerAdapter getMessageDecoder() {
-        return new DelimiterBasedFrameDecoderWrapper(maxFrameLength, stripDelimiter, failFast, this.delimiters);
+        return new DelimiterBasedFrameMessageDecoderAdapter(maxFrameLength, stripDelimiter, failFast, this.delimiters) {
+            @Override
+            public Class<? extends SocketMessage> getMessageClass() {
+                return DelimiterBasedFrameDecoderComponent.this.getMessageClass();
+            }
+        };
     }
 
     @Override
@@ -50,26 +56,4 @@ public abstract class DelimiterBasedFrameDecoderComponent<M extends ServerMessag
         throw new UnsupportedOperationException("不支持此方法, 请使用方法：DeviceMessageDecoder.decode(ctx, in)");
     }
 
-    protected class DelimiterBasedFrameDecoderWrapper extends DelimiterBasedFrameDecoder {
-
-        public DelimiterBasedFrameDecoderWrapper(int maxFrameLength, boolean stripDelimiter, boolean failFast, ByteBuf... delimiters) {
-            super(maxFrameLength, stripDelimiter, failFast, delimiters);
-        }
-
-        @Override
-        protected Object decode(ChannelHandlerContext ctx, ByteBuf buffer) throws Exception {
-            Object decode = super.decode(ctx, buffer);
-            if(decode instanceof ByteBuf) {
-                try {
-                    M message = DelimiterBasedFrameDecoderComponent.this.proxy(ctx, (ByteBuf) decode);
-
-                    return message != null ? message : decode;
-                } finally {
-                    ReferenceCountUtil.release(decode);
-                }
-            }
-
-            return decode;
-        }
-    }
 }

@@ -84,35 +84,6 @@ public abstract class SocketMessage implements Message {
     }
 
     /**
-     * 用于将{@link #message} 解析成报文头和报文体
-     * @see #messageHead 解析的报文头必须不为空, 需要包含 type、messageId等
-     * @see #messageBody 可空
-     * 在报文编解码的时候会被调用 {@code DeviceProtocolEncoder} or {@code ClientRequestEncoder}
-     * @see Message#getMessage() 报文编码的时候如果此方法返回{@code null}才会被调用
-     * @return 解析后的报文 or this
-     * @throws IOException
-     * @deprecated @see {@link #readBuild()} and writeBuild
-     */
-    @Deprecated
-    public SocketMessage build() throws ProtocolException {
-        // 如果{@code message}不为空默认是客户端请求的报文, 将二进制报文转成实体报文
-        if(this.message != null) {
-            this.readBuild();
-            return this;
-        }
-
-        // 如果实体报文头和报文体存在默认将报文头和报文体的实体报文合并到二进制报文
-        // 如果不需要{@like MessageBody} 请设置{@code SocketMessage#VOID_MESSAGE_BODY}
-        if(this.getHead() != null && this.getBody() != null) {
-            writeBuild();
-            return this;
-        }
-
-        // 其他情况声明异常
-        throw new ProtocolException("错误的报文[message == null or head == null or body == null]");
-    }
-
-    /**
      * 从二进制报文{@link #message}解析出报文头{@link #messageHead}
      */
     public SocketMessage readBuild() {
@@ -123,6 +94,7 @@ public abstract class SocketMessage implements Message {
 
     /**
      * 将报文头{@link #messageHead}和报文体{@link #messageBody}的内容合并成二进制{@link #message}报文
+     * 注：此方法只有在{@link #message} == null的情况下调用, 这意味着可以自己构建报文{@link #setMessage(byte[])}
      */
     public void writeBuild() {
         // 创建报文对象
@@ -187,11 +159,6 @@ public abstract class SocketMessage implements Message {
         this.message = message;
     }
 
-    @Override
-    public String toString() {
-        return message != null ? ByteUtil.bytesToHex(message) : "null";
-    }
-
     public String getChannelId() {
         return channelId;
     }
@@ -199,5 +166,10 @@ public abstract class SocketMessage implements Message {
     public SocketMessage setChannelId(String channelId) {
         this.channelId = channelId;
         return this;
+    }
+
+    @Override
+    public String toString() {
+        return message != null ? ByteUtil.bytesToHexByFormat(message) : null;
     }
 }

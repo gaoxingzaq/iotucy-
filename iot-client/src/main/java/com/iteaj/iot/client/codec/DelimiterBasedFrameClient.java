@@ -1,9 +1,9 @@
 package com.iteaj.iot.client.codec;
 
 import com.iteaj.iot.SocketMessage;
-import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.TcpSocketClient;
+import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.codec.adapter.DelimiterBasedFrameMessageDecoderAdapter;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
@@ -16,7 +16,7 @@ public class DelimiterBasedFrameClient extends TcpSocketClient {
     private boolean failFast;
     private ByteBuf[] delimiter;
 
-    public DelimiterBasedFrameClient(ClientComponent clientComponent, ClientConnectProperties config
+    public DelimiterBasedFrameClient(TcpClientComponent clientComponent, ClientConnectProperties config
             , int maxFrameLength, boolean stripDelimiter, boolean failFast, ByteBuf... delimiter) {
         super(clientComponent, config);
         this.failFast = failFast;
@@ -27,27 +27,28 @@ public class DelimiterBasedFrameClient extends TcpSocketClient {
 
     @Override
     protected ChannelInboundHandler createProtocolDecoder() {
+        final TcpClientComponent clientComponent = this.getClientComponent();
         return new DelimiterBasedFrameMessageDecoderAdapter(this.getMaxFrameLength()
                 , this.isStripDelimiter(), this.isFailFast(), this.getDelimiter()) {
 
             @Override
             public Class<? extends SocketMessage> getMessageClass() {
-                return DelimiterBasedFrameClient.this.getClientComponent().getMessageClass();
+                return clientComponent.getMessageClass();
             }
 
             @Override
             public SocketMessage proxy(ChannelHandlerContext ctx, ByteBuf decode) throws Exception {
-                return DelimiterBasedFrameClient.this.getClientComponent().proxy(ctx, decode);
+                return clientComponent.proxy(ctx, decode);
             }
 
             @Override
-            public SocketMessage doDecode(ChannelHandlerContext ctx, ByteBuf decode) {
-                return DelimiterBasedFrameClient.this.getClientComponent().doDecode(ctx, decode);
+            public SocketMessage doTcpDecode(ChannelHandlerContext ctx, ByteBuf decode) {
+                return clientComponent.doTcpDecode(ctx, decode);
             }
 
             @Override
             public SocketMessage createMessage(byte[] message) {
-                return DelimiterBasedFrameClient.this.getClientComponent().createMessage(message);
+                return clientComponent.createMessage(message);
             }
         };
     }

@@ -1,13 +1,11 @@
 package com.iteaj.iot.client;
 
-import com.iteaj.iot.IotCoreConfiguration;
 import com.iteaj.iot.IotThreadManager;
-import com.iteaj.iot.client.codec.ClientProtocolEncoder;
-import com.iteaj.iot.client.handle.ClientServiceHandler;
-import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
-import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.ProtocolException;
-import com.iteaj.iot.codec.IotMessageDecoder;
+import com.iteaj.iot.client.codec.ClientProtocolEncoder;
+import com.iteaj.iot.client.component.SocketClientComponent;
+import com.iteaj.iot.client.handle.ClientServiceHandler;
+import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.event.ClientStatus;
 import com.iteaj.iot.event.ClientStatusEvent;
 import io.netty.bootstrap.Bootstrap;
@@ -17,8 +15,6 @@ import io.netty.util.concurrent.BlockingOperationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.net.ConnectException;
-import java.net.NoRouteToHostException;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
@@ -35,11 +31,11 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
     private Bootstrap bootstrap;
     private volatile boolean reconnectFlag;
     private ClientConnectProperties config;
-    private ClientComponent clientComponent;
+    private SocketClientComponent clientComponent;
 
     public Logger logger = LoggerFactory.getLogger(getClass());
 
-    public SocketClient(ClientComponent clientComponent, ClientConnectProperties config) {
+    public SocketClient(SocketClientComponent clientComponent, ClientConnectProperties config) {
         this.config = config;
         this.clientComponent = clientComponent;
         if(this.config == null) {
@@ -289,11 +285,11 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
         return new ClientProtocolEncoder(getClientComponent());
     }
 
-    public ClientComponent getClientComponent() {
+    public SocketClientComponent getClientComponent() {
         return clientComponent;
     }
 
-    public void setClientComponent(ClientComponent clientComponent) {
+    public void setClientComponent(SocketClientComponent clientComponent) {
         this.clientComponent = clientComponent;
     }
 

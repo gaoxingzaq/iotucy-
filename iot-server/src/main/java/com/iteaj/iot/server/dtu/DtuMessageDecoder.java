@@ -1,9 +1,6 @@
 package com.iteaj.iot.server.dtu;
 
-import com.iteaj.iot.AbstractProtocol;
-import com.iteaj.iot.CoreConst;
-import com.iteaj.iot.IotProtocolFactory;
-import com.iteaj.iot.ProtocolException;
+import com.iteaj.iot.*;
 import com.iteaj.iot.codec.SocketMessageDecoder;
 import com.iteaj.iot.server.IotSocketServer;
 import com.iteaj.iot.server.ServerMessage;
@@ -16,7 +13,7 @@ import io.netty.channel.ChannelPipeline;
  * DTU设备报文解码
  * @param <M>
  */
-public interface DtuMessageDecoder<M extends ServerMessage> extends SocketMessageDecoder<M, ByteBuf>
+public interface DtuMessageDecoder<M extends ServerMessage> extends SocketMessageDecoder<ByteBuf>
         , IotProtocolFactory<M>, IotSocketServer, DtuMessageAware<M> {
 
     DtuMessageAware<M> getDtuMessageAwareDelegation();
@@ -33,9 +30,9 @@ public interface DtuMessageDecoder<M extends ServerMessage> extends SocketMessag
 
     @Override
     default M createMessage(byte[] message) {
-        M serverMessage = SocketMessageDecoder.super.createMessage(message);
+        SocketMessage serverMessage = SocketMessageDecoder.super.createMessage(message);
         if(serverMessage instanceof DtuMessage) {
-            return serverMessage;
+            return (M) serverMessage;
         } else {
             throw new ProtocolException("Dtu报文对象必须是["+DtuMessage.class.getSimpleName()+"]的子类");
         }
@@ -51,8 +48,8 @@ public interface DtuMessageDecoder<M extends ServerMessage> extends SocketMessag
     }
 
     @Override
-    default M decode(ChannelHandlerContext ctx, ByteBuf in) throws Exception {
-        M decode = SocketMessageDecoder.super.decode(ctx, in);
+    default M doTcpDecode(ChannelHandlerContext ctx, ByteBuf in) {
+        SocketMessage decode = SocketMessageDecoder.super.doTcpDecode(ctx, in);
         Object equipCode = ctx.channel().attr(CoreConst.EQUIP_CODE).get();
 
         // 设置Dtu报文的设备编号
@@ -60,7 +57,7 @@ public interface DtuMessageDecoder<M extends ServerMessage> extends SocketMessag
             ((DtuMessage) decode).setEquipCode((String) equipCode);
         }
 
-        return decode;
+        return (M) decode;
     }
 
     default AbstractProtocol getProtocol(M message) {

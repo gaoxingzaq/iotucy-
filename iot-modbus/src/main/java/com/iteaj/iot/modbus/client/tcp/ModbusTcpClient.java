@@ -1,7 +1,11 @@
 package com.iteaj.iot.modbus.client.tcp;
 
 import com.iteaj.iot.SocketMessage;
-import com.iteaj.iot.client.*;
+import com.iteaj.iot.client.ClientConnectProperties;
+import com.iteaj.iot.client.ClientMessage;
+import com.iteaj.iot.client.ClientProtocolException;
+import com.iteaj.iot.client.TcpSocketClient;
+import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.codec.adapter.LengthFieldBasedFrameMessageDecoderAdapter;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
@@ -23,11 +27,11 @@ public class ModbusTcpClient extends TcpSocketClient {
      * @param clientComponent
      * @param config
      */
-    public ModbusTcpClient(ClientComponent clientComponent, ClientConnectProperties config) {
+    public ModbusTcpClient(TcpClientComponent clientComponent, ClientConnectProperties config) {
         this(clientComponent, config, 512);
     }
 
-    public ModbusTcpClient(ClientComponent clientComponent, ClientConnectProperties config, int maxFrameLength) {
+    public ModbusTcpClient(TcpClientComponent clientComponent, ClientConnectProperties config, int maxFrameLength) {
         super(clientComponent, config);
         this.maxFrameLength = maxFrameLength;
     }
