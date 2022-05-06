@@ -1,7 +1,6 @@
 package com.iteaj.iot.test.client.line;
 
 import com.iteaj.iot.AbstractProtocol;
-import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.component.SingleTcpClientComponent;
 import com.iteaj.iot.codec.adapter.LineBasedFrameMessageDecoderAdapter;
@@ -33,12 +32,12 @@ public class LineClientComponent extends SingleTcpClientComponent<LineClientMess
     }
 
     @Override
+    public Class<LineClientMessage> getMessageClass() {
+        return LineClientMessage.class;
+    }
+
+    @Override
     protected ChannelInboundHandler createProtocolDecoder() {
-        return new LineBasedFrameMessageDecoderAdapter(1024) {
-            @Override
-            public Class<? extends SocketMessage> getMessageClass() {
-                return LineClientMessage.class;
-            }
-        };
+        return new LineBasedFrameMessageDecoderAdapter(1024);
     }
 }

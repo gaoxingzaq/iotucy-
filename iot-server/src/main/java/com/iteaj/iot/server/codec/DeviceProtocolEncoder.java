@@ -2,7 +2,7 @@ package com.iteaj.iot.server.codec;
 
 import com.iteaj.iot.*;
 import com.iteaj.iot.event.ExceptionEvent;
-import com.iteaj.iot.server.DeviceServerComponent;
+import com.iteaj.iot.server.TcpServerComponent;
 import com.iteaj.iot.server.ServerComponentFactory;
 import com.iteaj.iot.server.ServerSocketProtocol;
 import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
@@ -48,7 +48,7 @@ public class DeviceProtocolEncoder extends MessageToMessageEncoder<ServerSocketP
                 if(((ProtocolPreservable) protocol).isRelation()){
                     final long timeout = ((ProtocolPreservable) protocol).getTimeout();
 
-                    DeviceServerComponent serverComponent = (DeviceServerComponent) componentFactory.getByClass(requestMessage.getClass());
+                    TcpServerComponent serverComponent = (TcpServerComponent) componentFactory.getByClass(requestMessage.getClass());
                     serverComponent.protocolFactory().add((String) ((ProtocolPreservable) protocol).relationKey(), protocol, timeout);
                 }
 

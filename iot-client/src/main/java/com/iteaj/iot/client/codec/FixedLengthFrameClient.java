@@ -20,29 +20,7 @@ public class FixedLengthFrameClient extends TcpSocketClient {
 
     @Override
     protected ChannelInboundHandler createProtocolDecoder() {
-        final TcpClientComponent clientComponent = this.getClientComponent();
-        return new FixedLengthFrameDecoderAdapter(frameLength) {
-
-            @Override
-            public Class<? extends SocketMessage> getMessageClass() {
-                return clientComponent.getMessageClass();
-            }
-
-            @Override
-            public SocketMessage proxy(ChannelHandlerContext ctx, ByteBuf decode) throws Exception {
-                return clientComponent.proxy(ctx, decode);
-            }
-
-            @Override
-            public SocketMessage doTcpDecode(ChannelHandlerContext ctx, ByteBuf decode) {
-                return clientComponent.doTcpDecode(ctx, decode);
-            }
-
-            @Override
-            public SocketMessage createMessage(byte[] message) {
-                return clientComponent.createMessage(message);
-            }
-        };
+        return new FixedLengthFrameDecoderAdapter(frameLength);
     }
 
     public int getFrameLength() {

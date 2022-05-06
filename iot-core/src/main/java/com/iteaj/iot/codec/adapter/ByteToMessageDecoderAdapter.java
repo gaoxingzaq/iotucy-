@@ -8,7 +8,13 @@ import io.netty.handler.codec.ByteToMessageDecoder;
 
 import java.util.List;
 
-public abstract class ByteToMessageDecoderAdapter extends ByteToMessageDecoder implements SocketMessageDecoder<ByteBuf> {
+public class ByteToMessageDecoderAdapter extends ByteToMessageDecoder implements SocketMessageDecoderDelegation<ByteBuf> {
+
+    private SocketMessageDecoder delegation;
+
+    public ByteToMessageDecoderAdapter(SocketMessageDecoder delegation) {
+        this.delegation = delegation;
+    }
 
     @Override
     protected final void decode(ChannelHandlerContext ctx, ByteBuf in, List<Object> out) throws Exception {
@@ -19,5 +25,13 @@ public abstract class ByteToMessageDecoderAdapter extends ByteToMessageDecoder i
     }
 
     @Override
-    public abstract SocketMessage doTcpDecode(ChannelHandlerContext ctx, ByteBuf in);
+    public SocketMessageDecoder getDelegation() {
+        return this.delegation;
+    }
+
+    @Override
+    public ByteToMessageDecoderAdapter setDelegation(SocketMessageDecoder<ByteBuf> delegation) {
+        this.delegation = delegation;
+        return this;
+    }
 }

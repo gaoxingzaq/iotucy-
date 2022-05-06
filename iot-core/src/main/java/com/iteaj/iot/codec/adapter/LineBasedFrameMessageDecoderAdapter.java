@@ -6,7 +6,9 @@ import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.LineBasedFrameDecoder;
 
-public abstract class LineBasedFrameMessageDecoderAdapter extends LineBasedFrameDecoder implements SocketMessageDecoder<ByteBuf> {
+public class LineBasedFrameMessageDecoderAdapter extends LineBasedFrameDecoder implements SocketMessageDecoderDelegation<ByteBuf> {
+
+    private SocketMessageDecoder delegation;
 
     public LineBasedFrameMessageDecoderAdapter(int maxLength) {
         super(maxLength);
@@ -19,5 +21,16 @@ public abstract class LineBasedFrameMessageDecoderAdapter extends LineBasedFrame
     @Override
     public SocketMessage decode(ChannelHandlerContext ctx, ByteBuf in) throws Exception {
         return this.proxy(ctx, (ByteBuf) super.decode(ctx, in));
+    }
+
+    @Override
+    public SocketMessageDecoder<ByteBuf> getDelegation() {
+        return this.delegation;
+    }
+
+    @Override
+    public SocketMessageDecoderDelegation setDelegation(SocketMessageDecoder<ByteBuf> delegation) {
+        this.delegation = delegation;
+        return this;
     }
 }

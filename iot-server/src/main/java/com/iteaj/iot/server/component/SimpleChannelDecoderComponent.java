@@ -4,7 +4,7 @@ import com.iteaj.iot.codec.adapter.SimpleChannelDecoderAdapter;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.ServerMessage;
 
-public abstract class SimpleChannelDecoderComponent<M extends ServerMessage> extends SocketDecoderComponent<M> {
+public abstract class SimpleChannelDecoderComponent<M extends ServerMessage> extends TcpDecoderServerComponent<M> {
 
     public SimpleChannelDecoderComponent(ConnectProperties connectProperties) {
         super(connectProperties);

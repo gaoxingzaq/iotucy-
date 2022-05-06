@@ -9,34 +9,45 @@ import io.netty.channel.SimpleChannelInboundHandler;
 /**
  * @see io.netty.channel.ChannelHandler.Sharable 如果是线程安全可以使用
  */
-public class SimpleChannelDecoderAdapter extends SimpleChannelInboundHandler<ByteBuf> {
+public class SimpleChannelDecoderAdapter extends SimpleChannelInboundHandler<ByteBuf> implements SocketMessageDecoderDelegation<ByteBuf> {
 
-    private SocketMessageDecoder socketMessageDecoder;
+    private SocketMessageDecoder delegation;
 
-    public SimpleChannelDecoderAdapter(SocketMessageDecoder socketMessageDecoder) {
-        this.socketMessageDecoder = socketMessageDecoder;
+    public SimpleChannelDecoderAdapter(SocketMessageDecoder delegation) {
+        this.delegation = delegation;
     }
 
-    public SimpleChannelDecoderAdapter(boolean autoRelease, SocketMessageDecoder socketMessageDecoder) {
+    public SimpleChannelDecoderAdapter(boolean autoRelease, SocketMessageDecoder delegation) {
         super(autoRelease);
-        this.socketMessageDecoder = socketMessageDecoder;
+        this.delegation = delegation;
     }
 
-    public SimpleChannelDecoderAdapter(Class<? extends ByteBuf> inboundMessageType, SocketMessageDecoder socketMessageDecoder) {
+    public SimpleChannelDecoderAdapter(Class<? extends ByteBuf> inboundMessageType, SocketMessageDecoder delegation) {
         super(inboundMessageType);
-        this.socketMessageDecoder = socketMessageDecoder;
+        this.delegation = delegation;
     }
 
-    public SimpleChannelDecoderAdapter(Class<? extends ByteBuf> inboundMessageType, boolean autoRelease, SocketMessageDecoder socketMessageDecoder) {
+    public SimpleChannelDecoderAdapter(Class<? extends ByteBuf> inboundMessageType, boolean autoRelease, SocketMessageDecoder delegation) {
         super(inboundMessageType, autoRelease);
-        this.socketMessageDecoder = socketMessageDecoder;
+        this.delegation = delegation;
     }
 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, ByteBuf msg) throws Exception {
-        final SocketMessage proxy = socketMessageDecoder.proxy(ctx, msg);
+        final SocketMessage proxy = this.proxy(ctx, msg);
         if(proxy != null) {
             ctx.fireChannelRead(proxy);
         }
+    }
+
+    @Override
+    public SocketMessageDecoder<ByteBuf> getDelegation() {
+        return this.delegation;
+    }
+
+    @Override
+    public SocketMessageDecoderDelegation setDelegation(SocketMessageDecoder<ByteBuf> delegation) {
+        this.delegation = delegation;
+        return this;
     }
 }

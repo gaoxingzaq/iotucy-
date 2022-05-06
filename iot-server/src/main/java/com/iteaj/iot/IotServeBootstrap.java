@@ -5,6 +5,8 @@ import com.iteaj.iot.client.ClientHandleFactory;
 import com.iteaj.iot.client.ClientProxyServerComponent;
 import com.iteaj.iot.client.ClientProxyServerHandle;
 import com.iteaj.iot.client.handle.ClientHandleBeanPostProcessor;
+import com.iteaj.iot.codec.SocketMessageDecoder;
+import com.iteaj.iot.codec.adapter.SocketMessageDecoderDelegation;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.*;
 import com.iteaj.iot.server.codec.DeviceProtocolEncoder;
@@ -116,7 +118,7 @@ public class IotServeBootstrap implements InitializingBean
      */
     protected IotServeBootstrap initNettyServer() {
         // 初始化tcp服务
-        final List<DeviceServerComponent> serverComponents = COMPONENT_FACTORY.getServerComponents();
+        final List<TcpServerComponent> serverComponents = COMPONENT_FACTORY.getTcpserverComponents();
 
         if(!CollectionUtils.isEmpty(serverComponents)) {
             initTcpServe();
@@ -146,7 +148,7 @@ public class IotServeBootstrap implements InitializingBean
 
     protected void doSocketChannelInitializer(SocketChannel ch, ChannelPipeline p, int port) {
         ServerComponent serverComponent = COMPONENT_FACTORY.getByPort(port);
-        if(serverComponent instanceof DeviceServerComponent) {
+        if(serverComponent instanceof TcpServerComponent) {
             IotSocketServer iotSocketServer = serverComponent.deviceServer();
             if(iotSocketServer instanceof BeanFactoryAware) {
                 ((BeanFactoryAware) iotSocketServer).setBeanFactory(BEAN_FACTORY);
@@ -160,6 +162,14 @@ public class IotServeBootstrap implements InitializingBean
             if(decoder == null) {
                 throw new ProtocolException("未指定设备报文解码器：" + serverComponent.getName());
             }
+
+            if(decoder instanceof SocketMessageDecoderDelegation) {
+                if(((SocketMessageDecoderDelegation<?>) decoder).getDelegation() == null) {
+                    ((SocketMessageDecoderDelegation<?>) decoder)
+                            .setDelegation((SocketMessageDecoder) serverComponent);
+                }
+            }
+
             p.addFirst(SERVER_DECODER_HANDLER, decoder);
 
             // 有一个值设定, 就启用
@@ -184,13 +194,13 @@ public class IotServeBootstrap implements InitializingBean
             // 自定义业务处理器
             serverComponent.init(p, ch);
         } else {
-            logger.error("查无与端口: {}匹配的服务组件: {}, 所有与此端口连接的设备都无法处理", port, DeviceServerComponent.class.getSimpleName());
+            logger.error("查无与端口: {}匹配的服务组件: {}, 所有与此端口连接的设备都无法处理", port, TcpServerComponent.class.getSimpleName());
         }
     }
 
     protected void doBind(final ApplicationContext context){
         // 监听TCP端口
-        COMPONENT_FACTORY.getServerComponents().forEach(item -> item.deviceServer().doBind(tcpBootstrap, context));
+        COMPONENT_FACTORY.getTcpserverComponents().forEach(item -> item.deviceServer().doBind(tcpBootstrap, context));
 
         // 监听UDP端口
         COMPONENT_FACTORY.getUdpServerComponents().forEach(item -> item.deviceServer().doBind(getUdpBootstrap(item), context));
@@ -211,6 +221,7 @@ public class IotServeBootstrap implements InitializingBean
                 if (decoder == null) {
                     throw new ProtocolException("未指定设备报文解码器：" + serverComponent.getName());
                 }
+
                 ch.pipeline().addFirst(SERVER_DECODER_HANDLER, decoder);
 
                 // 新增业务处理器到处理链到最后一个位置
@@ -308,7 +319,7 @@ public class IotServeBootstrap implements InitializingBean
     @Bean("serverTimeoutProtocolManager")
     @ConditionalOnMissingBean(name = "serverTimeoutProtocolManager")
     public ServerTimeoutProtocolManager serverTimeoutProtocolManager(ServerComponentFactory componentFactory) {
-        List<ProtocolTimeoutStorage> storages = componentFactory.getServerComponents()
+        List<ProtocolTimeoutStorage> storages = componentFactory.getTcpserverComponents()
                 .stream()
                 .filter(item->item.protocolTimeoutStorage() != null)
                 .map(item -> item.protocolTimeoutStorage())

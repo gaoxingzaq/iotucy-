@@ -19,7 +19,7 @@ import java.util.List;
  * @author iteaj
  * @since 1.0
  */
-public abstract class LengthFieldBasedFrameDecoderComponent<M extends ServerMessage> extends SocketDecoderComponent<M> {
+public abstract class LengthFieldBasedFrameDecoderServerComponent<M extends ServerMessage> extends TcpDecoderServerComponent<M> {
 
     private final ByteOrder byteOrder;
     private final int maxFrameLength;
@@ -29,19 +29,19 @@ public abstract class LengthFieldBasedFrameDecoderComponent<M extends ServerMess
     private final int initialBytesToStrip;
     private final boolean failFast;
 
-    public LengthFieldBasedFrameDecoderComponent(ConnectProperties connectProperties, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength) {
+    public LengthFieldBasedFrameDecoderServerComponent(ConnectProperties connectProperties, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength) {
         this(connectProperties, maxFrameLength, lengthFieldOffset, lengthFieldLength, 0, 0);
     }
 
-    public LengthFieldBasedFrameDecoderComponent(ConnectProperties connectProperties, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength, int lengthAdjustment, int initialBytesToStrip) {
+    public LengthFieldBasedFrameDecoderServerComponent(ConnectProperties connectProperties, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength, int lengthAdjustment, int initialBytesToStrip) {
         this(connectProperties, maxFrameLength, lengthFieldOffset, lengthFieldLength, lengthAdjustment, initialBytesToStrip, true);
     }
 
-    public LengthFieldBasedFrameDecoderComponent(ConnectProperties connectProperties, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength, int lengthAdjustment, int initialBytesToStrip, boolean failFast) {
+    public LengthFieldBasedFrameDecoderServerComponent(ConnectProperties connectProperties, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength, int lengthAdjustment, int initialBytesToStrip, boolean failFast) {
         this(connectProperties, ByteOrder.BIG_ENDIAN, maxFrameLength, lengthFieldOffset, lengthFieldLength, lengthAdjustment, initialBytesToStrip, failFast);
     }/**/
 
-    public LengthFieldBasedFrameDecoderComponent(ConnectProperties connectProperties, ByteOrder byteOrder, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength, int lengthAdjustment, int initialBytesToStrip, boolean failFast) {
+    public LengthFieldBasedFrameDecoderServerComponent(ConnectProperties connectProperties, ByteOrder byteOrder, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength, int lengthAdjustment, int initialBytesToStrip, boolean failFast) {
         super(connectProperties);
         this.failFast = failFast;
         this.byteOrder = byteOrder;
@@ -55,9 +55,10 @@ public abstract class LengthFieldBasedFrameDecoderComponent<M extends ServerMess
     @Override
     public ChannelInboundHandlerAdapter getMessageDecoder() {
         return new LengthFieldBasedFrameMessageDecoderAdapter(byteOrder, maxFrameLength, lengthFieldOffset, lengthFieldLength, lengthAdjustment, initialBytesToStrip, failFast) {
+
             @Override
             public Class<? extends SocketMessage> getMessageClass() {
-                return LengthFieldBasedFrameDecoderComponent.this.getMessageClass();
+                return LengthFieldBasedFrameDecoderServerComponent.this.getMessageClass();
             }
         };
     }
@@ -65,5 +66,33 @@ public abstract class LengthFieldBasedFrameDecoderComponent<M extends ServerMess
     @Override
     public List<M> decodes(ChannelHandlerContext ctx, ByteBuf in) throws Exception {
         throw new UnsupportedOperationException("不支持此方法, 请使用方法：DeviceMessageDecoder.decode(ctx, in)");
+    }
+
+    public ByteOrder getByteOrder() {
+        return byteOrder;
+    }
+
+    public int getMaxFrameLength() {
+        return maxFrameLength;
+    }
+
+    public int getLengthFieldOffset() {
+        return lengthFieldOffset;
+    }
+
+    public int getLengthFieldLength() {
+        return lengthFieldLength;
+    }
+
+    public int getLengthAdjustment() {
+        return lengthAdjustment;
+    }
+
+    public int getInitialBytesToStrip() {
+        return initialBytesToStrip;
+    }
+
+    public boolean isFailFast() {
+        return failFast;
     }
 }

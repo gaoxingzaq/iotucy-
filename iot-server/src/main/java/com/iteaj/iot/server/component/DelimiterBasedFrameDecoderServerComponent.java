@@ -1,9 +1,8 @@
 package com.iteaj.iot.server.component;
 
-import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.codec.adapter.DelimiterBasedFrameMessageDecoderAdapter;
 import com.iteaj.iot.config.ConnectProperties;
-import com.iteaj.iot.server.DeviceServerComponent;
+import com.iteaj.iot.server.TcpServerComponent;
 import com.iteaj.iot.server.ServerMessage;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
@@ -14,26 +13,26 @@ import java.util.List;
 
 /**
  * create time: 2021/2/22
- *  适配{@link DelimiterBasedFrameDecoder}解码器到服务组件{@link DeviceServerComponent}
+ *  适配{@link DelimiterBasedFrameDecoder}解码器到服务组件{@link TcpServerComponent}
  * @author iteaj
  * @since 1.0
  */
-public abstract class DelimiterBasedFrameDecoderComponent<M extends ServerMessage> extends SocketDecoderComponent<M> {
+public abstract class DelimiterBasedFrameDecoderServerComponent<M extends ServerMessage> extends TcpDecoderServerComponent<M> {
 
     private final ByteBuf[] delimiters;
     private final int maxFrameLength;
     private final boolean stripDelimiter;
     private final boolean failFast;
 
-    public DelimiterBasedFrameDecoderComponent(ConnectProperties connectProperties, int maxFrameLength, ByteBuf delimiter) {
+    public DelimiterBasedFrameDecoderServerComponent(ConnectProperties connectProperties, int maxFrameLength, ByteBuf delimiter) {
         this(connectProperties, maxFrameLength, true, delimiter);
     }
 
-    public DelimiterBasedFrameDecoderComponent(ConnectProperties connectProperties, int maxFrameLength, boolean stripDelimiter, ByteBuf delimiter) {
+    public DelimiterBasedFrameDecoderServerComponent(ConnectProperties connectProperties, int maxFrameLength, boolean stripDelimiter, ByteBuf delimiter) {
         this(connectProperties, maxFrameLength, stripDelimiter, true, delimiter);
     }
 
-    public DelimiterBasedFrameDecoderComponent(ConnectProperties connectProperties, int maxFrameLength, boolean stripDelimiter, boolean failFast, ByteBuf delimiter) {
+    public DelimiterBasedFrameDecoderServerComponent(ConnectProperties connectProperties, int maxFrameLength, boolean stripDelimiter, boolean failFast, ByteBuf delimiter) {
         super(connectProperties);
         this.maxFrameLength = maxFrameLength;
         this.delimiters = new ByteBuf[]{delimiter};
@@ -43,12 +42,7 @@ public abstract class DelimiterBasedFrameDecoderComponent<M extends ServerMessag
 
     @Override
     public ChannelInboundHandlerAdapter getMessageDecoder() {
-        return new DelimiterBasedFrameMessageDecoderAdapter(maxFrameLength, stripDelimiter, failFast, this.delimiters) {
-            @Override
-            public Class<? extends SocketMessage> getMessageClass() {
-                return DelimiterBasedFrameDecoderComponent.this.getMessageClass();
-            }
-        };
+        return new DelimiterBasedFrameMessageDecoderAdapter(maxFrameLength, stripDelimiter, failFast, this.delimiters).setDelegation(this);
     }
 
     @Override

@@ -13,19 +13,19 @@ import java.util.Map;
  * 用来存储和获取设备组件{@link ServerComponent}
  * @see #getByPort(Integer) 通过端口获取
  * @see #getByClass(Class) 通过报文类型{@link SocketMessage}获取
- * @see #getServerComponents() 获取TCP端口的设备组件列表
+ * @see #getTcpserverComponents() 获取TCP端口的设备组件列表
  * @see #getUdpServerComponents() 获取UDP端口的设备组件列表
  */
 public class ServerComponentFactory implements InitializingBean, BeanFactoryAware {
 
     private BeanFactory beanFactory;
-    private List<DeviceServerComponent> serverComponents = new ArrayList<>();
+    private List<TcpServerComponent> tcpserverComponents = new ArrayList<>();
     private List<UdpServerComponent> udpServerComponents = new ArrayList<>();
     private Map<Integer, ServerComponent> componentMap = new HashMap<>(8);
     private Map<Class<? extends SocketMessage>, ServerComponent> messageComponentMap = new HashMap(8);
 
-    public List<DeviceServerComponent> getServerComponents() {
-        return this.serverComponents;
+    public List<TcpServerComponent> getTcpserverComponents() {
+        return this.tcpserverComponents;
     }
 
     public List<UdpServerComponent> getUdpServerComponents() {
@@ -50,8 +50,8 @@ public class ServerComponentFactory implements InitializingBean, BeanFactoryAwar
                 throw new IllegalArgumentException("未指定设备服务对象: DeviceServerComponent.deviceServer()");
             }
 
-            if(component instanceof DeviceServerComponent) {
-                serverComponents.add((DeviceServerComponent) component);
+            if(component instanceof TcpServerComponent) {
+                tcpserverComponents.add((TcpServerComponent) component);
             }
 
             if(component instanceof UdpServerComponent) {

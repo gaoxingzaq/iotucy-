@@ -6,7 +6,6 @@ import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.message.DefaultMessageHead;
 import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.dtu.message.DtuMessage;
-import com.iteaj.iot.server.protocol.HeartbeatProtocol;
 import io.netty.buffer.ByteBuf;
 
 import java.util.Objects;

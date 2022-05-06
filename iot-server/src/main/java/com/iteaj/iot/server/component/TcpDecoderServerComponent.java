@@ -1,12 +1,10 @@
 package com.iteaj.iot.server.component;
 
 import com.iteaj.iot.*;
-import com.iteaj.iot.codec.SocketMessageDecoder;
 import com.iteaj.iot.config.ConnectProperties;
-import com.iteaj.iot.server.DeviceServerComponent;
 import com.iteaj.iot.server.IotSocketServer;
 import com.iteaj.iot.server.ServerMessage;
-import io.netty.buffer.ByteBuf;
+import com.iteaj.iot.server.TcpServerComponent;
 import io.netty.channel.ChannelPipeline;
 import org.springframework.beans.BeanUtils;
 import org.springframework.core.GenericTypeResolver;
@@ -19,15 +17,15 @@ import java.lang.reflect.Constructor;
  * @author iteaj
  * @since 1.0
  */
-public abstract class SocketDecoderComponent<M extends ServerMessage> extends DeviceServerComponent
-        implements IotSocketServer, IotProtocolFactory<M>, SocketMessageDecoder<ByteBuf> {
+public abstract class TcpDecoderServerComponent<M extends ServerMessage> extends TcpServerComponent
+        implements IotSocketServer, IotProtocolFactory<M> {
 
     private Class<M> messageClass;
     private Constructor<M> constructor;
     private ConnectProperties connectProperties;
     private ProtocolFactoryDelegation delegation;
 
-    public SocketDecoderComponent(ConnectProperties connectProperties) {
+    public TcpDecoderServerComponent(ConnectProperties connectProperties) {
         this.connectProperties = connectProperties;
         this.delegation = new ProtocolFactoryDelegation(this, protocolTimeoutStorage());
     }
@@ -77,7 +75,7 @@ public abstract class SocketDecoderComponent<M extends ServerMessage> extends De
     public Class<M> getMessageClass() {
         if(this.messageClass == null) {
             this.messageClass = (Class<M>) GenericTypeResolver
-                    .resolveTypeArgument(getClass(), SocketDecoderComponent.class);
+                    .resolveTypeArgument(getClass(), TcpDecoderServerComponent.class);
         }
 
         return this.messageClass;

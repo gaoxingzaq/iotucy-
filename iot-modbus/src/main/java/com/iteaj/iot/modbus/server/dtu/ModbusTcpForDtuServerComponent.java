@@ -6,7 +6,7 @@ import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpMessageBuilder;
 import com.iteaj.iot.server.dtu.DtuMessageAware;
-import com.iteaj.iot.server.dtu.LengthFieldBasedFrameForDtuDecoderComponent;
+import com.iteaj.iot.server.dtu.LengthFieldBasedFrameForDtuDecoderServerComponent;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 
@@ -16,7 +16,7 @@ import io.netty.channel.ChannelFuture;
  *     其次dtu连接的设备必须是使用标准的Modbus Tcp协议
  * @param <M>
  */
-public class ModbusTcpForDtuServerComponent<M extends ModbusTcpForDtuMessage> extends LengthFieldBasedFrameForDtuDecoderComponent<M> {
+public class ModbusTcpForDtuServerComponent<M extends ModbusTcpForDtuMessage> extends LengthFieldBasedFrameForDtuDecoderServerComponent<M> {
 
     public ModbusTcpForDtuServerComponent(ConnectProperties connectProperties) {
         this(connectProperties, 512);

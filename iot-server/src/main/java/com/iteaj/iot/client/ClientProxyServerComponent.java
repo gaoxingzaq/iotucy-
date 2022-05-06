@@ -5,12 +5,12 @@ import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.proxy.ProxyClientType;
 import com.iteaj.iot.proxy.ProxyServerMessage;
-import com.iteaj.iot.server.component.LengthFieldBasedFrameDecoderComponent;
+import com.iteaj.iot.server.component.LengthFieldBasedFrameDecoderServerComponent;
 import com.iteaj.iot.server.protocol.HeartbeatProtocol;
 
 import java.nio.ByteOrder;
 
-public class ClientProxyServerComponent extends LengthFieldBasedFrameDecoderComponent<ProxyServerMessage> {
+public class ClientProxyServerComponent extends LengthFieldBasedFrameDecoderServerComponent<ProxyServerMessage> {
 
     public ClientProxyServerComponent(ConnectProperties connectProperties) {
         super(connectProperties, ByteOrder.LITTLE_ENDIAN, 5 * 1024, 0, 4, 0, 4, true);

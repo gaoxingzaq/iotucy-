@@ -1,10 +1,9 @@
 package com.iteaj.iot.server.component;
 
-import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.codec.adapter.LineBasedFrameMessageDecoderAdapter;
 import com.iteaj.iot.config.ConnectProperties;
-import com.iteaj.iot.server.DeviceServerComponent;
 import com.iteaj.iot.server.ServerMessage;
+import com.iteaj.iot.server.TcpServerComponent;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.handler.codec.LineBasedFrameDecoder;
 
@@ -12,19 +11,19 @@ import io.netty.handler.codec.LineBasedFrameDecoder;
  * 基于换行符的解码器组件
  * 支持 "\n" and "\r\n".
  * @see LineBasedFrameDecoder
- * @see DeviceServerComponent
+ * @see TcpServerComponent
  */
-public abstract class LineBasedFrameDecoderComponent<M extends ServerMessage> extends SocketDecoderComponent<M> {
+public abstract class LineBasedFrameDecoderServerComponent<M extends ServerMessage> extends TcpDecoderServerComponent<M> {
 
     private int maxLength;
     private boolean failFast;
     private boolean stripDelimiter;
 
-    public LineBasedFrameDecoderComponent(ConnectProperties connectProperties, int maxLength) {
+    public LineBasedFrameDecoderServerComponent(ConnectProperties connectProperties, int maxLength) {
         this(connectProperties, maxLength, true, false);
     }
 
-    public LineBasedFrameDecoderComponent(ConnectProperties connectProperties, int maxLength, boolean stripDelimiter, boolean failFast) {
+    public LineBasedFrameDecoderServerComponent(ConnectProperties connectProperties, int maxLength, boolean stripDelimiter, boolean failFast) {
         super(connectProperties);
         this.failFast = failFast;
         this.maxLength = maxLength;
@@ -33,12 +32,7 @@ public abstract class LineBasedFrameDecoderComponent<M extends ServerMessage> ex
 
     @Override
     public ChannelInboundHandlerAdapter getMessageDecoder() {
-        return new LineBasedFrameMessageDecoderAdapter(this.maxLength, this.stripDelimiter, this.failFast) {
-            @Override
-            public Class<? extends SocketMessage> getMessageClass() {
-                return LineBasedFrameDecoderComponent.this.getMessageClass();
-            }
-        };
+        return new LineBasedFrameMessageDecoderAdapter(this.maxLength, this.stripDelimiter, this.failFast);
     }
 
 }

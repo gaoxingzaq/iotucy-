@@ -43,11 +43,16 @@ public interface SocketMessageDecoder<R extends ReferenceCounted> {
             throw new IllegalStateException("不支持的报文["+in.getClass().getSimpleName()+"]");
         }
 
-        // {@code SocketMessage#setChannelId(String)}必须在{@code AbstractMessage#readBuild()}之前调用
-        message.setChannelId(ctx.channel().id().asShortText());
+        if(message != null) {
 
-        // 构建报文
-        return message.readBuild();
+            // {@code SocketMessage#setChannelId(String)}必须在{@code AbstractMessage#readBuild()}之前调用
+            message.setChannelId(ctx.channel().id().asShortText());
+
+            // 构建报文
+            return message.readBuild();
+        }
+
+        return null;
     }
 
 

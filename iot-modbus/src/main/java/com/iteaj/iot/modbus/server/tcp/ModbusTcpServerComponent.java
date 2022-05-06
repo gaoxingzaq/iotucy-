@@ -4,7 +4,7 @@ import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.Message;
 import com.iteaj.iot.Protocol;
 import com.iteaj.iot.config.ConnectProperties;
-import com.iteaj.iot.server.component.LengthFieldBasedFrameDecoderComponent;
+import com.iteaj.iot.server.component.LengthFieldBasedFrameDecoderServerComponent;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 
@@ -12,7 +12,7 @@ import io.netty.channel.ChannelFuture;
  * 标准的Modbus Tcp服务组件
  * @param <M>
  */
-public abstract class ModbusTcpServerComponent<M extends ModbusTcpServerMessage> extends LengthFieldBasedFrameDecoderComponent<M> {
+public abstract class ModbusTcpServerComponent<M extends ModbusTcpServerMessage> extends LengthFieldBasedFrameDecoderServerComponent<M> {
 
     public ModbusTcpServerComponent(ConnectProperties connectProperties) {
         this(connectProperties, 512);

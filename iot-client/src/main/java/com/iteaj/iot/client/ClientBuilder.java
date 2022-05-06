@@ -79,12 +79,7 @@ public class ClientBuilder {
             socketClient = new TcpSocketClient(null, build.config) {
                 @Override
                 protected ChannelInboundHandler createProtocolDecoder() {
-                    return new LineBasedFrameMessageDecoderAdapter(config.maxLength, config.stripDelimiter, config.failFast) {
-                        @Override
-                        public Class<? extends SocketMessage> getMessageClass() {
-                            return build.messageClass;
-                        }
-                    };
+                    return new LineBasedFrameMessageDecoderAdapter(config.maxLength, config.stripDelimiter, config.failFast);
                 }
             };
         } else if(builder instanceof LengthFieldBasedFrameDecoderBuilder) {

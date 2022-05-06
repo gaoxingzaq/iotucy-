@@ -12,7 +12,9 @@ import io.netty.handler.codec.FixedLengthFrameDecoder;
  * @author iteaj
  * @since 1.0
  */
-public abstract class FixedLengthFrameDecoderAdapter extends FixedLengthFrameDecoder implements SocketMessageDecoder<ByteBuf> {
+public class FixedLengthFrameDecoderAdapter extends FixedLengthFrameDecoder implements SocketMessageDecoderDelegation<ByteBuf> {
+
+    private SocketMessageDecoder delegation;
 
     /**
      * Creates a new instance.
@@ -29,4 +31,14 @@ public abstract class FixedLengthFrameDecoderAdapter extends FixedLengthFrameDec
         return this.proxy(ctx, (ByteBuf) super.decode(ctx, in));
     }
 
+    @Override
+    public SocketMessageDecoder<ByteBuf> getDelegation() {
+        return this.delegation;
+    }
+
+    @Override
+    public SocketMessageDecoderDelegation setDelegation(SocketMessageDecoder<ByteBuf> delegation) {
+        this.delegation = delegation;
+        return this;
+    }
 }

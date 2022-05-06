@@ -2,12 +2,12 @@ package com.iteaj.iot.test.server.breaker;
 
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.config.ConnectProperties;
-import com.iteaj.iot.server.component.LengthFieldBasedFrameDecoderComponent;
+import com.iteaj.iot.server.component.LengthFieldBasedFrameDecoderServerComponent;
 import com.iteaj.iot.test.BreakerProtocolType;
 
 import java.nio.ByteOrder;
 
-public class BreakerServerComponent extends LengthFieldBasedFrameDecoderComponent<BreakerServerMessage> {
+public class BreakerServerComponent extends LengthFieldBasedFrameDecoderServerComponent<BreakerServerMessage> {
 
     public BreakerServerComponent(ConnectProperties connectProperties) {
         super(connectProperties, ByteOrder.LITTLE_ENDIAN, 256, 0

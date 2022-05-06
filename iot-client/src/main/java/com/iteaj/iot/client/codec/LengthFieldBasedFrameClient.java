@@ -1,12 +1,9 @@
 package com.iteaj.iot.client.codec;
 
-import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.codec.adapter.LengthFieldBasedFrameMessageDecoderAdapter;
-import io.netty.buffer.ByteBuf;
-import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandler;
 
 import java.nio.ByteOrder;
@@ -38,29 +35,35 @@ public class LengthFieldBasedFrameClient extends TcpSocketClient {
 
     @Override
     protected ChannelInboundHandler createProtocolDecoder() {
-        final TcpClientComponent clientComponent = this.getClientComponent();
         return new LengthFieldBasedFrameMessageDecoderAdapter(byteOrder, maxFrameLength
-                , lengthFieldOffset, lengthFieldLength, lengthAdjustment, initialBytesToStrip, failFast) {
+                , lengthFieldOffset, lengthFieldLength, lengthAdjustment, initialBytesToStrip, failFast);
+    }
 
-            @Override
-            public Class<? extends SocketMessage> getMessageClass() {
-                return clientComponent.getMessageClass();
-            }
+    public ByteOrder getByteOrder() {
+        return byteOrder;
+    }
 
-            @Override
-            public SocketMessage proxy(ChannelHandlerContext ctx, ByteBuf decode) throws Exception {
-                return clientComponent.proxy(ctx, decode);
-            }
+    public int getMaxFrameLength() {
+        return maxFrameLength;
+    }
 
-            @Override
-            public SocketMessage doTcpDecode(ChannelHandlerContext ctx, ByteBuf decode) {
-                return clientComponent.doTcpDecode(ctx, decode);
-            }
+    public int getLengthFieldOffset() {
+        return lengthFieldOffset;
+    }
 
-            @Override
-            public SocketMessage createMessage(byte[] message) {
-                return clientComponent.createMessage(message);
-            }
-        };
+    public int getLengthFieldLength() {
+        return lengthFieldLength;
+    }
+
+    public int getLengthAdjustment() {
+        return lengthAdjustment;
+    }
+
+    public int getInitialBytesToStrip() {
+        return initialBytesToStrip;
+    }
+
+    public boolean isFailFast() {
+        return failFast;
     }
 }

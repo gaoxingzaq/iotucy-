@@ -8,7 +8,6 @@ import io.netty.channel.ChannelPipeline;
 import io.netty.channel.group.DefaultChannelGroup;
 import io.netty.util.concurrent.EventExecutor;
 import io.netty.util.concurrent.Future;
-import io.netty.util.concurrent.SucceededFuture;
 import io.netty.util.internal.PlatformDependent;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -57,7 +56,7 @@ public class DevicePipelineManager extends DefaultChannelGroup implements Device
      * @return
      */
     public static List<DeviceManager> getDeviceManagers() {
-        return IotServeBootstrap.COMPONENT_FACTORY.getServerComponents()
+        return IotServeBootstrap.COMPONENT_FACTORY.getTcpserverComponents()
                 .stream().map(item -> item.getDeviceManager()).collect(Collectors.toList());
     }
 
@@ -66,7 +65,7 @@ public class DevicePipelineManager extends DefaultChannelGroup implements Device
      * @return
      */
     public static int getTcpLink() {
-        return IotServeBootstrap.COMPONENT_FACTORY.getServerComponents()
+        return IotServeBootstrap.COMPONENT_FACTORY.getTcpserverComponents()
                 .stream().map(item -> item.getDeviceManager().size()).reduce((a, b) -> a+b).get();
     }
 
@@ -75,7 +74,7 @@ public class DevicePipelineManager extends DefaultChannelGroup implements Device
      * @return
      */
     public static int getUseTcpLink() {
-        return IotServeBootstrap.COMPONENT_FACTORY.getServerComponents()
+        return IotServeBootstrap.COMPONENT_FACTORY.getTcpserverComponents()
                 .stream().map(item -> item.getDeviceManager().useSize()).reduce((a, b) -> a+b).get();
     }
 
@@ -85,7 +84,7 @@ public class DevicePipelineManager extends DefaultChannelGroup implements Device
      * @return 符合条件的通道列表
      */
     public static List<Channel> findChannel(String equipCode) {
-        return IotServeBootstrap.COMPONENT_FACTORY.getServerComponents()
+        return IotServeBootstrap.COMPONENT_FACTORY.getTcpserverComponents()
                 .stream().map(item -> item.getDeviceManager().find(equipCode)).collect(Collectors.toList());
     }
 

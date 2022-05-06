@@ -2,14 +2,14 @@ package com.iteaj.iot.test.server.fixed;
 
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.config.ConnectProperties;
-import com.iteaj.iot.server.component.FixedLengthFrameDecoderComponent;
+import com.iteaj.iot.server.component.FixedLengthFrameDecoderServerComponent;
 import com.iteaj.iot.server.protocol.HeartbeatProtocol;
 import com.iteaj.iot.test.TestProtocolType;
 
 /**
  * 固定长度解码器组件测试
  */
-public class TestFixedLengthDecoderComponent extends FixedLengthFrameDecoderComponent<FixedLengthServerMessage> {
+public class TestFixedLengthDecoderComponent extends FixedLengthFrameDecoderServerComponent<FixedLengthServerMessage> {
 
     public TestFixedLengthDecoderComponent(ConnectProperties connectProperties) {
         super(connectProperties, 28);

@@ -8,7 +8,9 @@ import io.netty.handler.codec.LengthFieldBasedFrameDecoder;
 
 import java.nio.ByteOrder;
 
-public abstract class LengthFieldBasedFrameMessageDecoderAdapter extends LengthFieldBasedFrameDecoder implements SocketMessageDecoder<ByteBuf> {
+public class LengthFieldBasedFrameMessageDecoderAdapter extends LengthFieldBasedFrameDecoder implements SocketMessageDecoderDelegation<ByteBuf> {
+
+    private SocketMessageDecoder delegation;
 
     public LengthFieldBasedFrameMessageDecoderAdapter(int maxFrameLength, int lengthFieldOffset, int lengthFieldLength) {
         super(maxFrameLength, lengthFieldOffset, lengthFieldLength);
@@ -29,5 +31,16 @@ public abstract class LengthFieldBasedFrameMessageDecoderAdapter extends LengthF
     @Override
     public SocketMessage decode(ChannelHandlerContext ctx, ByteBuf in) throws Exception {
         return this.proxy(ctx, (ByteBuf) super.decode(ctx, in));
+    }
+
+    @Override
+    public SocketMessageDecoder<ByteBuf> getDelegation() {
+        return this.delegation;
+    }
+
+    @Override
+    public SocketMessageDecoderDelegation setDelegation(SocketMessageDecoder<ByteBuf> delegation) {
+        this.delegation = delegation;
+        return this;
     }
 }

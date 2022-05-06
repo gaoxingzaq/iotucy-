@@ -1,9 +1,7 @@
 package com.iteaj.iot.modbus.client.tcp;
 
-import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.ClientMessage;
-import com.iteaj.iot.client.ClientProtocolException;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
@@ -38,24 +36,7 @@ public class ModbusTcpClient extends TcpSocketClient {
 
     @Override
     protected ChannelInboundHandler createProtocolDecoder() {
-        return new LengthFieldBasedFrameMessageDecoderAdapter(this.maxFrameLength, 4, 2, 0, 0, true) {
-
-            @Override
-            public Class<? extends SocketMessage> getMessageClass() {
-                return ModbusTcpClient.this.getClientComponent().getMessageClass();
-            }
-
-            @Override
-            public ModbusTcpClientMessage createMessage(byte[] message) {
-                SocketMessage socketMessage = super.createMessage(message);
-                if(socketMessage instanceof ModbusTcpClientMessage) {
-                    // 使用Channel id作为设备编号
-                    return ((ModbusTcpClientMessage) socketMessage).setEquipCode(getChannel().id().asShortText());
-                } else {
-                    throw new ClientProtocolException("报文类型必须是["+ModbusTcpClientMessage.class.getSimpleName()+"]或其子类");
-                }
-            }
-        };
+        return new LengthFieldBasedFrameMessageDecoderAdapter(this.maxFrameLength, 4, 2, 0, 0, true);
     }
 
     @Override

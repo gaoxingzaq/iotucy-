@@ -6,6 +6,7 @@ import com.iteaj.iot.client.codec.ClientProtocolEncoder;
 import com.iteaj.iot.client.component.SocketClientComponent;
 import com.iteaj.iot.client.handle.ClientServiceHandler;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
+import com.iteaj.iot.codec.adapter.SocketMessageDecoderDelegation;
 import com.iteaj.iot.event.ClientStatus;
 import com.iteaj.iot.event.ClientStatusEvent;
 import io.netty.bootstrap.Bootstrap;
@@ -58,12 +59,11 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
 
                         // 设置编解码器
                         ChannelInboundHandler decoder = createProtocolDecoder();
-//                        if(decoder instanceof IotMessageDecoder) {
-//                            Class messageClass = getClientComponent().getMessageClass();
-//                            if(((IotMessageDecoder) decoder).getMessageClass() == null) {
-//                                ((IotMessageDecoder) decoder).setMessageClass(messageClass);
-//                            }
-//                        }
+                        if(decoder instanceof SocketMessageDecoderDelegation) {
+                            if(((SocketMessageDecoderDelegation<?>) decoder).getDelegation() == null) {
+                                ((SocketMessageDecoderDelegation<?>) decoder).setDelegation(getClientComponent());
+                            }
+                        }
 
                         // 设置当前客户端连接的服务器配置信息
                         channel.attr(CLIENT_KEY).set(SocketClient.this.getConfig());

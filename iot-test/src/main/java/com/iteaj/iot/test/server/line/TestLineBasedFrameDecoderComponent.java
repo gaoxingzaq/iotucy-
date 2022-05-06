@@ -2,7 +2,7 @@ package com.iteaj.iot.test.server.line;
 
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.config.ConnectProperties;
-import com.iteaj.iot.server.component.LineBasedFrameDecoderComponent;
+import com.iteaj.iot.server.component.LineBasedFrameDecoderServerComponent;
 import com.iteaj.iot.server.protocol.HeartbeatProtocol;
 import com.iteaj.iot.test.TestProtocolType;
 import com.iteaj.iot.test.message.TMessageHead;
@@ -11,9 +11,9 @@ import com.iteaj.iot.test.server.line.protocol.LineClientInitiativeProtocol;
 
 /**
  * 测试基于换行符的解码器 + 网关组件
- * @see LineBasedFrameDecoderComponent
+ * @see LineBasedFrameDecoderServerComponent
  */
-public class TestLineBasedFrameDecoderComponent extends LineBasedFrameDecoderComponent<LineMessage> {
+public class TestLineBasedFrameDecoderComponent extends LineBasedFrameDecoderServerComponent<LineMessage> {
 
     public TestLineBasedFrameDecoderComponent(ConnectProperties connectProperties) {
         super(connectProperties, 5 * 1024);

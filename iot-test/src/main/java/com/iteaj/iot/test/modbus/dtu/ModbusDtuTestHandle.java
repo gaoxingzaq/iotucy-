@@ -14,6 +14,7 @@ import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
 import com.iteaj.iot.modbus.server.dtu.ModbusTcpForDtuCommonProtocol;
 import com.iteaj.iot.modbus.server.dtu.ModbusTcpForDtuServerComponent;
 import com.iteaj.iot.server.ServerProtocolHandle;
+import com.iteaj.iot.server.TcpServerComponent;
 import com.iteaj.iot.server.dtu.DtuCommonProtocolType;
 import com.iteaj.iot.server.dtu.DtuDeviceSnProtocol;
 import com.iteaj.iot.test.IotTestHandle;
@@ -157,7 +158,7 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
             ModbusTcpForDtuCommonProtocol.buildWrite10(equipCode, 1, 760, (short)5, 2, 1.8f, 3.5, 300000l, "你好").request();
             ModbusTcpForDtuCommonProtocol.buildRead03(equipCode, 1, 760, 16).request(protocol -> {
                 ModbusTcpForDtuCommonProtocol commonProtocol = (ModbusTcpForDtuCommonProtocol) protocol;
-                modbusWrite10BatchTest(commonProtocol, protocol.getExecStatus(), 760);
+                modbusWrite10BatchTest(commonProtocol, protocol.getExecStatus(), 760, component);
                 return null;
             });
         }
@@ -270,7 +271,7 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
                 ModbusRtuForDtuCommonProtocol.buildWrite10(equipCode, 1, 860, (short)5, 2, 1.8f, 3.5, 300000l, "你好").request();
                 ModbusRtuForDtuCommonProtocol.buildRead03(equipCode, 1, 860, 16).request(protocol -> {
                     ModbusRtuForDtuCommonProtocol commonProtocol = (ModbusRtuForDtuCommonProtocol) protocol;
-                    modbusWrite10BatchTest(commonProtocol, protocol.getExecStatus(), 860);
+                    modbusWrite10BatchTest(commonProtocol, protocol.getExecStatus(), 860, rtuForDtuComponent);
                     return null;
                 });
             }, Instant.now().plusSeconds(3));
@@ -279,7 +280,7 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
         return null;
     }
 
-    private void modbusWrite10BatchTest(ModbusCommonProtocol commonProtocol, ExecStatus status, int start) {
+    private void modbusWrite10BatchTest(ModbusCommonProtocol commonProtocol, ExecStatus status, int start, TcpServerComponent component) {
         Message.MessageHead head = commonProtocol.requestMessage().getHead();
 
         if (status == ExecStatus.success) {
@@ -290,10 +291,10 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
             long readLong = commonProtocol.getPayload().readLong(start + 9);
             String readString = commonProtocol.getPayload().readString(start + 13, 3);
 
-            logger.info(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName(), "Write10(args) -> Read03", head.getEquipCode(), head.getMessageId()
+            logger.info(TestConst.LOGGER_MODBUS_DESC, component.getName(), "Write10(args) -> Read03", head.getEquipCode(), head.getMessageId()
                     , 5 == aShort && 2 == readInt && 1.8f == readFloat && 3.5 == readDouble && 300000l == readLong && "你好".equals(readString) ? "通过" : "失败");
         } else {
-            logger.error(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
+            logger.error(TestConst.LOGGER_MODBUS_DESC, component.getName()
                     , "Write10(args) -> Read03", head.getEquipCode(), head.getMessageId(), "失败");
         }
     }
