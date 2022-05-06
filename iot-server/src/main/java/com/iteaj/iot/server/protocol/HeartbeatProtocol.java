@@ -3,7 +3,7 @@ package com.iteaj.iot.server.protocol;
 import com.iteaj.iot.Message;
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.protocol.CommonProtocolType;
-import com.iteaj.iot.server.ServerComponent;
+import com.iteaj.iot.server.SocketServerComponent;
 import com.iteaj.iot.server.ServerMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,7 +17,7 @@ import org.slf4j.LoggerFactory;
  */
 public class HeartbeatProtocol extends ClientInitiativeProtocol<ServerMessage> {
 
-    private ServerComponent serverComponent;
+    private SocketServerComponent serverComponent;
     private static Logger logger = LoggerFactory.getLogger(HeartbeatProtocol.class);
 
     protected HeartbeatProtocol(ServerMessage requestMessage) {
@@ -38,11 +38,11 @@ public class HeartbeatProtocol extends ClientInitiativeProtocol<ServerMessage> {
         return null;
     }
 
-    public ServerComponent getServerComponent() {
+    public SocketServerComponent getServerComponent() {
         return serverComponent;
     }
 
-    public HeartbeatProtocol setServerComponent(ServerComponent serverComponent) {
+    public HeartbeatProtocol setServerComponent(SocketServerComponent serverComponent) {
         this.serverComponent = serverComponent;
         return this;
     }

@@ -6,8 +6,6 @@ import io.netty.bootstrap.AbstractBootstrap;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.channel.ChannelPipeline;
-import io.netty.channel.socket.SocketChannel;
-import io.netty.handler.ssl.SslContextBuilder;
 import io.netty.handler.ssl.SslHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,7 +48,7 @@ public interface IotSocketServer {
 
         // 绑定此设备要开启的端口
         bind.addListener(future -> {
-            ServerComponent serverComponent = IotServeBootstrap.getServerComponent(config().getPort());
+            SocketServerComponent serverComponent = IotServeBootstrap.getServerComponent(config().getPort());
 
             String host = this.config().getHost() == null ? "0.0.0.0" : this.config().getHost();
             if(future.isSuccess()) {

@@ -8,7 +8,7 @@ import com.iteaj.iot.proxy.ProxyClientMessageUtil;
 import com.iteaj.iot.proxy.ProxyServerMessage;
 import com.iteaj.iot.proxy.ProxyClientResponseBody;
 import com.iteaj.iot.consts.ExecStatus;
-import com.iteaj.iot.server.ServerComponent;
+import com.iteaj.iot.server.SocketServerComponent;
 import com.iteaj.iot.server.ServerSocketProtocol;
 import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.manager.DevicePipelineManager;
@@ -139,7 +139,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
             }
 
             //获取客户端管理器
-            ServerComponent component = IotServeBootstrap.getServerComponent(requestMessage().getClass());
+            SocketServerComponent component = IotServeBootstrap.getServerComponent(requestMessage().getClass());
             if(component == null) {
                 throw new ProtocolException("获取不到["+responseMessage().getClass().getSimpleName()+"]对应的组件");
             }
@@ -204,7 +204,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
         }
     }
 
-    protected void execTimeoutHandle(ServerComponent component) {
+    protected void execTimeoutHandle(SocketServerComponent component) {
         setExecStatus(ExecStatus.timeout);
         if(isRelation()) { // 移除掉对应的协议
             try {
@@ -220,7 +220,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
      * 这里的移除将比超时管理器早
      * @see com.iteaj.iot.server.ServerTimeoutProtocolManager#protocolTimeoutValidate(ProtocolTimeoutStorage) 协议超时管理
      */
-    protected void syncRemoveTimeoutProtocol(ServerComponent component) {
+    protected void syncRemoveTimeoutProtocol(SocketServerComponent component) {
         Message.MessageHead head = requestMessage().getHead();
 
         Object protocol = component.protocolFactory().get(head.getMessageId());

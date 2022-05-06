@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 用来存储和获取设备组件{@link ServerComponent}
+ * 用来存储和获取设备组件{@link SocketServerComponent}
  * @see #getByPort(Integer) 通过端口获取
  * @see #getByClass(Class) 通过报文类型{@link SocketMessage}获取
  * @see #getTcpserverComponents() 获取TCP端口的设备组件列表
@@ -21,8 +21,8 @@ public class ServerComponentFactory implements InitializingBean, BeanFactoryAwar
     private BeanFactory beanFactory;
     private List<TcpServerComponent> tcpserverComponents = new ArrayList<>();
     private List<UdpServerComponent> udpServerComponents = new ArrayList<>();
-    private Map<Integer, ServerComponent> componentMap = new HashMap<>(8);
-    private Map<Class<? extends SocketMessage>, ServerComponent> messageComponentMap = new HashMap(8);
+    private Map<Integer, SocketServerComponent> componentMap = new HashMap<>(8);
+    private Map<Class<? extends SocketMessage>, SocketServerComponent> messageComponentMap = new HashMap(8);
 
     public List<TcpServerComponent> getTcpserverComponents() {
         return this.tcpserverComponents;
@@ -32,17 +32,17 @@ public class ServerComponentFactory implements InitializingBean, BeanFactoryAwar
         return this.udpServerComponents;
     }
 
-    public ServerComponent getByPort(Integer port) {
+    public SocketServerComponent getByPort(Integer port) {
         return componentMap.get(port);
     }
 
-    public ServerComponent getByClass(Class<? extends SocketMessage> messageClass) {
+    public SocketServerComponent getByClass(Class<? extends SocketMessage> messageClass) {
         return messageComponentMap.get(messageClass);
     }
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        final ObjectProvider<ServerComponent> beanProvider = this.beanFactory.getBeanProvider(ServerComponent.class);
+        final ObjectProvider<SocketServerComponent> beanProvider = this.beanFactory.getBeanProvider(SocketServerComponent.class);
 
         beanProvider.stream().forEach(component -> {
             IotSocketServer deviceServer = component.deviceServer();
@@ -63,7 +63,7 @@ public class ServerComponentFactory implements InitializingBean, BeanFactoryAwar
                 throw new BeanInitializationException("服务端组件: " + component.getName() + "使用错误的端口: " + port);
 
             // 已经有组件使用此端口, 抛出异常
-            final ServerComponent serverComponent = componentMap.get(port);
+            final SocketServerComponent serverComponent = componentMap.get(port);
             if(serverComponent != null) {
                 throw new BeanInitializationException(serverComponent.getName()
                         + "和" + component.getName() + "使用同一个端口: " + deviceServer.port());

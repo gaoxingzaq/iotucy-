@@ -6,7 +6,7 @@ import com.iteaj.iot.client.ClientProxyServerProtocol;
 import com.iteaj.iot.event.ExceptionEvent;
 import com.iteaj.iot.event.ExceptionEventListener;
 import com.iteaj.iot.message.UnParseBodyMessage;
-import com.iteaj.iot.server.ServerComponent;
+import com.iteaj.iot.server.SocketServerComponent;
 import com.iteaj.iot.server.ServerComponentFactory;
 import com.iteaj.iot.server.ServerSocketProtocol;
 import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
@@ -51,7 +51,7 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, UnParseBodyMessage msg) throws Exception {
 
-        ServerComponent serverComponent = componentFactory.getByClass(msg.getClass());
+        SocketServerComponent serverComponent = componentFactory.getByClass(msg.getClass());
         if(serverComponent == null) {
             logger.error("获取服务组件失败 对应报文类型: {}", msg.getClass());
             return;
@@ -129,7 +129,7 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
         String equipCode = o == null ? null : (String) o;
 
         InetSocketAddress address = (InetSocketAddress)ctx.channel().localAddress();
-        final ServerComponent serverComponent = componentFactory.getByPort(address.getPort());
+        final SocketServerComponent serverComponent = componentFactory.getByPort(address.getPort());
 
         logger.error("协议异常({}) - 客户端编号: {} - 错误信息: {} - 处理方式：创建监听器[{}]监听异常事件({})"
                 , serverComponent.getName(), equipCode, cause.getMessage()

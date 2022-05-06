@@ -147,7 +147,7 @@ public class IotServeBootstrap implements InitializingBean
     }
 
     protected void doSocketChannelInitializer(SocketChannel ch, ChannelPipeline p, int port) {
-        ServerComponent serverComponent = COMPONENT_FACTORY.getByPort(port);
+        SocketServerComponent serverComponent = COMPONENT_FACTORY.getByPort(port);
         if(serverComponent instanceof TcpServerComponent) {
             IotSocketServer iotSocketServer = serverComponent.deviceServer();
             if(iotSocketServer instanceof BeanFactoryAware) {
@@ -238,11 +238,11 @@ public class IotServeBootstrap implements InitializingBean
         return BEAN_FACTORY.getBean(requiredClass);
     }
 
-    public static ServerComponent getServerComponent(Class<? extends SocketMessage> messageClass) {
+    public static SocketServerComponent getServerComponent(Class<? extends SocketMessage> messageClass) {
         return COMPONENT_FACTORY.getByClass(messageClass);
     }
 
-    public static ServerComponent getServerComponent(int port) {
+    public static SocketServerComponent getServerComponent(int port) {
         return COMPONENT_FACTORY.getByPort(port);
     }
 

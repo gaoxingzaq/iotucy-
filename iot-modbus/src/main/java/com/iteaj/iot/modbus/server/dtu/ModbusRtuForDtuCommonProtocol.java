@@ -10,7 +10,7 @@ import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
 import com.iteaj.iot.modbus.server.rtu.ModbusRtuBody;
 import com.iteaj.iot.modbus.server.rtu.ModbusRtuHeader;
 import com.iteaj.iot.modbus.server.rtu.ModbusRtuMessageBuilder;
-import com.iteaj.iot.server.ServerComponent;
+import com.iteaj.iot.server.SocketServerComponent;
 import com.iteaj.iot.server.dtu.DtuCommonProtocol;
 import com.iteaj.iot.server.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.utils.ByteUtil;
@@ -74,7 +74,7 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
             }
 
             //获取客户端管理器
-            ServerComponent component = IotServeBootstrap.getServerComponent(requestMessage().getClass());
+            SocketServerComponent component = IotServeBootstrap.getServerComponent(requestMessage().getClass());
             if(component == null) {
                 throw new IllegalArgumentException("获取不到["+responseMessage().getClass().getSimpleName()+"]对应的组件");
             }

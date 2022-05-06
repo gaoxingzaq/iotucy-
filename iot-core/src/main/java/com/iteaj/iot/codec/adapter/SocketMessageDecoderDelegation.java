@@ -9,6 +9,11 @@ import io.netty.util.ReferenceCounted;
 
 import java.util.List;
 
+/**
+ * 用来将{@link SocketMessageDecoder}解码操作委托给对应的组件{@link com.iteaj.iot.FrameworkComponent}
+ * @see {@code SocketClientComponent} {@code SocketServerComponent}
+ * @param <R>
+ */
 public interface SocketMessageDecoderDelegation<R extends ReferenceCounted> extends SocketMessageDecoder<R> {
 
     SocketMessageDecoder<R> getDelegation();

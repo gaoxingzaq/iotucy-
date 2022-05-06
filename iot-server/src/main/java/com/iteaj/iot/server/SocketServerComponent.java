@@ -1,8 +1,10 @@
 package com.iteaj.iot.server;
 
 import com.iteaj.iot.*;
+import com.iteaj.iot.codec.SocketMessageDecoder;
 import com.iteaj.iot.server.manager.DevicePipelineManager;
 import io.netty.channel.ChannelFuture;
+import io.netty.util.ReferenceCounted;
 import io.netty.util.concurrent.EventExecutor;
 import org.springframework.beans.factory.BeanInitializationException;
 import org.springframework.beans.factory.InitializingBean;
@@ -11,7 +13,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 /**
  * 用来封装需要监听在TCP端口的设备的所需要的服务端组件
  */
-public abstract class ServerComponent implements FrameworkComponent, InitializingBean {
+public abstract class SocketServerComponent<R extends ReferenceCounted>
+        implements FrameworkComponent, InitializingBean, SocketMessageDecoder<R> {
 
     private DeviceManager deviceManager;
     private IotThreadManager threadManager;

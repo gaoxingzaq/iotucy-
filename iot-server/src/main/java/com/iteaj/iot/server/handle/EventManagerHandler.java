@@ -6,7 +6,7 @@ import com.iteaj.iot.IotServeBootstrap;
 import com.iteaj.iot.event.ClientStatusEvent;
 import com.iteaj.iot.event.ClientStatus;
 import com.iteaj.iot.message.UnParseBodyMessage;
-import com.iteaj.iot.server.ServerComponent;
+import com.iteaj.iot.server.SocketServerComponent;
 import com.iteaj.iot.server.ServerComponentFactory;
 import io.netty.channel.*;
 import io.netty.handler.timeout.IdleState;
@@ -77,7 +77,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
 
             if(future.isSuccess()){
                 InetSocketAddress localAddress = (InetSocketAddress) ctx.channel().localAddress();
-                ServerComponent component = componentFactory.getByPort(localAddress.getPort());
+                SocketServerComponent component = componentFactory.getByPort(localAddress.getPort());
 
                 //链接关闭的时候移除对应的设备
                 if(StringUtils.isNotBlank(equipCode)) {
@@ -113,7 +113,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
             ctx.channel().attr(CoreConst.EQUIP_CODE).setIfAbsent(equipCode);
         }
 
-        ServerComponent component = componentFactory.getByClass(msg.getClass());
+        SocketServerComponent component = componentFactory.getByClass(msg.getClass());
         DeviceManager deviceManager = component.getDeviceManager();
         Channel channel = deviceManager.find(equipCode);
         //设备还没有注册到设备管理器,则注册
@@ -174,7 +174,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
 
             Attribute attribute = ctx.channel().attr(CoreConst.EQUIP_CODE);
             InetSocketAddress address = (InetSocketAddress)ctx.channel().localAddress();
-            ServerComponent serverComponent = componentFactory.getByPort(address.getPort());
+            SocketServerComponent serverComponent = componentFactory.getByPort(address.getPort());
 
             Object equipCode = attribute.get();
             if(equipCode != null) {
