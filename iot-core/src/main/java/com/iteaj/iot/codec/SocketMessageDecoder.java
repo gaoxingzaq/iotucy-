@@ -16,7 +16,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * IOT框架的客户端解码器
+ * IOT框架的解码器
  * 报文{@link SocketMessage}解码器
  * 使用此解码器务必保留默认的报文构造函数{@link SocketMessage#SocketMessage(byte[])}
  */

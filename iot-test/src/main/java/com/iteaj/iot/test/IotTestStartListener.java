@@ -1,16 +1,14 @@
 package com.iteaj.iot.test;
 
-import org.springframework.boot.context.event.ApplicationStartedEvent;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.ApplicationListener;
-import org.springframework.util.CollectionUtils;
 
-import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-public class IotTestStartListener implements ApplicationListener<ApplicationStartedEvent> {
+public class IotTestStartListener implements ApplicationListener<ApplicationReadyEvent> {
 
     @Override
-    public void onApplicationEvent(ApplicationStartedEvent applicationStartedEvent) {
+    public void onApplicationEvent(ApplicationReadyEvent applicationStartedEvent) {
 
         new Thread(() -> {
             applicationStartedEvent.getApplicationContext().getBeanFactory()
