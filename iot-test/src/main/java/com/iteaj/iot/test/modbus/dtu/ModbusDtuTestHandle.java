@@ -7,6 +7,7 @@ import com.iteaj.iot.modbus.client.tcp.ModbusTcpClientCommonProtocol;
 import com.iteaj.iot.modbus.server.dtu.ModbusRtuForDtuCommonProtocol;
 import com.iteaj.iot.modbus.server.dtu.ModbusRtuForDtuServerComponent;
 import com.iteaj.iot.modbus.server.rtu.ModbusRtuHeader;
+import com.iteaj.iot.modbus.server.tcp.ModbusTcpBody;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
 import com.iteaj.iot.modbus.Payload;
 import com.iteaj.iot.modbus.consts.ModbusBitStatus;
@@ -155,12 +156,16 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
                 return null;
             });
 
+            // 批量读写测试
             ModbusTcpForDtuCommonProtocol.buildWrite10(equipCode, 1, 760, (short)5, 2, 1.8f, 3.5, 300000l, "你好").request();
             ModbusTcpForDtuCommonProtocol.buildRead03(equipCode, 1, 760, 16).request(protocol -> {
                 ModbusTcpForDtuCommonProtocol commonProtocol = (ModbusTcpForDtuCommonProtocol) protocol;
                 modbusWrite10BatchTest(commonProtocol, protocol.getExecStatus(), 760, component);
                 return null;
             });
+
+            // 自定义协议测试
+            new ModbusTcpForDtuCusTestProtocol(equipCode, 1, 2, 1, write06).request();
         }
 
         if(equipCode.startsWith("RTU")) {
