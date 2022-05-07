@@ -66,7 +66,7 @@ public class DtuFirstDeviceSnPackageHandler extends ChannelInboundHandlerAdapter
         try {
             byte[] message = new byte[buf.readableBytes()];
             buf.readBytes(message);
-            String deviceSn = new String(message);
+            String deviceSn = messageDecoder.resolveEquipCode(message);
 
             // 由于第一包是字符串类型的设备编号 不执行读构建{@link SocketMessage#readBuild()}
             ServerMessage dtuMessage = messageDecoder.createMessage(message);

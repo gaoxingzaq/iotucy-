@@ -11,6 +11,13 @@ import io.netty.buffer.ByteBuf;
 public interface DtuMessageAware<M extends ServerMessage> {
 
     /**
+     * 解析第一帧的报文到设编号
+     * @param equipMessage
+     * @return
+     */
+    String resolveEquipCode(byte[] equipMessage);
+
+    /**
      * 自定义协议
      * @param message {@link #decodeBefore(String, byte[], ByteBuf)} 返回值
      * @param factory 协议工厂

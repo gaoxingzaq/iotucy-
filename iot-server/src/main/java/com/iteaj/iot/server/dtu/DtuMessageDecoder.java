@@ -20,6 +20,11 @@ public interface DtuMessageDecoder<M extends ServerMessage> extends SocketMessag
     DtuMessageAware<M> getDtuMessageAwareDelegation();
 
     @Override
+    default String resolveEquipCode(byte[] equipMessage) {
+        return getDtuMessageAwareDelegation().resolveEquipCode(equipMessage);
+    }
+
+    @Override
     default AbstractProtocol customize(M message, IotProtocolFactory<M> factory) {
         return getDtuMessageAwareDelegation().customize(message, factory);
     }

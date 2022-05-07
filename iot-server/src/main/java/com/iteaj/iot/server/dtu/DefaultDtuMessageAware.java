@@ -20,6 +20,11 @@ public class DefaultDtuMessageAware<M extends ServerMessage> implements DtuMessa
         this.decoder = decoder;
     }
 
+    @Override
+    public String resolveEquipCode(byte[] equipMessage) {
+        return new String(equipMessage); // 默认解析方式是字符串格式的设备编号
+    }
+
     /**
      * 自定义协议
      * @param message {@link #decodeBefore(String, byte[], ByteBuf)} 返回值
