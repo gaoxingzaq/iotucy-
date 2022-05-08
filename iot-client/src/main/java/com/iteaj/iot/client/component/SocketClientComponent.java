@@ -1,9 +1,6 @@
 package com.iteaj.iot.client.component;
 
-import com.iteaj.iot.IotProtocolFactory;
-import com.iteaj.iot.IotThreadManager;
-import com.iteaj.iot.ProtocolFactory;
-import com.iteaj.iot.ProtocolTimeoutStorage;
+import com.iteaj.iot.*;
 import com.iteaj.iot.client.*;
 import com.iteaj.iot.codec.SocketMessageDecoder;
 import io.netty.channel.ChannelFuture;
@@ -12,9 +9,11 @@ import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.util.ReferenceCounted;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.lang.reflect.Constructor;
 import java.util.List;
 
 /**
@@ -30,6 +29,7 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
      */
     private IotClient iotClient;
     private Class<M> messageClass;
+    private Constructor<M> constructor;
     private IotThreadManager threadManager;
     private ClientConnectProperties config;
     private MultiClientManager clientManager;
@@ -123,9 +123,31 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
         if(this.messageClass == null) {
             // @since 2.3.0 只解析一次报文类
             this.messageClass = ClientComponent.super.getMessageClass();
+
+            // 注意：只在空的时候解析一次
+            this.resolveConstructor();
         }
 
         return this.messageClass;
+    }
+
+    @Override
+    public SocketMessage createMessage(byte[] message) {
+        final Constructor<M> constructor = this.resolveConstructor();
+        return BeanUtils.instantiateClass(constructor, message);
+    }
+
+    private Constructor<M> resolveConstructor() {
+        if(this.constructor == null) {
+            try {
+                this.constructor = this.getMessageClass().getConstructor(byte[].class);
+            } catch (NoSuchMethodException e) {
+                final String simpleName = this.getMessageClass().getSimpleName();
+                throw new ProtocolException("报文类型缺少构造函数["+simpleName+"(byte[])]", e);
+            }
+        }
+
+        return this.constructor;
     }
 
     /**

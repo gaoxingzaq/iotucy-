@@ -19,18 +19,13 @@ import io.netty.handler.codec.DecoderResult;
 import io.netty.handler.codec.mqtt.*;
 import io.netty.handler.timeout.IdleStateEvent;
 import io.netty.handler.timeout.IdleStateHandler;
-import io.netty.util.Attribute;
-import io.netty.util.AttributeKey;
-import org.springframework.beans.BeanUtils;
 import org.springframework.util.CollectionUtils;
 
 import java.io.IOException;
-import java.lang.reflect.Constructor;
 import java.net.SocketAddress;
 import java.nio.channels.ClosedChannelException;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 import java.util.function.Consumer;
 
 /**
@@ -48,7 +43,6 @@ public class MqttClient extends TcpSocketClient implements
      */
     private ChannelPromise connAckFinished;
     private MessageIdManager messageIdManager;
-    private static AttributeKey<Boolean> CONN_ACK = AttributeKey.valueOf("IOT:MQTT:CONN_ACK");
 
     public MqttClient(MqttClientComponent clientComponent) {
         this(clientComponent, clientComponent.getConfig());
@@ -500,9 +494,7 @@ public class MqttClient extends TcpSocketClient implements
         if(component instanceof MqttDefaultClientComponent) {
             return ((MqttDefaultClientComponent) component).getMatcher().newInstance(message).readBuild();
         } else {
-            Class<MqttClientMessage> messageClass = component.getMessageClass();
-            final Constructor<MqttClientMessage> constructor = messageClass.getConstructor(MqttPublishMessage.class);
-            return BeanUtils.instantiateClass(constructor, message).readBuild();
+            return component.createMessage(message).readBuild();
         }
     }
 

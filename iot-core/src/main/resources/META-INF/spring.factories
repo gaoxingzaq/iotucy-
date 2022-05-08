@@ -1,5 +1,6 @@
 org.springframework.context.ApplicationListener=\
-com.iteaj.iot.IotFrameworkReadyListener
+com.iteaj.iot.IotFrameworkReadyListener,\
+com.iteaj.iot.SpringStartingListener
 
 # Auto Configure
 org.springframework.boot.autoconfigure.EnableAutoConfiguration=\

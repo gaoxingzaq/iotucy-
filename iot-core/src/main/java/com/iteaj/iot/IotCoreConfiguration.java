@@ -14,14 +14,9 @@ import org.springframework.context.annotation.PropertySource;
 @EnableConfigurationProperties(IotCoreProperties.class)
 public class IotCoreConfiguration {
 
-    private final IotCoreProperties properties;
-
-    public IotCoreConfiguration(IotCoreProperties properties) {
-        this.properties = properties;
-    }
-
     @Bean
     public IotThreadManager iotThreadManager() {
         return IotThreadManager.instance();
     }
+
 }

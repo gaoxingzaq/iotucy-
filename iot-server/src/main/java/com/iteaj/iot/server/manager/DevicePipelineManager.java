@@ -212,7 +212,7 @@ public class DevicePipelineManager extends DefaultChannelGroup implements Device
 
             return null;
         } else if(!channel.isActive()) { // 设备已经取消注册, 删除设备
-//            remove(equipCode);
+            remove(equipCode);
             logger.warn("设备在线管理({}) 设备断线 - 设备编号: {} - 已连接：{} - 已注册：{} - 协议: {}"
                     , this.name(), equipCode, this.size(), this.useSize(), protocol.protocolType());
             return null;

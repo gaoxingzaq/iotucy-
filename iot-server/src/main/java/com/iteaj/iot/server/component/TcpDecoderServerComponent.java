@@ -17,11 +17,9 @@ import java.lang.reflect.Constructor;
  * @author iteaj
  * @since 1.0
  */
-public abstract class TcpDecoderServerComponent<M extends ServerMessage> extends TcpServerComponent
+public abstract class TcpDecoderServerComponent<M extends ServerMessage> extends TcpServerComponent<M>
         implements IotSocketServer, IotProtocolFactory<M> {
 
-    private Class<M> messageClass;
-    private Constructor<M> constructor;
     private ConnectProperties connectProperties;
     private ProtocolFactoryDelegation delegation;
 
@@ -56,29 +54,6 @@ public abstract class TcpDecoderServerComponent<M extends ServerMessage> extends
     @Override
     public void init(Object... args) {
         this.doInitChannel((ChannelPipeline) args[0]);
-    }
-
-    @Override
-    public M createMessage(byte[] message) {
-        try {
-            if(this.constructor == null) {
-                this.constructor = this.messageClass.getConstructor(byte[].class);
-            }
-
-            return BeanUtils.instantiateClass(this.constructor, message);
-        } catch (NoSuchMethodException e) {
-            throw new ProtocolException("没有匹配的构造函数", e);
-        }
-    }
-
-    @Override
-    public Class<M> getMessageClass() {
-        if(this.messageClass == null) {
-            this.messageClass = (Class<M>) GenericTypeResolver
-                    .resolveTypeArgument(getClass(), TcpDecoderServerComponent.class);
-        }
-
-        return this.messageClass;
     }
 
     @Override

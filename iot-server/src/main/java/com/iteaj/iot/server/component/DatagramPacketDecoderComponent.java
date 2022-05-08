@@ -5,6 +5,7 @@ import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.message.UnParseBodyMessage;
 import com.iteaj.iot.server.AbstractUdpServer;
 import com.iteaj.iot.server.IotSocketServer;
+import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.UdpServerComponent;
 import io.netty.channel.*;
 import io.netty.channel.socket.DatagramPacket;
@@ -16,8 +17,8 @@ import java.lang.reflect.Constructor;
  * 适配Udp DatagramPacket解码组件
  * @param <M>
  */
-public abstract class DatagramPacketDecoderComponent<M extends UnParseBodyMessage>
-        extends UdpServerComponent implements IotSocketServer, IotProtocolFactory<M> {
+public abstract class DatagramPacketDecoderComponent<M extends ServerMessage>
+        extends UdpServerComponent<M> implements IotSocketServer, IotProtocolFactory<M> {
 
     private ConnectProperties config;
     private Constructor<M> constructor;

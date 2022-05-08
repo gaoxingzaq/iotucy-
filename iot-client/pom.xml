@@ -20,6 +20,7 @@
         </dependency>
 
         <dependency>
+            <scope>provided</scope>
             <version>3.14.9</version>
             <artifactId>okhttp</artifactId>
             <groupId>com.squareup.okhttp3</groupId>

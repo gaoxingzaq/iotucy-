@@ -249,7 +249,8 @@ public class IotTestProperties {
         private String deviceSn;
 
         public TestMqttConnectProperties() {
-            this.deviceSn = ClientSnGen.getClientSn("MQTT::");
+            super(ClientSnGen.getClientSn("MQTT::"));
+            this.deviceSn = getClientId();
         }
 
         public String getDeviceSn() {

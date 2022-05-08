@@ -13,7 +13,6 @@ public class ByteToMessageDecoderClient extends TcpSocketClient {
 
     @Override
     protected ByteToMessageDecoderAdapter createProtocolDecoder() {
-        final TcpClientComponent clientComponent = this.getClientComponent();
         return new ByteToMessageDecoderAdapter(this.getClientComponent());
     }
 }

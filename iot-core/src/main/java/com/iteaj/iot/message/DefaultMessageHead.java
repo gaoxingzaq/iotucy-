@@ -1,8 +1,6 @@
 package com.iteaj.iot.message;
 
 import com.iteaj.iot.*;
-import org.springframework.lang.NonNull;
-import org.springframework.lang.Nullable;
 
 /**
  * 默认报文头
@@ -10,20 +8,17 @@ import org.springframework.lang.Nullable;
  */
 public class DefaultMessageHead implements Message.MessageHead {
 
-    @Nullable
     private byte[] message;
 
     /**
      * 设备编号
      */
-    @NonNull
     private String equipCode;
 
     /**
      * 报文id
      * @see ProtocolPreservable#relationKey()
      */
-    @Nullable
     private String messageId;
 
     /**
@@ -31,7 +26,6 @@ public class DefaultMessageHead implements Message.MessageHead {
      * @see Protocol#protocolType()
      * @see com.iteaj.iot.ProtocolFactory#getProtocol(SocketMessage) 通过此类型获取不同的协议
      */
-    @NonNull
     private ProtocolType type;
 
     public DefaultMessageHead(byte[] message) {

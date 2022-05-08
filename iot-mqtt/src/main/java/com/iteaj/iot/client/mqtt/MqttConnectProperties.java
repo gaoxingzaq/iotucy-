@@ -3,6 +3,7 @@ package com.iteaj.iot.client.mqtt;
 import com.iteaj.iot.client.ClientConnectProperties;
 import io.netty.handler.codec.mqtt.MqttQoS;
 import io.netty.handler.codec.mqtt.MqttVersion;
+import org.springframework.util.StringUtils;
 
 /**
  * mqtt客户端连接配置
@@ -10,7 +11,7 @@ import io.netty.handler.codec.mqtt.MqttVersion;
 public class MqttConnectProperties extends ClientConnectProperties {
 
     /**
-     * clientId 默认随机生成
+     * clientId 用来标识唯一的连接
      */
     private String clientId;
     /**
@@ -56,17 +57,15 @@ public class MqttConnectProperties extends ClientConnectProperties {
     /**
      * 使用本地和默认端口已经默认客户端id创建
      */
-    public MqttConnectProperties() {
-        this("127.0.0.1", 1883);
+    public MqttConnectProperties(String clientId) {
+        this("127.0.0.1", 1883, clientId);
     }
 
     /**
-     * 使用默认的客户端id创建
-     * @param host
-     * @param port
+     * 使用本地和默认端口已经默认客户端id创建
      */
-    public MqttConnectProperties(String host, Integer port) {
-        this(host, port, ClientIdGen.genClientId());
+    public MqttConnectProperties(String host, String clientId) {
+        this(host, 1883, clientId);
     }
 
     /**
@@ -78,6 +77,9 @@ public class MqttConnectProperties extends ClientConnectProperties {
     public MqttConnectProperties(String host, Integer port, String clientId) {
         super(host, port, clientId);
         this.clientId = clientId;
+        if(!StringUtils.hasText(this.clientId)) {
+            throw new MqttClientException("clientId不能为空");
+        }
     }
 
     public String getClientId() {

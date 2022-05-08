@@ -2,20 +2,27 @@ package com.iteaj.iot.server;
 
 import com.iteaj.iot.*;
 import com.iteaj.iot.codec.SocketMessageDecoder;
+import com.iteaj.iot.server.component.TcpDecoderServerComponent;
 import com.iteaj.iot.server.manager.DevicePipelineManager;
 import io.netty.channel.ChannelFuture;
 import io.netty.util.ReferenceCounted;
 import io.netty.util.concurrent.EventExecutor;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.BeanInitializationException;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.GenericTypeResolver;
+
+import java.lang.reflect.Constructor;
 
 /**
  * 用来封装需要监听在TCP端口的设备的所需要的服务端组件
  */
-public abstract class SocketServerComponent<R extends ReferenceCounted>
+public abstract class SocketServerComponent<M extends ServerMessage, R extends ReferenceCounted>
         implements FrameworkComponent, InitializingBean, SocketMessageDecoder<R> {
 
+    private Class<M> messageClass;
+    private Constructor<M> constructor;
     private DeviceManager deviceManager;
     private IotThreadManager threadManager;
     private IotSocketServer iotSocketServer;
@@ -100,12 +107,40 @@ public abstract class SocketServerComponent<R extends ReferenceCounted>
         return new DevicePipelineManager(getName(), threadManager.getDeviceManageEventExecutor());
     }
 
+    @Override
+    public M createMessage(byte[] message) {
+        return BeanUtils.instantiateClass(this.resolveConstructor(), message);
+    }
+
     /**
      * 设备服务端使用的报文类
      * 此类将用来标识唯一的设备服务组件
      * @return
      */
-    public abstract Class<? extends SocketMessage> getMessageClass();
+    @Override
+    public Class<M> getMessageClass() {
+        if(this.messageClass == null) {
+            this.messageClass = (Class<M>) GenericTypeResolver
+                    .resolveTypeArgument(getClass(), TcpDecoderServerComponent.class);
+
+            this.resolveConstructor();
+        }
+
+        return this.messageClass;
+    }
+
+    private Constructor<M> resolveConstructor() {
+        if(this.constructor == null) {
+            try {
+                this.constructor = this.getMessageClass().getConstructor(byte[].class);
+            } catch (NoSuchMethodException e) {
+                final String simpleName = this.getMessageClass().getSimpleName();
+                throw new ProtocolException("报文类型缺少构造函数["+simpleName+"(byte[])]", e);
+            }
+        }
+
+        return this.constructor;
+    }
 
     public final ProtocolTimeoutStorage protocolTimeoutStorage() {
         if(protocolTimeoutManager != null) {

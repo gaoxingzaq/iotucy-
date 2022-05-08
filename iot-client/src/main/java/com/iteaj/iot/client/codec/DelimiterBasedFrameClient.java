@@ -28,7 +28,7 @@ public class DelimiterBasedFrameClient extends TcpSocketClient {
     @Override
     protected ChannelInboundHandler createProtocolDecoder() {
         return new DelimiterBasedFrameMessageDecoderAdapter(this.getMaxFrameLength(), this.isStripDelimiter()
-                , this.isFailFast(), this.getDelimiter()).setDelegation(this.getClientComponent());
+                , this.isFailFast(), this.getDelimiter());
     }
 
     public int getMaxFrameLength() {

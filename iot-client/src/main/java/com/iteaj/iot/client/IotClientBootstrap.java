@@ -36,7 +36,6 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
     public static HttpManager httpManager;
     public static DeviceManager deviceManager;
     protected static IotThreadManager threadManager;
-//    public static ThreadPoolTaskExecutor taskExecutor;
 
     @Override
     public void onApplicationEvent(ContextRefreshedEvent contextRefreshedEvent) {
@@ -56,7 +55,6 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        httpManager = applicationContext.getBean(HttpManager.class);
         threadManager = applicationContext.getBean(IotThreadManager.class);
         clientComponentFactory = applicationContext.getBean(ClientComponentFactory.class);
 
@@ -99,8 +97,8 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
         return applicationContext.getBean(requiredClass);
     }
 
-    @Bean("httpManager")
-    @ConditionalOnMissingBean(HttpManager.class)
+//    @Bean("httpManager")
+//    @ConditionalOnMissingBean(HttpManager.class)
     public HttpManager httpManager() {
         return new OkHttpManager();
     }
