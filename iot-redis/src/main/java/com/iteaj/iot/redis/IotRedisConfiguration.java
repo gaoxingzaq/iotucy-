@@ -5,18 +5,13 @@ import com.iteaj.iot.redis.consumer.ListConsumer;
 import com.iteaj.iot.redis.consumer.ListConsumerOpera;
 import com.iteaj.iot.redis.consumer.RedisConsumerOpera;
 import com.iteaj.iot.redis.consumer.RedisConsumerOperaManager;
-import com.iteaj.iot.redis.proxy.ProtocolHandleProxyBeanPostProcessor;
-import org.springframework.beans.BeansException;
-import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
-import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
+import com.iteaj.iot.redis.proxy.RedisProxyMatcher;
 import org.springframework.boot.autoconfigure.AutoConfigureBefore;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.data.redis.RedisProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.context.ApplicationContext;
-import org.springframework.context.ApplicationContextAware;
 import org.springframework.context.annotation.Bean;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -27,10 +22,7 @@ import java.util.List;
 
 @EnableConfigurationProperties(IotRedisProperties.class)
 @AutoConfigureBefore(name = "org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration")
-public class IotRedisConfiguration implements BeanFactoryPostProcessor, ApplicationContextAware {
-
-    private Boolean producer;
-    private ApplicationContext applicationContext;
+public class IotRedisConfiguration {
 
     @Bean(name = "iotRedisTemplate")
     @ConditionalOnMissingBean(name = "iotRedisTemplate")
@@ -76,17 +68,11 @@ public class IotRedisConfiguration implements BeanFactoryPostProcessor, Applicat
         return new ListConsumerOpera(consumers);
     }
 
-    @Override
-    public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) throws BeansException {
-        if(this.producer) {
-            beanFactory.addBeanPostProcessor(new ProtocolHandleProxyBeanPostProcessor());
-        }
+    @Bean
+    @ConditionalOnMissingBean(RedisProxyMatcher.class)
+    @ConditionalOnProperty(prefix = "iot.redis", value = "producer", havingValue = "true")
+    public RedisProxyMatcher redisProxyMatcher() {
+        return new RedisProxyMatcher();
     }
 
-    @Override
-    public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
-        this.applicationContext = applicationContext;
-        this.producer = this.applicationContext.getEnvironment()
-                .getProperty("iot.redis.producer", Boolean.class, false);
-    }
 }

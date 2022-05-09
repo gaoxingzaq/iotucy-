@@ -1,10 +1,8 @@
 package com.iteaj.iot.taos;
 
-import org.springframework.beans.BeansException;
-import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
-import org.springframework.beans.factory.config.BeanPostProcessor;
-import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
+import com.iteaj.iot.taos.proxy.TaosHandleProxyMatcher;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -22,7 +20,7 @@ import javax.sql.DataSource;
  */
 @Configuration
 @EnableScheduling
-public class IotTaosAutoConfiguration implements BeanFactoryPostProcessor {
+public class IotTaosAutoConfiguration {
 
     @Configuration
     @AutoConfigureAfter(DataSourceAutoConfiguration.class)
@@ -47,19 +45,11 @@ public class IotTaosAutoConfiguration implements BeanFactoryPostProcessor {
         return new DefaultSqlContextScheduler();
     }
 
-    @Override
-    public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) throws BeansException {
-        final TaosHandleProxyFactory proxyFactory = new TaosHandleProxyFactory(beanFactory);
-        beanFactory.addBeanPostProcessor(new BeanPostProcessor() {
-
-            @Override
-            public Object postProcessAfterInitialization(Object bean, String beanName) throws BeansException {
-                if(bean instanceof TaosHandle) {
-                    return proxyFactory.createProxy((TaosHandle) bean);
-                }
-
-                return BeanPostProcessor.super.postProcessAfterInitialization(bean, beanName);
-            }
-        });
+    @Bean
+    @ConditionalOnBean(TaosHandle.class)
+    @ConditionalOnMissingBean(TaosHandleProxyMatcher.class)
+    public TaosHandleProxyMatcher taosHandleProxyMatcher(TaosSqlManager taosSqlManager) {
+        return new TaosHandleProxyMatcher(taosSqlManager);
     }
+
 }

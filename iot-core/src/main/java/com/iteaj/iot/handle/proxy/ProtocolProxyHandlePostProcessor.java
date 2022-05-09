@@ -14,13 +14,13 @@ import java.util.stream.Collectors;
  */
 public class ProtocolProxyHandlePostProcessor implements BeanPostProcessor{
 
-    private List<ProtocolProxyHandleMatcher> matchers;
+    private List<ProtocolHandleProxyMatcher> matchers;
     private ConfigurableListableBeanFactory beanFactory;
-    private ObjectProvider<ProtocolProxyHandleMatcher> beanProvider;
+    private ObjectProvider<ProtocolHandleProxyMatcher> beanProvider;
 
     public ProtocolProxyHandlePostProcessor(ConfigurableListableBeanFactory beanFactory) {
         this.beanFactory = beanFactory;
-        this.beanProvider = beanFactory.getBeanProvider(ProtocolProxyHandleMatcher.class);
+        this.beanProvider = beanFactory.getBeanProvider(ProtocolHandleProxyMatcher.class);
     }
 
     @Override
@@ -33,7 +33,7 @@ public class ProtocolProxyHandlePostProcessor implements BeanPostProcessor{
             // 支持一层层代理
             if(this.matchers.size() > 0) {
                 Object proxy = bean;
-                for (ProtocolProxyHandleMatcher matcher : this.matchers) {
+                for (ProtocolHandleProxyMatcher matcher : this.matchers) {
                     if(matcher.matcher(bean)) {
                         proxy = matcher.createProxy(proxy);
                     }

@@ -4,7 +4,7 @@ import org.springframework.core.Ordered;
 
 import java.lang.reflect.Proxy;
 
-public interface ProtocolProxyHandleMatcher extends Ordered {
+public interface ProtocolHandleProxyMatcher extends Ordered {
 
     boolean matcher(Object target);
 

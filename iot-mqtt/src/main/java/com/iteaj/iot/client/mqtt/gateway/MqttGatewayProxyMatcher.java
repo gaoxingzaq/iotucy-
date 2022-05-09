@@ -6,14 +6,12 @@ import com.iteaj.iot.client.mqtt.gateway.adapter.MqttGatewayByteHandle;
 import com.iteaj.iot.client.mqtt.gateway.adapter.MqttGatewayJsonHandle;
 import com.iteaj.iot.client.mqtt.message.MqttMessageHead;
 import com.iteaj.iot.handle.proxy.ProtocolHandleInvocationHandler;
-import com.iteaj.iot.handle.proxy.ProtocolProxyHandleMatcher;
+import com.iteaj.iot.handle.proxy.ProtocolHandleProxyMatcher;
 import com.iteaj.iot.message.DefaultMessageBody;
 import io.netty.handler.codec.mqtt.MqttQoS;
 import org.springframework.util.StringUtils;
 
-import java.lang.reflect.Proxy;
-
-public class MqttGatewayProxyMatcher implements ProtocolProxyHandleMatcher {
+public class MqttGatewayProxyMatcher implements ProtocolHandleProxyMatcher {
 
     @Override
     public boolean matcher(Object target) {
