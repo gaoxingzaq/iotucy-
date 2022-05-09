@@ -11,11 +11,22 @@ import io.netty.buffer.ByteBuf;
 public interface DtuMessageAware<M extends ServerMessage> {
 
     /**
+     * 解析默认心跳报文
+     * @param message
+     * @return
+     */
+    default String resolveHeartbeat(byte[] message) {
+        return new String(message);
+    }
+
+    /**
      * 解析第一帧的报文到设编号
      * @param equipMessage
      * @return
      */
-    String resolveEquipCode(byte[] equipMessage);
+    default String resolveEquipCode(byte[] equipMessage) {
+        return new String(equipMessage);
+    }
 
     /**
      * 自定义协议
