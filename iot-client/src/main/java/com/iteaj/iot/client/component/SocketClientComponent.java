@@ -171,7 +171,7 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
             channelFuture.addListener(future1 -> {
                 if(future1.isSuccess() && logger.isDebugEnabled()) {
                     logger.debug("客户端({}) 连接服务器成功 - 远程主机 {}:{} - 客户端标识：{}"
-                            , this.getName(), this.config.getHost(), this.config.getPort(), getConfig().connectKey());
+                            , this.getName(), config.getHost(), config.getPort(), config.connectKey());
                 }
             });
         }, 3000).syncUninterruptibly();

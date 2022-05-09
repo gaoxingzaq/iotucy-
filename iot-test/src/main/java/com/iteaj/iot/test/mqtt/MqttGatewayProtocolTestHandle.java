@@ -1,9 +1,9 @@
 package com.iteaj.iot.test.mqtt;
 
-import com.iteaj.iot.client.ClientProtocolHandle;
 import com.iteaj.iot.client.mqtt.gateway.MqttGatewayComponent;
 import com.iteaj.iot.client.mqtt.gateway.MqttGatewayMessage;
 import com.iteaj.iot.client.mqtt.gateway.MqttGatewayProtocol;
+import com.iteaj.iot.client.mqtt.gateway.MqttGatewayProtocolHandle;
 import com.iteaj.iot.client.mqtt.message.MqttMessageHead;
 import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.test.TestConst;
@@ -13,7 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 @Component
-public class MqttGatewayProtocolTestHandle implements ClientProtocolHandle<MqttGatewayProtocol> {
+public class MqttGatewayProtocolTestHandle implements MqttGatewayProtocolHandle {
 
     @Autowired
     private MqttGatewayComponent component;

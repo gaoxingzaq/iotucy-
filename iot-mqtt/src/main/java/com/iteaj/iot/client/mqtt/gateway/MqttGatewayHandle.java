@@ -4,6 +4,8 @@ import com.iteaj.iot.Protocol;
 import com.iteaj.iot.ProtocolHandle;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
+import java.util.concurrent.Executor;
+
 /**
  * <h>mqtt处理器</h>
  * 用于将其他客户端采集的数据发布到mqtt服务器
@@ -27,7 +29,7 @@ public interface MqttGatewayHandle<T extends Protocol, E> extends ProtocolHandle
      * 是否需要异步执行
      * @return 不为空将异步发送
      */
-    default ThreadPoolTaskExecutor executor() {
+    default Executor executor() {
         return null;
     }
 
