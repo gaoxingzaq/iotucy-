@@ -1,4 +1,4 @@
-### iot网络中间件(v2.4.1)
+### iot网络中间件(v2.4.3)
 使用java语言且基于netty, spring boot, redis等开源项目开发来的物联网网络中间件, 支持udp, tcp通讯等底层协议和http, mqtt, modbus(tcp,rtu),plc,dtu(支持心跳，设备注册功能以及AT协议和自定义协议支持),dtu for modbus tcp,dtu for modbus rtu组件适配 等上层协议. 主打工业物联网底层网络交互、设备管理、数据存储、大数据处理. (其中plc包括西门子S7系列，欧姆龙Fins，罗克韦尔CIP，三菱MC). 数据存储将使用taos数据库以及redis消息队列
 #### 主要特性
 - 支持服务端启动监听多个端口, 统一所有协议可使用的api接口
@@ -38,6 +38,11 @@
 spring.main.allow-circular-references=true
 ```
 ### 更新日志
+#### v2.4.3
+1. 微调系统架构，接口更加统一易读
+2. 新增mqtt网关handle， 方便将第三方采集的数据直接推送到mqtt服务器(支持json和自定义byte[])
+3. modbus for dtu(tcp/rtu)支持自定义解析设备编号
+4. 其他一些bug修改
 #### v2.4.2
 1. 新增客户端事件的发布和监听
 2. 新增事件异步监听机制
