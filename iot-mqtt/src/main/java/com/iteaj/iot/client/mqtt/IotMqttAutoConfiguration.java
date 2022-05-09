@@ -1,5 +1,6 @@
 package com.iteaj.iot.client.mqtt;
 
+import com.iteaj.iot.client.mqtt.gateway.MqtGatewayPublishListener;
 import com.iteaj.iot.client.mqtt.gateway.MqttGatewayComponent;
 import com.iteaj.iot.client.mqtt.gateway.MqttGatewayHandle;
 import com.iteaj.iot.client.mqtt.gateway.MqttGatewayProxyMatcher;
@@ -11,11 +12,11 @@ public class IotMqttAutoConfiguration {
     @Bean
     @ConditionalOnBean(MqttGatewayHandle.class)
     public MqttGatewayComponent mqttGatewayComponent() {
-        return new MqttGatewayComponent();
+        return (MqttGatewayComponent) new MqttGatewayComponent().setPublishListener(new MqtGatewayPublishListener());
     }
 
     @Bean
-//    @ConditionalOnBean(MqttGatewayHandle.class)
+    @ConditionalOnBean(MqttGatewayHandle.class)
     public MqttGatewayProxyMatcher mqttGatewayProxyMatcher() {
         return new MqttGatewayProxyMatcher();
     }

@@ -2,12 +2,14 @@ package com.iteaj.iot.client.mqtt.gateway;
 
 import com.alibaba.fastjson.JSONObject;
 import com.iteaj.iot.client.mqtt.MqttClientException;
+import com.iteaj.iot.client.mqtt.gateway.adapter.MqttGatewayByteHandle;
 import com.iteaj.iot.client.mqtt.gateway.adapter.MqttGatewayJsonHandle;
 import com.iteaj.iot.client.mqtt.message.MqttMessageHead;
 import com.iteaj.iot.handle.proxy.ProtocolHandleInvocationHandler;
 import com.iteaj.iot.handle.proxy.ProtocolProxyHandleMatcher;
 import com.iteaj.iot.message.DefaultMessageBody;
 import io.netty.handler.codec.mqtt.MqttQoS;
+import org.springframework.util.StringUtils;
 
 import java.lang.reflect.Proxy;
 
@@ -30,15 +32,23 @@ public class MqttGatewayProxyMatcher implements ProtocolProxyHandleMatcher {
                 }
                 final MqttQoS qoS = properties.getQoS();
                 final String topic = properties.getTopic();
-                final MqttMessageHead mqttMessageHead = new MqttMessageHead(null);
+                final MqttMessageHead mqttMessageHead = getTarget().getMqttGatewayHead(value);
                 final MqttGatewayMessage gatewayMessage = new MqttGatewayMessage(mqttMessageHead, qoS, topic);
 
                 /**
                  * 发布报文
                  */
-                if(getTarget() instanceof MqttGatewayJsonHandle) {
+                if(proxy instanceof MqttGatewayJsonHandle) {
                     final byte[] jsonBytes = JSONObject.toJSONBytes(value);
                     gatewayMessage.setBody(new DefaultMessageBody(jsonBytes));
+                } else if(proxy instanceof MqttGatewayByteHandle) {
+                    gatewayMessage.setBody(new DefaultMessageBody((byte[]) value));
+                } else {
+                    throw new MqttClientException("不支持的处理器["+getTarget().getClass().getSimpleName()+"]");
+                }
+
+                if(!StringUtils.hasText(topic)) {
+                    throw new MqttClientException("未指定Mqtt要发布的topic在配置[MqttGatewayConnectProperties]");
                 }
 
                 // 异步发送

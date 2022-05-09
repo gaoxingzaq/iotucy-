@@ -282,7 +282,7 @@ public class MqttClient extends TcpSocketClient implements
 
             // 客户端发布 第一次确认(QoS2)
             case PUBREC: pubRec(message, ctx); break;
-            // 客户端发布 发布第二次确认(QoS2)
+            // 服务端发布 发布第二次确认(QoS2)
             case PUBREL: pubRel(message, ctx); break;
             // 客户端发布 发布第三次确认(QoS2)
             case PUBCOMP: pubComp(message, ctx); break;

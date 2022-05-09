@@ -43,6 +43,11 @@ public abstract class MqttClientComponent<M extends MqttClientMessage> extends T
         super(config, clientManager);
     }
 
+    public MqttClientComponent(ClientConnectProperties config, MultiClientManager clientManager, MessagePublishListener publishListener) {
+        super(config, clientManager);
+        this.publishListener = publishListener;
+    }
+
     @Override
     public SocketMessage createMessage(byte[] message) {
         throw new UnsupportedOperationException("请使用方法createMessage(MqttPublishMessage)替代");
@@ -51,7 +56,7 @@ public abstract class MqttClientComponent<M extends MqttClientMessage> extends T
     public M createMessage(MqttPublishMessage message) throws NoSuchMethodException {
         Class<M> messageClass = getMessageClass();
         final Constructor<M> constructor = messageClass.getConstructor(MqttPublishMessage.class);
-        return (M) BeanUtils.instantiateClass(constructor, message).readBuild();
+        return BeanUtils.instantiateClass(constructor, message);
     }
 
     @Override

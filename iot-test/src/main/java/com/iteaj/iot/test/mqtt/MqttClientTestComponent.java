@@ -1,6 +1,7 @@
 package com.iteaj.iot.test.mqtt;
 
 import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.client.mqtt.MqttClientComponent;
 import com.iteaj.iot.client.mqtt.MqttConnectProperties;
 import com.iteaj.iot.client.mqtt.message.MqttMessageHead;
@@ -8,6 +9,7 @@ import com.iteaj.iot.test.IotTestProperties;
 import com.iteaj.iot.test.TestMultiClientManager;
 import com.iteaj.iot.test.TestProtocolType;
 import io.netty.handler.codec.mqtt.MqttMessageBuilders;
+import io.netty.handler.codec.mqtt.MqttPublishMessage;
 import io.netty.handler.codec.mqtt.MqttQoS;
 import io.netty.handler.codec.mqtt.MqttTopicSubscription;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,6 +46,16 @@ public class MqttClientTestComponent extends MqttClientComponent<MqttClientTestM
     @Override
     public String getDesc() {
         return "用于测试mqtt协议";
+    }
+
+    @Override
+    public Class<MqttClientTestMessage> getMessageClass() {
+        return MqttClientTestMessage.class;
+    }
+
+    @Override
+    public MqttClientTestMessage createMessage(MqttPublishMessage message) throws NoSuchMethodException {
+        return new MqttClientTestMessage(message);
     }
 
     @Override

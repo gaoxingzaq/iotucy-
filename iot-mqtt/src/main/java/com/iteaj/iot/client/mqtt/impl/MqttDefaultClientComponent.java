@@ -1,7 +1,9 @@
 package com.iteaj.iot.client.mqtt.impl;
 
 import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.MultiClientManager;
+import com.iteaj.iot.client.mqtt.MessagePublishListener;
 import com.iteaj.iot.client.mqtt.MqttClientComponent;
 import com.iteaj.iot.client.mqtt.MqttConnectProperties;
 import io.netty.handler.codec.mqtt.MqttTopicSubscription;
@@ -29,6 +31,12 @@ public class MqttDefaultClientComponent extends MqttClientComponent<MqttDefaultC
         this.matcher = matcher;
     }
 
+    public MqttDefaultClientComponent(ClientConnectProperties config, MultiClientManager clientManager
+            , MessagePublishListener publishListener, MqttDefaultImplProcessor matcher) {
+        super(config, clientManager, publishListener);
+        this.matcher = matcher;
+    }
+
     @Override
     public String getName() {
         return NAME;
@@ -47,6 +55,11 @@ public class MqttDefaultClientComponent extends MqttClientComponent<MqttDefaultC
     @Override
     protected List<MqttTopicSubscription> doSubscribe(MqttConnectProperties client) {
         return this.getMatcher().subscribe(client);
+    }
+
+    @Override
+    public Class<MqttDefaultClientMessage> getMessageClass() {
+        return MqttDefaultClientMessage.class;
     }
 
     public MqttDefaultImplProcessor getMatcher() {

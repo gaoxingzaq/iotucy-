@@ -25,7 +25,9 @@ public interface MessagePublishListener {
      * @see MessageIdManager#expire()
      * @param mapper
      */
-    boolean remove(MqttClient client, MessageMapper mapper);
+    default boolean remove(MqttClient client, MessageMapper mapper) {
+        return true;
+    }
 
     /**
      * 在服务端确认完之后移除时调用
@@ -46,10 +48,10 @@ public interface MessagePublishListener {
                     ? MqttMessageType.PUBCOMP : MqttMessageType.PUBACK;
 
             final int packetId = mapper.getPacketId();
-            logger.warn("mqtt({}) 报文没有确认处理({}) - PacketId：{} - 远程主机：{}"
+            logger.warn("mqtt({}) 报文没有确认处理({}) - PacketId：{} - 远程主机：{} - 处理：直接移除"
                     , client.getName(), type, packetId, client.getConfig());
 
-            return false;
+            return true;
         }
 
         @Override

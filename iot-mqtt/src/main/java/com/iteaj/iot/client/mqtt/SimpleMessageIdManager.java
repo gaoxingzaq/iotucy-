@@ -13,6 +13,14 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public class SimpleMessageIdManager extends ConcurrentStorageManager<Object, MessageMapper> implements MessageIdManager<Object>{
 
+    /**
+     * 重发周期(毫秒)
+     */
+    private int rate;
+    /**
+     * 重发多少次之后移除报文且不在重发(默认直接移除)
+     */
+    private int count;
     private MqttClient client;
     private MqttClientComponent clientComponent;
     private AtomicInteger messageId = new AtomicInteger(1);
@@ -20,6 +28,12 @@ public class SimpleMessageIdManager extends ConcurrentStorageManager<Object, Mes
 
 
     public SimpleMessageIdManager(MqttClient client, MqttClientComponent clientComponent) {
+        this(30000, 0, client, clientComponent);
+    }
+
+    public SimpleMessageIdManager(int rate, int count, MqttClient client, MqttClientComponent clientComponent) {
+        this.rate = rate;
+        this.count = count;
         this.client = client;
         this.clientComponent = clientComponent;
     }
@@ -50,10 +64,10 @@ public class SimpleMessageIdManager extends ConcurrentStorageManager<Object, Mes
             final long expire = System.currentTimeMillis() - message.getLastTime();
 
             // 三十秒后重新发送
-            if(expire > 30000) {
+            if(expire >= this.getRate()) {
 
-                // 重发50次然后校验一次是否移除此报文
-                if(message.getCount() >= 50) {
+                // 重发3次然后校验一次是否移除此报文
+                if(message.getCount() >= this.getCount()) {
                     // 服务端没有确认报文, 判断是否需要移除
                     if(clientComponent.getPublishListener().remove(client, message)) {
                         iterator.remove(); break;
@@ -116,5 +130,13 @@ public class SimpleMessageIdManager extends ConcurrentStorageManager<Object, Mes
     @Override
     public MessageMapper removeServer(Integer packetId) {
         return super.remove(SERVER_PREFIX+packetId);
+    }
+
+    public int getRate() {
+        return rate;
+    }
+
+    public int getCount() {
+        return count;
     }
 }

@@ -1,7 +1,9 @@
 package com.iteaj.iot.client.mqtt.gateway;
 
 import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.MultiClientManager;
+import com.iteaj.iot.client.mqtt.MessagePublishListener;
 import com.iteaj.iot.client.mqtt.MqttClientComponent;
 import com.iteaj.iot.client.mqtt.MqttConnectProperties;
 import io.netty.handler.codec.mqtt.MqttPublishMessage;
@@ -22,6 +24,11 @@ public class MqttGatewayComponent extends MqttClientComponent<MqttGatewayMessage
 
     public MqttGatewayComponent(MqttGatewayConnectProperties config, MultiClientManager clientManager) {
         super(config, clientManager);
+    }
+
+    public MqttGatewayComponent(ClientConnectProperties config
+            , MultiClientManager clientManager, MessagePublishListener publishListener) {
+        super(config, clientManager, publishListener);
     }
 
     @Override

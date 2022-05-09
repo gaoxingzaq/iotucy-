@@ -27,6 +27,6 @@ public class MqttGatewayProtocol extends ClientInitiativeProtocol<MqttGatewayMes
 
     @Override
     public ProtocolType protocolType() {
-        return null;
+        return MqttGatewayProtocolType.Mqtt_Gateway;
     }
 }

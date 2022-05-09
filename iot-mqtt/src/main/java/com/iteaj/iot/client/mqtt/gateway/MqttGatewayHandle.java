@@ -12,6 +12,18 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 public interface MqttGatewayHandle<T extends Protocol, E> extends ProtocolHandle<T> {
 
     /**
+     * 自定义报文头
+     * @return
+     */
+    default MqttGatewayHead getMqttGatewayHead(E entity) {
+        return new MqttGatewayHead(getEquipCode(entity));
+    }
+
+    default String getEquipCode(E entity) {
+        return getClass().getName();
+    }
+
+    /**
      * 是否需要异步执行
      * @return 不为空将异步发送
      */

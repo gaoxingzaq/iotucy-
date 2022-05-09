@@ -21,6 +21,10 @@ public final class UniqueIdGen {
         return "MI" + worker.nextId();
     }
 
+    public static String messageId(String prefix) {
+        return prefix + worker.nextId();
+    }
+
     /**
      * 唯一设备编号
      * @return
