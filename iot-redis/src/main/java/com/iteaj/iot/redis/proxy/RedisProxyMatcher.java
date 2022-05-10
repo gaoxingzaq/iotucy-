@@ -1,6 +1,7 @@
 package com.iteaj.iot.redis.proxy;
 
 import com.iteaj.iot.handle.proxy.ProtocolHandleInvocationHandler;
+import com.iteaj.iot.handle.proxy.ProtocolHandleProxy;
 import com.iteaj.iot.handle.proxy.ProtocolHandleProxyMatcher;
 import com.iteaj.iot.redis.ComplexRedisProducer;
 import com.iteaj.iot.redis.SimpleRedisProducer;
@@ -16,6 +17,11 @@ public class RedisProxyMatcher implements ProtocolHandleProxyMatcher {
     @Override
     public ProtocolHandleInvocationHandler invocationHandler(Object target) {
         return new ProtocolHandleInvocationHandler(target) {
+
+            @Override
+            protected Class<? extends ProtocolHandleProxy> getProxyClass() {
+                return RedisProducer.class;
+            }
 
             @Override
             protected Object proxyHandle(Object value, Object proxy) {

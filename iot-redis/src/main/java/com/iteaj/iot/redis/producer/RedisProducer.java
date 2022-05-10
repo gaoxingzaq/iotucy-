@@ -1,5 +1,6 @@
 package com.iteaj.iot.redis.producer;
 
+import com.iteaj.iot.handle.proxy.ProtocolHandleProxy;
 import com.iteaj.iot.redis.IotRedis;
 import com.iteaj.iot.Protocol;
 
@@ -9,7 +10,7 @@ import java.util.List;
  * 数据生产者
  * @param <T>
  */
-public interface RedisProducer<T extends Protocol> extends IotRedis {
+public interface RedisProducer<T extends Protocol> extends IotRedis, ProtocolHandleProxy<T> {
 
     /**
      * redis 数据生产者

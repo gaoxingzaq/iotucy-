@@ -2,8 +2,9 @@ package com.iteaj.iot.taos;
 
 import com.iteaj.iot.Protocol;
 import com.iteaj.iot.ProtocolHandle;
+import com.iteaj.iot.handle.proxy.ProtocolHandleProxy;
 
-public interface TaosHandle<T extends Protocol> extends ProtocolHandle<T>, IotTaos {
+public interface TaosHandle<T extends Protocol> extends ProtocolHandleProxy<T>, IotTaos {
 
     String DEFAULT_TEMPLATE = "jdbcTemplate";
 

@@ -1,13 +1,18 @@
 package com.iteaj.iot.handle.proxy;
 
 import com.iteaj.iot.ProtocolHandle;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.lang.reflect.UndeclaredThrowableException;
 
 public abstract class ProtocolHandleInvocationHandler implements InvocationHandler {
 
     private Object target;
+    protected Logger logger = LoggerFactory.getLogger(getClass());
 
     public ProtocolHandleInvocationHandler(Object target) {
         this.target = target;
@@ -18,7 +23,24 @@ public abstract class ProtocolHandleInvocationHandler implements InvocationHandl
         if(method.getName().equals(ProtocolHandle.method.getName())) {
             final Object invoke = method.invoke(target, args);
             if(invoke != null) {
-                return proxyHandle(invoke, proxy);
+                try {
+                    if(getTarget().filter(invoke, getProxyClass())) {
+                        return proxyHandle(invoke, proxy);
+                    } else {
+                        return invoke;
+                    }
+                } catch (Throwable e) {
+                    if(e instanceof UndeclaredThrowableException) {
+                        Throwable throwable = ((UndeclaredThrowableException) e).getUndeclaredThrowable();
+                        logger.error("Handle代理执行 执行失败 - 代理类型：{}", getProxyClass().getSimpleName(), throwable.getCause());
+                        getTarget().exceptionHandle(invoke, throwable.getCause(), getProxyClass());
+                    } else {
+                        getTarget().exceptionHandle(invoke, e, getProxyClass());
+                        logger.error("Handle代理执行 执行失败 - 代理类型：{}", getProxyClass().getSimpleName(), e);
+                    }
+                }
+
+                return invoke;
             }
 
             return null;
@@ -27,9 +49,11 @@ public abstract class ProtocolHandleInvocationHandler implements InvocationHandl
         return method.invoke(target, args);
     }
 
+    protected abstract Class<? extends ProtocolHandleProxy> getProxyClass();
+
     protected abstract Object proxyHandle(Object value, Object proxy);
 
-    public Object getTarget() {
-        return target;
+    public ProtocolHandleProxy getTarget() {
+        return (ProtocolHandleProxy) target;
     }
 }

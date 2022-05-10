@@ -2,6 +2,7 @@ package com.iteaj.iot.client.mqtt.gateway;
 
 import com.iteaj.iot.Protocol;
 import com.iteaj.iot.ProtocolHandle;
+import com.iteaj.iot.handle.proxy.ProtocolHandleProxy;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 import java.util.concurrent.Executor;
@@ -11,7 +12,7 @@ import java.util.concurrent.Executor;
  * 用于将其他客户端采集的数据发布到mqtt服务器
  * @param <T>
  */
-public interface MqttGatewayHandle<T extends Protocol, E> extends ProtocolHandle<T> {
+public interface MqttGatewayHandle<T extends Protocol, E> extends ProtocolHandleProxy<T> {
 
     /**
      * 自定义报文头

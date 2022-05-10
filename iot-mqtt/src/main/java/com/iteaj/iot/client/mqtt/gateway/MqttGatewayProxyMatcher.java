@@ -23,6 +23,11 @@ public class MqttGatewayProxyMatcher implements ProtocolHandleProxyMatcher {
         return new ProtocolHandleInvocationHandler(target) {
 
             @Override
+            public Class<MqttGatewayHandle> getProxyClass() {
+                return MqttGatewayHandle.class;
+            }
+
+            @Override
             protected Object proxyHandle(Object value, Object proxy) {
                 final MqttGatewayConnectProperties properties = getTarget().getProperties(value);
                 if(properties == null) {

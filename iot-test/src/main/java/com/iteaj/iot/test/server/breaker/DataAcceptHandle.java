@@ -2,9 +2,13 @@ package com.iteaj.iot.test.server.breaker;
 
 import cn.hutool.core.util.RandomUtil;
 import com.iteaj.iot.client.mqtt.gateway.MqttGatewayConnectProperties;
+import com.iteaj.iot.client.mqtt.gateway.MqttGatewayHandle;
 import com.iteaj.iot.client.mqtt.gateway.adapter.MqttGatewayJsonHandle;
+import com.iteaj.iot.handle.proxy.ProtocolHandleProxy;
+import com.iteaj.iot.redis.consumer.ListConsumer;
 import com.iteaj.iot.redis.handle.RedisListHandle;
 import com.iteaj.iot.redis.producer.ListProducer;
+import com.iteaj.iot.redis.producer.RedisProducer;
 import com.iteaj.iot.server.ServerProtocolHandle;
 import com.iteaj.iot.taos.TaosHandle;
 import com.iteaj.iot.test.IotTestProperties;
@@ -23,7 +27,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 @Component
 public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol>, InitializingBean
-        , TaosHandle<DataAcceptProtocol>, ListProducer<DataAcceptProtocol>, MqttGatewayJsonHandle<DataAcceptProtocol, Object> {
+        , TaosHandle<DataAcceptProtocol>, RedisListHandle<DataAcceptProtocol, Object>, MqttGatewayJsonHandle<DataAcceptProtocol, Object> {
 
     @Autowired
     private IotTestProperties properties;
@@ -31,54 +35,48 @@ public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol
     private Logger logger = LoggerFactory.getLogger(getClass());
 
     @Override
-    public Object handle(DataAcceptProtocol protocol) {
-
-        TaosBreakerDataTable dataTable = new TaosBreakerDataTable();
-        dataTable.setI(protocol.getI());
-        dataTable.setV(protocol.getV());
-        dataTable.setPy(protocol.getPy());
-        dataTable.setTs(new Date());
-        dataTable.setSn(protocol.getEquipCode());
-        dataTable.setPower1(protocol.getPower1());
-        dataTable.setPower2(protocol.getPower2());
-
-        if(properties.isTaosStart()) {
-            final int i = RandomUtil.randomInt(1, 9);
-            if(i % 2 == 0) { // 测试自动创建数据表
-                TaosBreakerUsingStable entity = new TaosBreakerUsingStable(protocol.getEquipCode());
-                entity.setI(protocol.getI());
-                entity.setV(protocol.getV());
-                entity.setPy(protocol.getPy());
-                entity.setSn(protocol.getEquipCode());
-                entity.setPower1(protocol.getPower1());
-                entity.setPower2(protocol.getPower2());
-
-                return entity;
-            } else { // 测试插入数据表
-                return dataTable;
-            }
-
+    public boolean filter(Object entity, Class<? extends ProtocolHandleProxy> proxy) {
+        if(TaosHandle.class == proxy && properties.isTaosStart()) {
+            return true;
+        } else if(MqttGatewayHandle.class == proxy && properties.getMqtt().isStart()) {
+            return true;
+        } else if(RedisProducer.class == proxy && properties.isRedisStart()) {
+            return true;
         } else {
-            return dataTable;
+            return false;
         }
     }
 
-    /**
-     * 批量写入时的最大条数
-     * @return
-     */
     @Override
-    public int maxOfPeer() {
-        return 1000;
+    public Integer consumer(List<Object> objects) {
+        logger.info("Redis消费测试 消费数量：{}", objects.size());
+        return objects.size();
     }
 
-    /**
-     * 多长时间周期入库一次
-     * @return
-     */
     @Override
-    public long period() {
-        return 10;
+    public Object handle(DataAcceptProtocol protocol) {
+        final int i = RandomUtil.randomInt(1, 9);
+        if(i % 2 == 0) { // 测试自动创建数据表
+            TaosBreakerUsingStable entity = new TaosBreakerUsingStable(protocol.getEquipCode());
+            entity.setI(protocol.getI());
+            entity.setV(protocol.getV());
+            entity.setPy(protocol.getPy());
+            entity.setSn(protocol.getEquipCode());
+            entity.setPower1(protocol.getPower1());
+            entity.setPower2(protocol.getPower2());
+
+            return entity;
+        } else { // 测试插入数据表
+            TaosBreakerDataTable dataTable = new TaosBreakerDataTable();
+            dataTable.setI(protocol.getI());
+            dataTable.setV(protocol.getV());
+            dataTable.setPy(protocol.getPy());
+            dataTable.setTs(new Date());
+            dataTable.setSn(protocol.getEquipCode());
+            dataTable.setPower1(protocol.getPower1());
+            dataTable.setPower2(protocol.getPower2());
+            return dataTable;
+        }
     }
 
     @Override

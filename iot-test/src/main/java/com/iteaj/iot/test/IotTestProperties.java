@@ -33,6 +33,11 @@ public class IotTestProperties {
     private boolean taosStart;
 
     /**
+     * 是否启用redis测试
+     */
+    private boolean redisStart;
+
+    /**
      * 开启Dtu的At测试
      */
     private boolean dtuAtStart;
@@ -417,5 +422,13 @@ public class IotTestProperties {
 
     public void setStartListener(boolean startListener) {
         this.startListener = startListener;
+    }
+
+    public boolean isRedisStart() {
+        return redisStart;
+    }
+
+    public void setRedisStart(boolean redisStart) {
+        this.redisStart = redisStart;
     }
 }
