@@ -1,10 +1,11 @@
 package com.iteaj.iot.modbus.server.dtu;
 
-import com.iteaj.iot.IotServeBootstrap;
-import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.consts.ExecStatus;
-import com.iteaj.iot.modbus.*;
+import com.iteaj.iot.modbus.ModbusCommonProtocol;
+import com.iteaj.iot.modbus.ModbusProtocolException;
+import com.iteaj.iot.modbus.ModbusUtil;
+import com.iteaj.iot.modbus.Payload;
 import com.iteaj.iot.modbus.consts.ModbusCode;
 import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
 import com.iteaj.iot.modbus.server.rtu.ModbusRtuBody;
@@ -12,15 +13,12 @@ import com.iteaj.iot.modbus.server.rtu.ModbusRtuHeader;
 import com.iteaj.iot.modbus.server.rtu.ModbusRtuMessageBuilder;
 import com.iteaj.iot.server.SocketServerComponent;
 import com.iteaj.iot.server.dtu.DtuCommonProtocol;
-import com.iteaj.iot.server.protocol.ServerInitiativeProtocol;
+import com.iteaj.iot.server.protocol.ServerInitiativeSyncProtocol;
 import com.iteaj.iot.utils.ByteUtil;
 import io.netty.channel.Channel;
-import io.netty.channel.ChannelFuture;
-import io.netty.channel.ChannelFutureListener;
 import org.springframework.util.ObjectUtils;
 
 import java.io.IOException;
-import java.util.concurrent.TimeUnit;
 
 /**
  * 用来处理基于Modbus Rtu协议设备的通用读写操作<hr>
@@ -28,17 +26,12 @@ import java.util.concurrent.TimeUnit;
  *     2. 此协议只能使用同步操作
  * @see #request() 对于同一个客户端都使用同步的方式操作设备
  */
-public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<ModbusRtuForDtuMessage> implements ModbusCommonProtocol, DtuCommonProtocol {
+public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeSyncProtocol<ModbusRtuForDtuMessage> implements ModbusCommonProtocol, DtuCommonProtocol {
 
     /**
      * 寄存器开始地址
      */
     private int start;
-
-    /**
-     * modbus 功能码
-     */
-    private ModbusCode code;
 
     private ProtocolType type;
 
@@ -46,7 +39,7 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
 
     protected ModbusRtuForDtuCommonProtocol(ProtocolType type, ModbusRtuForDtuMessage message) {
         this.type = type;
-        this.sync(2000); // 默认同步两秒
+        this.sync(3000); // 默认同步时间
         this.setRequestMessage(message);
     }
 
@@ -56,91 +49,14 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
 
     protected ModbusRtuForDtuCommonProtocol(int start, ModbusCode code, ModbusRtuForDtuMessage message) {
         this.start = start;
-        this.code = code;
-        this.type = this.code;
-        this.sync(2000); // 默认同步两秒
+        this.type = code;
+        this.sync(3000); // 默认同步时间
         this.setRequestMessage(message);
     }
 
     @Override
-    public void request() throws ProtocolException {
-
-        try {
-            this.buildRequestMessage();
-
-            //构建完请求协议必须验证请求数据是否存在
-            if(null == requestMessage()) {
-                throw new IllegalArgumentException("不存在请求报文");
-            }
-
-            //获取客户端管理器
-            SocketServerComponent component = IotServeBootstrap.getServerComponent(requestMessage().getClass());
-            if(component == null) {
-                throw new IllegalArgumentException("获取不到["+responseMessage().getClass().getSimpleName()+"]对应的组件");
-            }
-
-            Channel channel = component.getDeviceManager().find(getEquipCode());
-            if(channel == null) {
-                throw new IllegalStateException("无此设备或设备断线");
-            }
-
-            // 死锁校验
-            syncDeadValidate(channel);
-
-            requestMessage().setChannelId(channel.id().asShortText());
-            requestMessage().getHead().setMessageId(requestMessage().getChannelId());
-
-            /**
-             * 由于rtu没办法拆分对应的报文会导致粘包, 所以对于同一客户端使用同步方式读取数据
-             * 建议再采集设备数据的时候需要有一定的时间间隔(由于使用同步获取数据所以就算没有也不会出问题)
-             */
-            synchronized (channel) {
-                //向客户端写出协议
-                ChannelFuture channelFuture = component.writeAndFlush(getEquipCode(), this);
-                if(null == channelFuture){ // 写出失败
-                    setExecStatus(ExecStatus.offline);
-                    exec(getProtocolHandle()); // 直接执行业务
-                    return;
-                } else {
-                    if(logger.isDebugEnabled()){
-                        channelFuture.addListener((ChannelFutureListener) future -> {
-                            String msg = future.isSuccess() ? "成功" : "失败";
-                            logger.debug("服务端主动协议({}) - 客户端编号: {}- 协议类型: {} - 请求报文: {}",
-                                    msg, getEquipCode(), protocolType(), requestMessage());
-                        });
-                    }
-                }
-
-                /**
-                 * 同步请求阻塞线程等待
-                 * @see #getTimeout() 等待超时
-                 */
-                if(isSyncRequest()) {
-                    boolean await = getDownLatch().await(getTimeout(), TimeUnit.MILLISECONDS);
-                    if(!await) {
-                        this.execTimeoutHandle(component);
-                    }
-
-                    // 不在主线程调用问题 https://gitee.com/iteaj/iot/issues/I517T3
-                    // 不在主线程捕获问题 https://gitee.com/iteaj/iot/issues/I517Y0
-                    // 构建响应报文
-                    this.doBuildResponseMessage(responseMessage());
-
-                    // 执行业务
-                    exec(getProtocolHandle());
-                }
-            }
-
-        } catch (InterruptedException e) {
-            throw new ProtocolException(e, this);
-        } catch (Exception e) {
-            logger.error("平台请求客户端 请求异常 - 客户端编号: {} - 协议类型: {}", getEquipCode(), protocolType(), e);
-            if(e instanceof ProtocolException) {
-                throw e;
-            } else {
-                throw new ProtocolException("请求失败：" + e.getMessage(), e);
-            }
-        }
+    protected void syncRequestHandle(SocketServerComponent component, Channel channel) {
+        requestMessage().getHead().setMessageId(channel.id().asShortText());
     }
 
     @Override
@@ -150,22 +66,14 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
 
     @Override
     protected void doBuildResponseMessage(ModbusRtuForDtuMessage message) {
-        if(this.getExecStatus() == ExecStatus.success && this.protocolType() instanceof ModbusCode) { // 属于Modbus协议
-            byte[] content = message.getBody().getContent();
-            if(message.getBody().getErrCode() != null) {
+        if(this.getExecStatus() == ExecStatus.success
+                && this.protocolType() instanceof ModbusCode) { // 属于Modbus协议
+            ModbusRtuBody body = message.getBody();
+            if(body.getErrCode() != null) {
                 return;
             }
 
-            switch (this.code) {
-                case Read01:
-                case Read02:
-                    this.payload = new RealCoilPayload(this.start, content); break;
-                case Read03:
-                case Read04:
-                    this.payload = new ReadPayload(content, this.start); break;
-                default:
-                    this.payload = WritePayload.getInstance();
-            }
+            this.payload = ModbusUtil.resolvePayload(body.getContent(), (short) this.start, body.getCode());
         }
     }
 
@@ -333,9 +241,12 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
         return new ModbusRtuForDtuCommonProtocol(ModbusCode.Write10, message);
     }
 
+    public int getStart() {
+        return start;
+    }
+
     @Override
     public ProtocolType protocolType() {
         return this.type;
     }
-
 }

@@ -54,6 +54,22 @@ public class ModbusUtil {
         return result;
     }
 
+    public static Payload resolvePayload(byte[] content, short start, ModbusCode code) {
+        Payload payload;
+        switch (code) {
+            case Read01:
+            case Read02:
+                payload = new RealCoilPayload(start, content); break;
+            case Read03:
+            case Read04:
+                payload = new ReadPayload(content, start); break;
+            default:
+                payload = WritePayload.getInstance();
+        }
+
+        return payload;
+    }
+
     public static Write10Build write10Build(Object... args) {
         int num = 0; List<byte[]> bytes = new ArrayList<>();
         for(Object arg : args) {

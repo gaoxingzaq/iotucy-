@@ -2,11 +2,12 @@ package com.iteaj.iot.modbus.server.dtu;
 
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.consts.ExecStatus;
-import com.iteaj.iot.modbus.*;
+import com.iteaj.iot.modbus.ModbusCommonProtocol;
+import com.iteaj.iot.modbus.ModbusProtocolException;
+import com.iteaj.iot.modbus.ModbusUtil;
+import com.iteaj.iot.modbus.Payload;
 import com.iteaj.iot.modbus.consts.ModbusCode;
 import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
-import com.iteaj.iot.modbus.server.rtu.ModbusRtuBody;
-import com.iteaj.iot.modbus.server.rtu.ModbusRtuHeader;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpBody;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpMessageBuilder;
@@ -58,24 +59,15 @@ public class ModbusTcpForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
 
     @Override
     protected void doBuildResponseMessage(ModbusTcpForDtuMessage message) {
-        if(this.getExecStatus() == ExecStatus.success && this.protocolType() instanceof ModbusCode) {
+        if(this.getExecStatus() == ExecStatus.success
+                && this.protocolType() instanceof ModbusCode) {
             ModbusTcpBody body = message.getBody();
             // 异常交由开发者自己处理 https://gitee.com/iteaj/iot/issues/I517Y0
             if(body.getErrCode() != null) {
                 return;
             }
 
-            ModbusCode code = (ModbusCode) protocolType();
-            switch (code) {
-                case Read01:
-                case Read02:
-                    this.payload = new RealCoilPayload(this.start, body.getContent()); break;
-                case Read03:
-                case Read04:
-                    this.payload = new ReadPayload(body.getContent(), this.start); break;
-                default:
-                    this.payload = WritePayload.getInstance();
-            }
+            this.payload  = ModbusUtil.resolvePayload(body.getContent(), (short) this.start, body.getCode());
         }
     }
 
@@ -240,6 +232,10 @@ public class ModbusTcpForDtuCommonProtocol extends ServerInitiativeProtocol<Modb
         ModbusTcpForDtuMessage message = ModbusTcpMessageBuilder.buildWrite10Message(
                 new ModbusTcpForDtuMessage(equipCode), device, start, write10Build.num, write10Build.message);
         return new ModbusTcpForDtuCommonProtocol(ModbusCode.Write10, message);
+    }
+
+    public int getStart() {
+        return start;
     }
 
     @Override
