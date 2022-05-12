@@ -8,6 +8,7 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.UndeclaredThrowableException;
+import java.util.concurrent.Executor;
 
 public abstract class ProtocolHandleInvocationHandler implements InvocationHandler {
 
@@ -25,19 +26,26 @@ public abstract class ProtocolHandleInvocationHandler implements InvocationHandl
             if(invoke != null) {
                 try {
                     if(getTarget().filter(invoke, getProxyClass())) {
-                        return proxyHandle(invoke, proxy);
+                        Executor executor = getTarget().executor(invoke, getProxyClass());
+                        // 异步处理代理业务
+                        if(executor != null) {
+                            executor.execute(() -> {
+                                try {
+                                    proxyHandle(invoke, proxy);
+                                } catch (Exception e) {
+                                    exceptionHandle(invoke, e);
+                                }
+                            });
+
+                            return invoke;
+                        } else { // 同步执行
+                            return proxyHandle(invoke, proxy);
+                        }
                     } else {
                         return invoke;
                     }
                 } catch (Throwable e) {
-                    if(e instanceof UndeclaredThrowableException) {
-                        Throwable throwable = ((UndeclaredThrowableException) e).getUndeclaredThrowable();
-                        logger.error("Handle代理执行 执行失败 - 代理类型：{}", getProxyClass().getSimpleName(), throwable.getCause());
-                        getTarget().exceptionHandle(invoke, throwable.getCause(), getProxyClass());
-                    } else {
-                        getTarget().exceptionHandle(invoke, e, getProxyClass());
-                        logger.error("Handle代理执行 执行失败 - 代理类型：{}", getProxyClass().getSimpleName(), e);
-                    }
+                    exceptionHandle(invoke, e);
                 }
 
                 return invoke;
@@ -47,6 +55,17 @@ public abstract class ProtocolHandleInvocationHandler implements InvocationHandl
         }
 
         return method.invoke(target, args);
+    }
+
+    protected void exceptionHandle(Object invoke, Throwable e) {
+        if(e instanceof UndeclaredThrowableException) {
+            Throwable throwable = ((UndeclaredThrowableException) e).getUndeclaredThrowable();
+            logger.error("Handle代理执行 执行失败 - 代理类型：{}", getProxyClass().getSimpleName(), throwable.getCause());
+            getTarget().exceptionHandle(invoke, throwable.getCause(), getProxyClass());
+        } else {
+            getTarget().exceptionHandle(invoke, e, getProxyClass());
+            logger.error("Handle代理执行 执行失败 - 代理类型：{}", getProxyClass().getSimpleName(), e);
+        }
     }
 
     protected abstract Class<? extends ProtocolHandleProxy> getProxyClass();

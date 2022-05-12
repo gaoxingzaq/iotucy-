@@ -27,14 +27,6 @@ public interface MqttGatewayHandle<T extends Protocol, E> extends ProtocolHandle
     }
 
     /**
-     * 是否需要异步执行
-     * @return 不为空将异步发送
-     */
-    default Executor executor() {
-        return null;
-    }
-
-    /**
      * mqtt服务器配置
      * @param entity {@link #handle(Protocol)}的返回值
      * @return 返回的连接信息即要发布的mqtt服务器配置信息 根据{@link MqttGatewayConnectProperties#getClientId()}标识不同的连接

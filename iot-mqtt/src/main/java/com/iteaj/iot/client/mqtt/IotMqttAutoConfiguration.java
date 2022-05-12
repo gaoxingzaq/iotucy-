@@ -7,6 +7,7 @@ import com.iteaj.iot.client.mqtt.gateway.MqttGatewayProxyMatcher;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
+import org.springframework.core.annotation.Order;
 
 public class IotMqttAutoConfiguration {
 
@@ -17,6 +18,7 @@ public class IotMqttAutoConfiguration {
     }
 
     @Bean
+    @Order(10000)
     @ConditionalOnBean(MqttGatewayHandle.class)
     @ConditionalOnMissingBean(MqttGatewayProxyMatcher.class)
     public MqttGatewayProxyMatcher mqttGatewayProxyMatcher() {

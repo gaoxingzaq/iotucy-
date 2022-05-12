@@ -55,13 +55,7 @@ public class MqttGatewayProxyMatcher implements ProtocolHandleProxyMatcher {
                 }
 
                 // 异步发送
-                if(getTarget().executor() != null) {
-                    getTarget().executor().execute(() ->
-                            new MqttGatewayProtocol(gatewayMessage).request(properties));
-                } else {
-                    new MqttGatewayProtocol(gatewayMessage).request(properties);
-                }
-
+                new MqttGatewayProtocol(gatewayMessage).request(properties);
                 return value;
             }
 
@@ -72,8 +66,4 @@ public class MqttGatewayProxyMatcher implements ProtocolHandleProxyMatcher {
         };
     }
 
-    @Override
-    public int getOrder() {
-        return 10000;
-    }
 }

@@ -40,9 +40,4 @@ public class RedisProxyMatcher implements ProtocolHandleProxyMatcher {
             }
         };
     }
-
-    @Override
-    public int getOrder() {
-        return 9000;
-    }
 }

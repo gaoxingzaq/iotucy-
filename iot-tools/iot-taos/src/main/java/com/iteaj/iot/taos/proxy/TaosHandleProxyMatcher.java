@@ -41,11 +41,6 @@ public class TaosHandleProxyMatcher implements ProtocolHandleProxyMatcher {
         };
     }
 
-    @Override
-    public int getOrder() {
-        return 8000;
-    }
-
     public TaosSqlManager getTaosSqlManager() {
         return taosSqlManager;
     }

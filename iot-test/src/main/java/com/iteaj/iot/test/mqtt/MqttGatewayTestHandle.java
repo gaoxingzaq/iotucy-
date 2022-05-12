@@ -22,11 +22,6 @@ public class MqttGatewayTestHandle implements ClientProtocolHandle<MqttSubscribe
     private MqttGatewayConnectProperties properties;
 
     @Override
-    public Executor executor() {
-        return executor;
-    }
-
-    @Override
     public Object handle(MqttSubscribeTestProtocol protocol) {
         return new MqttGatewayEntity();
     }
