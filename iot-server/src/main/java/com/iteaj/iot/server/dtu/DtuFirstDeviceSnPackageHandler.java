@@ -9,8 +9,9 @@ import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.util.Attribute;
 
 /**
- * dtu 上电第一包设备编号解码器
- * 此handler要求dtu上报的第一包必须是设备编号
+ * dtu 上电第一包设备编号解码器<hr>
+ *     1. 此handler要求dtu上报的第一包必须是设备编号
+ *     2. 后面的报文如果内容和设备编号一致则作为心跳报文
  */
 public class DtuFirstDeviceSnPackageHandler extends ChannelInboundHandlerAdapter {
 

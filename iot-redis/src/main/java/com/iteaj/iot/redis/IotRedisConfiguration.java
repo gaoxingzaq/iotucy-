@@ -63,7 +63,7 @@ public class IotRedisConfiguration {
     }
 
     @Bean
-    @ConditionalOnMissingBean
+    @ConditionalOnMissingBean(ListConsumerOpera.class)
     @ConditionalOnBean(value = {ListConsumer.class, RedisConsumerOperaManager.class})
     public ListConsumerOpera listConsumerOpera(List<ListConsumer> consumers) {
         return new ListConsumerOpera(consumers);
