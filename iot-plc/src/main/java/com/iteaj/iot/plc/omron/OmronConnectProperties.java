@@ -19,18 +19,24 @@ public class OmronConnectProperties extends ClientConnectProperties {
 
     protected OmronConnectProperties() { }
 
-    public OmronConnectProperties(String host, Integer port) {
-        this(host, port, (byte) 0);
+    public OmronConnectProperties(String remoteHost, Integer remotePort) {
+        super(remoteHost, remotePort);
+        this.setHost(remoteHost);
     }
 
-    public OmronConnectProperties(String host, Integer port, byte sa1) {
-        super(host, port);
-        this.SA1 = sa1;
+    public OmronConnectProperties(String remoteHost, Integer remotePort, String localHost) {
+        super(remoteHost, remotePort, localHost, null);
+        this.setHost(remoteHost);
+        this.setLocalHost(localHost);
     }
 
-    public OmronConnectProperties(String host, Integer port, long allIdleTime, long readerIdleTime, long writerIdleTime) {
-        super(host, port, allIdleTime, readerIdleTime, writerIdleTime);
-        this.setHost(host);
+    public OmronConnectProperties(String remoteHost, Integer remotePort, String localHost, Integer localPort) {
+        super(remoteHost, remotePort, localHost, localPort);
+    }
+
+    public OmronConnectProperties(String remoteHost, Integer remotePort, long allIdleTime, long readerIdleTime, long writerIdleTime) {
+        super(remoteHost, remotePort, allIdleTime, readerIdleTime, writerIdleTime);
+        this.setHost(remoteHost);
     }
 
     @Override
@@ -68,6 +74,18 @@ public class OmronConnectProperties extends ClientConnectProperties {
         super.setHost(ipAddress);
         if(StringUtils.hasText(ipAddress)) {
             DA1 = (byte) Integer.parseInt(ipAddress.substring(ipAddress.lastIndexOf( "." ) + 1));
+        }
+    }
+
+    /**
+     * 请使用ip地址
+     * @param ipAddress
+     */
+    @Override
+    public void setLocalHost(String ipAddress) {
+        super.setLocalHost(ipAddress);
+        if(StringUtils.hasText(ipAddress)) {
+            SA1 = (byte) Integer.parseInt(ipAddress.substring(ipAddress.lastIndexOf( "." ) + 1));
         }
     }
 }

@@ -165,8 +165,7 @@ public class IotServeBootstrap implements InitializingBean
 
             if(decoder instanceof SocketMessageDecoderDelegation) {
                 if(((SocketMessageDecoderDelegation<?>) decoder).getDelegation() == null) {
-                    ((SocketMessageDecoderDelegation<?>) decoder)
-                            .setDelegation((SocketMessageDecoder) serverComponent);
+                    ((SocketMessageDecoderDelegation<?>) decoder).setDelegation(serverComponent);
                 }
             }
 
@@ -220,6 +219,12 @@ public class IotServeBootstrap implements InitializingBean
                 final ChannelInboundHandlerAdapter decoder = iotSocketServer.getMessageDecoder();
                 if (decoder == null) {
                     throw new ProtocolException("未指定设备报文解码器：" + serverComponent.getName());
+                }
+
+                if(decoder instanceof SocketMessageDecoderDelegation) {
+                    if(((SocketMessageDecoderDelegation<?>) decoder).getDelegation() == null) {
+                        ((SocketMessageDecoderDelegation<?>) decoder).setDelegation(serverComponent);
+                    }
                 }
 
                 ch.pipeline().addFirst(SERVER_DECODER_HANDLER, decoder);

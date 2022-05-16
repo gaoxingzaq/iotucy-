@@ -1,30 +1,27 @@
 package com.iteaj.iot.server.component;
 
-import com.iteaj.iot.*;
+import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.IotProtocolFactory;
+import com.iteaj.iot.Protocol;
+import com.iteaj.iot.ProtocolFactoryDelegation;
+import com.iteaj.iot.codec.adapter.DatagramPacketDecoderAdapter;
 import com.iteaj.iot.config.ConnectProperties;
-import com.iteaj.iot.message.UnParseBodyMessage;
-import com.iteaj.iot.server.AbstractUdpServer;
 import com.iteaj.iot.server.IotSocketServer;
-import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.UdpServerComponent;
-import io.netty.channel.*;
-import io.netty.channel.socket.DatagramPacket;
-import org.springframework.core.GenericTypeResolver;
-
-import java.lang.reflect.Constructor;
+import com.iteaj.iot.server.UdpServerMessage;
+import io.netty.channel.ChannelInboundHandlerAdapter;
+import io.netty.channel.ChannelPipeline;
 
 /**
  * 适配Udp DatagramPacket解码组件
  * @param <M>
  */
-public abstract class DatagramPacketDecoderComponent<M extends ServerMessage>
+public abstract class DatagramPacketDecoderComponent<M extends UdpServerMessage>
         extends UdpServerComponent<M> implements IotSocketServer, IotProtocolFactory<M> {
 
     private ConnectProperties config;
-    private Constructor<M> constructor;
-    private UdpServerWrapper udpServerWrapper;
     private ProtocolFactoryDelegation delegation;
-    private DatagramPacketSimpleHandle datagramPacketSimpleHandle;
+    private DatagramPacketDecoderAdapter datagramPacketSimpleHandle;
 
     public DatagramPacketDecoderComponent(int port) {
         this(new ConnectProperties(port));
@@ -32,8 +29,7 @@ public abstract class DatagramPacketDecoderComponent<M extends ServerMessage>
 
     public DatagramPacketDecoderComponent(ConnectProperties config) {
         this.config = config;
-        this.udpServerWrapper = new UdpServerWrapper(config);
-        this.datagramPacketSimpleHandle = new DatagramPacketSimpleHandle();
+        this.datagramPacketSimpleHandle = new DatagramPacketDecoderAdapter();
         this.delegation = new ProtocolFactoryDelegation(this, protocolTimeoutStorage());
     }
 
@@ -82,7 +78,7 @@ public abstract class DatagramPacketDecoderComponent<M extends ServerMessage>
 
     @Override
     protected IotSocketServer createDeviceServer() {
-        return this.udpServerWrapper;
+        return this;
     }
 
     @Override
@@ -97,49 +93,7 @@ public abstract class DatagramPacketDecoderComponent<M extends ServerMessage>
 
     @Override
     public void init(Object... args) {
-        udpServerWrapper.doInitChannel((ChannelPipeline) args[0]);
+        this.doInitChannel((ChannelPipeline) args[0]);
     }
 
-    @Override
-    public Class<M> getMessageClass() {
-        Class<M> aClass = (Class<M>) GenericTypeResolver.resolveTypeArgument(getClass()
-                , DatagramPacketDecoderComponent.class);
-        try {
-            if(this.constructor == null) {
-                this.constructor = aClass.getConstructor(byte[].class);
-            }
-        } catch (Exception e) {
-            throw new ProtocolException("找不到构造函数["+aClass.getSimpleName()+"(byte[].class)], 请增加对应的构造函数或者自定义解码", e.getCause());
-        }
-
-        return aClass;
-    }
-
-    protected class UdpServerWrapper extends AbstractUdpServer {
-
-        public UdpServerWrapper(int port) {
-            super(port);
-        }
-
-        public UdpServerWrapper(ConnectProperties config) {
-            super(config);
-        }
-
-        @Override
-        public ChannelInboundHandlerAdapter getMessageDecoder() {
-            return DatagramPacketDecoderComponent.this.getMessageDecoder();
-        }
-    }
-
-    @ChannelHandler.Sharable
-    protected class DatagramPacketSimpleHandle extends SimpleChannelInboundHandler<DatagramPacket> {
-
-        @Override
-        protected void channelRead0(ChannelHandlerContext ctx, DatagramPacket msg) throws Exception {
-            final SocketMessage decode = DatagramPacketDecoderComponent.this.proxy(ctx, msg);
-            if(decode != null) {
-                ctx.fireChannelRead(msg);
-            }
-        }
-    }
 }

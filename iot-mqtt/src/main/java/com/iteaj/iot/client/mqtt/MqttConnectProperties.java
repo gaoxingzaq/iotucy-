@@ -64,22 +64,28 @@ public class MqttConnectProperties extends ClientConnectProperties {
     /**
      * 使用本地和默认端口已经默认客户端id创建
      */
-    public MqttConnectProperties(String host, String clientId) {
-        this(host, 1883, clientId);
+    public MqttConnectProperties(String remoteHost, String clientId) {
+        this(remoteHost, 1883, clientId);
     }
 
     /**
      * 使用指定的客户端id创建
-     * @param host
-     * @param port
+     * @param remoteHost
+     * @param remotePort
      * @param clientId
      */
-    public MqttConnectProperties(String host, Integer port, String clientId) {
-        super(host, port, clientId);
+    public MqttConnectProperties(String remoteHost, Integer remotePort, String clientId) {
+        super(remoteHost, remotePort, clientId);
         this.clientId = clientId;
         if(!StringUtils.hasText(this.clientId)) {
             throw new MqttClientException("clientId不能为空");
         }
+    }
+
+    public MqttConnectProperties(String remoteHost, Integer remotePort
+            , String localHost, Integer localPort, String clientId) {
+        super(remoteHost, remotePort, localHost, localPort);
+        this.clientId = clientId;
     }
 
     public String getClientId() {

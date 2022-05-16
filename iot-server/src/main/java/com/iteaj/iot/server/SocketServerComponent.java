@@ -121,7 +121,11 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
     public Class<M> getMessageClass() {
         if(this.messageClass == null) {
             this.messageClass = (Class<M>) GenericTypeResolver
-                    .resolveTypeArgument(getClass(), TcpDecoderServerComponent.class);
+                    .resolveTypeArguments(getClass(), SocketServerComponent.class)[0];
+
+            if(this.messageClass == null) {
+                throw new IllegalArgumentException("为指定泛型["+getClass().getSimpleName()+"<M>]");
+            }
 
             this.resolveConstructor();
         }

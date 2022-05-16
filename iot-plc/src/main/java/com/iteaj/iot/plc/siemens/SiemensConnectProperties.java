@@ -19,29 +19,29 @@ public class SiemensConnectProperties extends ClientConnectProperties {
      */
     private SiemensModel model;
 
-    public SiemensConnectProperties(String host) {
-        this(host, SiemensModel.S1200);
+    public SiemensConnectProperties(String remoteHost) {
+        this(remoteHost, SiemensModel.S1200);
     }
 
-    public SiemensConnectProperties(String host, byte slot, byte rack) {
-        this(host, 102, SiemensModel.S1200, slot, rack);
+    public SiemensConnectProperties(String remoteHost, byte slot, byte rack) {
+        this(remoteHost, 102, SiemensModel.S1200, slot, rack);
     }
 
-    public SiemensConnectProperties(String host, SiemensModel model) {
-        this(host, 102, model);
+    public SiemensConnectProperties(String remoteHost, SiemensModel model) {
+        this(remoteHost, 102, model);
     }
 
-    public SiemensConnectProperties(String host, int port, SiemensModel model) {
-        this(host, port, model, (byte) 0, (byte) 0);
+    public SiemensConnectProperties(String remoteHost, int remotePort, SiemensModel model) {
+        this(remoteHost, remotePort, model, (byte) 0, (byte) 0);
     }
 
-    public SiemensConnectProperties(String host, Integer port, SiemensModel model, String connectKey) {
-        super(host, port, connectKey);
+    public SiemensConnectProperties(String remoteHost, Integer remotePort, SiemensModel model, String connectKey) {
+        super(remoteHost, remotePort, connectKey);
         this.model = model;
     }
 
-    public SiemensConnectProperties(String host, int port, SiemensModel model, byte slot, byte rack) {
-        super(host, port, host + ":" + port + ":" + model + ":" + rack + "_" + slot);
+    public SiemensConnectProperties(String remoteHost, int remotePort, SiemensModel model, byte slot, byte rack) {
+        super(remoteHost, remotePort, remoteHost + ":" + remotePort + ":" + model + ":" + rack + "_" + slot);
         this.slot = slot;
         this.rack = rack;
         this.model = model;

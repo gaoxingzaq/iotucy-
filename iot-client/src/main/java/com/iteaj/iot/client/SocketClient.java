@@ -113,7 +113,7 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
      * @param timeout 指定连接超时时间
      */
     protected ChannelFuture doConnect(Consumer<ChannelFuture> consumer, long timeout) {
-        return this.bootstrap.connect(getHost(), getPort()).addListener(future -> {
+        return this.bootstrap.connect(getConfig().remoteSocketAddress(), getConfig().localSocketAddress()).addListener(future -> {
             try {
                 consumer.accept((ChannelFuture) future);
             } finally {

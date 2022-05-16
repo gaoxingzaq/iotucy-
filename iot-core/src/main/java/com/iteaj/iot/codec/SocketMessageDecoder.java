@@ -6,12 +6,15 @@ import com.iteaj.iot.codec.adapter.DelimiterBasedFrameMessageDecoderAdapter;
 import com.iteaj.iot.codec.adapter.FixedLengthFrameDecoderAdapter;
 import com.iteaj.iot.codec.adapter.LengthFieldBasedFrameMessageDecoderAdapter;
 import com.iteaj.iot.codec.adapter.LineBasedFrameMessageDecoderAdapter;
+import com.iteaj.iot.udp.UdpMessage;
+import com.iteaj.iot.udp.UdpProtocolException;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.socket.DatagramPacket;
 import io.netty.util.ReferenceCounted;
 import org.springframework.beans.BeanUtils;
 
+import java.net.InetSocketAddress;
 import java.util.Arrays;
 import java.util.List;
 
@@ -73,9 +76,23 @@ public interface SocketMessageDecoder<R extends ReferenceCounted> {
     }
 
     default SocketMessage doUdpDecode(ChannelHandlerContext ctx, DatagramPacket in) {
-        final int readableBytes = in.content().readableBytes();
-        final byte[] message = new byte[readableBytes];
-        return createMessage(message);
+        ByteBuf content = in.content();
+        try {
+            final int readableBytes = content.readableBytes();
+            final byte[] message = new byte[readableBytes];
+            content.readBytes(message);
+            SocketMessage socketMessage = createMessage(message);
+            if(socketMessage instanceof UdpMessage) {
+                ((UdpMessage) socketMessage).setSender(in.sender());
+                ((UdpMessage) socketMessage).setRecipient(in.recipient());
+            } else {
+                throw new UdpProtocolException("UDP协议必须使用[UdpMessage]");
+            }
+
+            return socketMessage;
+        } finally {
+            content.release();
+        }
     }
 
     /**

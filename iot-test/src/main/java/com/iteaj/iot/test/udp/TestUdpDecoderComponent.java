@@ -1,8 +1,10 @@
 package com.iteaj.iot.test.udp;
 
 import com.iteaj.iot.AbstractProtocol;
-import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.component.DatagramPacketDecoderComponent;
+import com.iteaj.iot.test.IotTestProperties;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.stereotype.Component;
 
 /**
  * create time: 2021/9/12
@@ -10,14 +12,17 @@ import com.iteaj.iot.server.component.DatagramPacketDecoderComponent;
  * @author iteaj
  * @since 1.0
  */
+@Component
+@ConditionalOnProperty(prefix = "iot.test", name = "udp.start", havingValue = "true")
 public class TestUdpDecoderComponent extends DatagramPacketDecoderComponent<UdpTestMessage> {
-    public TestUdpDecoderComponent(ConnectProperties config) {
-        super(config);
+
+    public TestUdpDecoderComponent(IotTestProperties properties) {
+        super(properties.getUdp());
     }
 
     @Override
     public String getDesc() {
-        return null;
+        return "测试UDP协议";
     }
 
     @Override
@@ -27,7 +32,11 @@ public class TestUdpDecoderComponent extends DatagramPacketDecoderComponent<UdpT
 
     @Override
     public String getName() {
-        return null;
+        return "UDP";
     }
 
+    @Override
+    public UdpTestMessage createMessage(byte[] message) {
+        return new UdpTestMessage(message);
+    }
 }

@@ -98,6 +98,11 @@ public class IotTestProperties {
     private BreakerConnectConfig breaker;
 
     /**
+     * udp测试
+     */
+    private TestUdpConnectConfig udp;
+
+    /**
      * 服务端主机地址
      */
     private String host = "127.0.0.1";
@@ -132,6 +137,19 @@ public class IotTestProperties {
 
     public void setHost(String host) {
         this.host = host;
+    }
+
+    public static class TestUdpConnectConfig extends ConnectProperties {
+
+        private boolean start;
+
+        public boolean isStart() {
+            return start;
+        }
+
+        public void setStart(boolean start) {
+            this.start = start;
+        }
     }
 
     public static class TestConnectConfig extends ClientConnectProperties {
@@ -430,5 +448,13 @@ public class IotTestProperties {
 
     public void setRedisStart(boolean redisStart) {
         this.redisStart = redisStart;
+    }
+
+    public TestUdpConnectConfig getUdp() {
+        return udp;
+    }
+
+    public void setUdp(TestUdpConnectConfig udp) {
+        this.udp = udp;
     }
 }

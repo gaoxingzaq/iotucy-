@@ -1,16 +1,20 @@
 package com.iteaj.iot.server;
 
-import com.iteaj.iot.ProtocolTimeoutStorage;
+import com.iteaj.iot.SocketMessage;
+import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.socket.DatagramPacket;
 
-public abstract class UdpServerComponent<M extends ServerMessage> extends SocketServerComponent<M, DatagramPacket> {
+import java.util.List;
 
-    /**
-     * Udp协议一般不需要进行同步调用, 去除协议的超时存储
-     * @return
-     */
+public abstract class UdpServerComponent<M extends UdpServerMessage> extends SocketServerComponent<M, DatagramPacket> {
+
     @Override
-    protected ProtocolTimeoutStorage doCreateProtocolTimeoutStorage() {
-        return null;
+    public SocketMessage proxy(ChannelHandlerContext ctx, DatagramPacket in) throws Exception {
+        return super.proxy(ctx, in);
+    }
+
+    @Override
+    public List<? extends SocketMessage> decodes(ChannelHandlerContext ctx, DatagramPacket in) throws Exception {
+        return super.decodes(ctx, in);
     }
 }

@@ -52,20 +52,28 @@ public abstract class UdpSocketClient extends SocketClient {
     public ChannelFuture writeAndFlush(ClientSocketProtocol clientProtocol) {
         // 写入Udp报文 DatagramPacket
         ClientMessage message = clientProtocol.requestMessage();
-        if(message.getMessage() == null) {
-            message.writeBuild();
+        if(message instanceof UdpClientMessage) {
+            if(message.getMessage() == null) {
+                message.writeBuild();
+            }
+
+            DatagramPacket packet;
+            ConnectProperties clientKey = clientProtocol.getClientKey();
+            InetSocketAddress sender = ((UdpClientMessage) message).getSender();
+            InetSocketAddress recipient = ((UdpClientMessage) message).getRecipient();
+
+            final ByteBuf byteBuf = Unpooled.wrappedBuffer(message.getMessage());
+            if(clientKey != null) {
+                packet = new DatagramPacket(byteBuf, new InetSocketAddress(clientKey.getHost(), clientKey.getPort()));
+            } else {
+                packet = new DatagramPacket(byteBuf, new InetSocketAddress(getHost(), getPort()));
+            }
+
+            clientProtocol.setPacket(packet);
         }
 
-        DatagramPacket packet;
-        ConnectProperties clientKey = clientProtocol.getClientKey();
-        final ByteBuf byteBuf = Unpooled.wrappedBuffer(message.getMessage());
-        if(clientKey != null) {
-            packet = new DatagramPacket(byteBuf, new InetSocketAddress(clientKey.getHost(), clientKey.getPort()));
-        } else {
-            packet = new DatagramPacket(byteBuf, new InetSocketAddress(getHost(), getPort()));
-        }
 
-        clientProtocol.setPacket(packet);
+
 
         return super.writeAndFlush(clientProtocol);
     }

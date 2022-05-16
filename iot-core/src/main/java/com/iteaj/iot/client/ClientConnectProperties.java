@@ -1,6 +1,10 @@
 package com.iteaj.iot.client;
 
 import com.iteaj.iot.config.ConnectProperties;
+import org.springframework.util.StringUtils;
+
+import java.net.InetSocketAddress;
+import java.net.SocketAddress;
 
 /**
  * 客户端连接配置
@@ -19,27 +23,68 @@ public class ClientConnectProperties extends ConnectProperties {
      */
     private String connectKey;
 
+    /**
+     * 本地主机地址
+     * @see #getHost() 远程服务器主机
+     */
+    private String localHost;
+
+    /**
+     * 本地主机端口
+     * @see #getPort() 远程服务器端口
+     */
+    private Integer localPort;
+
     public ClientConnectProperties() { }
 
-    public ClientConnectProperties(Integer port) {
-        this("127.0.0.1", port);
+    public ClientConnectProperties(Integer remotePort) {
+        this("127.0.0.1", remotePort);
     }
 
-    public ClientConnectProperties(String host, Integer port) {
-        super(host, port);
+    public ClientConnectProperties(String remoteHost, Integer remotePort) {
+        super(remoteHost, remotePort);
     }
 
-    public ClientConnectProperties(String host, Integer port, String connectKey) {
-        super(host, port);
+    public ClientConnectProperties(String remoteHost, Integer remotePort, Integer localPort) {
+        super(remoteHost, remotePort);
+        this.localPort = localPort;
+    }
+
+    public ClientConnectProperties(String remoteHost, Integer remotePort, String connectKey) {
+        super(remoteHost, remotePort);
         this.connectKey = connectKey;
     }
 
-    public ClientConnectProperties(Integer port, long allIdleTime, long readerIdleTime, long writerIdleTime) {
-        this("127.0.0.1", port, allIdleTime, readerIdleTime, writerIdleTime);
+    public ClientConnectProperties(String remoteHost, Integer remotePort, String localHost, Integer localPort) {
+        super(remoteHost, remotePort);
+        this.localHost = localHost;
+        this.localPort = localPort;
     }
 
-    public ClientConnectProperties(String host, Integer port, long allIdleTime, long readerIdleTime, long writerIdleTime) {
-        super(host, port, allIdleTime, readerIdleTime, writerIdleTime);
+    public ClientConnectProperties(Integer remotePort, long allIdleTime, long readerIdleTime, long writerIdleTime) {
+        this("127.0.0.1", remotePort, allIdleTime, readerIdleTime, writerIdleTime);
+    }
+
+    public ClientConnectProperties(String remoteHost, Integer remotePort, long allIdleTime, long readerIdleTime, long writerIdleTime) {
+        super(remoteHost, remotePort, allIdleTime, readerIdleTime, writerIdleTime);
+    }
+
+    public SocketAddress remoteSocketAddress() {
+        return new InetSocketAddress(this.getHost(), this.getPort());
+    }
+
+    public SocketAddress localSocketAddress() {
+        if(this.getLocalHost() == null && this.getLocalPort() == null) {
+            return null;
+        } else if(StringUtils.hasText(this.getLocalHost()) && this.getLocalPort() != null) {
+            return new InetSocketAddress(this.getLocalHost(), this.getLocalPort());
+        } else if(this.getLocalPort() != null) {
+            return new InetSocketAddress(this.getLocalPort());
+        } else if(this.getLocalHost() != null){
+            return new InetSocketAddress(this.getLocalHost(), 0);
+        } else {
+            return null;
+        }
     }
 
     /**
@@ -68,14 +113,20 @@ public class ClientConnectProperties extends ConnectProperties {
         this.reconnect = reconnect;
     }
 
-    @Override
-    public void setPort(Integer port) {
-        super.setPort(port);
+    public String getLocalHost() {
+        return localHost;
     }
 
-    @Override
-    public void setHost(String host) {
-        super.setHost(host);
+    public void setLocalHost(String localHost) {
+        this.localHost = localHost;
+    }
+
+    public Integer getLocalPort() {
+        return localPort;
+    }
+
+    public void setLocalPort(Integer localPort) {
+        this.localPort = localPort;
     }
 
     @Override
