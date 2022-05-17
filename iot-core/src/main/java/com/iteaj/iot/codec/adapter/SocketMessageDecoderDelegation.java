@@ -16,19 +16,15 @@ import java.util.List;
  */
 public interface SocketMessageDecoderDelegation<R extends ReferenceCounted> extends SocketMessageDecoder<R> {
 
+    /**
+     * 注意：一下两个方法不能被委托, 除非清楚原理否则不要将下面两个方法加入委托
+     * @see #proxy(ChannelHandlerContext, ReferenceCounted)
+     * @see #decodes(ChannelHandlerContext, ReferenceCounted)
+     * @return
+     */
     SocketMessageDecoder<R> getDelegation();
 
     SocketMessageDecoderDelegation setDelegation(SocketMessageDecoder<R> delegation);
-
-    @Override
-    default SocketMessage proxy(ChannelHandlerContext ctx, R in) throws Exception {
-        return this.getDelegation().proxy(ctx, in);
-    }
-
-    @Override
-    default List<? extends SocketMessage> decodes(ChannelHandlerContext ctx, R in) throws Exception {
-        return this.getDelegation().decodes(ctx, in);
-    }
 
     @Override
     default SocketMessage doUdpDecode(ChannelHandlerContext ctx, DatagramPacket in) {

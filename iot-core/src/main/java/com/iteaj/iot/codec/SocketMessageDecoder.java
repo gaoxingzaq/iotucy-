@@ -33,6 +33,7 @@ public interface SocketMessageDecoder<R extends ReferenceCounted> {
      * @throws Exception
      */
     default SocketMessage proxy(ChannelHandlerContext ctx, R in) throws Exception {
+        // 此处一定要判断, 因为上层解码器有可能返回null的情况
         if(in == null) {
             return null;
         }
@@ -59,7 +60,6 @@ public interface SocketMessageDecoder<R extends ReferenceCounted> {
         return null;
     }
 
-
     /**
      * 解码报文列表
      * @param ctx
@@ -76,9 +76,15 @@ public interface SocketMessageDecoder<R extends ReferenceCounted> {
         }
     }
 
+    /**
+     * 需要自行释放报文 {@link ReferenceCounted#release()}
+     * @param ctx
+     * @param in
+     * @return
+     */
     default SocketMessage doUdpDecode(ChannelHandlerContext ctx, DatagramPacket in) {
-        ByteBuf content = in.content();
         try {
+            ByteBuf content = in.content();
             final int readableBytes = content.readableBytes();
             final byte[] message = new byte[readableBytes];
             content.readBytes(message);
@@ -92,7 +98,7 @@ public interface SocketMessageDecoder<R extends ReferenceCounted> {
 
             return socketMessage;
         } finally {
-            content.release();
+            in.release();
         }
     }
 
