@@ -5,6 +5,7 @@ import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.client.codec.DatagramPacketToMessageDecoder;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.udp.UdpClientConnectProperties;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
@@ -18,7 +19,7 @@ import java.util.function.Consumer;
 
 public abstract class UdpSocketClient extends SocketClient {
 
-    public UdpSocketClient(UdpClientComponent clientComponent, ClientConnectProperties config) {
+    public UdpSocketClient(UdpClientComponent clientComponent, UdpClientConnectProperties config) {
         super(clientComponent, config);
     }
 
@@ -53,28 +54,29 @@ public abstract class UdpSocketClient extends SocketClient {
         // 写入Udp报文 DatagramPacket
         ClientMessage message = clientProtocol.requestMessage();
         if(message instanceof UdpClientMessage) {
+            UdpClientConnectProperties config = getConfig();
+            ((UdpClientMessage) message).setSender(config.getSender());
+            ((UdpClientMessage) message).setRecipient(config.getRecipient());
+
             if(message.getMessage() == null) {
                 message.writeBuild();
             }
 
-            DatagramPacket packet;
-            ConnectProperties clientKey = clientProtocol.getClientKey();
-            InetSocketAddress sender = ((UdpClientMessage) message).getSender();
-            InetSocketAddress recipient = ((UdpClientMessage) message).getRecipient();
-
             final ByteBuf byteBuf = Unpooled.wrappedBuffer(message.getMessage());
-            if(clientKey != null) {
-                packet = new DatagramPacket(byteBuf, new InetSocketAddress(clientKey.getHost(), clientKey.getPort()));
+            if(config.getRecipient() != null && config.getSender() != null) {
+                clientProtocol.setPacket(new DatagramPacket(byteBuf, config.getRecipient(), config.getSender()));
             } else {
-                packet = new DatagramPacket(byteBuf, new InetSocketAddress(getHost(), getPort()));
+                clientProtocol.setPacket(new DatagramPacket(byteBuf, config.getRecipient()));
             }
-
-            clientProtocol.setPacket(packet);
+        } else {
+            throw new IllegalArgumentException("Udp协议的客户端组件必须使用报文类型[UdpClientMessage]");
         }
 
-
-
-
         return super.writeAndFlush(clientProtocol);
+    }
+
+    @Override
+    public UdpClientConnectProperties getConfig() {
+        return (UdpClientConnectProperties) super.getConfig();
     }
 }

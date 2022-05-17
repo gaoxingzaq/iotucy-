@@ -3,6 +3,7 @@ package com.iteaj.iot.client;
 import com.iteaj.iot.udp.UdpMessage;
 
 import java.net.InetSocketAddress;
+import java.net.SocketAddress;
 
 /**
  * 基于Udp协议的客户端报文
@@ -16,16 +17,12 @@ public abstract class UdpClientMessage extends ClientMessage implements UdpMessa
         super(message);
     }
 
-    public UdpClientMessage(MessageHead head, InetSocketAddress sender, InetSocketAddress recipient) {
+    public UdpClientMessage(MessageHead head) {
         super(head);
-        this.sender = sender;
-        this.recipient = recipient;
     }
 
-    public UdpClientMessage(MessageHead head, MessageBody body, InetSocketAddress sender, InetSocketAddress recipient) {
+    public UdpClientMessage(MessageHead head, MessageBody body) {
         super(head, body);
-        this.sender = sender;
-        this.recipient = recipient;
     }
 
     @Override
@@ -37,6 +34,16 @@ public abstract class UdpClientMessage extends ClientMessage implements UdpMessa
     public UdpMessage setSender(InetSocketAddress sender) {
         this.sender = sender;
         return this;
+    }
+
+    @Override
+    public SocketAddress getRemote() {
+        return this.getRecipient();
+    }
+
+    @Override
+    public void setRemote(SocketAddress remote) {
+        this.setRecipient((InetSocketAddress) remote);
     }
 
     @Override

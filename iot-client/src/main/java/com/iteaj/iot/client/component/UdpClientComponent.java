@@ -1,6 +1,7 @@
 package com.iteaj.iot.client.component;
 
 import com.iteaj.iot.client.*;
+import com.iteaj.iot.udp.UdpClientConnectProperties;
 import io.netty.channel.socket.DatagramPacket;
 
 /**
@@ -8,11 +9,11 @@ import io.netty.channel.socket.DatagramPacket;
  */
 public abstract class UdpClientComponent<M extends UdpClientMessage> extends SocketClientComponent<M, DatagramPacket> {
 
-    public UdpClientComponent(ClientConnectProperties config) {
+    public UdpClientComponent(UdpClientConnectProperties config) {
         super(config);
     }
 
-    public UdpClientComponent(ClientConnectProperties config, MultiClientManager clientManager) {
+    public UdpClientComponent(UdpClientConnectProperties config, MultiClientManager clientManager) {
         super(config, clientManager);
     }
 
@@ -23,4 +24,12 @@ public abstract class UdpClientComponent<M extends UdpClientMessage> extends Soc
 
     public abstract UdpSocketClient createNewClient(ClientConnectProperties config);
 
+    @Override
+    public SocketClient createNewClientAndConnect(ClientConnectProperties config) {
+        if(!(config instanceof UdpClientConnectProperties)) {
+            throw new IllegalArgumentException("Udp协议的客户端组件只支持配置类型[UdpClientConnectProperties]");
+        }
+
+        return super.createNewClientAndConnect(config);
+    }
 }

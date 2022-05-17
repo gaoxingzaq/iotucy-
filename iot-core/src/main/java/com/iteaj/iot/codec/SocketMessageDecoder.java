@@ -43,11 +43,12 @@ public interface SocketMessageDecoder<R extends ReferenceCounted> {
         } else if(in instanceof DatagramPacket) {
             message = this.doUdpDecode(ctx, (DatagramPacket) in);
         } else {
-            throw new IllegalStateException("不支持的报文["+in.getClass().getSimpleName()+"]");
+            throw new IllegalStateException("解码失败, 不支持的类型["+in.getClass().getSimpleName()+"]");
         }
 
         if(message != null) {
 
+            message.setRemote(ctx.channel().remoteAddress());
             // {@code SocketMessage#setChannelId(String)}必须在{@code AbstractMessage#readBuild()}之前调用
             message.setChannelId(ctx.channel().id().asShortText());
 

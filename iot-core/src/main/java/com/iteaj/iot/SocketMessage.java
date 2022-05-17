@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.lang.NonNull;
 
 import java.io.IOException;
+import java.net.SocketAddress;
 
 /**
  * Socket报文
@@ -49,6 +50,11 @@ public abstract class SocketMessage implements Message {
      * @see ChannelId#asShortText()
      */
     private String channelId;
+
+    /**
+     * 远程地址
+     */
+    private SocketAddress remote;
 
     /**空报文体*/
     public static final VoidMessageBody VOID_MESSAGE_BODY = VoidMessageBody.getInstance();
@@ -115,13 +121,20 @@ public abstract class SocketMessage implements Message {
         }
     }
 
-
     /**
      * 解析出message里面的报文头对象
      * @see #message {@link #messageHead}
      * @param message
      */
     protected abstract MessageHead doBuild(byte[] message);
+
+    public SocketAddress getRemote() {
+        return remote;
+    }
+
+    public void setRemote(SocketAddress remote) {
+        this.remote = remote;
+    }
 
     @Override
     public int length() {
