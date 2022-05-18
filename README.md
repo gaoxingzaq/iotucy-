@@ -45,6 +45,7 @@ spring.main.allow-circular-references=true
 #### v2.4.7
 1. 新增支持[ProtocolHandleProxy]异步执行 
 2. 修改支持调整多个[ProtocolHandleProxy]执行顺序
+3. 新增websocket支持
 #### v2.4.6
 1. 调整协议处理器的代理方式(只支持接口代理)
 2. 新增ProtocolHandleProxy类，用来声明是一个[ProtocolHandle]的代理接口
