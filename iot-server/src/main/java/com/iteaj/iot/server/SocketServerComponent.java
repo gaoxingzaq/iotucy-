@@ -4,6 +4,7 @@ import com.iteaj.iot.*;
 import com.iteaj.iot.codec.SocketMessageDecoder;
 import com.iteaj.iot.server.component.TcpDecoderServerComponent;
 import com.iteaj.iot.server.manager.DevicePipelineManager;
+import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 import io.netty.util.ReferenceCounted;
 import io.netty.util.concurrent.EventExecutor;
@@ -14,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.GenericTypeResolver;
 
 import java.lang.reflect.Constructor;
+import java.util.Optional;
 
 /**
  * 用来封装需要监听在TCP端口的设备的所需要的服务端组件
@@ -71,6 +73,29 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
 
     public DeviceManager getDeviceManager() {
         return this.deviceManager;
+    }
+
+    /**
+     * 连接通道是否已经关闭
+     * @param equipCode
+     * @return
+     */
+    public boolean isClose(String equipCode) {
+        Channel channel = this.getDeviceManager().find(equipCode);
+        if(channel == null) {
+            return true;
+        } else {
+            return channel.isActive();
+        }
+    }
+
+    /**
+     * 关闭指定设备编号的连接
+     * @param equipCode
+     * @return
+     */
+    public Optional<ChannelFuture> close(String equipCode) {
+        return Optional.ofNullable(DevicePipelineManager.close(equipCode, getMessageClass()));
     }
 
     /**

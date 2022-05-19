@@ -51,6 +51,8 @@ public interface CoreConst {
      */
     AttributeKey EQUIP_CODE = AttributeKey.newInstance("IOT:EquipCode");
 
+    AttributeKey WEBSOCKET_REQ = AttributeKey.newInstance("IOT:WEBSOCKET:REQ");
+
     /**
      * 客户端key
      */

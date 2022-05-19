@@ -1,0 +1,25 @@
+package com.iteaj.iot.websocket;
+
+import com.iteaj.iot.ProtocolType;
+
+public enum WebSocketProtocolType implements ProtocolType {
+
+    Default_Server("默认WebSocket服务端实现")
+    ;
+
+    private String desc;
+
+    WebSocketProtocolType(String desc) {
+        this.desc = desc;
+    }
+
+    @Override
+    public Enum getType() {
+        return this;
+    }
+
+    @Override
+    public String getDesc() {
+        return this.desc;
+    }
+}

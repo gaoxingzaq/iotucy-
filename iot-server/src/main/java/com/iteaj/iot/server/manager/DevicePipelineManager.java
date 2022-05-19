@@ -104,7 +104,7 @@ public class DevicePipelineManager extends DefaultChannelGroup implements Device
      * @param clazz 在哪个服务端组件下查找
      * @return {@link org.springframework.lang.Nullable}
      */
-    public static Future close(String equipCode, Class<? extends ServerMessage> clazz) {
+    public static ChannelFuture close(String equipCode, Class<? extends ServerMessage> clazz) {
         Channel channel = getChannel(equipCode, clazz);
         if(channel != null) {
             if(channel.isOpen()) {

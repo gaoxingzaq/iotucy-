@@ -1,0 +1,148 @@
+package com.iteaj.iot.codec.adapter;
+
+import com.iteaj.iot.CoreConst;
+import com.iteaj.iot.ProtocolException;
+import com.iteaj.iot.SocketMessage;
+import com.iteaj.iot.codec.SocketMessageDecoder;
+import com.iteaj.iot.websocket.*;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
+import io.netty.channel.*;
+import io.netty.handler.codec.http.DefaultFullHttpResponse;
+import io.netty.handler.codec.http.HttpRequest;
+import io.netty.handler.codec.http.HttpResponseStatus;
+import io.netty.handler.codec.http.websocketx.*;
+import io.netty.util.CharsetUtil;
+import io.netty.util.ReferenceCounted;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import static io.netty.handler.codec.http.HttpUtil.isKeepAlive;
+
+@ChannelHandler.Sharable
+public class WebSocketDecoderAdapter extends SimpleChannelInboundHandler<Object> implements SocketMessageDecoderDelegation<ReferenceCounted> {
+
+    private SocketMessageDecoder delegation;
+    private Logger logger = LoggerFactory.getLogger(getClass());
+
+    public WebSocketDecoderAdapter() {
+        super(false);
+    }
+
+    @Override
+    public SocketMessageDecoder<ReferenceCounted> getDelegation() {
+        return this.delegation;
+    }
+
+    @Override
+    public SocketMessageDecoderDelegation setDelegation(SocketMessageDecoder<ReferenceCounted> delegation) {
+        this.delegation = delegation;
+        return this;
+    }
+
+    @Override
+    protected void channelRead0(ChannelHandlerContext ctx, Object msg) throws Exception {
+        if (msg instanceof WebSocketFrame){
+            //处理websocket客户端的消息
+            handlerWebSocketFrame(ctx, (WebSocketFrame) msg);
+        } else if(msg instanceof HttpRequest){
+            //以http请求形式接入，但是走的是websocket
+            handleHttpRequest(ctx, (HttpRequest) msg);
+        } else {
+            ctx.fireChannelRead(msg);
+        }
+    }
+
+    /**
+     * @see #handlerWebSocketFrame(ChannelHandlerContext, WebSocketFrame) 在此构建报文
+     * @param message
+     * @return
+     */
+    @Override
+    public SocketMessage readBuild(SocketMessage message) {
+        return message; // 不直接构建报文
+    }
+
+    private ChannelFuture handlerWebSocketFrame(ChannelHandlerContext ctx, WebSocketFrame frame) throws Exception {
+        // 判断是否关闭链路的指令
+        if (frame instanceof CloseWebSocketFrame) {
+            return ctx.channel().writeAndFlush(frame.retain()).addListener(ChannelFutureListener.CLOSE);
+        }
+
+        // 判断是否ping消息
+        if (frame instanceof PingWebSocketFrame) {
+            return ctx.channel().write(new PongWebSocketFrame(frame.content().retain()));
+        }
+
+        if(frame.isFinalFragment()) {
+            SocketMessage socketMessage = this.proxy(ctx, frame.content());
+            if(socketMessage instanceof WebSocketServerMessage) {
+                Object o = ctx.channel().attr(CoreConst.WEBSOCKET_REQ).get();
+                ((WebSocketServerMessage) socketMessage).setRequest((HttpRequest) o);
+                if(frame instanceof TextWebSocketFrame) {
+                    ((WebSocketServerMessage) socketMessage).setFrameType(WebSocketFrameType.Text);
+                } else {
+                    ((WebSocketServerMessage) socketMessage).setFrameType(WebSocketFrameType.Binary);
+                }
+
+                ctx.fireChannelRead(socketMessage.readBuild());
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * 处理升级为websocket前的唯一一次http请求
+     * @param ctx
+     * @param req
+     */
+    private void handleHttpRequest(ChannelHandlerContext ctx, HttpRequest req) {
+        //要求Upgrade为websocket，过滤掉get/Post
+        if (!req.decoderResult().isSuccess()
+                || (!"websocket".equals(req.headers().get("Upgrade")))) {
+            //若不是websocket方式，则创建BAD_REQUEST的req，返回给客户端
+            sendHttpResponse(ctx, req, new DefaultFullHttpResponse(
+                    req.protocolVersion(), HttpResponseStatus.BAD_REQUEST));
+            return;
+        }
+
+        try {
+            if(delegation instanceof WebSocketServerComponent) {
+                WebSocketServerHandshaker handShaker = ((WebSocketServerComponent) delegation).createServerHandShaker(ctx, req);
+                if (handShaker == null) {
+                    WebSocketServerHandshakerFactory.sendUnsupportedVersionResponse(ctx.channel());
+                } else {
+                    handShaker.handshake(ctx.channel(), req);
+                    ctx.channel().attr(CoreConst.WEBSOCKET_REQ).set(new HttpRequestWrapper(req, handShaker.version()));
+                }
+            } else {
+                throw new WebSocketHandshakeException("创建WebSocketHandshake失败");
+            }
+        } catch (Exception e) {
+            // 服务端异常
+            sendHttpResponse(ctx, req, new DefaultFullHttpResponse(
+                    req.protocolVersion(), HttpResponseStatus.INTERNAL_SERVER_ERROR));
+
+            throw new ProtocolException(e.getMessage(), e);
+        }
+    }
+
+    /**
+     * 拒绝不合法的请求，并返回错误信息
+     */
+    private static void sendHttpResponse(ChannelHandlerContext ctx
+            , HttpRequest req, DefaultFullHttpResponse res) {
+        // 返回应答给客户端
+        if (res.status().code() != 200) {
+            ByteBuf buf = Unpooled.copiedBuffer(res.status().toString(), CharsetUtil.UTF_8);
+            res.content().writeBytes(buf);
+            buf.release();
+        }
+        ChannelFuture f = ctx.channel().writeAndFlush(res);
+        // 如果是非Keep-Alive，关闭连接
+        if (!isKeepAlive(req) || res.status().code() != 200) {
+            f.addListener(ChannelFutureListener.CLOSE);
+        }
+    }
+}

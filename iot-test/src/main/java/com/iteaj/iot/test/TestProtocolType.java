@@ -11,7 +11,11 @@ public enum TestProtocolType implements ProtocolType {
 
     WillTop("mqtt遗嘱"),
 
-    Heart("心跳");
+    Heart("心跳"),
+
+    WebSocket_Simple("简单的WebSocket类型")
+
+    ;
 
     private String desc;
 

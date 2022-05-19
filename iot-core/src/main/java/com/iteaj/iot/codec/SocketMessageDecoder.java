@@ -54,10 +54,19 @@ public interface SocketMessageDecoder<R extends ReferenceCounted> {
             message.setChannelId(ctx.channel().id().asShortText());
 
             // 构建报文
-            return message.readBuild();
+            return readBuild(message);
         }
 
         return null;
+    }
+
+    /**
+     * 构建读取的报文
+     * @param message
+     * @return
+     */
+    default SocketMessage readBuild(SocketMessage message) {
+        return message.readBuild();
     }
 
     /**

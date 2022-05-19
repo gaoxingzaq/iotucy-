@@ -39,5 +39,5 @@ public interface FrameworkComponent {
      * @see SocketMessage
      * @return
      */
-    Class<? extends SocketMessage> getMessageClass();
+    Class<? extends Message> getMessageClass();
 }

@@ -16,6 +16,11 @@ public class IotServerProperties {
     private short bossThreadNum = 1;
 
     /**
+     * websocket服务端配置
+     */
+    private WebSocketConnectProperties websocket;
+
+    /**
      * 应用程序客户端配置信息
      */
     private ProxyServerConnectProperties proxy = new ProxyServerConnectProperties();
@@ -55,5 +60,32 @@ public class IotServerProperties {
         public void setStart(boolean start) {
             this.start = start;
         }
+    }
+
+    public static class WebSocketConnectProperties extends ConnectProperties {
+        /**
+         * 是否启用WebSocket端口(默认8088)
+         */
+        private boolean start = false;
+
+        public WebSocketConnectProperties() {
+            super(8088);
+        }
+
+        public boolean isStart() {
+            return start;
+        }
+
+        public void setStart(boolean start) {
+            this.start = start;
+        }
+    }
+
+    public WebSocketConnectProperties getWebsocket() {
+        return websocket;
+    }
+
+    public void setWebsocket(WebSocketConnectProperties websocket) {
+        this.websocket = websocket;
     }
 }

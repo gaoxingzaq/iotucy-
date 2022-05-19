@@ -103,6 +103,11 @@ public class IotTestProperties {
     private TestUdpConnectConfig udp;
 
     /**
+     * websocket测试配置
+     */
+    private TestWebsocketConnectConfig websocket;
+
+    /**
      * 服务端主机地址
      */
     private String host = "127.0.0.1";
@@ -140,6 +145,19 @@ public class IotTestProperties {
     }
 
     public static class TestUdpConnectConfig extends ConnectProperties {
+
+        private boolean start;
+
+        public boolean isStart() {
+            return start;
+        }
+
+        public void setStart(boolean start) {
+            this.start = start;
+        }
+    }
+
+    public static class TestWebsocketConnectConfig extends ConnectProperties {
 
         private boolean start;
 
@@ -456,5 +474,13 @@ public class IotTestProperties {
 
     public void setUdp(TestUdpConnectConfig udp) {
         this.udp = udp;
+    }
+
+    public TestWebsocketConnectConfig getWebsocket() {
+        return websocket;
+    }
+
+    public void setWebsocket(TestWebsocketConnectConfig websocket) {
+        this.websocket = websocket;
     }
 }
