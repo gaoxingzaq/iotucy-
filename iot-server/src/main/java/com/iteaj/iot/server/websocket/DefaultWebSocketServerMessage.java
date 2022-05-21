@@ -1,6 +1,7 @@
 package com.iteaj.iot.server.websocket;
 
 import com.iteaj.iot.message.DefaultMessageHead;
+import com.iteaj.iot.websocket.WebSocketFrameType;
 import com.iteaj.iot.websocket.WebSocketProtocolType;
 
 public class DefaultWebSocketServerMessage extends WebSocketServerMessageAbstract {
@@ -17,8 +18,18 @@ public class DefaultWebSocketServerMessage extends WebSocketServerMessageAbstrac
         super(head, body);
     }
 
+    public DefaultWebSocketServerMessage(MessageHead head, WebSocketFrameType frameType) {
+        super(head);
+        this.setFrameType(frameType);
+    }
+
+    public DefaultWebSocketServerMessage(MessageHead head, MessageBody body, WebSocketFrameType frameType) {
+        super(head, body);
+    }
+
     @Override
     protected MessageHead doBuild(byte[] message) {
         return new DefaultMessageHead(getChannelId(), null, WebSocketProtocolType.Default_Server);
     }
+
 }

@@ -64,14 +64,9 @@ public class WebSocketDecoderAdapter extends SimpleChannelInboundHandler<Object>
     }
 
     private ChannelFuture handlerWebSocketFrame(ChannelHandlerContext ctx, WebSocketFrame frame) throws Exception {
-        // 判断是否关闭链路的指令
-        if (frame instanceof CloseWebSocketFrame) {
-            return ctx.channel().writeAndFlush(frame.retain()).addListener(ChannelFutureListener.CLOSE);
-        }
-
-        // 判断是否ping消息
+        // ping消息处理
         if (frame instanceof PingWebSocketFrame) {
-            return ctx.channel().write(new PongWebSocketFrame(frame.content().retain()));
+            return this.ping(ctx, frame);
         }
 
         if(frame.isFinalFragment()) {
@@ -81,8 +76,10 @@ public class WebSocketDecoderAdapter extends SimpleChannelInboundHandler<Object>
                 ((WebSocketServerMessage) socketMessage).setRequest((HttpRequest) o);
                 if(frame instanceof TextWebSocketFrame) {
                     ((WebSocketServerMessage) socketMessage).setFrameType(WebSocketFrameType.Text);
-                } else {
+                } else if(frame instanceof BinaryWebSocketFrame){
                     ((WebSocketServerMessage) socketMessage).setFrameType(WebSocketFrameType.Binary);
+                } else if(frame instanceof CloseWebSocketFrame) {
+                    ((WebSocketServerMessage) socketMessage).setFrameType(WebSocketFrameType.Close);
                 }
 
                 ctx.fireChannelRead(socketMessage.readBuild());
@@ -90,6 +87,14 @@ public class WebSocketDecoderAdapter extends SimpleChannelInboundHandler<Object>
         }
 
         return null;
+    }
+
+    protected ChannelFuture close(ChannelHandlerContext ctx, WebSocketFrame frame) {
+        return ctx.channel().writeAndFlush(frame.retain()).addListener(ChannelFutureListener.CLOSE);
+    }
+
+    protected ChannelFuture ping(ChannelHandlerContext ctx, WebSocketFrame frame) {
+        return ctx.channel().write(new PongWebSocketFrame(frame.content().retain()));
     }
 
     /**

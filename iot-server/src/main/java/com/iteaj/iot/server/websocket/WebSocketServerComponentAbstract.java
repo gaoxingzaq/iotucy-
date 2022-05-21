@@ -21,6 +21,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
+import static com.iteaj.iot.CoreConst.SERVER_ENCODER_HANDLER;
+
 public abstract class WebSocketServerComponentAbstract<M extends WebSocketServerMessageAbstract> extends TcpDecoderServerComponent<M> implements WebSocketServerComponent<M> {
 
     private WebSocketDecoderAdapter decoderAdapter = new WebSocketDecoderAdapter();
@@ -63,6 +65,7 @@ public abstract class WebSocketServerComponentAbstract<M extends WebSocketServer
 //        p.addFirst("IOT:CHUNKED", new ChunkedWriteHandler());
         // 注：netty自己会处理
 //        p.addFirst("IOT:WEBSOCKET:AGGREGATOR",new HttpObjectAggregator(65536));
+        p.replace(SERVER_ENCODER_HANDLER, SERVER_ENCODER_HANDLER, WebSocketEncoder.getInstance());
         p.addFirst("IOT:HTTP:CODEC", new HttpServerCodec());
     }
 

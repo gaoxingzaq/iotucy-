@@ -6,6 +6,7 @@ public class DefaultWebSocketProtocolHandle implements ServerProtocolHandle<Defa
     
     @Override
     public Object handle(DefaultWebSocketAcceptProtocol protocol) {
+        protocol.response("真实什么");
         return null;
     }
 }
