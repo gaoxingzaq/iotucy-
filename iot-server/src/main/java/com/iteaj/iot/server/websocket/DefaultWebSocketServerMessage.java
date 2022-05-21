@@ -25,6 +25,7 @@ public class DefaultWebSocketServerMessage extends WebSocketServerMessageAbstrac
 
     public DefaultWebSocketServerMessage(MessageHead head, MessageBody body, WebSocketFrameType frameType) {
         super(head, body);
+        this.setFrameType(frameType);
     }
 
     @Override

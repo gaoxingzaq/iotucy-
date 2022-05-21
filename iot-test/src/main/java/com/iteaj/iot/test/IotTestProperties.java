@@ -257,7 +257,7 @@ public class IotTestProperties {
 
     public static class MutualConnectProperties extends TestConnectConfig {
 
-        private MutualType type = MutualType.HEX;
+        private MutualType type = MutualType.UTF8;
 
         public MutualType getType() {
             return type;

@@ -25,6 +25,7 @@ import static com.iteaj.iot.CoreConst.SERVER_ENCODER_HANDLER;
 
 public abstract class WebSocketServerComponentAbstract<M extends WebSocketServerMessageAbstract> extends TcpDecoderServerComponent<M> implements WebSocketServerComponent<M> {
 
+    private boolean allowExtensions = false;
     private WebSocketDecoderAdapter decoderAdapter = new WebSocketDecoderAdapter();
     private Map<String, ChannelGroup> uriGroup = new ConcurrentHashMap<>(36);
 
@@ -65,6 +66,7 @@ public abstract class WebSocketServerComponentAbstract<M extends WebSocketServer
 //        p.addFirst("IOT:CHUNKED", new ChunkedWriteHandler());
         // 注：netty自己会处理
 //        p.addFirst("IOT:WEBSOCKET:AGGREGATOR",new HttpObjectAggregator(65536));
+        // 替换默认的编码器到WebSocket编码
         p.replace(SERVER_ENCODER_HANDLER, SERVER_ENCODER_HANDLER, WebSocketEncoder.getInstance());
         p.addFirst("IOT:HTTP:CODEC", new HttpServerCodec());
     }
@@ -94,9 +96,20 @@ public abstract class WebSocketServerComponentAbstract<M extends WebSocketServer
         }
 
         channels.add(ctx.channel());
-        WebSocketServerHandshakerFactory wsFactory = new WebSocketServerHandshakerFactory(
-                "ws://localhost:8081"+url, null, false);
+        ConnectProperties config = config();
+        String webSocketUrl;
+        if(config.getSsl() != null) {
+            webSocketUrl = "wss://" + config.getHost()+":"+config.getPort()+url;
+        } else {
+            webSocketUrl = "ws://" + config.getHost()+":"+config.getPort()+url;
+        }
 
+        return this.doCreateServerHandShaker(webSocketUrl, req);
+    }
+
+    protected WebSocketServerHandshaker doCreateServerHandShaker(String webSocketUrl, HttpRequest req) {
+        WebSocketServerHandshakerFactory wsFactory = new WebSocketServerHandshakerFactory(
+                webSocketUrl, null, allowExtensions);
         return wsFactory.newHandshaker(req);
     }
 
@@ -140,5 +153,13 @@ public abstract class WebSocketServerComponentAbstract<M extends WebSocketServer
         } else {
             return Optional.empty();
         }
+    }
+
+    public boolean isAllowExtensions() {
+        return allowExtensions;
+    }
+
+    public void setAllowExtensions(boolean allowExtensions) {
+        this.allowExtensions = allowExtensions;
     }
 }

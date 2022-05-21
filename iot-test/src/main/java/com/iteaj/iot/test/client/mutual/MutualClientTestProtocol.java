@@ -9,6 +9,8 @@ import java.nio.charset.StandardCharsets;
 
 public class MutualClientTestProtocol extends ServerInitiativeProtocol<MutualClientMessage> {
 
+    private String readMsg;
+
     private IotTestProperties.MutualConnectProperties properties;
 
     public MutualClientTestProtocol(MutualClientMessage requestMessage) {
@@ -20,25 +22,24 @@ public class MutualClientTestProtocol extends ServerInitiativeProtocol<MutualCli
     protected void doBuildRequestMessage(MutualClientMessage requestMessage) {
         byte[] message = requestMessage.getMessage();
         MutualType type = this.properties.getType();
-        String msgStr = "";
         switch (type) {
-            case HEX: msgStr = ByteUtil.bytesToHex(message); break;
-            case UTF8: msgStr = new String(message, StandardCharsets.UTF_8); break;
-            case ASCII: msgStr = new String(message, StandardCharsets.US_ASCII); break;
+            case HEX: readMsg = ByteUtil.bytesToHex(message); break;
+            case UTF8: readMsg = new String(message, StandardCharsets.UTF_8); break;
+            case ASCII: readMsg = new String(message, StandardCharsets.US_ASCII); break;
         }
 
-        System.out.println("------------ 接收到服务端发送过来的["+type+"]报文：" + msgStr + " -------------------");
+        System.out.println("------------ 接收到服务端发送过来的["+type+"]报文：" + readMsg + " -------------------");
     }
 
     @Override
-    protected MutualClientMessage doBuildResponseMessage() {
-        byte[] message = this.requestMessage.getMessage();
-        return new MutualClientMessage(message); // 再把接收到的报文返回
-    }
+    protected MutualClientMessage doBuildResponseMessage() { return null; }
 
     @Override
     public ProtocolType protocolType() {
         return null;
     }
 
+    public String getReadMsg() {
+        return readMsg;
+    }
 }

@@ -7,14 +7,12 @@ import com.iteaj.iot.message.DefaultMessageBody;
 import com.iteaj.iot.message.DefaultMessageHead;
 import com.iteaj.iot.server.SocketServerComponent;
 import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
-import com.iteaj.iot.websocket.WebSocketCloseBody;
-import com.iteaj.iot.websocket.WebSocketCloseHead;
-import com.iteaj.iot.websocket.WebSocketFrameType;
-import com.iteaj.iot.websocket.WebSocketProtocolType;
+import com.iteaj.iot.websocket.*;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.group.ChannelGroupFuture;
 import io.netty.handler.codec.http.websocketx.WebSocketCloseStatus;
 
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 
@@ -24,6 +22,15 @@ public class DefaultWebSocketAcceptProtocol extends ClientInitiativeProtocol<Def
 
     public DefaultWebSocketAcceptProtocol(DefaultWebSocketServerMessage requestMessage) {
         super(requestMessage);
+    }
+
+    public String readText() {
+        byte[] message = requestMessage().getMessage();
+        return new String(message, Charset.defaultCharset());
+    }
+
+    public byte[] readBinary() {
+        return requestMessage().getMessage();
     }
 
     /**
@@ -78,15 +85,87 @@ public class DefaultWebSocketAcceptProtocol extends ClientInitiativeProtocol<Def
     }
 
     /**
+     * 关闭指定设备连接
+     * @param equipCode
+     * @param status
+     * @param reasonText
+     * @return
+     */
+    public static Optional<ChannelFuture> close(String equipCode, WebSocketCloseStatus status, String reasonText) {
+        SocketServerComponent serverComponent = IotServeBootstrap.getServerComponent(DefaultWebSocketServerMessage.class);
+        if(serverComponent instanceof DefaultWebSocketServerComponent) {
+            WebSocketCloseHead closeHead = new WebSocketCloseHead(equipCode, null, status);
+            return Optional.of(serverComponent.writeAndFlush(equipCode,
+                    new DefaultWebSocketServerMessage(closeHead, new WebSocketCloseBody(reasonText), WebSocketFrameType.Close)));
+        } else {
+            throw new IllegalStateException("未启用websocket组件[DefaultWebSocketServerComponent]");
+        }
+    }
+
+    /**
+     * 关闭指定uri组的所有客户端连接
+     * @param uri
+     * @param status
+     * @param reasonText
+     * @return
+     */
+    public static Optional<ChannelGroupFuture> closeGroup(String uri, WebSocketCloseStatus status, String reasonText) {
+        SocketServerComponent serverComponent = IotServeBootstrap.getServerComponent(DefaultWebSocketServerMessage.class);
+        if(serverComponent instanceof DefaultWebSocketServerComponent) {
+            WebSocketCloseHead closeHead = new WebSocketCloseHead(null, null, status);
+            return ((DefaultWebSocketServerComponent) serverComponent).writeGroup(uri,
+                    new DefaultWebSocketServerMessage(closeHead, new WebSocketCloseBody(reasonText), WebSocketFrameType.Close));
+        } else {
+            throw new IllegalStateException("未启用websocket组件[DefaultWebSocketServerComponent]");
+        }
+    }
+
+    /**
+     * 关闭指定uri组下的匹配的所有客户端连接
+     * @param uri
+     * @param status
+     * @param reasonText
+     * @param matcher 过滤组成员
+     * @return
+     */
+    public static Optional<ChannelGroupFuture> closeGroup(String uri, WebSocketCloseStatus status, String reasonText, WebSocketChannelMatcher matcher) {
+        SocketServerComponent serverComponent = IotServeBootstrap.getServerComponent(DefaultWebSocketServerMessage.class);
+        if(serverComponent instanceof DefaultWebSocketServerComponent) {
+            WebSocketCloseHead closeHead = new WebSocketCloseHead(null, null, status);
+            return ((DefaultWebSocketServerComponent) serverComponent).writeGroup(uri,
+                    new DefaultWebSocketServerMessage(closeHead, new WebSocketCloseBody(reasonText), WebSocketFrameType.Close), matcher);
+        } else {
+            throw new IllegalStateException("未启用websocket组件[DefaultWebSocketServerComponent]");
+        }
+    }
+
+    /**
      * 向指定的设备写出报文
      * @param equipCode 设备编号
      * @param msg 报文
      * @return
      */
-    public static Optional<ChannelFuture> write(String equipCode, DefaultWebSocketServerMessage msg) {
+    public static Optional<ChannelFuture> write(String equipCode, String msg) {
         SocketServerComponent serverComponent = IotServeBootstrap.getServerComponent(DefaultWebSocketServerMessage.class);
         if(serverComponent instanceof DefaultWebSocketServerComponent) {
-            return Optional.of(serverComponent.writeAndFlush(equipCode, msg));
+            return Optional.of(serverComponent.writeAndFlush(equipCode,
+                    new DefaultWebSocketServerMessage(msg.getBytes(StandardCharsets.UTF_8)).setFrameType(WebSocketFrameType.Text)));
+        } else {
+            throw new IllegalStateException("未启用websocket组件[DefaultWebSocketServerComponent]");
+        }
+    }
+
+    /**
+     * 向指定的设备写出报文
+     * @param equipCode 设备编号
+     * @param msg 报文
+     * @return
+     */
+    public static Optional<ChannelFuture> write(String equipCode, byte[] msg) {
+        SocketServerComponent serverComponent = IotServeBootstrap.getServerComponent(DefaultWebSocketServerMessage.class);
+        if(serverComponent instanceof DefaultWebSocketServerComponent) {
+            return Optional.of(serverComponent.writeAndFlush(equipCode
+                    , new DefaultWebSocketServerMessage(msg).setFrameType(WebSocketFrameType.Binary)));
         } else {
             throw new IllegalStateException("未启用websocket组件[DefaultWebSocketServerComponent]");
         }
@@ -128,10 +207,17 @@ public class DefaultWebSocketAcceptProtocol extends ClientInitiativeProtocol<Def
         DefaultWebSocketServerMessage requestMessage = this.requestMessage();
 
         // 关闭报文
-        if(requestMessage.frameType() == WebSocketFrameType.Close && this.response == null) {
-            Message.MessageHead head = requestMessage.getHead();
-            WebSocketCloseHead closeHead = new WebSocketCloseHead(head.getEquipCode(), head.getType());
-            return new DefaultWebSocketServerMessage(closeHead, new WebSocketCloseBody());
+        if(requestMessage.frameType() == WebSocketFrameType.Close) {
+            if(this.response == null) {
+                Message.MessageHead head = requestMessage.getHead();
+                WebSocketCloseHead closeHead = new WebSocketCloseHead(head.getEquipCode(), head.getType());
+                return new DefaultWebSocketServerMessage(closeHead, new WebSocketCloseBody());
+            } else {
+                Message.MessageHead head = this.response.getHead();
+                if(!(head instanceof WebSocketCloseHead)) {
+                    throw new WebSocketException("客户端已经关闭, 只支持响应方法[#response(WebSocketCloseStatus, String)]", protocolType());
+                }
+            }
         }
 
         return this.response;

@@ -19,67 +19,67 @@ public class HttpRequestWrapper implements HttpRequest {
 
     @Override
     public HttpMethod getMethod() {
-        return null;
+        return request.getMethod();
     }
 
     @Override
     public HttpMethod method() {
-        return null;
+        return request.method();
     }
 
     @Override
     public HttpRequest setMethod(HttpMethod method) {
-        return null;
+        return request.setMethod(method);
     }
 
     @Override
     public String getUri() {
-        return null;
+        return request.getUri();
     }
 
     @Override
     public String uri() {
-        return null;
+        return request.uri();
     }
 
     @Override
     public HttpRequest setUri(String uri) {
-        return null;
+        return request.setUri(uri);
     }
 
     @Override
     public HttpVersion getProtocolVersion() {
-        return null;
+        return request.getProtocolVersion();
     }
 
     @Override
     public HttpVersion protocolVersion() {
-        return null;
+        return request.protocolVersion();
     }
 
     @Override
     public HttpRequest setProtocolVersion(HttpVersion version) {
-        return null;
+        return request.setProtocolVersion(version);
     }
 
     @Override
     public HttpHeaders headers() {
-        return null;
+        return request.headers();
     }
 
     @Override
     public DecoderResult getDecoderResult() {
-        return null;
+        return request.getDecoderResult();
     }
 
     @Override
     public DecoderResult decoderResult() {
-        return null;
+        return request.decoderResult();
     }
 
     @Override
     public void setDecoderResult(DecoderResult result) {
-
+        request.setDecoderResult(result);
     }
 
     public WebSocketVersion getVersion() {
