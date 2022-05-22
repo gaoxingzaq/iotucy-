@@ -4,7 +4,6 @@ import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.websocket.HttpRequestWrapper;
 import com.iteaj.iot.websocket.WebSocketFrameType;
 import com.iteaj.iot.websocket.WebSocketMessage;
-import com.iteaj.iot.websocket.WebSocketServerMessage;
 import io.netty.handler.codec.http.HttpRequest;
 import io.netty.handler.codec.http.websocketx.WebSocketVersion;
 

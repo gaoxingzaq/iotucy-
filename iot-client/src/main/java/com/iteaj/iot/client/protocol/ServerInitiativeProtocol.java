@@ -73,7 +73,7 @@ public abstract class ServerInitiativeProtocol<C extends ClientMessage> extends 
             handle.handle(this);
         } else {
             if(logger.isDebugEnabled()) {
-                logger.debug("服务端主动请求 没有指定业务处理器 - 协议类型: {} - 说明: 此协议将无业务处理", protocolType().getType());
+                logger.debug("服务端主动请求 没有指定业务处理器 - 协议类型: {} - 说明: 此协议将无业务处理", protocolType());
             }
         }
 

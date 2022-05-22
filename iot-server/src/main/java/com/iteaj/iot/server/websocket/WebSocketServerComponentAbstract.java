@@ -1,10 +1,9 @@
 package com.iteaj.iot.server.websocket;
 
 import com.iteaj.iot.IotThreadManager;
-import com.iteaj.iot.codec.adapter.WebSocketDecoderAdapter;
+import com.iteaj.iot.server.codec.WebSocketServerDecoder;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.component.TcpDecoderServerComponent;
-import com.iteaj.iot.websocket.WebSocketServerComponent;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.*;
 import io.netty.channel.group.ChannelGroup;
@@ -26,7 +25,7 @@ import static com.iteaj.iot.CoreConst.SERVER_ENCODER_HANDLER;
 public abstract class WebSocketServerComponentAbstract<M extends WebSocketServerMessageAbstract> extends TcpDecoderServerComponent<M> implements WebSocketServerComponent<M> {
 
     private boolean allowExtensions = false;
-    private WebSocketDecoderAdapter decoderAdapter = new WebSocketDecoderAdapter();
+    private WebSocketServerDecoder decoderAdapter = new WebSocketServerDecoder();
     private Map<String, ChannelGroup> uriGroup = new ConcurrentHashMap<>(36);
 
     public WebSocketServerComponentAbstract(ConnectProperties connectProperties) {

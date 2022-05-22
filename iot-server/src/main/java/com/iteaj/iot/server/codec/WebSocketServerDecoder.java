@@ -1,9 +1,12 @@
-package com.iteaj.iot.codec.adapter;
+package com.iteaj.iot.server.codec;
 
 import com.iteaj.iot.CoreConst;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.codec.SocketMessageDecoder;
+import com.iteaj.iot.codec.adapter.SocketMessageDecoderDelegation;
+import com.iteaj.iot.server.websocket.WebSocketServerComponent;
+import com.iteaj.iot.server.websocket.WebSocketServerMessage;
 import com.iteaj.iot.websocket.*;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
@@ -20,12 +23,12 @@ import org.slf4j.LoggerFactory;
 import static io.netty.handler.codec.http.HttpUtil.isKeepAlive;
 
 @ChannelHandler.Sharable
-public class WebSocketDecoderAdapter extends SimpleChannelInboundHandler<Object> implements SocketMessageDecoderDelegation<ReferenceCounted> {
+public class WebSocketServerDecoder extends SimpleChannelInboundHandler<Object> implements SocketMessageDecoderDelegation<ReferenceCounted> {
 
     private SocketMessageDecoder delegation;
     private Logger logger = LoggerFactory.getLogger(getClass());
 
-    public WebSocketDecoderAdapter() {
+    public WebSocketServerDecoder() {
         super(false);
     }
 
