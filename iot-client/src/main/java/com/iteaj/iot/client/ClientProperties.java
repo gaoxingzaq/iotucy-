@@ -1,5 +1,6 @@
 package com.iteaj.iot.client;
 
+import com.iteaj.iot.client.websocket.WebSocketClientConnectProperties;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @ConfigurationProperties(prefix = "iot.client")
@@ -9,6 +10,11 @@ public class ClientProperties {
      * 应用程序客户端代理配置
      */
     private ClientProxyConnectProperties proxy;
+
+    /**
+     * 默认websocket配置
+     */
+    private WebSocketClientConnectProperties websocket;
 
     public static class ClientProxyConnectProperties extends ClientConnectProperties {
 

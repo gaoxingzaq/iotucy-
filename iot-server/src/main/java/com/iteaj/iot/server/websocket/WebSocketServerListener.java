@@ -1,9 +1,9 @@
 package com.iteaj.iot.server.websocket;
 
 /**
- * 监听websocket帧事件处理器
+ * 监听websocket服务端的帧事件处理器
  */
-public interface WebSocketFrameListener {
+public interface WebSocketServerListener {
 
     /**
      * 要监听的uri 需要和请求uri做严格的匹配

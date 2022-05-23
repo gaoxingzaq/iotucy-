@@ -7,25 +7,30 @@ import com.iteaj.iot.client.component.SocketClientComponent;
 import com.iteaj.iot.client.http.HttpManager;
 import com.iteaj.iot.client.http.okhttp.OkHttpManager;
 import com.iteaj.iot.client.proxy.ProxyClientComponent;
+import com.iteaj.iot.client.websocket.DefaultWebSocketClientComponent;
+import com.iteaj.iot.client.websocket.DefaultWebSocketClientProtocolHandle;
+import com.iteaj.iot.client.websocket.WebSocketClientListener;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.context.event.ApplicationStartedEvent;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 import org.springframework.context.ApplicationEvent;
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.event.ContextRefreshedEvent;
+import org.springframework.core.annotation.Order;
 import org.springframework.util.CollectionUtils;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Order(88168)
 @EnableConfigurationProperties(ClientProperties.class)
-public class IotClientBootstrap implements InitializingBean, ApplicationListener<ContextRefreshedEvent>, ApplicationContextAware {
+public class IotClientBootstrap implements InitializingBean, ApplicationListener<ApplicationStartedEvent>, ApplicationContextAware {
 
     public static BusinessFactory businessFactory;
     public static ApplicationContext applicationContext;
@@ -38,7 +43,7 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
     protected static IotThreadManager threadManager;
 
     @Override
-    public void onApplicationEvent(ContextRefreshedEvent contextRefreshedEvent) {
+    public void onApplicationEvent(ApplicationStartedEvent contextRefreshedEvent) {
         /**
          * 只有在将客户端和服务端在同一个应用上下文的时候才会有设备管理
          */
@@ -159,4 +164,15 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
         return new ProxyClientComponent(properties.getProxy());
     }
 
+    @Bean
+    @ConditionalOnBean(WebSocketClientListener.class)
+    public DefaultWebSocketClientComponent defaultWebSocketClientComponent() {
+        return new DefaultWebSocketClientComponent();
+    }
+
+    @Bean
+    @ConditionalOnBean(WebSocketClientListener.class)
+    public DefaultWebSocketClientProtocolHandle defaultWebSocketClientProtocolHandle(DefaultWebSocketClientComponent clientComponent) {
+        return new DefaultWebSocketClientProtocolHandle(clientComponent);
+    }
 }

@@ -34,6 +34,6 @@ public class DefaultWebSocketServerComponent extends WebSocketServerComponentAbs
 
     @Override
     public String getName() {
-        return "websocket";
+        return "websocket(Server)";
     }
 }

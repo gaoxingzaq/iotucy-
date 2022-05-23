@@ -17,11 +17,12 @@ public class DefaultWebSocketProtocolHandle implements ServerProtocolHandle<Defa
 
     private BeanFactory beanFactory;
     private Logger logger = LoggerFactory.getLogger(getClass());
-    private Map<String, WebSocketFrameListener> listeners = new HashMap<>();
+    private Map<String, WebSocketServerListener> listeners = new HashMap<>();
+
     @Override
     public Object handle(DefaultWebSocketAcceptProtocol protocol) {
         DefaultWebSocketServerMessage requestMessage = protocol.requestMessage();
-        WebSocketFrameListener listener = listeners.get(requestMessage.uri());
+        WebSocketServerListener listener = listeners.get(requestMessage.uri());
         if(listener != null) {
             switch (requestMessage.frameType()) {
                 case Text:
@@ -41,8 +42,8 @@ public class DefaultWebSocketProtocolHandle implements ServerProtocolHandle<Defa
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        this.beanFactory.getBeanProvider(WebSocketFrameListener.class).forEach(item -> {
-            WebSocketFrameListener listener = listeners.get(item.uri());
+        this.beanFactory.getBeanProvider(WebSocketServerListener.class).forEach(item -> {
+            WebSocketServerListener listener = listeners.get(item.uri());
             if(listener != null) {
                 // 监听器不支持一对多
                 throw new BeanInitializationException("此uri["+item.uri()+"]已经配置WebSocket监听器["+listener.getClass().getSimpleName()+"]");
@@ -52,7 +53,7 @@ public class DefaultWebSocketProtocolHandle implements ServerProtocolHandle<Defa
         });
 
         if(this.listeners.isEmpty()) {
-            this.logger.warn("WebSocket默认组件未指定任何监听器["+WebSocketFrameListener.class.getSimpleName()+"], 这将导致没办法处理任何客户端请求");
+            this.logger.warn("WebSocket默认组件未指定任何监听器["+ WebSocketServerListener.class.getSimpleName()+"], 这将导致没办法处理任何客户端请求");
         }
     }
 

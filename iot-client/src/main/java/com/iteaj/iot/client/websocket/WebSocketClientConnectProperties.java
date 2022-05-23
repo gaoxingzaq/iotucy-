@@ -1,0 +1,134 @@
+package com.iteaj.iot.client.websocket;
+
+import com.iteaj.iot.client.ClientConnectProperties;
+import com.iteaj.iot.websocket.WebSocketException;
+import io.netty.handler.codec.http.HttpHeaders;
+import io.netty.handler.codec.http.websocketx.WebSocketVersion;
+
+import java.net.URI;
+import java.net.URISyntaxException;
+
+public class WebSocketClientConnectProperties extends ClientConnectProperties {
+
+    private URI uri;
+    private String subprotocol;
+    private HttpHeaders customHeaders;
+    private boolean allowMaskMismatch;
+    private boolean performMasking = true;
+    private boolean allowExtensions = false;
+    private int maxFramePayloadLength = 65536;
+    private long forceCloseTimeoutMillis = -1;
+    private WebSocketVersion version = WebSocketVersion.V13;
+
+    private WebSocketClientListener listener;
+
+    protected WebSocketClientConnectProperties() { }
+
+    /**
+     * @param uri e.g ws://host:port/test
+     */
+    public WebSocketClientConnectProperties(String uri) {
+        this(uri, null, null, uri);
+    }
+
+    /**
+     * @param uri {@link #WebSocketClientConnectProperties(String)}
+     * @param connectKey 用于支持同一个uri创建多个客户端
+     */
+    public WebSocketClientConnectProperties(String uri, String connectKey) {
+       this(uri, null, null, connectKey);
+    }
+
+    public WebSocketClientConnectProperties(String uri, String localHost, Integer localPort, String connectKey) {
+        this.setUri(uri);
+        this.setConnectKey(connectKey);
+        this.setLocalHost(localHost);
+        this.setLocalPort(localPort);
+    }
+
+    public boolean isAllowExtensions() {
+        return allowExtensions;
+    }
+
+    public void setAllowExtensions(boolean allowExtensions) {
+        this.allowExtensions = allowExtensions;
+    }
+
+    public WebSocketVersion getVersion() {
+        return version;
+    }
+
+    public void setVersion(WebSocketVersion version) {
+        this.version = version;
+    }
+
+    public HttpHeaders getCustomHeaders() {
+        return customHeaders;
+    }
+
+    public void setCustomHeaders(HttpHeaders customHeaders) {
+        this.customHeaders = customHeaders;
+    }
+
+    public String getSubprotocol() {
+        return subprotocol;
+    }
+
+    public void setSubprotocol(String subprotocol) {
+        this.subprotocol = subprotocol;
+    }
+
+    public int getMaxFramePayloadLength() {
+        return maxFramePayloadLength;
+    }
+
+    public void setMaxFramePayloadLength(int maxFramePayloadLength) {
+        this.maxFramePayloadLength = maxFramePayloadLength;
+    }
+
+    public boolean isPerformMasking() {
+        return performMasking;
+    }
+
+    public void setPerformMasking(boolean performMasking) {
+        this.performMasking = performMasking;
+    }
+
+    public boolean isAllowMaskMismatch() {
+        return allowMaskMismatch;
+    }
+
+    public void setAllowMaskMismatch(boolean allowMaskMismatch) {
+        this.allowMaskMismatch = allowMaskMismatch;
+    }
+
+    public long getForceCloseTimeoutMillis() {
+        return forceCloseTimeoutMillis;
+    }
+
+    public void setForceCloseTimeoutMillis(long forceCloseTimeoutMillis) {
+        this.forceCloseTimeoutMillis = forceCloseTimeoutMillis;
+    }
+
+    protected WebSocketClientListener getListener() {
+        return listener;
+    }
+
+    protected void setListener(WebSocketClientListener listener) {
+        this.listener = listener;
+    }
+
+    public URI getUri() {
+        return uri;
+    }
+
+    public void setUri(String uri) {
+        try {
+            this.uri = new URI(uri);
+            this.setHost(this.uri.getHost());
+            this.setPort(this.uri.getPort());
+        } catch (URISyntaxException e) {
+            throw new WebSocketException("uri["+uri+"]解析失败");
+        }
+    }
+}

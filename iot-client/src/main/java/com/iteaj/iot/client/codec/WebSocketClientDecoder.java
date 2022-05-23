@@ -1,21 +1,36 @@
 package com.iteaj.iot.client.codec;
 
+import com.iteaj.iot.Message;
+import com.iteaj.iot.SocketMessage;
+import com.iteaj.iot.client.SocketClient;
+import com.iteaj.iot.client.websocket.DefaultWebSocketClientMessage;
 import com.iteaj.iot.client.websocket.WebSocketClientComponent;
+import com.iteaj.iot.client.websocket.WebSocketClientMessage;
 import com.iteaj.iot.codec.SocketMessageDecoder;
 import com.iteaj.iot.codec.adapter.SocketMessageDecoderDelegation;
+import com.iteaj.iot.websocket.WebSocketConnectHead;
+import com.iteaj.iot.websocket.WebSocketFrameType;
+import com.iteaj.iot.websocket.WebSocketMessage;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
-import io.netty.handler.codec.http.FullHttpResponse;
+import io.netty.handler.codec.DecoderResult;
 import io.netty.handler.codec.http.HttpResponse;
-import io.netty.handler.codec.http.HttpResponseStatus;
-import io.netty.handler.codec.http.websocketx.WebSocketClientHandshaker;
-import io.netty.handler.codec.http.websocketx.WebSocketFrame;
+import io.netty.handler.codec.http.websocketx.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class WebSocketClientDecoder extends SimpleChannelInboundHandler<Object> implements SocketMessageDecoderDelegation<ByteBuf> {
 
+    private WebSocketClient client;
     private SocketMessageDecoder delegation;
     private WebSocketClientHandshaker handshaker;
+    private static Logger logger = LoggerFactory.getLogger(WebSocketClientDecoder.class);
+
+    public WebSocketClientDecoder(WebSocketClient client) {
+        super(false);
+        this.client = client;
+    }
 
     @Override
     public SocketMessageDecoder<ByteBuf> getDelegation() {
@@ -31,12 +46,34 @@ public class WebSocketClientDecoder extends SimpleChannelInboundHandler<Object> 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, Object msg) throws Exception {
         if(msg instanceof HttpResponse) {
-            HttpResponseStatus status = ((HttpResponse) msg).status();
-            if(status == HttpResponseStatus.OK) {
-                this.handshaker.processHandshake(ctx.channel(), (HttpResponse) msg);
+            if(((HttpResponse) msg).decoderResult() == DecoderResult.SUCCESS) {
+                this.handshaker.processHandshake(ctx.channel(), (HttpResponse) msg).addListener(future -> {
+                    if(future.isSuccess()) {
+                        SocketMessage message = createMessage(Message.EMPTY);
+                        message.setChannelId(ctx.channel().id().asShortText());
+                        message.setHead(new WebSocketConnectHead(message.getChannelId()));
+                        ((WebSocketClientMessage) message).setProperties(this.client.getConfig());
+
+                        ctx.fireChannelRead(message);
+                    }
+                });
             }
         } else if(msg instanceof WebSocketFrame) {
+            WebSocketFrame frame = (WebSocketFrame) msg;
+            if((frame).isFinalFragment()) {
+                SocketMessage socketMessage = this.proxy(ctx, frame.content());
+                if(socketMessage instanceof WebSocketMessage) {
+                    if(frame instanceof TextWebSocketFrame) {
+                        ((WebSocketMessage) socketMessage).setFrameType(WebSocketFrameType.Text);
+                    } else if(frame instanceof BinaryWebSocketFrame){
+                        ((WebSocketMessage) socketMessage).setFrameType(WebSocketFrameType.Binary);
+                    } else if(frame instanceof CloseWebSocketFrame) {
+                        ((WebSocketMessage) socketMessage).setFrameType(WebSocketFrameType.Close);
+                    }
 
+                    ctx.fireChannelRead(socketMessage);
+                }
+            }
         } else {
             ctx.fireChannelRead(msg);
         }
@@ -45,10 +82,26 @@ public class WebSocketClientDecoder extends SimpleChannelInboundHandler<Object> 
     @Override
     public void channelActive(ChannelHandlerContext ctx) throws Exception {
         if(delegation instanceof WebSocketClientComponent) {
-            this.handshaker = ((WebSocketClientComponent<?>) delegation).createClientHandShaker();
-            this.handshaker.handshake(ctx.channel());
+            this.handshaker = ((WebSocketClientComponent<?>) delegation).createClientHandShaker(this.client);
+            this.handshaker.handshake(ctx.channel()).addListener(future -> {
+                if(!future.isSuccess()) {
+                    ctx.fireExceptionCaught(future.cause());
+                } else {
+                    if(logger.isDebugEnabled()) {
+                        logger.debug("解码器({}) 握手成功", this.client.getClientComponent().getName());
+                    }
+                }
+            });
         }
 
         super.channelActive(ctx);
+    }
+
+    public SocketClient getClient() {
+        return client;
+    }
+
+    public WebSocketClientHandshaker getHandshaker() {
+        return handshaker;
     }
 }

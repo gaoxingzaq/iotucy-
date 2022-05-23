@@ -1,18 +1,42 @@
 package com.iteaj.iot.client.codec;
 
-import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.component.TcpClientComponent;
+import com.iteaj.iot.client.websocket.WebSocketClientComponentAbstract;
+import com.iteaj.iot.client.websocket.WebSocketClientConnectProperties;
+import io.netty.channel.Channel;
 import io.netty.channel.ChannelInboundHandler;
+import io.netty.handler.codec.http.HttpClientCodec;
+
+import static com.iteaj.iot.CoreConst.CLIENT_ENCODER_HANDLER;
+import static com.iteaj.iot.CoreConst.SERVER_ENCODER_HANDLER;
 
 public class WebSocketClient extends TcpSocketClient {
 
-    public WebSocketClient(TcpClientComponent clientComponent, ClientConnectProperties config) {
+    public WebSocketClient(WebSocketClientComponentAbstract clientComponent, WebSocketClientConnectProperties config) {
         super(clientComponent, config);
     }
 
     @Override
     protected ChannelInboundHandler createProtocolDecoder() {
-        return null;
+        return new WebSocketClientDecoder(this);
+    }
+
+    @Override
+    protected void doInitChannel(Channel channel) {
+        super.doInitChannel(channel);
+        // 替换掉编码器
+        channel.pipeline().replace(CLIENT_ENCODER_HANDLER, CLIENT_ENCODER_HANDLER, getClientComponent().getWebSocketEncoder());
+        channel.pipeline().addFirst(new HttpClientCodec());
+    }
+
+    @Override
+    public WebSocketClientConnectProperties getConfig() {
+        return (WebSocketClientConnectProperties) super.getConfig();
+    }
+
+    @Override
+    public WebSocketClientComponentAbstract getClientComponent() {
+        return (WebSocketClientComponentAbstract) super.getClientComponent();
     }
 }

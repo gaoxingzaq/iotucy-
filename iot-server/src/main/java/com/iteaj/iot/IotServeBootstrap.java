@@ -45,6 +45,7 @@ import org.springframework.context.ApplicationEvent;
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Bean;
+import org.springframework.core.annotation.Order;
 import org.springframework.util.CollectionUtils;
 
 import java.util.List;
@@ -59,7 +60,7 @@ import static com.iteaj.iot.CoreConst.*;
  * @author teaj
  * @since 1.7
  */
-
+@Order(88158)
 @EnableConfigurationProperties(IotServerProperties.class)
 public class IotServeBootstrap implements InitializingBean
         , BeanFactoryAware, ApplicationListener<ApplicationStartedEvent> {

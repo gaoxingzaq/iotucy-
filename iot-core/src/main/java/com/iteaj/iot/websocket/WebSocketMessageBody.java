@@ -1,0 +1,19 @@
+package com.iteaj.iot.websocket;
+
+import com.iteaj.iot.message.DefaultMessageBody;
+
+import java.nio.charset.StandardCharsets;
+
+public class WebSocketMessageBody extends DefaultMessageBody {
+
+    private String text;
+
+    public WebSocketMessageBody(String text) {
+        super(text.getBytes(StandardCharsets.UTF_8));
+        this.text = text;
+    }
+
+    public WebSocketMessageBody(byte[] message) {
+        super(message);
+    }
+}

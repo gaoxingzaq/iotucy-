@@ -1,14 +1,14 @@
 package com.iteaj.iot.test.server.websocket;
 
 import com.iteaj.iot.server.websocket.DefaultWebSocketAcceptProtocol;
-import com.iteaj.iot.server.websocket.WebSocketFrameListener;
+import com.iteaj.iot.server.websocket.WebSocketServerListener;
 import com.iteaj.iot.utils.ByteUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 @Component
-public class TestWebSocketListener implements WebSocketFrameListener {
+public class TestWebSocketListener implements WebSocketServerListener {
 
     private Logger logger = LoggerFactory.getLogger(getClass());
 

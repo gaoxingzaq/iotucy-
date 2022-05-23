@@ -4,6 +4,7 @@ import com.iteaj.iot.IotThreadManager;
 import com.iteaj.iot.server.codec.WebSocketServerDecoder;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.component.TcpDecoderServerComponent;
+import com.iteaj.iot.websocket.WebSocketEncoder;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.*;
 import io.netty.channel.group.ChannelGroup;
@@ -26,6 +27,7 @@ public abstract class WebSocketServerComponentAbstract<M extends WebSocketServer
 
     private boolean allowExtensions = false;
     private WebSocketServerDecoder decoderAdapter = new WebSocketServerDecoder();
+    private WebSocketEncoder webSocketEncoder = new WebSocketEncoder(this);
     private Map<String, ChannelGroup> uriGroup = new ConcurrentHashMap<>(36);
 
     public WebSocketServerComponentAbstract(ConnectProperties connectProperties) {
@@ -66,7 +68,7 @@ public abstract class WebSocketServerComponentAbstract<M extends WebSocketServer
         // 注：netty自己会处理
 //        p.addFirst("IOT:WEBSOCKET:AGGREGATOR",new HttpObjectAggregator(65536));
         // 替换默认的编码器到WebSocket编码
-        p.replace(SERVER_ENCODER_HANDLER, SERVER_ENCODER_HANDLER, WebSocketEncoder.getInstance());
+        p.replace(SERVER_ENCODER_HANDLER, SERVER_ENCODER_HANDLER, webSocketEncoder);
         p.addFirst("IOT:HTTP:CODEC", new HttpServerCodec());
     }
 
