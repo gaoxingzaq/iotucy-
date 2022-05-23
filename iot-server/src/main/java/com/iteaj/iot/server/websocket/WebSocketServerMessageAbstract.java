@@ -30,7 +30,7 @@ public abstract class WebSocketServerMessageAbstract extends ServerMessage imple
 
     @Override
     public String uri() {
-        return request().uri();
+        return ((HttpRequestWrapper) request()).getRawPath();
     }
 
     @Override

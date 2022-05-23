@@ -1,19 +1,32 @@
 package com.iteaj.iot.websocket;
 
 import com.iteaj.iot.message.DefaultMessageBody;
+import io.netty.handler.codec.http.websocketx.WebSocketCloseStatus;
 
 public class WebSocketCloseBody extends DefaultMessageBody {
 
+
+    private int rsv;
     private String reasonText;
+    private WebSocketCloseStatus status;
 
-    public WebSocketCloseBody() {}
+    public WebSocketCloseBody() {
+        this(WebSocketCloseStatus.NORMAL_CLOSURE, "");
+    }
 
-    public WebSocketCloseBody(String reasonText) {
+    public WebSocketCloseBody(WebSocketCloseStatus status, String reasonText) {
+        this.status = status;
         this.reasonText = reasonText;
     }
 
-    public WebSocketCloseBody(byte[] binaryData) {
+    public WebSocketCloseBody(WebSocketCloseStatus status, byte[] binaryData) {
         super(binaryData);
+        this.status = status;
+    }
+
+    public WebSocketCloseBody(int rsv, byte[] binaryData) {
+        super(binaryData);
+        this.rsv = rsv;
     }
 
     /**
@@ -30,5 +43,21 @@ public class WebSocketCloseBody extends DefaultMessageBody {
 
     public void setReasonText(String reasonText) {
         this.reasonText = reasonText;
+    }
+
+    public int getRsv() {
+        return rsv;
+    }
+
+    public void setRsv(int rsv) {
+        this.rsv = rsv;
+    }
+
+    public WebSocketCloseStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(WebSocketCloseStatus status) {
+        this.status = status;
     }
 }

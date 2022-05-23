@@ -68,9 +68,11 @@ public class WebSocketClientDecoder extends SimpleChannelInboundHandler<Object> 
                     } else if(frame instanceof BinaryWebSocketFrame){
                         ((WebSocketMessage) socketMessage).setFrameType(WebSocketFrameType.Binary);
                     } else if(frame instanceof CloseWebSocketFrame) {
+                        this.getClient().disconnect(true); // 服务器主动断开链接
                         ((WebSocketMessage) socketMessage).setFrameType(WebSocketFrameType.Close);
                     }
 
+                    ((WebSocketClientMessage) socketMessage).setProperties(this.client.getConfig());
                     ctx.fireChannelRead(socketMessage);
                 }
             }

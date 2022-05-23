@@ -5,14 +5,13 @@ import com.iteaj.iot.client.ClientHandleFactory;
 import com.iteaj.iot.client.ClientProxyServerComponent;
 import com.iteaj.iot.client.ClientProxyServerHandle;
 import com.iteaj.iot.client.handle.ClientHandleBeanPostProcessor;
-import com.iteaj.iot.codec.SocketMessageDecoder;
 import com.iteaj.iot.codec.adapter.SocketMessageDecoderDelegation;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.*;
 import com.iteaj.iot.server.codec.DeviceProtocolEncoder;
 import com.iteaj.iot.server.handle.EventManagerHandler;
 import com.iteaj.iot.server.handle.ProtocolBusinessHandler;
-import com.iteaj.iot.server.websocket.DefaultWebSocketProtocolHandle;
+import com.iteaj.iot.server.websocket.DefaultWebSocketServerProtocolHandle;
 import com.iteaj.iot.server.websocket.DefaultWebSocketServerComponent;
 import io.netty.bootstrap.AbstractBootstrap;
 import io.netty.bootstrap.Bootstrap;
@@ -345,8 +344,8 @@ public class IotServeBootstrap implements InitializingBean
 
     @Bean
     @ConditionalOnBean(DefaultWebSocketServerComponent.class)
-    public DefaultWebSocketProtocolHandle defaultWebSocketProtocolHandle() {
-        return new DefaultWebSocketProtocolHandle();
+    public DefaultWebSocketServerProtocolHandle defaultWebSocketProtocolHandle() {
+        return new DefaultWebSocketServerProtocolHandle();
     }
 
     @Override

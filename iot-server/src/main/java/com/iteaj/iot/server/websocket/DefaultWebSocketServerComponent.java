@@ -29,7 +29,7 @@ public class DefaultWebSocketServerComponent extends WebSocketServerComponentAbs
 
     @Override
     public AbstractProtocol getProtocol(DefaultWebSocketServerMessage message) {
-        return new DefaultWebSocketAcceptProtocol(message);
+        return new DefaultWebSocketServerProtocol(message);
     }
 
     @Override

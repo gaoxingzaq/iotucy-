@@ -13,6 +13,7 @@ import io.netty.handler.codec.MessageToMessageEncoder;
 import io.netty.handler.codec.http.websocketx.BinaryWebSocketFrame;
 import io.netty.handler.codec.http.websocketx.CloseWebSocketFrame;
 import io.netty.handler.codec.http.websocketx.TextWebSocketFrame;
+import io.netty.util.ReferenceCounted;
 
 import java.util.List;
 
@@ -39,6 +40,10 @@ public class WebSocketEncoder extends MessageToMessageEncoder<Object> {
         } else if(msg instanceof WebSocketMessage) {
             writeMessage = (ServerMessage) msg;
         } else {
+            // 处理编码器会自动释放一次
+            if(msg instanceof ReferenceCounted) {
+                ((ReferenceCounted) msg).retain();
+            }
             out.add(msg);
             return;
         }
@@ -56,16 +61,15 @@ public class WebSocketEncoder extends MessageToMessageEncoder<Object> {
             } else if(type == WebSocketFrameType.Close) {
                 out.add(createCloseWebSocketFrame(writeMessage));
             } else {
-                throw new WebSocketException("不支持的Websocket帧类型["+type+"]");
+                ctx.fireExceptionCaught(new WebSocketException("不支持的Websocket帧类型["+type+"]"));
             }
         } else {
-            throw new WebSocketException("Websocket只支持编码报文类型["+WebSocketMessage.class.getSimpleName()+"]");
+            ctx.fireExceptionCaught(new WebSocketException("Websocket只支持编码报文类型["+WebSocketMessage.class.getSimpleName()+"]"));
         }
     }
 
     private CloseWebSocketFrame createCloseWebSocketFrame(SocketMessage requestMessage) {
-        WebSocketCloseHead closeHead = (WebSocketCloseHead) requestMessage.getHead();
         WebSocketCloseBody closeBody = (WebSocketCloseBody) requestMessage.getBody();
-        return new CloseWebSocketFrame(closeHead.getStatus(), closeBody.getReasonText());
+        return new CloseWebSocketFrame(closeBody.getStatus(), closeBody.getReasonText());
     }
 }

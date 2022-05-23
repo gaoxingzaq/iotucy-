@@ -1,0 +1,33 @@
+package com.iteaj.iot.test.server.websocket;
+
+import com.iteaj.iot.server.websocket.DefaultWebSocketServerProtocol;
+import com.iteaj.iot.server.websocket.WebSocketServerListener;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+
+@Component
+public class TestCloseWebSocketServerListener implements WebSocketServerListener {
+
+    private Logger logger = LoggerFactory.getLogger(getClass());
+
+    @Override
+    public String uri() {
+        return "/close";
+    }
+
+    @Override
+    public void onText(DefaultWebSocketServerProtocol protocol) {
+
+    }
+
+    @Override
+    public void onClose(DefaultWebSocketServerProtocol protocol) {
+        logger.info("客户端关闭测试：" + protocol.getEquipCode());
+    }
+
+    @Override
+    public void onBinary(DefaultWebSocketServerProtocol protocol) {
+
+    }
+}

@@ -13,14 +13,14 @@ import org.springframework.beans.factory.InitializingBean;
 import java.util.HashMap;
 import java.util.Map;
 
-public class DefaultWebSocketProtocolHandle implements ServerProtocolHandle<DefaultWebSocketAcceptProtocol>, InitializingBean, BeanFactoryAware {
+public class DefaultWebSocketServerProtocolHandle implements ServerProtocolHandle<DefaultWebSocketServerProtocol>, InitializingBean, BeanFactoryAware {
 
     private BeanFactory beanFactory;
     private Logger logger = LoggerFactory.getLogger(getClass());
     private Map<String, WebSocketServerListener> listeners = new HashMap<>();
 
     @Override
-    public Object handle(DefaultWebSocketAcceptProtocol protocol) {
+    public Object handle(DefaultWebSocketServerProtocol protocol) {
         DefaultWebSocketServerMessage requestMessage = protocol.requestMessage();
         WebSocketServerListener listener = listeners.get(requestMessage.uri());
         if(listener != null) {

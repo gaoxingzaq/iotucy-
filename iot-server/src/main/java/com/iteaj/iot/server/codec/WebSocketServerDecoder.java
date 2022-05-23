@@ -82,6 +82,7 @@ public class WebSocketServerDecoder extends SimpleChannelInboundHandler<Object> 
                 } else if(frame instanceof BinaryWebSocketFrame){
                     ((WebSocketServerMessage) socketMessage).setFrameType(WebSocketFrameType.Binary);
                 } else if(frame instanceof CloseWebSocketFrame) {
+                    ctx.close(); // 客户端主动关闭链接
                     ((WebSocketServerMessage) socketMessage).setFrameType(WebSocketFrameType.Close);
                 }
 

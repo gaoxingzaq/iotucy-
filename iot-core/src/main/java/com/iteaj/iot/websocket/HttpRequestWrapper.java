@@ -9,12 +9,18 @@ import io.netty.handler.codec.http.websocketx.WebSocketVersion;
 
 public class HttpRequestWrapper implements HttpRequest {
 
+    private String rawPath;
     private HttpRequest request;
     private WebSocketVersion version;
 
     public HttpRequestWrapper(HttpRequest request, WebSocketVersion version) {
         this.request = request;
         this.version = version;
+        this.rawPath = request.uri();
+        int indexOf = this.rawPath.indexOf("?");
+        if(indexOf > 0) {
+            this.rawPath = this.rawPath.substring(0, indexOf);
+        }
     }
 
     @Override
@@ -88,5 +94,9 @@ public class HttpRequestWrapper implements HttpRequest {
 
     public HttpRequest getRequest() {
         return request;
+    }
+
+    public String getRawPath() {
+        return rawPath;
     }
 }

@@ -4,6 +4,7 @@ import com.iteaj.iot.ProtocolType;
 
 public enum WebSocketProtocolType implements ProtocolType {
 
+    Close("关闭"),
     Default_Server("默认WebSocket服务端实现"),
     Default_Client("默认WebSocket客户端实现")
     ;

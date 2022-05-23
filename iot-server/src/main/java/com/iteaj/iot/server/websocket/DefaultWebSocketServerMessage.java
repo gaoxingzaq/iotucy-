@@ -1,6 +1,7 @@
 package com.iteaj.iot.server.websocket;
 
 import com.iteaj.iot.message.DefaultMessageHead;
+import com.iteaj.iot.websocket.WebSocketCloseHead;
 import com.iteaj.iot.websocket.WebSocketFrameType;
 import com.iteaj.iot.websocket.WebSocketProtocolType;
 
@@ -30,7 +31,15 @@ public class DefaultWebSocketServerMessage extends WebSocketServerMessageAbstrac
 
     @Override
     protected MessageHead doBuild(byte[] message) {
+        if(frameType() == WebSocketFrameType.Close) {
+            return new WebSocketCloseHead(getChannelId());
+        }
+
         return new DefaultMessageHead(getChannelId(), null, WebSocketProtocolType.Default_Server);
     }
 
+    @Override
+    public DefaultWebSocketServerMessage setFrameType(WebSocketFrameType frameType) {
+        return (DefaultWebSocketServerMessage) super.setFrameType(frameType);
+    }
 }
