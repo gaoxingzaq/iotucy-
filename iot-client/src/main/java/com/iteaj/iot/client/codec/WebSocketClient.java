@@ -1,12 +1,16 @@
 package com.iteaj.iot.client.codec;
 
+import com.iteaj.iot.CoreConst;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.client.websocket.WebSocketClientComponentAbstract;
 import com.iteaj.iot.client.websocket.WebSocketClientConnectProperties;
 import io.netty.channel.Channel;
+import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandler;
 import io.netty.handler.codec.http.HttpClientCodec;
+
+import java.util.List;
 
 import static com.iteaj.iot.CoreConst.CLIENT_ENCODER_HANDLER;
 import static com.iteaj.iot.CoreConst.SERVER_ENCODER_HANDLER;
@@ -38,5 +42,19 @@ public class WebSocketClient extends TcpSocketClient {
     @Override
     public WebSocketClientComponentAbstract getClientComponent() {
         return (WebSocketClientComponentAbstract) super.getClientComponent();
+    }
+
+    @Override
+    public synchronized void reconnection(Channel channel) {
+        Object o = channel.attr(CoreConst.WEBSOCKET_CLOSE).get();
+        /**
+         * 属于关闭请求, 直接移除客户端
+         * @see com.iteaj.iot.websocket.WebSocketEncoder#encode(ChannelHandlerContext, Object, List)
+         */
+        if(o instanceof Boolean) {
+            this.disconnect(true);
+        } else {
+            super.reconnection(channel);
+        }
     }
 }

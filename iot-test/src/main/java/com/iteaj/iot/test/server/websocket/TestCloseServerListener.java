@@ -4,10 +4,12 @@ import com.iteaj.iot.server.websocket.DefaultWebSocketServerProtocol;
 import com.iteaj.iot.server.websocket.WebSocketServerListener;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 @Component
-public class TestCloseWebSocketServerListener implements WebSocketServerListener {
+@ConditionalOnProperty(prefix = "iot.server", name = "websocket.start", havingValue = "true")
+public class TestCloseServerListener implements WebSocketServerListener {
 
     private Logger logger = LoggerFactory.getLogger(getClass());
 

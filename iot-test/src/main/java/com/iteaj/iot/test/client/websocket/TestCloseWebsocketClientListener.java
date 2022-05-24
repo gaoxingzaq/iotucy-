@@ -2,12 +2,16 @@ package com.iteaj.iot.test.client.websocket;
 
 import com.iteaj.iot.client.websocket.DefaultWebSocketClientProtocol;
 import com.iteaj.iot.client.websocket.WebSocketClientListener;
+import com.iteaj.iot.server.IotServerProperties;
 import com.iteaj.iot.test.IotTestProperties;
 import io.netty.handler.codec.http.websocketx.WebSocketCloseStatus;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
+/**
+ * 关闭帧测试
+ */
 @Component
 @ConditionalOnProperty(prefix = "iot.server", name = "websocket.start", havingValue = "true")
 public class TestCloseWebsocketClientListener implements WebSocketClientListener {
@@ -15,10 +19,14 @@ public class TestCloseWebsocketClientListener implements WebSocketClientListener
     @Autowired
     private IotTestProperties properties;
 
+    @Autowired
+    private IotServerProperties serverProperties;
+
     @Override
     public String uri() {
         String host = properties.getHost();
-        return "ws://"+host+":8088/close";
+        IotServerProperties.WebSocketConnectProperties websocket = serverProperties.getWebsocket();
+        return String.format("ws://%s:%d/close", host, websocket.getPort());
     }
 
     @Override

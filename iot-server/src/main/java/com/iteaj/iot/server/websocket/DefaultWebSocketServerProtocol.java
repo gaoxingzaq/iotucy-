@@ -175,6 +175,40 @@ public class DefaultWebSocketServerProtocol extends ClientInitiativeProtocol<Def
     /**
      * 发送报文到所有指定uri的通道
      * @param uri
+     * @param text 文本报文 UTF-8
+     * @return
+     */
+    public static Optional<ChannelGroupFuture> writeGroup(String uri, String text) {
+        SocketServerComponent serverComponent = IotServeBootstrap.getServerComponent(DefaultWebSocketServerMessage.class);
+        if(serverComponent instanceof DefaultWebSocketServerComponent) {
+            DefaultWebSocketServerMessage serverMessage = new DefaultWebSocketServerMessage(text
+                    .getBytes(StandardCharsets.UTF_8)).setFrameType(WebSocketFrameType.Text);
+            return ((DefaultWebSocketServerComponent) serverComponent).writeGroup(uri, serverMessage);
+        } else {
+            throw new IllegalStateException("未启用websocket组件[DefaultWebSocketServerComponent]");
+        }
+    }
+
+    /**
+     * 发送报文到
+     * @param uri
+     * @param msg 二进制报文
+     * @param matcher 匹配要写入到哪些客户端
+     * @return
+     */
+    public static Optional<ChannelGroupFuture> writeGroup(String uri, byte[] msg, WebSocketChannelMatcher matcher) {
+        SocketServerComponent serverComponent = IotServeBootstrap.getServerComponent(DefaultWebSocketServerMessage.class);
+        if(serverComponent instanceof DefaultWebSocketServerComponent) {
+            DefaultWebSocketServerMessage message = new DefaultWebSocketServerMessage(msg).setFrameType(WebSocketFrameType.Binary);
+            return ((DefaultWebSocketServerComponent) serverComponent).writeGroup(uri, message, matcher);
+        } else {
+            throw new IllegalStateException("未启用websocket组件[DefaultWebSocketServerComponent]");
+        }
+    }
+
+    /**
+     * 发送报文到所有指定uri的通道
+     * @param uri
      * @param msg
      * @return
      */

@@ -2,6 +2,8 @@ package com.iteaj.iot;
 
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.websocket.HttpRequestWrapper;
+import io.netty.handler.codec.http.HttpRequest;
 import io.netty.util.AttributeKey;
 
 public interface CoreConst {
@@ -51,7 +53,15 @@ public interface CoreConst {
      */
     AttributeKey EQUIP_CODE = AttributeKey.newInstance("IOT:EquipCode");
 
-    AttributeKey WEBSOCKET_REQ = AttributeKey.newInstance("IOT:WEBSOCKET:REQ");
+    /**
+     * Websocket请求对象
+     */
+    AttributeKey<HttpRequestWrapper> WEBSOCKET_REQ = AttributeKey.newInstance("IOT:WEBSOCKET:REQ");
+
+    /**
+     * Websocket关闭标识
+     */
+    AttributeKey<Boolean> WEBSOCKET_CLOSE = AttributeKey.newInstance("IOT:WEBSOCKET:CLOSE");
 
     /**
      * 客户端key

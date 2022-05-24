@@ -2,19 +2,15 @@ package com.iteaj.iot.client.websocket;
 
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.SocketMessage;
-import com.iteaj.iot.client.ClientConnectProperties;
-import com.iteaj.iot.client.IotClient;
-import com.iteaj.iot.client.MultiClientManager;
-import com.iteaj.iot.client.TcpSocketClient;
+import com.iteaj.iot.client.*;
 import com.iteaj.iot.client.codec.WebSocketClient;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.util.CollectionUtils;
+import com.iteaj.iot.websocket.WebSocketException;
 
-import java.util.List;
+import java.net.URI;
 
 public class DefaultWebSocketClientComponent extends WebSocketClientComponentAbstract<DefaultWebSocketClientMessage> {
 
-    private List<WebSocketClientListener> listeners;
+    private DefaultWebSocketListenerManager listenerManager;
 
     public DefaultWebSocketClientComponent() { }
 
@@ -53,31 +49,34 @@ public class DefaultWebSocketClientComponent extends WebSocketClientComponentAbs
     }
 
     @Override
+    public SocketClient createNewClientAndConnect(ClientConnectProperties config) {
+        if(config instanceof WebSocketClientConnectProperties) {
+            if(((WebSocketClientConnectProperties) config).getListener() == null) {
+                URI uri = ((WebSocketClientConnectProperties) config).getUri();
+                WebSocketClientListener listener = listenerManager.getListenerByURI(uri);
+                if(listener != null) {
+                    ((WebSocketClientConnectProperties) config).setListener(listener);
+                } else {
+                    logger.warn("uri["+uri.getAuthority()+uri.getPath()+"]没有匹配到监听器");
+                }
+            }
+        } else {
+            throw new WebSocketException("websocket协议请使用配置类型["+WebSocketClientConnectProperties.class.getSimpleName()+"]");
+        }
+        return super.createNewClientAndConnect(config);
+    }
+
+    @Override
     public void connect() {
         super.connect();
-        if(!CollectionUtils.isEmpty(this.listeners)) {
-            // 连接所有需要监听的客户端
-            this.listeners.forEach(item -> {
-                WebSocketClientConnectProperties properties = item.properties();
-                IotClient client = getClient(properties);
-                if(client != null) {
-                    return;
-                }
+        IotClientBootstrap.applicationContext.getAutowireCapableBeanFactory()
+                .getBeanProvider(DefaultWebSocketListenerManager.class).ifAvailable(manager -> {
+            listenerManager = manager;
 
-                // 绑定对应的连接
-                properties.setListener(item);
+            //创建所有websocket客户端
+            manager.getListenerConfig().forEach(properties -> {
                 createNewClientAndConnect(properties);
             });
-        }
+        });
     }
-
-    public List<WebSocketClientListener> getListeners() {
-        return listeners;
-    }
-
-    @Autowired
-    public void setListeners(List<WebSocketClientListener> listeners) {
-        this.listeners = listeners;
-    }
-
 }

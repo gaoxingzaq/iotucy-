@@ -2,16 +2,25 @@ package com.iteaj.iot.client.websocket;
 
 import com.iteaj.iot.Message;
 import com.iteaj.iot.ProtocolType;
+import com.iteaj.iot.client.ClientComponent;
+import com.iteaj.iot.client.IotClient;
+import com.iteaj.iot.client.IotClientBootstrap;
+import com.iteaj.iot.client.codec.WebSocketClient;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.message.DefaultMessageHead;
 import com.iteaj.iot.utils.ByteUtil;
 import com.iteaj.iot.websocket.*;
+import io.netty.channel.ChannelFuture;
 import io.netty.handler.codec.http.websocketx.WebSocketCloseStatus;
 
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+import java.util.Optional;
 
 public class DefaultWebSocketClientProtocol extends ServerInitiativeProtocol<DefaultWebSocketClientMessage> {
 
+    private String text;
+    private byte[] binaryData;
     private DefaultWebSocketClientMessage response;
 
     public DefaultWebSocketClientProtocol(DefaultWebSocketClientMessage requestMessage) {
@@ -26,6 +35,12 @@ public class DefaultWebSocketClientProtocol extends ServerInitiativeProtocol<Def
             byte[] reason = ByteUtil.subBytes(message, 2);
             requestMessage.setBody(new WebSocketCloseBody(WebSocketCloseStatus
                     .valueOf(statusCode), new String(reason, Charset.defaultCharset())));
+        } else if(requestMessage().frameType() == WebSocketFrameType.Text) {
+            this.text = new String(requestMessage().getMessage(), StandardCharsets.UTF_8);
+        } else if(requestMessage().frameType() == WebSocketFrameType.Binary) {
+            this.binaryData = requestMessage().getMessage();
+        } else {
+
         }
     }
 
@@ -68,16 +83,82 @@ public class DefaultWebSocketClientProtocol extends ServerInitiativeProtocol<Def
         this.response = new DefaultWebSocketClientMessage(closeHead, new WebSocketCloseBody(status, reasonText)).setFrameType(WebSocketFrameType.Close);
     }
 
+    /**
+     * 写文本报文到服务端
+     * @param properties 客户端配置
+     * @param text UTF-8
+     * @return
+     */
+    public static Optional<ChannelFuture> writer(WebSocketClientConnectProperties properties, String text) {
+        ClientComponent component = IotClientBootstrap.getClientComponentFactory().getByClass(DefaultWebSocketClientMessage.class);
+        if(component instanceof DefaultWebSocketClientComponent) {
+            IotClient client = component.getClient(properties);
+            if(client instanceof WebSocketClient) {
+                DefaultWebSocketClientMessage message = new DefaultWebSocketClientMessage(text
+                        .getBytes(StandardCharsets.UTF_8)).setFrameType(WebSocketFrameType.Text);
+                return Optional.ofNullable(((WebSocketClient) client).getChannel().writeAndFlush(message));
+            } else {
+                throw new WebSocketException("查找不到客户端["+properties.connectKey()+"]");
+            }
+        } else {
+            throw new WebSocketException("未注入组件["+DefaultWebSocketClientComponent.class+"]");
+        }
+    }
+
+    /**
+     * 写二进制报文到服务端
+     * @param properties 客户端配置
+     * @param binaryData
+     * @return
+     */
+    public static Optional<ChannelFuture> writer(WebSocketClientConnectProperties properties, byte[] binaryData) {
+        ClientComponent component = IotClientBootstrap.getClientComponentFactory().getByClass(DefaultWebSocketClientMessage.class);
+        if(component instanceof DefaultWebSocketClientComponent) {
+            IotClient client = component.getClient(properties);
+            if(client instanceof WebSocketClient) {
+                DefaultWebSocketClientMessage message = new DefaultWebSocketClientMessage(binaryData).setFrameType(WebSocketFrameType.Binary);
+                return Optional.ofNullable(((WebSocketClient) client).getChannel().writeAndFlush(message));
+            } else {
+                throw new WebSocketException("查找不到客户端["+properties.connectKey()+"]");
+            }
+        } else {
+            throw new WebSocketException("未注入组件["+DefaultWebSocketClientComponent.class+"]");
+        }
+    }
+
+    /**
+     * 关闭指定客户端
+     * @param properties 客户端配置
+     * @param status 关闭状态
+     * @param reasonText 关闭原因
+     * @return
+     */
+    public static Optional<ChannelFuture> close(WebSocketClientConnectProperties properties, WebSocketCloseStatus status, String reasonText) {
+        ClientComponent component = IotClientBootstrap.getClientComponentFactory().getByClass(DefaultWebSocketClientMessage.class);
+        if(component instanceof DefaultWebSocketClientComponent) {
+            IotClient client = component.getClient(properties);
+            if(client instanceof WebSocketClient) {
+                WebSocketCloseHead closeHead = new WebSocketCloseHead(null);
+                WebSocketCloseBody closeBody = new WebSocketCloseBody(status, reasonText);
+                DefaultWebSocketClientMessage message = new DefaultWebSocketClientMessage(closeHead, closeBody).setFrameType(WebSocketFrameType.Close);
+                return Optional.ofNullable(((WebSocketClient) client).getChannel().writeAndFlush(message));
+            } else {
+                throw new WebSocketException("查找不到客户端["+properties.connectKey()+"]");
+            }
+        } else {
+            throw new WebSocketException("未注入组件["+DefaultWebSocketClientComponent.class+"]");
+        }
+    }
+
     @Override
     protected DefaultWebSocketClientMessage doBuildResponseMessage() {
         DefaultWebSocketClientMessage requestMessage = this.requestMessage();
 
-        // 关闭报文
+        // 如果请求的报文是关闭帧, 客户端将直接关闭请求则不能在响应给请求端
         if(requestMessage.frameType() == WebSocketFrameType.Close) {
-            Message.MessageHead head = requestMessage.getHead();
-            WebSocketCloseHead closeHead = new WebSocketCloseHead(head.getEquipCode());
-            return new DefaultWebSocketClientMessage(closeHead
-                    , new WebSocketCloseBody()).setFrameType(WebSocketFrameType.Close);
+            if(this.response != null) {
+                throw new WebSocketException("服务端已主动关闭");
+            }
         }
         return this.response;
     }
@@ -85,5 +166,13 @@ public class DefaultWebSocketClientProtocol extends ServerInitiativeProtocol<Def
     @Override
     public ProtocolType protocolType() {
         return WebSocketProtocolType.Default_Server;
+    }
+
+    public String getText() {
+        return text;
+    }
+
+    public byte[] getBinaryData() {
+        return binaryData;
     }
 }

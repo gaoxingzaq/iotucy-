@@ -7,11 +7,18 @@ import io.netty.handler.codec.http.HttpRequest;
 import io.netty.handler.codec.http.HttpVersion;
 import io.netty.handler.codec.http.websocketx.WebSocketVersion;
 
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
 public class HttpRequestWrapper implements HttpRequest {
 
     private String rawPath;
     private HttpRequest request;
     private WebSocketVersion version;
+    private Map<String, String> queryParams = new HashMap<>();
 
     public HttpRequestWrapper(HttpRequest request, WebSocketVersion version) {
         this.request = request;
@@ -20,6 +27,10 @@ public class HttpRequestWrapper implements HttpRequest {
         int indexOf = this.rawPath.indexOf("?");
         if(indexOf > 0) {
             this.rawPath = this.rawPath.substring(0, indexOf);
+            String queryStr = this.request.uri().substring(indexOf);
+            this.queryParams = Arrays.stream(queryStr.split("&"))
+                    .map(item -> item.split("="))
+                    .collect(Collectors.toMap(item -> item[0], item -> item[1]));
         }
     }
 
@@ -98,5 +109,9 @@ public class HttpRequestWrapper implements HttpRequest {
 
     public String getRawPath() {
         return rawPath;
+    }
+
+    public Optional<String> getQueryParam(String key) {
+        return Optional.ofNullable(this.queryParams.get(key));
     }
 }

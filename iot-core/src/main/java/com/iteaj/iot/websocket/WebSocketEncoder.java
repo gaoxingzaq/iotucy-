@@ -1,9 +1,6 @@
 package com.iteaj.iot.websocket;
 
-import com.iteaj.iot.FrameworkComponent;
-import com.iteaj.iot.Protocol;
-import com.iteaj.iot.ProtocolPreservable;
-import com.iteaj.iot.SocketMessage;
+import com.iteaj.iot.*;
 import com.iteaj.iot.protocol.socket.AbstractSocketProtocol;
 import com.iteaj.iot.server.ServerMessage;
 import io.netty.buffer.Unpooled;
@@ -13,6 +10,7 @@ import io.netty.handler.codec.MessageToMessageEncoder;
 import io.netty.handler.codec.http.websocketx.BinaryWebSocketFrame;
 import io.netty.handler.codec.http.websocketx.CloseWebSocketFrame;
 import io.netty.handler.codec.http.websocketx.TextWebSocketFrame;
+import io.netty.util.Attribute;
 import io.netty.util.ReferenceCounted;
 
 import java.util.List;
@@ -29,6 +27,11 @@ public class WebSocketEncoder extends MessageToMessageEncoder<Object> {
     @Override
     protected void encode(ChannelHandlerContext ctx, Object msg, List<Object> out) throws Exception {
         SocketMessage writeMessage;
+        Attribute<Boolean> closeFlag = ctx.channel().attr(CoreConst.WEBSOCKET_CLOSE);
+        if(closeFlag.get() != null) {
+            throw new WebSocketException("连接已关闭");
+        }
+
         if(msg instanceof AbstractSocketProtocol) {
             writeMessage = ((AbstractSocketProtocol) msg).responseMessage();
             if(msg instanceof ProtocolPreservable) {
@@ -38,7 +41,7 @@ public class WebSocketEncoder extends MessageToMessageEncoder<Object> {
                 }
             }
         } else if(msg instanceof WebSocketMessage) {
-            writeMessage = (ServerMessage) msg;
+            writeMessage = (SocketMessage) msg;
         } else {
             // 处理编码器会自动释放一次
             if(msg instanceof ReferenceCounted) {
@@ -60,11 +63,13 @@ public class WebSocketEncoder extends MessageToMessageEncoder<Object> {
                 out.add(new BinaryWebSocketFrame(Unpooled.copiedBuffer(writeMessage.getMessage())));
             } else if(type == WebSocketFrameType.Close) {
                 out.add(createCloseWebSocketFrame(writeMessage));
+                // 标识是关闭请求, 标识连接已经关闭
+                closeFlag.set(Boolean.valueOf(true));
             } else {
-                ctx.fireExceptionCaught(new WebSocketException("不支持的Websocket帧类型["+type+"]"));
+                throw new WebSocketException("不支持的Websocket帧类型["+type+"]");
             }
         } else {
-            ctx.fireExceptionCaught(new WebSocketException("Websocket只支持编码报文类型["+WebSocketMessage.class.getSimpleName()+"]"));
+            throw new WebSocketException("Websocket只支持编码报文类型["+WebSocketMessage.class.getSimpleName()+"]");
         }
     }
 

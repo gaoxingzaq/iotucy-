@@ -26,9 +26,9 @@ import static com.iteaj.iot.CoreConst.SERVER_ENCODER_HANDLER;
 public abstract class WebSocketServerComponentAbstract<M extends WebSocketServerMessageAbstract> extends TcpDecoderServerComponent<M> implements WebSocketServerComponent<M> {
 
     private boolean allowExtensions = false;
-    private WebSocketServerDecoder decoderAdapter = new WebSocketServerDecoder();
     private WebSocketEncoder webSocketEncoder = new WebSocketEncoder(this);
     private Map<String, ChannelGroup> uriGroup = new ConcurrentHashMap<>(36);
+    private WebSocketServerDecoder decoderAdapter = new WebSocketServerDecoder(this);
 
     public WebSocketServerComponentAbstract(ConnectProperties connectProperties) {
         super(connectProperties);

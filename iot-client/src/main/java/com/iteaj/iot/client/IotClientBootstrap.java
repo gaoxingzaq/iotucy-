@@ -2,17 +2,16 @@ package com.iteaj.iot.client;
 
 import com.iteaj.iot.*;
 import com.iteaj.iot.business.BusinessFactory;
-import com.iteaj.iot.client.component.SingleTcpClientComponent;
-import com.iteaj.iot.client.component.SocketClientComponent;
 import com.iteaj.iot.client.http.HttpManager;
 import com.iteaj.iot.client.http.okhttp.OkHttpManager;
 import com.iteaj.iot.client.proxy.ProxyClientComponent;
 import com.iteaj.iot.client.websocket.DefaultWebSocketClientComponent;
 import com.iteaj.iot.client.websocket.DefaultWebSocketClientProtocolHandle;
+import com.iteaj.iot.client.websocket.DefaultWebSocketListenerManager;
 import com.iteaj.iot.client.websocket.WebSocketClientListener;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.InitializingBean;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.context.event.ApplicationStartedEvent;
@@ -23,7 +22,6 @@ import org.springframework.context.ApplicationEvent;
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.annotation.Order;
-import org.springframework.util.CollectionUtils;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -36,11 +34,15 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
     public static ApplicationContext applicationContext;
     public static ClientComponentFactory clientComponentFactory;
 
-    @Autowired
     private ClientProperties properties;
     public static HttpManager httpManager;
     public static DeviceManager deviceManager;
-    protected static IotThreadManager threadManager;
+    protected IotThreadManager threadManager;
+
+    public IotClientBootstrap(IotThreadManager threadManager, ClientProperties properties) {
+        this.properties = properties;
+        this.threadManager = threadManager;
+    }
 
     @Override
     public void onApplicationEvent(ApplicationStartedEvent contextRefreshedEvent) {
@@ -59,23 +61,7 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
     }
 
     @Override
-    public void afterPropertiesSet() throws Exception {
-        threadManager = applicationContext.getBean(IotThreadManager.class);
-        clientComponentFactory = applicationContext.getBean(ClientComponentFactory.class);
-
-        // 初始化所有客户端
-        if(!CollectionUtils.isEmpty(clientComponentFactory.getComponents())) {
-            clientComponentFactory.getComponents().forEach(item -> {
-                if(item instanceof SocketClientComponent) {
-                    item.init(threadManager.getWorkerGroup());
-                } else if(item instanceof SingleTcpClientComponent) {
-                    item.init(threadManager.getWorkerGroup());
-                } else {
-                    item.init();
-                }
-            });
-        }
-    }
+    public void afterPropertiesSet() throws Exception { }
 
     public static <T extends IotClient> T getClient(Class<? extends ClientMessage> clazz, Object clientKey) {
         ClientComponent clientComponent = clientComponentFactory.getByClass(clazz);
@@ -154,8 +140,8 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
     }
 
     @Bean
-    public ClientComponentFactory clientComponentFactory() {
-        return new ClientComponentFactory();
+    public ClientComponentFactory clientComponentFactory(IotThreadManager threadManager, ObjectProvider<List<ClientComponent>> provider) {
+        return clientComponentFactory = new ClientComponentFactory(threadManager, provider.getIfAvailable());
     }
 
     @Bean
@@ -174,5 +160,11 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
     @ConditionalOnBean(WebSocketClientListener.class)
     public DefaultWebSocketClientProtocolHandle defaultWebSocketClientProtocolHandle(DefaultWebSocketClientComponent clientComponent) {
         return new DefaultWebSocketClientProtocolHandle(clientComponent);
+    }
+
+    @Bean
+    @ConditionalOnBean(WebSocketClientListener.class)
+    public DefaultWebSocketListenerManager defaultWebSocketListenerManager(List<WebSocketClientListener> listeners) {
+        return new DefaultWebSocketListenerManager(listeners);
     }
 }

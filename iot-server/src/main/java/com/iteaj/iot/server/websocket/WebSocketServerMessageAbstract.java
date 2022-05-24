@@ -4,6 +4,7 @@ import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.websocket.HttpRequestWrapper;
 import com.iteaj.iot.websocket.WebSocketFrameType;
 import com.iteaj.iot.websocket.WebSocketMessage;
+import com.iteaj.iot.websocket.WebSocketServerMessage;
 import io.netty.handler.codec.http.HttpRequest;
 import io.netty.handler.codec.http.websocketx.WebSocketVersion;
 
@@ -13,7 +14,7 @@ import java.util.stream.Collectors;
 
 public abstract class WebSocketServerMessageAbstract extends ServerMessage implements WebSocketServerMessage {
 
-    private HttpRequest request;
+    private HttpRequestWrapper request;
     private WebSocketFrameType frameType;
 
     public WebSocketServerMessageAbstract(byte[] message) {
@@ -30,12 +31,12 @@ public abstract class WebSocketServerMessageAbstract extends ServerMessage imple
 
     @Override
     public String uri() {
-        return ((HttpRequestWrapper) request()).getRawPath();
+        return request().getRawPath();
     }
 
     @Override
     public WebSocketVersion version() {
-        return ((HttpRequestWrapper)request()).getVersion();
+        return request().getVersion();
     }
 
     @Override
@@ -45,21 +46,7 @@ public abstract class WebSocketServerMessageAbstract extends ServerMessage imple
 
     @Override
     public Optional<String> getQueryParam(String key) {
-        String uri = this.request().uri();
-        int indexOf = uri.indexOf("?");
-        if(indexOf > 0) {
-            String substring = uri.substring(0, indexOf);
-            if(substring != null) {
-                String collect = Arrays.stream(substring.split("&"))
-                        .map(item -> item.split("="))
-                        .filter(item -> item[0].equals(key))
-                        .map(item -> item[1])
-                        .collect(Collectors.joining(","));
-                return Optional.ofNullable(collect);
-            }
-        }
-
-        return Optional.empty();
+        return request().getQueryParam(key);
     }
 
     @Override
@@ -77,12 +64,12 @@ public abstract class WebSocketServerMessageAbstract extends ServerMessage imple
     }
 
     @Override
-    public HttpRequest request() {
+    public HttpRequestWrapper request() {
         return this.request;
     }
 
     @Override
-    public WebSocketMessage setRequest(HttpRequest request) {
+    public WebSocketMessage setRequest(HttpRequestWrapper request) {
         this.request = request;
         return this;
     }

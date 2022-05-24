@@ -9,6 +9,7 @@ import com.iteaj.iot.client.websocket.WebSocketClientMessage;
 import com.iteaj.iot.codec.SocketMessageDecoder;
 import com.iteaj.iot.codec.adapter.SocketMessageDecoderDelegation;
 import com.iteaj.iot.websocket.WebSocketConnectHead;
+import com.iteaj.iot.websocket.WebSocketException;
 import com.iteaj.iot.websocket.WebSocketFrameType;
 import com.iteaj.iot.websocket.WebSocketMessage;
 import io.netty.buffer.ByteBuf;
@@ -25,7 +26,7 @@ public class WebSocketClientDecoder extends SimpleChannelInboundHandler<Object> 
     private WebSocketClient client;
     private SocketMessageDecoder delegation;
     private WebSocketClientHandshaker handshaker;
-    private static Logger logger = LoggerFactory.getLogger(WebSocketClientDecoder.class);
+    protected static Logger logger = LoggerFactory.getLogger(WebSocketClientDecoder.class);
 
     public WebSocketClientDecoder(WebSocketClient client) {
         super(false);
@@ -53,14 +54,17 @@ public class WebSocketClientDecoder extends SimpleChannelInboundHandler<Object> 
                         message.setChannelId(ctx.channel().id().asShortText());
                         message.setHead(new WebSocketConnectHead(message.getChannelId()));
                         ((WebSocketClientMessage) message).setProperties(this.client.getConfig());
-
+                        if(logger.isDebugEnabled()) {
+                            logger.debug("报文解码({}) 握手成功 - uri：{}", getClient().getName()
+                                    , getClient().getConfig().getUri().toString());
+                        }
                         ctx.fireChannelRead(message);
                     }
                 });
             }
         } else if(msg instanceof WebSocketFrame) {
             WebSocketFrame frame = (WebSocketFrame) msg;
-            if((frame).isFinalFragment()) {
+            if(frame.isFinalFragment()) {
                 SocketMessage socketMessage = this.proxy(ctx, frame.content());
                 if(socketMessage instanceof WebSocketMessage) {
                     if(frame instanceof TextWebSocketFrame) {
@@ -68,12 +72,24 @@ public class WebSocketClientDecoder extends SimpleChannelInboundHandler<Object> 
                     } else if(frame instanceof BinaryWebSocketFrame){
                         ((WebSocketMessage) socketMessage).setFrameType(WebSocketFrameType.Binary);
                     } else if(frame instanceof CloseWebSocketFrame) {
-                        this.getClient().disconnect(true); // 服务器主动断开链接
+                        this.getClient().disconnect(true).addListener(future -> {
+                            if(future.isSuccess()) {
+                                if(logger.isDebugEnabled()) {
+                                    logger.debug("报文解码({}) 连接关闭成功 - uri：{}", getClient().getName()
+                                            , getClient().getConfig().getUri().toString());
+                                }
+                            } else {
+                                logger.error("报文解码({}) 连接关闭失败 - uri：{}", getClient().getName()
+                                        , getClient().getConfig().getUri().toString(), future.cause());
+                            }
+                        }); // 服务器主动断开链接
                         ((WebSocketMessage) socketMessage).setFrameType(WebSocketFrameType.Close);
                     }
 
                     ((WebSocketClientMessage) socketMessage).setProperties(this.client.getConfig());
                     ctx.fireChannelRead(socketMessage);
+                } else {
+                    ctx.fireExceptionCaught(new WebSocketException("websocket只支持报文类型["+WebSocketMessage.class+"]"));
                 }
             }
         } else {
@@ -90,7 +106,8 @@ public class WebSocketClientDecoder extends SimpleChannelInboundHandler<Object> 
                     ctx.fireExceptionCaught(future.cause());
                 } else {
                     if(logger.isDebugEnabled()) {
-                        logger.debug("解码器({}) 握手成功", this.client.getClientComponent().getName());
+                        WebSocketClient client = this.getClient();
+                        logger.debug("报文解码({}) 发起握手 - uri：{}", client.getName(), client.getConfig().getUri().toString());
                     }
                 }
             });
@@ -99,7 +116,7 @@ public class WebSocketClientDecoder extends SimpleChannelInboundHandler<Object> 
         super.channelActive(ctx);
     }
 
-    public SocketClient getClient() {
+    public WebSocketClient getClient() {
         return client;
     }
 

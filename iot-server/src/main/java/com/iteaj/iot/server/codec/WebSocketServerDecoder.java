@@ -6,7 +6,8 @@ import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.codec.SocketMessageDecoder;
 import com.iteaj.iot.codec.adapter.SocketMessageDecoderDelegation;
 import com.iteaj.iot.server.websocket.WebSocketServerComponent;
-import com.iteaj.iot.server.websocket.WebSocketServerMessage;
+import com.iteaj.iot.server.websocket.WebSocketServerComponentAbstract;
+import com.iteaj.iot.websocket.WebSocketServerMessage;
 import com.iteaj.iot.websocket.*;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
@@ -26,10 +27,12 @@ import static io.netty.handler.codec.http.HttpUtil.isKeepAlive;
 public class WebSocketServerDecoder extends SimpleChannelInboundHandler<Object> implements SocketMessageDecoderDelegation<ReferenceCounted> {
 
     private SocketMessageDecoder delegation;
+    private WebSocketServerComponentAbstract component;
     private Logger logger = LoggerFactory.getLogger(getClass());
 
-    public WebSocketServerDecoder() {
+    public WebSocketServerDecoder(WebSocketServerComponentAbstract component) {
         super(false);
+        this.component = component;
     }
 
     @Override
@@ -75,14 +78,18 @@ public class WebSocketServerDecoder extends SimpleChannelInboundHandler<Object> 
         if(frame.isFinalFragment()) {
             SocketMessage socketMessage = this.proxy(ctx, frame.content());
             if(socketMessage instanceof WebSocketServerMessage) {
-                Object o = ctx.channel().attr(CoreConst.WEBSOCKET_REQ).get();
-                ((WebSocketServerMessage) socketMessage).setRequest((HttpRequest) o);
+                HttpRequestWrapper wrapper = ctx.channel().attr(CoreConst.WEBSOCKET_REQ).get();
+                ((WebSocketServerMessage) socketMessage).setRequest(wrapper);
                 if(frame instanceof TextWebSocketFrame) {
                     ((WebSocketServerMessage) socketMessage).setFrameType(WebSocketFrameType.Text);
                 } else if(frame instanceof BinaryWebSocketFrame){
                     ((WebSocketServerMessage) socketMessage).setFrameType(WebSocketFrameType.Binary);
                 } else if(frame instanceof CloseWebSocketFrame) {
                     ctx.close(); // 客户端主动关闭链接
+                    if(logger.isDebugEnabled()) {
+                        HttpRequestWrapper request = wrapper;
+                        logger.debug("报文解码({}) 收到Close请求 - uri：{}", component.getName(), request.getUri());
+                    }
                     ((WebSocketServerMessage) socketMessage).setFrameType(WebSocketFrameType.Close);
                 }
 
@@ -98,6 +105,10 @@ public class WebSocketServerDecoder extends SimpleChannelInboundHandler<Object> 
     }
 
     protected ChannelFuture ping(ChannelHandlerContext ctx, WebSocketFrame frame) {
+        if(logger.isDebugEnabled()) {
+            HttpRequestWrapper request = ctx.channel().attr(CoreConst.WEBSOCKET_REQ).get();
+            logger.debug("报文解码({}) 收到ping请求 - uri：{}", component.getName(), request.getUri());
+        }
         return ctx.channel().write(new PongWebSocketFrame(frame.content().retain()));
     }
 
@@ -113,6 +124,8 @@ public class WebSocketServerDecoder extends SimpleChannelInboundHandler<Object> 
             //若不是websocket方式，则创建BAD_REQUEST的req，返回给客户端
             sendHttpResponse(ctx, req, new DefaultFullHttpResponse(
                     req.protocolVersion(), HttpResponseStatus.BAD_REQUEST));
+            logger.warn("报文解码({}) Http Upgrade失败 - uri：{} - Upgrade：{}", component.getName()
+                    , req.uri(), req.headers().get("Upgrade"), req.decoderResult().cause());
             return;
         }
 
@@ -122,7 +135,15 @@ public class WebSocketServerDecoder extends SimpleChannelInboundHandler<Object> 
                 if (handShaker == null) {
                     WebSocketServerHandshakerFactory.sendUnsupportedVersionResponse(ctx.channel());
                 } else {
-                    handShaker.handshake(ctx.channel(), req);
+                    handShaker.handshake(ctx.channel(), req).addListener(future -> {
+                        if(future.isSuccess()) {
+                            if(logger.isDebugEnabled()) {
+                                logger.debug("报文解码({}) 握手成功 - uri：{}", component.getName(), req.uri());
+                            }
+                        } else {
+                            logger.debug("报文解码({}) 握手失败 - uri：{}", component.getName(), req.uri(), future.cause());
+                        }
+                    });
                     ctx.channel().attr(CoreConst.WEBSOCKET_REQ).set(new HttpRequestWrapper(req, handShaker.version()));
                 }
             } else {

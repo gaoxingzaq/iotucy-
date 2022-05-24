@@ -16,4 +16,12 @@ public class WebSocketMessageBody extends DefaultMessageBody {
     public WebSocketMessageBody(byte[] message) {
         super(message);
     }
+
+    public String getText() {
+        return text;
+    }
+
+    public void setText(String text) {
+        this.text = text;
+    }
 }
