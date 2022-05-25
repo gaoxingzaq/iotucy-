@@ -10,6 +10,10 @@ import io.netty.handler.codec.mqtt.MqttTopicSubscription;
 
 import java.util.List;
 
+/**
+ * Mqtt客户端默认实现
+ * @see MqttSubscribeListener spring容器存在此对象将启用此组件
+ */
 public class DefaultMqttComponent extends MqttClientComponent<DefaultMqttMessage> {
 
     private static final String NAME = "MQTT(V3.1+)";

@@ -1,6 +1,5 @@
 package com.iteaj.iot.client.mqtt.impl;
 
-import com.iteaj.iot.client.mqtt.MqttConnectProperties;
 import io.netty.handler.codec.mqtt.MqttTopicSubscription;
 
 /**
@@ -11,18 +10,10 @@ public interface MqttSubscribeListener {
 
     /**
      * 要订阅的topic
+     * @see DefaultMqttConnectProperties 默认的mqtt broker配置
      * @return
      */
     MqttTopicSubscription topic();
-
-    /**
-     * 要订阅的服务器配置
-     * @see org.springframework.lang.Nullable
-     * @see DefaultMqttConnectProperties 默认的mqtt broker配置
-     * @see DefaultMqttComponent#DefaultMqttComponent(MqttConnectProperties)  如果没有指定将使用默认客户端
-     * @return
-     */
-    MqttConnectProperties properties();
 
     /**
      * 订阅监听
