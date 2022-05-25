@@ -21,19 +21,21 @@ public class TestGroupServerListener implements WebSocketServerListener {
 
     @Override
     public void onText(DefaultWebSocketServerProtocol protocol) {
-        Optional<String> id = protocol.requestMessage().getQueryParam("id");
-        DefaultWebSocketServerProtocol.writeGroup(uri(), "id="+id.orElse(""));
+        Optional<String> id = protocol.requestMessage().getQueryParam("random");
+        DefaultWebSocketServerProtocol.writeGroup(uri(), "random="+id.orElse(""));
     }
 
     @Override
     public void onClose(DefaultWebSocketServerProtocol protocol) {
-        DefaultWebSocketServerProtocol.closeGroup(uri(), WebSocketCloseStatus.NORMAL_CLOSURE, "组关闭测试");
+        // 关闭相同uri的一组客户端
+        Optional<String> id = protocol.requestMessage().getQueryParam("random");
+        DefaultWebSocketServerProtocol.closeGroup(uri(), WebSocketCloseStatus.NORMAL_CLOSURE, "random="+id.orElse(""));
     }
 
     @Override
     public void onBinary(DefaultWebSocketServerProtocol protocol) {
-        Optional<String> id = protocol.requestMessage().getQueryParam("id");
-        DefaultWebSocketServerProtocol.writeGroup(uri(), ("id="+id.orElse(""))
-                .getBytes(StandardCharsets.UTF_8), new WebSocketChannelMatcher(((channel, request) -> request.getQueryParam("id").isPresent())));
+        Optional<String> id = protocol.requestMessage().getQueryParam("random");
+        DefaultWebSocketServerProtocol.writeGroup(uri(), ("random="+id.orElse("")).getBytes(StandardCharsets.UTF_8)
+                , new WebSocketChannelMatcher(((channel, request) -> request.getQueryParam("random").isPresent()))); // 过滤掉没有random参数的客户端
     }
 }

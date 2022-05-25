@@ -19,8 +19,9 @@ import java.util.Optional;
 
 public class DefaultWebSocketClientProtocol extends ServerInitiativeProtocol<DefaultWebSocketClientMessage> {
 
-    private String text;
-    private byte[] binaryData;
+    private String text; // 文本帧数据
+    private byte[] binaryData; // 二进制帧数据
+    private WebSocketCloseBody closeBody; // 关闭连接帧报文体
     private DefaultWebSocketClientMessage response;
 
     public DefaultWebSocketClientProtocol(DefaultWebSocketClientMessage requestMessage) {
@@ -35,6 +36,8 @@ public class DefaultWebSocketClientProtocol extends ServerInitiativeProtocol<Def
             byte[] reason = ByteUtil.subBytes(message, 2);
             requestMessage.setBody(new WebSocketCloseBody(WebSocketCloseStatus
                     .valueOf(statusCode), new String(reason, Charset.defaultCharset())));
+
+            this.closeBody = (WebSocketCloseBody) requestMessage.getBody();
         } else if(requestMessage().frameType() == WebSocketFrameType.Text) {
             this.text = new String(requestMessage().getMessage(), StandardCharsets.UTF_8);
         } else if(requestMessage().frameType() == WebSocketFrameType.Binary) {
@@ -174,5 +177,9 @@ public class DefaultWebSocketClientProtocol extends ServerInitiativeProtocol<Def
 
     public byte[] getBinaryData() {
         return binaryData;
+    }
+
+    public WebSocketCloseBody getCloseBody() {
+        return closeBody;
     }
 }

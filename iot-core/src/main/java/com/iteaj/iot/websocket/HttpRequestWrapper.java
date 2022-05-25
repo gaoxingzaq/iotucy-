@@ -27,7 +27,7 @@ public class HttpRequestWrapper implements HttpRequest {
         int indexOf = this.rawPath.indexOf("?");
         if(indexOf > 0) {
             this.rawPath = this.rawPath.substring(0, indexOf);
-            String queryStr = this.request.uri().substring(indexOf);
+            String queryStr = this.request.uri().substring(indexOf + 1);
             this.queryParams = Arrays.stream(queryStr.split("&"))
                     .map(item -> item.split("="))
                     .collect(Collectors.toMap(item -> item[0], item -> item[1]));
