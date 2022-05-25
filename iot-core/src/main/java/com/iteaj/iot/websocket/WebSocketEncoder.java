@@ -2,7 +2,6 @@ package com.iteaj.iot.websocket;
 
 import com.iteaj.iot.*;
 import com.iteaj.iot.protocol.socket.AbstractSocketProtocol;
-import com.iteaj.iot.server.ServerMessage;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
