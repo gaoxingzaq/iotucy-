@@ -1,12 +1,13 @@
-package com.iteaj.iot.server.websocket;
+package com.iteaj.iot.server.websocket.impl;
 
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.server.websocket.WebSocketServerComponentAbstract;
 
 /**
  * 默认WebSocket服务端组件
  */
-public class DefaultWebSocketServerComponent extends WebSocketServerComponentAbstract<DefaultWebSocketServerMessage>{
+public class DefaultWebSocketServerComponent extends WebSocketServerComponentAbstract<DefaultWebSocketServerMessage> {
 
     public DefaultWebSocketServerComponent(ConnectProperties connectProperties) {
         super(connectProperties);

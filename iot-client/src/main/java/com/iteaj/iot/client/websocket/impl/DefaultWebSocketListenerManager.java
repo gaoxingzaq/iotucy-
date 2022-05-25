@@ -1,5 +1,7 @@
-package com.iteaj.iot.client.websocket;
+package com.iteaj.iot.client.websocket.impl;
 
+import com.iteaj.iot.client.websocket.WebSocketClientConnectProperties;
+import com.iteaj.iot.client.websocket.WebSocketClientListener;
 import com.iteaj.iot.websocket.WebSocketException;
 import org.springframework.beans.factory.InitializingBean;
 
@@ -46,7 +48,7 @@ public class DefaultWebSocketListenerManager implements InitializingBean {
 
             WebSocketClientListener listener = uriListenerMap.get(authority + path);
             if(listener == null) {
-                properties.setListener(item);
+                properties.bindListener(item);
                 listenerConfig.add(properties);
                 uriListenerMap.put(authority + path, item);
             } else {

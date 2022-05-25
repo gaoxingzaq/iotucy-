@@ -1,11 +1,12 @@
-package com.iteaj.iot.client.websocket;
+package com.iteaj.iot.client.websocket.impl;
 
+import com.iteaj.iot.client.websocket.WebSocketClientMessage;
 import com.iteaj.iot.message.DefaultMessageHead;
 import com.iteaj.iot.websocket.WebSocketCloseHead;
 import com.iteaj.iot.websocket.WebSocketFrameType;
 import com.iteaj.iot.websocket.WebSocketProtocolType;
 
-public class DefaultWebSocketClientMessage extends WebSocketClientMessage{
+public class DefaultWebSocketClientMessage extends WebSocketClientMessage {
 
     private WebSocketFrameType frameType;
 

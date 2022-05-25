@@ -1,7 +1,8 @@
-package com.iteaj.iot.client.websocket;
+package com.iteaj.iot.client.websocket.impl;
 
 import com.iteaj.iot.Message;
 import com.iteaj.iot.client.ClientProtocolHandle;
+import com.iteaj.iot.client.websocket.WebSocketClientListener;
 import com.iteaj.iot.websocket.WebSocketConnectHead;
 import com.iteaj.iot.websocket.WebSocketException;
 import com.iteaj.iot.websocket.WebSocketFrameType;

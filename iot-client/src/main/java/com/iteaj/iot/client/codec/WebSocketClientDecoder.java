@@ -2,8 +2,6 @@ package com.iteaj.iot.client.codec;
 
 import com.iteaj.iot.Message;
 import com.iteaj.iot.SocketMessage;
-import com.iteaj.iot.client.SocketClient;
-import com.iteaj.iot.client.websocket.DefaultWebSocketClientMessage;
 import com.iteaj.iot.client.websocket.WebSocketClientComponent;
 import com.iteaj.iot.client.websocket.WebSocketClientMessage;
 import com.iteaj.iot.codec.SocketMessageDecoder;

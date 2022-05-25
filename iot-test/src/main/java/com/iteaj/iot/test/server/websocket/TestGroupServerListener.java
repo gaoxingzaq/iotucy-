@@ -1,6 +1,6 @@
 package com.iteaj.iot.test.server.websocket;
 
-import com.iteaj.iot.server.websocket.DefaultWebSocketServerProtocol;
+import com.iteaj.iot.server.websocket.impl.DefaultWebSocketServerProtocol;
 import com.iteaj.iot.server.websocket.WebSocketChannelMatcher;
 import com.iteaj.iot.server.websocket.WebSocketServerListener;
 import io.netty.handler.codec.http.websocketx.WebSocketCloseStatus;

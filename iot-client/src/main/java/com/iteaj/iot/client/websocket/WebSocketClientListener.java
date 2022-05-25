@@ -1,5 +1,7 @@
 package com.iteaj.iot.client.websocket;
 
+import com.iteaj.iot.client.websocket.impl.DefaultWebSocketClientProtocol;
+
 public interface WebSocketClientListener {
 
     /**

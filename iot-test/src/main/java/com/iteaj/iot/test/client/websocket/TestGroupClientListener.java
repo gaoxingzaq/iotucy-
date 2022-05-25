@@ -1,8 +1,8 @@
 package com.iteaj.iot.test.client.websocket;
 
 import cn.hutool.core.util.RandomUtil;
-import com.iteaj.iot.client.websocket.DefaultWebSocketClientComponent;
-import com.iteaj.iot.client.websocket.DefaultWebSocketClientProtocol;
+import com.iteaj.iot.client.websocket.impl.DefaultWebSocketClientComponent;
+import com.iteaj.iot.client.websocket.impl.DefaultWebSocketClientProtocol;
 import com.iteaj.iot.client.websocket.WebSocketClientConnectProperties;
 import com.iteaj.iot.client.websocket.WebSocketClientListener;
 import com.iteaj.iot.server.IotServerProperties;

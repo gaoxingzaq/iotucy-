@@ -1,9 +1,12 @@
-package com.iteaj.iot.client.websocket;
+package com.iteaj.iot.client.websocket.impl;
 
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.client.*;
 import com.iteaj.iot.client.codec.WebSocketClient;
+import com.iteaj.iot.client.websocket.WebSocketClientComponentAbstract;
+import com.iteaj.iot.client.websocket.WebSocketClientConnectProperties;
+import com.iteaj.iot.client.websocket.WebSocketClientListener;
 import com.iteaj.iot.websocket.WebSocketException;
 
 import java.net.URI;
@@ -53,9 +56,10 @@ public class DefaultWebSocketClientComponent extends WebSocketClientComponentAbs
         if(config instanceof WebSocketClientConnectProperties) {
             if(((WebSocketClientConnectProperties) config).getListener() == null) {
                 URI uri = ((WebSocketClientConnectProperties) config).getUri();
+                // 查找可以处理此uri的监听器
                 WebSocketClientListener listener = listenerManager.getListenerByURI(uri);
                 if(listener != null) {
-                    ((WebSocketClientConnectProperties) config).setListener(listener);
+                    ((WebSocketClientConnectProperties) config).bindListener(listener);
                 } else {
                     logger.warn("uri["+uri.getAuthority()+uri.getPath()+"]没有匹配到监听器");
                 }

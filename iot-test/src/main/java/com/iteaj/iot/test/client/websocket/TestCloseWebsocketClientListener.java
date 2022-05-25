@@ -1,6 +1,6 @@
 package com.iteaj.iot.test.client.websocket;
 
-import com.iteaj.iot.client.websocket.DefaultWebSocketClientProtocol;
+import com.iteaj.iot.client.websocket.impl.DefaultWebSocketClientProtocol;
 import com.iteaj.iot.client.websocket.WebSocketClientListener;
 import com.iteaj.iot.server.IotServerProperties;
 import com.iteaj.iot.test.IotTestProperties;

@@ -1,5 +1,7 @@
 package com.iteaj.iot.server.websocket;
 
+import com.iteaj.iot.server.websocket.impl.DefaultWebSocketServerProtocol;
+
 /**
  * 监听websocket服务端的帧事件处理器
  */

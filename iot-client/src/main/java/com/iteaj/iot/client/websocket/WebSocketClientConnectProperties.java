@@ -110,11 +110,15 @@ public class WebSocketClientConnectProperties extends ClientConnectProperties {
         this.forceCloseTimeoutMillis = forceCloseTimeoutMillis;
     }
 
-    protected WebSocketClientListener getListener() {
+    public WebSocketClientListener getListener() {
         return listener;
     }
 
-    protected void setListener(WebSocketClientListener listener) {
+    /**
+     * 为此客户端绑定监听
+     * @param listener
+     */
+    public void bindListener(WebSocketClientListener listener) {
         this.listener = listener;
     }
 

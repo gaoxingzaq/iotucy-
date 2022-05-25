@@ -1,6 +1,7 @@
-package com.iteaj.iot.server.websocket;
+package com.iteaj.iot.server.websocket.impl;
 
 import com.iteaj.iot.message.DefaultMessageHead;
+import com.iteaj.iot.server.websocket.WebSocketServerMessageAbstract;
 import com.iteaj.iot.websocket.WebSocketCloseHead;
 import com.iteaj.iot.websocket.WebSocketFrameType;
 import com.iteaj.iot.websocket.WebSocketProtocolType;
