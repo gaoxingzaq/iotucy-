@@ -5,28 +5,28 @@ import com.iteaj.iot.client.mqtt.message.MqttMessageHead;
 import io.netty.handler.codec.mqtt.MqttPublishMessage;
 import io.netty.handler.codec.mqtt.MqttQoS;
 
-public class MqttDefaultClientMessage extends MqttClientMessage {
+public class DefaultMqttMessage extends MqttClientMessage {
 
     private MqttDefaultImplProcessor matcher;
 
-    protected MqttDefaultClientMessage(MqttPublishMessage message, MqttDefaultImplProcessor matcher) {
+    protected DefaultMqttMessage(MqttPublishMessage message, MqttDefaultImplProcessor matcher) {
         super(message);
         this.matcher = matcher;
     }
 
-    public MqttDefaultClientMessage(MqttMessageHead head, String topic) {
+    public DefaultMqttMessage(MqttMessageHead head, String topic) {
         super(head, topic);
     }
 
-    public MqttDefaultClientMessage(MqttMessageHead head, MqttQoS qos, String topic) {
+    public DefaultMqttMessage(MqttMessageHead head, MqttQoS qos, String topic) {
         super(head, qos, topic);
     }
 
-    public MqttDefaultClientMessage(MqttMessageHead head, MessageBody body, String topic) {
+    public DefaultMqttMessage(MqttMessageHead head, MessageBody body, String topic) {
         super(head, body, topic);
     }
 
-    public MqttDefaultClientMessage(MqttMessageHead head, MessageBody body, MqttQoS qos, String topic) {
+    public DefaultMqttMessage(MqttMessageHead head, MessageBody body, MqttQoS qos, String topic) {
         super(head, body, qos, topic);
     }
 

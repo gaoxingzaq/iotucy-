@@ -1,7 +1,7 @@
 package com.iteaj.iot.test;
 
 import com.iteaj.iot.client.ClientConnectProperties;
-import com.iteaj.iot.client.mqtt.impl.MqttDefaultClientComponent;
+import com.iteaj.iot.client.mqtt.impl.DefaultMqttComponent;
 import com.iteaj.iot.client.proxy.ProxyClientComponent;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.modbus.client.tcp.ModbusTcpClientComponent;
@@ -143,8 +143,8 @@ public class IotTestAutoConfiguration {
 
     @Bean
     @ConditionalOnExpression("${iot.test.client:false} and ${iot.test.mqtt.start:false}")
-    public MqttDefaultClientComponent mqttDefaultClientComponent() {
-        return new MqttDefaultClientComponent(properties.getMqtt(), new MqttTestMatcher());
+    public DefaultMqttComponent mqttDefaultClientComponent() {
+        return new DefaultMqttComponent(properties.getMqtt(), new MqttTestMatcher());
     }
 
     @Bean

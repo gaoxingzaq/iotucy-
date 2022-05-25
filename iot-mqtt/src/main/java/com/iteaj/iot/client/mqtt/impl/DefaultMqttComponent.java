@@ -10,28 +10,34 @@ import io.netty.handler.codec.mqtt.MqttTopicSubscription;
 
 import java.util.List;
 
-public class MqttDefaultClientComponent extends MqttClientComponent<MqttDefaultClientMessage> {
+public class DefaultMqttComponent extends MqttClientComponent<DefaultMqttMessage> {
 
-    private static final String NAME = "MQTT";
-    private static final String DESC = "MQTT默认客户端实现(V3.1+)";
+    private static final String NAME = "MQTT(V3.1+)";
+    private static final String DESC = "MQTT默认客户端实现";
 
     private MqttDefaultImplProcessor matcher;
 
-    public MqttDefaultClientComponent(MqttDefaultImplProcessor matcher) {
+    public DefaultMqttComponent() { }
+
+    public DefaultMqttComponent(MqttConnectProperties config) {
+        super(config);
+    }
+
+    public DefaultMqttComponent(MqttDefaultImplProcessor matcher) {
         this.matcher = matcher;
     }
 
-    public MqttDefaultClientComponent(MqttConnectProperties config, MqttDefaultImplProcessor matcher) {
+    public DefaultMqttComponent(MqttConnectProperties config, MqttDefaultImplProcessor matcher) {
         super(config);
         this.matcher = matcher;
     }
 
-    public MqttDefaultClientComponent(MqttConnectProperties config, MultiClientManager clientManager, MqttDefaultImplProcessor matcher) {
+    public DefaultMqttComponent(MqttConnectProperties config, MultiClientManager clientManager, MqttDefaultImplProcessor matcher) {
         super(config, clientManager);
         this.matcher = matcher;
     }
 
-    public MqttDefaultClientComponent(ClientConnectProperties config, MultiClientManager clientManager
+    public DefaultMqttComponent(ClientConnectProperties config, MultiClientManager clientManager
             , MessagePublishListener publishListener, MqttDefaultImplProcessor matcher) {
         super(config, clientManager, publishListener);
         this.matcher = matcher;
@@ -48,8 +54,8 @@ public class MqttDefaultClientComponent extends MqttClientComponent<MqttDefaultC
     }
 
     @Override
-    public AbstractProtocol getProtocol(MqttDefaultClientMessage message) {
-        return this.getMatcher().getProtocol(message, this);
+    public AbstractProtocol getProtocol(DefaultMqttMessage message) {
+        return new DefaultMqttSubscribeProtocol(message);
     }
 
     @Override
@@ -58,8 +64,8 @@ public class MqttDefaultClientComponent extends MqttClientComponent<MqttDefaultC
     }
 
     @Override
-    public Class<MqttDefaultClientMessage> getMessageClass() {
-        return MqttDefaultClientMessage.class;
+    public Class<DefaultMqttMessage> getMessageClass() {
+        return DefaultMqttMessage.class;
     }
 
     public MqttDefaultImplProcessor getMatcher() {

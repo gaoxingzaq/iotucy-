@@ -11,14 +11,14 @@ import java.util.List;
 
 /**
  * Mqtt客户端默认实现需要的钩子对象
- * @see MqttDefaultClientMessage
- * @see MqttDefaultClientComponent#MqttDefaultClientComponent(MqttDefaultImplProcessor)
+ * @see DefaultMqttMessage
+ * @see DefaultMqttComponent#DefaultMqttComponent(MqttDefaultImplProcessor)
  */
 public interface MqttDefaultImplProcessor {
 
     /**
      * 此客户端要订阅的主题
-     * @see MqttDefaultClientComponent#doSubscribe(MqttConnectProperties)
+     * @see DefaultMqttComponent#doSubscribe(MqttConnectProperties)
      * @param client
      * @return 当前客户端需要订阅的Topic
      */
@@ -26,21 +26,21 @@ public interface MqttDefaultImplProcessor {
 
     /**
      * 解析报文头
-     * @see MqttDefaultClientMessage#doBuild(byte[])
+     * @see DefaultMqttMessage#doBuild(byte[])
      * @param payload
      * @param message
      * @return {@link MqttMessageHead#getEquipCode()} {@link MqttMessageHead#getMessageId()} {@link MqttMessageHead#getType()}
      */
-    MqttMessageHead buildHeader(byte[] payload, MqttDefaultClientMessage message);
+    MqttMessageHead buildHeader(byte[] payload, DefaultMqttMessage message);
 
     /**
      * 获取指定的协议
-     * @see MqttDefaultClientComponent#getProtocol(MqttDefaultClientMessage)
+     * @see DefaultMqttComponent#getProtocol(DefaultMqttMessage)
      * @param message
      * @param factory
      * @return
      */
-    AbstractProtocol getProtocol(MqttDefaultClientMessage message, ProtocolFactory factory);
+    AbstractProtocol getProtocol(DefaultMqttMessage message, ProtocolFactory factory);
 
     /**
      * 创建默认Mqtt报文
@@ -48,7 +48,7 @@ public interface MqttDefaultImplProcessor {
      * @param message
      * @return
      */
-    default MqttDefaultClientMessage newInstance(MqttPublishMessage message) {
-        return new MqttDefaultClientMessage(message, this);
+    default DefaultMqttMessage newInstance(MqttPublishMessage message) {
+        return new DefaultMqttMessage(message, this);
     }
 }

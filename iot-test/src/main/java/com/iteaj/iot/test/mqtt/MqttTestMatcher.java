@@ -5,7 +5,8 @@ import cn.hutool.json.JSONUtil;
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.ProtocolFactory;
 import com.iteaj.iot.client.mqtt.MqttConnectProperties;
-import com.iteaj.iot.client.mqtt.impl.MqttDefaultClientMessage;
+import com.iteaj.iot.client.mqtt.impl.DefaultMqttComponent;
+import com.iteaj.iot.client.mqtt.impl.DefaultMqttMessage;
 import com.iteaj.iot.client.mqtt.impl.MqttDefaultImplProcessor;
 import com.iteaj.iot.client.mqtt.message.MqttMessageHead;
 import com.iteaj.iot.test.TestProtocolType;
@@ -17,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * @see com.iteaj.iot.client.mqtt.impl.MqttDefaultClientComponent
+ * @see DefaultMqttComponent
  */
 public class MqttTestMatcher implements MqttDefaultImplProcessor {
 
@@ -39,7 +40,7 @@ public class MqttTestMatcher implements MqttDefaultImplProcessor {
     }
 
     @Override
-    public MqttMessageHead buildHeader(byte[] payload, MqttDefaultClientMessage message) {
+    public MqttMessageHead buildHeader(byte[] payload, DefaultMqttMessage message) {
         if(message.getTopic().contains("willTopic")) {
             String clientId = message.getTopic().split("/")[1];
             return new MqttMessageHead(clientId, clientId, TestProtocolType.WillTop);
@@ -51,7 +52,7 @@ public class MqttTestMatcher implements MqttDefaultImplProcessor {
     }
 
     @Override
-    public AbstractProtocol getProtocol(MqttDefaultClientMessage message, ProtocolFactory factory) {
+    public AbstractProtocol getProtocol(DefaultMqttMessage message, ProtocolFactory factory) {
         MqttMessageHead head = message.getHead();
         if(head.getType() == TestProtocolType.PIReq){
             return new MqttSubscribeTestProtocol(message);

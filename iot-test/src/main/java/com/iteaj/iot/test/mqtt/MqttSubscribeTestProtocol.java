@@ -4,29 +4,28 @@ import cn.hutool.json.JSONUtil;
 import com.iteaj.iot.Message;
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.client.mqtt.MqttClientException;
-import com.iteaj.iot.client.mqtt.impl.MqttDefaultClientMessage;
+import com.iteaj.iot.client.mqtt.impl.DefaultMqttComponent;
+import com.iteaj.iot.client.mqtt.impl.DefaultMqttMessage;
 import com.iteaj.iot.client.mqtt.message.MqttMessageHead;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
-import com.iteaj.iot.test.ClientSnGen;
 import com.iteaj.iot.test.TestConst;
 import com.iteaj.iot.test.TestProtocolType;
-import com.iteaj.iot.utils.ByteUtil;
 import io.netty.handler.codec.mqtt.MqttQoS;
 
 import java.nio.charset.StandardCharsets;
 
 /**
  * mqtt订阅测试协议
- * @see com.iteaj.iot.client.mqtt.impl.MqttDefaultClientComponent 测试默认实现的Mqtt组件
+ * @see DefaultMqttComponent 测试默认实现的Mqtt组件
  */
-public class MqttSubscribeTestProtocol extends ServerInitiativeProtocol<MqttDefaultClientMessage> {
+public class MqttSubscribeTestProtocol extends ServerInitiativeProtocol<DefaultMqttMessage> {
 
-    public MqttSubscribeTestProtocol(MqttDefaultClientMessage requestMessage) {
+    public MqttSubscribeTestProtocol(DefaultMqttMessage requestMessage) {
         super(requestMessage);
     }
 
     @Override
-    protected void doBuildRequestMessage(MqttDefaultClientMessage requestMessage) {
+    protected void doBuildRequestMessage(DefaultMqttMessage requestMessage) {
         Message.MessageHead head = requestMessage.getHead();
         TestProtocolType type = head.getType();
 
@@ -57,12 +56,12 @@ public class MqttSubscribeTestProtocol extends ServerInitiativeProtocol<MqttDefa
     }
 
     @Override
-    protected MqttDefaultClientMessage doBuildResponseMessage() {
+    protected DefaultMqttMessage doBuildResponseMessage() {
         MqttMessageHead head = requestMessage().getHead();
         if(head.getType() != TestProtocolType.WillTop) {
             MqttMessageHead messageHead = new MqttMessageHead(head.getEquipCode(), head.getMessageId(), TestProtocolType.CIReq);
             messageHead.setMessage(JSONUtil.toJsonStr(messageHead).getBytes(StandardCharsets.UTF_8));
-            return new MqttDefaultClientMessage(messageHead, MqttQoS.AT_MOST_ONCE, MqttClientTestHandle.TOPIC_RESPONSE+"/"+head.getEquipCode());
+            return new DefaultMqttMessage(messageHead, MqttQoS.AT_MOST_ONCE, MqttClientTestHandle.TOPIC_RESPONSE+"/"+head.getEquipCode());
         }
 
         return null;

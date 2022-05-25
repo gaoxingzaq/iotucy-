@@ -5,7 +5,7 @@ import com.iteaj.iot.Protocol;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.ProtocolPreservable;
 import com.iteaj.iot.client.*;
-import com.iteaj.iot.client.mqtt.impl.MqttDefaultClientComponent;
+import com.iteaj.iot.client.mqtt.impl.DefaultMqttComponent;
 import com.iteaj.iot.client.mqtt.message.MqttClientMessage;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
@@ -491,8 +491,8 @@ public class MqttClient extends TcpSocketClient implements
      */
     protected MqttClientMessage buildPublishMessage(MqttPublishMessage message) throws NoSuchMethodException {
         MqttClientComponent component = getClientComponent();
-        if(component instanceof MqttDefaultClientComponent) {
-            return ((MqttDefaultClientComponent) component).getMatcher().newInstance(message).readBuild();
+        if(component instanceof DefaultMqttComponent) {
+            return ((DefaultMqttComponent) component).getMatcher().newInstance(message).readBuild();
         } else {
             return component.createMessage(message).readBuild();
         }
