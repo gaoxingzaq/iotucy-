@@ -54,7 +54,7 @@ public class MqttClientTestComponent extends MqttClientComponent<MqttClientTestM
     }
 
     @Override
-    public MqttClientTestMessage createMessage(MqttPublishMessage message) throws NoSuchMethodException {
+    public SocketMessage createMessage(byte[] message) {
         return new MqttClientTestMessage(message);
     }
 

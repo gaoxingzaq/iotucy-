@@ -2,8 +2,12 @@ package com.iteaj.iot.client.mqtt.impl;
 
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
+import io.netty.handler.codec.mqtt.MqttQoS;
 
 public class DefaultMqttSubscribeProtocol extends ServerInitiativeProtocol<DefaultMqttMessage> {
+
+    private String topic;
+    private MqttQoS qoS;
 
     public DefaultMqttSubscribeProtocol(DefaultMqttMessage requestMessage) {
         super(requestMessage);
@@ -11,7 +15,8 @@ public class DefaultMqttSubscribeProtocol extends ServerInitiativeProtocol<Defau
 
     @Override
     protected void doBuildRequestMessage(DefaultMqttMessage requestMessage) {
-
+        this.qoS = requestMessage.getQos();
+        this.topic = requestMessage.getTopic();
     }
 
     @Override
@@ -22,5 +27,13 @@ public class DefaultMqttSubscribeProtocol extends ServerInitiativeProtocol<Defau
     @Override
     public ProtocolType protocolType() {
         return DefaultMqttProtocolType.Subscribe;
+    }
+
+    public String getTopic() {
+        return topic;
+    }
+
+    public MqttQoS getQoS() {
+        return qoS;
     }
 }

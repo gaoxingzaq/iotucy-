@@ -34,6 +34,10 @@ public abstract class MqttClientMessage extends ClientMessage {
      */
     private MqttPublishMessage mqttMessage;
 
+    public MqttClientMessage(byte[] message) {
+        super(message);
+    }
+
     /**
      * 注：此构造函数必须存在于子类中
      */
@@ -67,15 +71,7 @@ public abstract class MqttClientMessage extends ClientMessage {
         this.qos = this.mqttMessage.fixedHeader().qosLevel();
         this.topic = this.mqttMessage.variableHeader().topicName();
         this.retained = this.mqttMessage.fixedHeader().isRetain();
-
-        ByteBuf payload = this.mqttMessage.payload();
-        this.message = new byte[payload.readableBytes()];
-        payload.readBytes(this.message).release();
-
-        this.messageHead = this.doBuild(this.message);
-        headValidate(this.messageHead);
-
-        return this;
+        return (MqttClientMessage) super.readBuild();
     }
 
     @Override

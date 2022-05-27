@@ -54,7 +54,7 @@ public class MqttGatewayProxyMatcher implements ProtocolHandleProxyMatcher {
                     throw new MqttClientException("未指定Mqtt要发布的topic在配置[MqttGatewayConnectProperties]");
                 }
 
-                // 异步发送
+                // 发送请求
                 new MqttGatewayProtocol(gatewayMessage).request(properties);
                 return value;
             }

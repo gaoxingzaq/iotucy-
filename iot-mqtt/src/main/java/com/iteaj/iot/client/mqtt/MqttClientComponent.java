@@ -8,6 +8,7 @@ import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.client.mqtt.message.MqttClientMessage;
 import com.iteaj.iot.config.ConnectProperties;
 import io.netty.channel.ChannelFuture;
+import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.handler.codec.mqtt.*;
 import org.slf4j.Logger;
@@ -48,15 +49,20 @@ public abstract class MqttClientComponent<M extends MqttClientMessage> extends T
         this.publishListener = publishListener;
     }
 
+    /**
+     * 此处不进行构建
+     * @see MqttClient#buildPublishMessage(ChannelHandlerContext, MqttPublishMessage) 移到此处构建
+     * @param message
+     * @return
+     */
+    @Override
+    public SocketMessage readBuild(SocketMessage message) {
+        return message;
+    }
+
     @Override
     public SocketMessage createMessage(byte[] message) {
         throw new UnsupportedOperationException("请使用方法createMessage(MqttPublishMessage)替代");
-    }
-
-    public M createMessage(MqttPublishMessage message) throws NoSuchMethodException {
-        Class<M> messageClass = getMessageClass();
-        final Constructor<M> constructor = messageClass.getConstructor(MqttPublishMessage.class);
-        return BeanUtils.instantiateClass(constructor, message);
     }
 
     @Override

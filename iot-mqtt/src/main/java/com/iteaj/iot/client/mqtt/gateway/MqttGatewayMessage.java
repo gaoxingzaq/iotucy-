@@ -2,12 +2,11 @@ package com.iteaj.iot.client.mqtt.gateway;
 
 import com.iteaj.iot.client.mqtt.message.MqttClientMessage;
 import com.iteaj.iot.client.mqtt.message.MqttMessageHead;
-import io.netty.handler.codec.mqtt.MqttPublishMessage;
 import io.netty.handler.codec.mqtt.MqttQoS;
 
 public class MqttGatewayMessage extends MqttClientMessage {
 
-    public MqttGatewayMessage(MqttPublishMessage message) {
+    public MqttGatewayMessage(byte[] message) {
         super(message);
     }
 

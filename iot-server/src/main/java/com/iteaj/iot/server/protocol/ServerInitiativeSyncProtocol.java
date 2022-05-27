@@ -46,7 +46,6 @@ public abstract class ServerInitiativeSyncProtocol<M extends ServerMessage> exte
             syncRequestHandle(component, channel);
 
             /**
-             * 由于rtu没办法拆分对应的报文会导致粘包, 所以对于同一客户端使用同步方式读取数据
              * 建议再采集设备数据的时候需要有一定的时间间隔(由于使用同步获取数据所以就算没有也不会出问题)
              */
             synchronized (channel) {

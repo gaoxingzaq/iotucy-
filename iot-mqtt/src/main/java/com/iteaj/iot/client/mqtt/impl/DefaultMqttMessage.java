@@ -2,16 +2,12 @@ package com.iteaj.iot.client.mqtt.impl;
 
 import com.iteaj.iot.client.mqtt.message.MqttClientMessage;
 import com.iteaj.iot.client.mqtt.message.MqttMessageHead;
-import io.netty.handler.codec.mqtt.MqttPublishMessage;
 import io.netty.handler.codec.mqtt.MqttQoS;
 
 public class DefaultMqttMessage extends MqttClientMessage {
 
-    private MqttDefaultImplProcessor matcher;
-
-    protected DefaultMqttMessage(MqttPublishMessage message, MqttDefaultImplProcessor matcher) {
+    public DefaultMqttMessage(byte[] message) {
         super(message);
-        this.matcher = matcher;
     }
 
     public DefaultMqttMessage(MqttMessageHead head, String topic) {
@@ -32,10 +28,7 @@ public class DefaultMqttMessage extends MqttClientMessage {
 
     @Override
     protected MqttMessageHead doBuild(byte[] payload) {
-        return matcher.buildHeader(payload, this);
+        return new MqttMessageHead(getChannelId(), null, DefaultMqttProtocolType.Subscribe);
     }
 
-    public MqttDefaultImplProcessor getMatcher() {
-        return matcher;
-    }
 }

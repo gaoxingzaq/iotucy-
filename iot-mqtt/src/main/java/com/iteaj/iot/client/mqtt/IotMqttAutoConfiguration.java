@@ -4,22 +4,21 @@ import com.iteaj.iot.client.mqtt.gateway.MqtGatewayPublishListener;
 import com.iteaj.iot.client.mqtt.gateway.MqttGatewayComponent;
 import com.iteaj.iot.client.mqtt.gateway.MqttGatewayHandle;
 import com.iteaj.iot.client.mqtt.gateway.MqttGatewayProxyMatcher;
-import com.iteaj.iot.client.mqtt.impl.DefaultMqttComponent;
-import com.iteaj.iot.client.mqtt.impl.DefaultMqttConnectProperties;
-import com.iteaj.iot.client.mqtt.impl.DefaultMqttSubscribeHandle;
-import com.iteaj.iot.client.mqtt.impl.MqttSubscribeListener;
+import com.iteaj.iot.client.mqtt.impl.*;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.annotation.Order;
+
+import java.util.List;
 
 @EnableConfigurationProperties(DefaultMqttConnectProperties.class)
 public class IotMqttAutoConfiguration {
 
     @Bean
-    @ConditionalOnBean(MqttSubscribeListener.class)
+    @ConditionalOnBean({MqttSubscribeListener.class})
+    @ConditionalOnMissingBean(DefaultMqttComponent.class)
     public DefaultMqttComponent defaultMqttComponent(DefaultMqttConnectProperties properties) {
         return new DefaultMqttComponent(properties);
     }
@@ -27,14 +26,22 @@ public class IotMqttAutoConfiguration {
     @Bean
     @ConditionalOnBean(MqttSubscribeListener.class)
     @ConditionalOnMissingBean(DefaultMqttSubscribeHandle.class)
-    public DefaultMqttSubscribeHandle defaultMqttSubscribeHandle() {
-        return new DefaultMqttSubscribeHandle();
+    public DefaultMqttSubscribeHandle defaultMqttSubscribeHandle(MqttSubscribeListenerManager listenerManager) {
+        return new DefaultMqttSubscribeHandle(listenerManager);
+    }
+
+    @Bean
+    @ConditionalOnBean(MqttSubscribeListener.class)
+    @ConditionalOnMissingBean(MqttSubscribeListenerManager.class)
+    public MqttSubscribeListenerManager mqttSubscribeListenerManager(List<MqttSubscribeListener> listeners) {
+        return new MqttSubscribeListenerManager(listeners);
     }
 
     @Bean
     @ConditionalOnBean(MqttGatewayHandle.class)
     public MqttGatewayComponent mqttGatewayComponent() {
-        return (MqttGatewayComponent) new MqttGatewayComponent().setPublishListener(new MqtGatewayPublishListener());
+        return (MqttGatewayComponent) new MqttGatewayComponent()
+                .setPublishListener(new MqtGatewayPublishListener());
     }
 
     @Bean

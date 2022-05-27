@@ -47,7 +47,7 @@ public class MqttGatewayComponent extends MqttClientComponent<MqttGatewayMessage
     }
 
     @Override
-    public MqttGatewayMessage createMessage(MqttPublishMessage message) {
+    public MqttGatewayMessage createMessage(byte[] message) {
         return new MqttGatewayMessage(message);
     }
 

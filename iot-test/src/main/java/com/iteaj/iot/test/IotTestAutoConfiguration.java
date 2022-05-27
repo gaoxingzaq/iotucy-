@@ -1,7 +1,7 @@
 package com.iteaj.iot.test;
 
 import com.iteaj.iot.client.ClientConnectProperties;
-import com.iteaj.iot.client.mqtt.impl.DefaultMqttComponent;
+import com.iteaj.iot.client.mqtt.IotMqttAutoConfiguration;
 import com.iteaj.iot.client.proxy.ProxyClientComponent;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.modbus.client.tcp.ModbusTcpClientComponent;
@@ -9,7 +9,9 @@ import com.iteaj.iot.modbus.server.dtu.ModbusRtuForDtuServerComponent;
 import com.iteaj.iot.modbus.server.dtu.ModbusTcpForDtuServerComponent;
 import com.iteaj.iot.plc.omron.OmronComponent;
 import com.iteaj.iot.plc.siemens.SiemensS7Component;
+import com.iteaj.iot.redis.IotRedisConfiguration;
 import com.iteaj.iot.server.ServerBootstrapInitializing;
+import com.iteaj.iot.taos.IotTaosAutoConfiguration;
 import com.iteaj.iot.test.client.breaker.BreakerClientComponent;
 import com.iteaj.iot.test.client.breaker.BreakerDataHandle;
 import com.iteaj.iot.test.client.fixed.FixedLengthClientComponent;
@@ -26,7 +28,6 @@ import com.iteaj.iot.test.modbus.dtu.ModbusRtuForDtuClientTestComponent;
 import com.iteaj.iot.test.modbus.dtu.ModbusTcpForDtuClientTestComponent;
 import com.iteaj.iot.test.mqtt.MqttClientTestComponent;
 import com.iteaj.iot.test.mqtt.MqttClientTestHandle;
-import com.iteaj.iot.test.mqtt.MqttTestMatcher;
 import com.iteaj.iot.test.plc.omron.OmronTcpTestHandle;
 import com.iteaj.iot.test.plc.siemens.SiemensS7TestHandle;
 import com.iteaj.iot.test.proxy.ProxyClientCase;
@@ -37,6 +38,7 @@ import com.iteaj.iot.test.server.line.ServerLineBasedHandle;
 import com.iteaj.iot.test.server.line.TestLineBasedFrameDecoderComponent;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.AutoConfigureBefore;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -50,6 +52,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
  * @since 1.0
  */
 @EnableAsync
+@AutoConfigureBefore({IotMqttAutoConfiguration.class, IotRedisConfiguration.class, IotTaosAutoConfiguration.class})
 @EnableConfigurationProperties(IotTestProperties.class)
 public class IotTestAutoConfiguration {
 
@@ -139,12 +142,6 @@ public class IotTestAutoConfiguration {
     @ConditionalOnExpression("${iot.test.client:false} and ${iot.test.mqtt.start:false}")
     public MqttClientTestComponent mqttClientTestComponent() {
         return new MqttClientTestComponent();
-    }
-
-    @Bean
-    @ConditionalOnExpression("${iot.test.client:false} and ${iot.test.mqtt.start:false}")
-    public DefaultMqttComponent mqttDefaultClientComponent() {
-        return new DefaultMqttComponent(properties.getMqtt(), new MqttTestMatcher());
     }
 
     @Bean

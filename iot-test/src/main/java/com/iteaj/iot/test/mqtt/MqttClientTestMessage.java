@@ -13,11 +13,7 @@ import io.netty.handler.codec.mqtt.MqttQoS;
 
 public class MqttClientTestMessage extends MqttClientMessage {
 
-    /**
-     * 此构造函数必须存在
-     * @param message
-     */
-    public MqttClientTestMessage(MqttPublishMessage message) {
+    public MqttClientTestMessage(byte[] message) {
         super(message);
     }
 

@@ -1,11 +1,7 @@
 package com.iteaj.iot.client.mqtt;
 
-import com.iteaj.iot.CoreConst;
-import com.iteaj.iot.Protocol;
-import com.iteaj.iot.ProtocolException;
-import com.iteaj.iot.ProtocolPreservable;
+import com.iteaj.iot.*;
 import com.iteaj.iot.client.*;
-import com.iteaj.iot.client.mqtt.impl.DefaultMqttComponent;
 import com.iteaj.iot.client.mqtt.message.MqttClientMessage;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
@@ -420,7 +416,7 @@ public class MqttClient extends TcpSocketClient implements
              * @see com.iteaj.iot.client.handle.ClientServiceHandler
              * @see MqttClientMessage#MqttClientMessage(MqttPublishMessage)
              */
-            ctx.fireChannelRead(this.buildPublishMessage(msg));
+            ctx.fireChannelRead(this.buildPublishMessage(ctx, msg));
             return;
         }
 
@@ -428,7 +424,7 @@ public class MqttClient extends TcpSocketClient implements
             /**
              * @see MqttClientMessage#MqttClientMessage(MqttPublishMessage)
              */
-            final MqttClientMessage message = this.buildPublishMessage(msg);
+            final MqttClientMessage message = this.buildPublishMessage(ctx, msg);
 
             // 保存当前报文
             final MessageMapper mapper = new MessageMapper((MqttConnectProperties) properties, message, packetId);
@@ -485,16 +481,18 @@ public class MqttClient extends TcpSocketClient implements
 
     /**
      * 构建服务端发布的报文
+     *
+     * @param ctx
      * @param message
      * @return
      * @throws NoSuchMethodException
      */
-    protected MqttClientMessage buildPublishMessage(MqttPublishMessage message) throws NoSuchMethodException {
-        MqttClientComponent component = getClientComponent();
-        if(component instanceof DefaultMqttComponent) {
-            return ((DefaultMqttComponent) component).getMatcher().newInstance(message).readBuild();
+    protected MqttClientMessage buildPublishMessage(ChannelHandlerContext ctx, MqttPublishMessage message) throws Exception {
+        SocketMessage proxy = getClientComponent().proxy(ctx, message.content());
+        if(proxy instanceof MqttClientMessage) {
+            return ((MqttClientMessage) proxy).setMqttMessage(message).readBuild();
         } else {
-            return component.createMessage(message).readBuild();
+            throw new MqttClientException("mqtt报文类型必须是["+MqttClientMessage.class.getSimpleName()+"]");
         }
     }
 
