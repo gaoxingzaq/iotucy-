@@ -13,7 +13,6 @@ import io.netty.handler.codec.http.HttpClientCodec;
 import java.util.List;
 
 import static com.iteaj.iot.CoreConst.CLIENT_ENCODER_HANDLER;
-import static com.iteaj.iot.CoreConst.SERVER_ENCODER_HANDLER;
 
 public class WebSocketClient extends TcpSocketClient {
 

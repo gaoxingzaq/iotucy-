@@ -46,10 +46,10 @@ public class MqttSubscribeListenerManager {
                     }
                 } else if(i + 1 > topicSplit.length) {
                     return false;
-                } else if(!topicSplit[i].equals(subscribeTopicSplit[i])){
+                } else if(!(topicSplit[i].equals(subscribeTopicSplit[i]))){
                     return false;
                 } else {
-                    break;
+                    continue;
                 }
             }
 

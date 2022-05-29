@@ -34,12 +34,11 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
     @Autowired
     private MqttClientTestComponent component;
     private Logger logger = LoggerFactory.getLogger(getClass());
-    public static final String IotMqttWillClient = "willClient";
 
-    public static final String TOPIC_RESPONSE = "test/response";
-    public static final String AT_MOST_ONCE_TOPIC = "test/atMostOnce";
-    public static final String EXACTLY_ONCE_TOPIC = "test/exactlyOnce";
-    public static final String AT_LEAST_ONCE_TOPIC = "test/atLeastOnce";
+    public static final String TOPIC_RESPONSE = "test/iot/response";
+    public static final String AT_MOST_ONCE_TOPIC = "test/iot/atMostOnce/0";
+    public static final String EXACTLY_ONCE_TOPIC = "test/iot/exactlyOnce/2";
+    public static final String AT_LEAST_ONCE_TOPIC = "test/iot/atLeastOnce/1";
 
     @Override
     public Object handle(MqttPublishTestProtocol protocol) {
@@ -53,7 +52,7 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
         MqttConnectProperties willTopicConfig = new IotTestProperties.TestMqttConnectProperties();
         // 保留遗嘱的测试客户端
         BeanUtils.copyProperties(config, willTopicConfig, "clientId", "deviceSn");
-        willTopicConfig.setWillTopic("willTopic/"+willTopicConfig.getClientId());
+        willTopicConfig.setWillTopic("willTopic/iot/"+willTopicConfig.getClientId());
         willTopicConfig.setWillRetain(false); // 不保留的遗嘱
         willTopicConfig.setWillQos(MqttQoS.AT_LEAST_ONCE);
         willTopicConfig.setWillMessage("{\"retain\": false}"); // 不保留遗嘱测试
@@ -62,7 +61,7 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
         MqttConnectProperties willRetainTopicConfig = new IotTestProperties.TestMqttConnectProperties();
         // 不保留遗嘱的测试客户端
         BeanUtils.copyProperties(config, willRetainTopicConfig, "clientId", "deviceSn");
-        willRetainTopicConfig.setWillTopic("willTopic/"+willRetainTopicConfig.getClientId());
+        willRetainTopicConfig.setWillTopic("willTopic/iot/"+willRetainTopicConfig.getClientId());
         willRetainTopicConfig.setWillRetain(true); // 保留的遗嘱
         willRetainTopicConfig.setWillQos(MqttQoS.AT_MOST_ONCE);
         willRetainTopicConfig.setWillMessage("{\"retain\": true}"); // 保留遗嘱测试
