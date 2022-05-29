@@ -34,8 +34,8 @@ public class MqttWillTopicTestListener implements MqttSubscribeListener {
         ClientComponent component = IotClientBootstrap.getClientComponent(DefaultMqttMessage.class);
         JSONObject jsonObject = JSONUtil.parseObj(new String(message));
         if(jsonObject.containsKey("retain")) {
-            logger.info(TestConst.LOGGER_PROTOCOL_DESC, component.getName()
-                    , "WillTopic("+protocol.getTopic()+")", protocol.getEquipCode(), "-", "通过" );
+            logger.info(TestConst.LOGGER_MQTT_PROTOCOL_DESC, component.getName()
+                    , "WillTopic", protocol.getTopic(), protocol.getEquipCode(), "-", "通过" );
         }
     }
 }

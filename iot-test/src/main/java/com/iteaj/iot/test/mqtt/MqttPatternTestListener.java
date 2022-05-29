@@ -20,17 +20,19 @@ import org.springframework.stereotype.Component;
 @ConditionalOnExpression("${iot.test.client:false} and ${iot.test.mqtt.start:false}")
 public class MqttPatternTestListener implements MqttSubscribeListener {
 
+    private String pattern;
     private Logger logger = LoggerFactory.getLogger(getClass());
 
     @Override
     public MqttTopicSubscription topic() {
-        return new MqttTopicSubscription("#/iot/+/#", MqttQoS.AT_MOST_ONCE);
+        this.pattern = "+/iot/+/#";
+        return new MqttTopicSubscription(this.pattern, MqttQoS.AT_MOST_ONCE);
     }
 
     @Override
     public void onSubscribe(DefaultMqttSubscribeProtocol protocol) {
         ClientComponent component = IotClientBootstrap.getClientComponent(DefaultMqttMessage.class);
-        logger.info(TestConst.LOGGER_PROTOCOL_DESC, component.getName()
-                , "模式匹配(#/iot/+/#)", protocol.getEquipCode(), "-", "通过" );
+        logger.info(TestConst.LOGGER_MQTT_PROTOCOL_DESC, component.getName()
+                , "模式匹配("+this.pattern+")", protocol.getTopic(), protocol.getEquipCode(), "-", "通过" );
     }
 }

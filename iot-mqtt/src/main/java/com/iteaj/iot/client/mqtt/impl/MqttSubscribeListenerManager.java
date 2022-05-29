@@ -30,14 +30,13 @@ public class MqttSubscribeListenerManager {
                     if(i + 1 > topicSplit.length) {
                         return false;
                     } else {
-                        break;
+                        continue;
                     }
                 } else if(part.equals(PatternOFShape)) { // 说明订阅的topic已经是结尾了
                     // #模式必须再topic的结尾 比如：test/#/topic不合法   test/#合法
                     if(!topicName.endsWith(PatternOFShape)) {
                         return false;
                     } else if(i + 1 > topicSplit.length) {
-
                         // 订阅子路径包含'#' 则发布路径在此子路径下必须有值
                         // e.g：test/#  不匹配 test   匹配test/1
                         return false;
@@ -53,6 +52,9 @@ public class MqttSubscribeListenerManager {
                 }
             }
 
+            if(topicSplit.length != subscribeTopicSplit.length) {
+                return false;
+            }
             return true;
         }).collect(Collectors.toList());
     }
