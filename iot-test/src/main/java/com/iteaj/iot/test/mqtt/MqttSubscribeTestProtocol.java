@@ -18,51 +18,38 @@ import java.nio.charset.StandardCharsets;
  * mqtt订阅测试协议
  * @see DefaultMqttComponent 测试默认实现的Mqtt组件
  */
-public class MqttSubscribeTestProtocol extends ServerInitiativeProtocol<DefaultMqttMessage> {
+public class MqttSubscribeTestProtocol extends ServerInitiativeProtocol<MqttClientTestMessage> {
 
-    public MqttSubscribeTestProtocol(DefaultMqttMessage requestMessage) {
+    public MqttSubscribeTestProtocol(MqttClientTestMessage requestMessage) {
         super(requestMessage);
     }
 
     @Override
-    protected void doBuildRequestMessage(DefaultMqttMessage requestMessage) {
+    protected void doBuildRequestMessage(MqttClientTestMessage requestMessage) {
         Message.MessageHead head = requestMessage.getHead();
-        TestProtocolType type = head.getType();
 
         // 遗嘱主题订阅
-        if(type == TestProtocolType.WillTop) {
-            byte[] message = requestMessage.getMessage();
-            logger.info(TestConst.LOGGER_PROTOCOL_DESC, "mqtt", "遗嘱测试["+new String(message)+"]"
-                    , head.getEquipCode(), head.getMessageId(), "通过");
-        } else {
-            String topic = requestMessage.getTopic();
-            switch (topic) {
-                case MqttClientTestHandle.EXACTLY_ONCE_TOPIC:
-                    logger.info(TestConst.LOGGER_PROTOCOL_DESC, "mqtt协议", MqttQoS.EXACTLY_ONCE
-                            , head.getEquipCode(), head.getMessageId(), "通过");
-                    break;
-                case MqttClientTestHandle.AT_LEAST_ONCE_TOPIC:
-                    logger.info(TestConst.LOGGER_PROTOCOL_DESC, "mqtt协议", MqttQoS.AT_LEAST_ONCE
-                            , head.getEquipCode(), head.getMessageId(), "通过");
-                    break;
-                case MqttClientTestHandle.AT_MOST_ONCE_TOPIC:
-                    logger.info(TestConst.LOGGER_PROTOCOL_DESC, "mqtt协议", MqttQoS.AT_MOST_ONCE
-                            , head.getEquipCode(), head.getMessageId(), "通过");
-                    break;
-                default:
-                    throw new MqttClientException("不支持的topic");
-            }
+        String topic = requestMessage.getTopic();
+        switch (topic) {
+            case MqttClientTestHandle.EXACTLY_ONCE_TOPIC:
+                logger.info(TestConst.LOGGER_PROTOCOL_DESC, "mqtt协议", MqttQoS.EXACTLY_ONCE
+                        , head.getEquipCode(), head.getMessageId(), "通过");
+                break;
+            case MqttClientTestHandle.AT_LEAST_ONCE_TOPIC:
+                logger.info(TestConst.LOGGER_PROTOCOL_DESC, "mqtt协议", MqttQoS.AT_LEAST_ONCE
+                        , head.getEquipCode(), head.getMessageId(), "通过");
+                break;
+            case MqttClientTestHandle.AT_MOST_ONCE_TOPIC:
+                logger.info(TestConst.LOGGER_PROTOCOL_DESC, "mqtt协议", MqttQoS.AT_MOST_ONCE
+                        , head.getEquipCode(), head.getMessageId(), "通过");
+                break;
+            default:
+                throw new MqttClientException("不支持的topic");
         }
     }
 
     @Override
-    protected DefaultMqttMessage doBuildResponseMessage() {
-        MqttMessageHead head = requestMessage().getHead();
-        if(head.getType() != TestProtocolType.WillTop) {
-            MqttMessageHead messageHead = new MqttMessageHead(head.getEquipCode(), head.getMessageId(), TestProtocolType.CIReq);
-            messageHead.setMessage(JSONUtil.toJsonStr(messageHead).getBytes(StandardCharsets.UTF_8));
-            return new DefaultMqttMessage(messageHead, MqttQoS.AT_MOST_ONCE, MqttClientTestHandle.TOPIC_RESPONSE+"/"+head.getEquipCode());
-        }
+    protected MqttClientTestMessage doBuildResponseMessage() {
 
         return null;
 

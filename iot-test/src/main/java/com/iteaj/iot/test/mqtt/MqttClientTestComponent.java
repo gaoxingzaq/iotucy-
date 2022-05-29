@@ -32,15 +32,17 @@ public class MqttClientTestComponent extends MqttClientComponent<MqttClientTestM
     @Override
     protected List<MqttTopicSubscription> doSubscribe(MqttConnectProperties client) {
         List<MqttTopicSubscription> subscriptionList = new ArrayList<>();
-        IotTestProperties.TestMqttConnectProperties properties = (IotTestProperties.TestMqttConnectProperties) client;
-        subscriptionList.add(new MqttTopicSubscription(MqttClientTestHandle.TOPIC_RESPONSE+"/"+properties.getDeviceSn(), MqttQoS.AT_MOST_ONCE));
+        if(!client.isWillRetain()) {
+            IotTestProperties.TestMqttConnectProperties properties = (IotTestProperties.TestMqttConnectProperties) client;
+            subscriptionList.add(new MqttTopicSubscription(MqttClientTestHandle.TOPIC_RESPONSE+"/"+properties.getDeviceSn(), MqttQoS.AT_MOST_ONCE));
+        }
 
         return subscriptionList;
     }
 
     @Override
     public String getName() {
-        return "mqtt协议";
+        return "mqtt自定义";
     }
 
     @Override

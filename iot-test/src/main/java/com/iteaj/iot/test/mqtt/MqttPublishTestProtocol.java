@@ -3,11 +3,9 @@ package com.iteaj.iot.test.mqtt;
 import cn.hutool.json.JSONUtil;
 import com.iteaj.iot.client.mqtt.message.MqttMessageHead;
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
+import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.message.DefaultMessageHead;
-import com.iteaj.iot.test.ClientSnGen;
-import com.iteaj.iot.test.TestStatus;
-import com.iteaj.iot.test.TestStatusHeader;
-import com.iteaj.iot.test.TestProtocolType;
+import com.iteaj.iot.test.*;
 import io.netty.handler.codec.mqtt.MqttQoS;
 
 import java.nio.charset.StandardCharsets;
@@ -37,14 +35,21 @@ public class MqttPublishTestProtocol extends ClientInitiativeProtocol<MqttClient
     @Override
     protected MqttClientTestMessage doBuildRequestMessage() {
         MqttMessageHead messageHead = new MqttMessageHead(this.deviceSn, ClientSnGen.getMessageId(), protocolType());
-
         messageHead.setMessage(JSONUtil.toJsonStr(messageHead).getBytes(StandardCharsets.UTF_8));
         return new MqttClientTestMessage(messageHead, this.qoS, this.topic);
     }
 
     @Override
     public void doBuildResponseMessage(MqttClientTestMessage responseMessage) {
-
+        MqttClientTestMessage message = requestMessage();
+        MqttMessageHead head = message.getHead();
+        if(getExecStatus() == ExecStatus.success) {
+            logger.info(TestConst.LOGGER_MQTT_PROTOCOL_DESC, "mqtt自定义", this.qoS
+                    , this.topic, head.getEquipCode(), head.getMessageId(), "通过");
+        } else {
+            logger.error(TestConst.LOGGER_MQTT_PROTOCOL_DESC, "mqtt自定义", this.qoS
+                    , this.topic, head.getEquipCode(), head.getMessageId(), "失败("+getExecStatus()+")");
+        }
     }
 
     @Override

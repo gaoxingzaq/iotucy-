@@ -21,7 +21,7 @@ import java.util.List;
  */
 public class DefaultMqttComponent extends MqttClientComponent<DefaultMqttMessage> {
 
-    private static final String NAME = "MQTT(V3.1+)";
+    private static final String NAME = "MQTT<默认>";
     private static final String DESC = "MQTT默认客户端实现";
 
     public DefaultMqttComponent() { }

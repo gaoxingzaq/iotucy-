@@ -24,10 +24,10 @@ public class DefaultMqttSubscribeHandle implements ClientProtocolHandle<DefaultM
             if(!CollectionUtils.isEmpty(listeners)) {
                 listeners.forEach(listener -> listener.onSubscribe(protocol)); // 执行所有已经匹配的监听
             } else {
-                logger.warn("客户端(MQTT(V3.1+)) 未找到匹配的[MqttSubscribeListener] - topic：{} - qos：{}", protocol.getTopic(), protocol.getQoS());
+                logger.warn("客户端(MQTT<默认>) 未找到匹配的[MqttSubscribeListener] - topic：{} - qos：{}", protocol.getTopic(), protocol.getQoS());
             }
         } catch (Exception e) {
-            logger.error("客户端(MQTT(V3.1+)) 事件处理异常 - topic：{} - qos：{}", protocol.getTopic(), protocol.getQoS(), e);
+            logger.error("客户端(MQTT<默认>) 事件处理异常 - topic：{} - qos：{}", protocol.getTopic(), protocol.getQoS(), e);
         }
 
         return null;

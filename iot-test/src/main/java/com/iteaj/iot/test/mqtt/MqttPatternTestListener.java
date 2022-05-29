@@ -25,7 +25,7 @@ public class MqttPatternTestListener implements MqttSubscribeListener {
 
     @Override
     public MqttTopicSubscription topic() {
-        this.pattern = "+/iot/+/#";
+        this.pattern = "iteaj/test/iot/+/#";
         return new MqttTopicSubscription(this.pattern, MqttQoS.AT_MOST_ONCE);
     }
 

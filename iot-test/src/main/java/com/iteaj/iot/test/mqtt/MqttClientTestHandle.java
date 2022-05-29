@@ -35,10 +35,10 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
     private MqttClientTestComponent component;
     private Logger logger = LoggerFactory.getLogger(getClass());
 
-    public static final String TOPIC_RESPONSE = "test/iot/response";
-    public static final String AT_MOST_ONCE_TOPIC = "test/iot/atMostOnce/0";
-    public static final String EXACTLY_ONCE_TOPIC = "test/iot/exactlyOnce/2";
-    public static final String AT_LEAST_ONCE_TOPIC = "test/iot/atLeastOnce/1";
+    public static final String TOPIC_RESPONSE = "iteaj/test/cus/response";
+    public static final String AT_MOST_ONCE_TOPIC = "iteaj/test/iot/atMostOnce/0";
+    public static final String EXACTLY_ONCE_TOPIC = "iteaj/test/iot/exactlyOnce/2";
+    public static final String AT_LEAST_ONCE_TOPIC = "iteaj/test/iot/atLeastOnce/1";
 
     @Override
     public Object handle(MqttPublishTestProtocol protocol) {
@@ -49,10 +49,10 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
     public void start() {
         IotTestProperties.TestMqttConnectProperties config = properties.getMqtt();
 
-        MqttConnectProperties willTopicConfig = new IotTestProperties.TestMqttConnectProperties();
+        IotTestProperties.TestMqttConnectProperties willTopicConfig = new IotTestProperties.TestMqttConnectProperties();
         // 保留遗嘱的测试客户端
         BeanUtils.copyProperties(config, willTopicConfig, "clientId", "deviceSn");
-        willTopicConfig.setWillTopic("willTopic/iot/"+willTopicConfig.getClientId());
+        willTopicConfig.setWillTopic("iteaj/willTopic/iot/"+willTopicConfig.getClientId());
         willTopicConfig.setWillRetain(false); // 不保留的遗嘱
         willTopicConfig.setWillQos(MqttQoS.AT_LEAST_ONCE);
         willTopicConfig.setWillMessage("{\"retain\": false}"); // 不保留遗嘱测试
@@ -61,41 +61,25 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
         MqttConnectProperties willRetainTopicConfig = new IotTestProperties.TestMqttConnectProperties();
         // 不保留遗嘱的测试客户端
         BeanUtils.copyProperties(config, willRetainTopicConfig, "clientId", "deviceSn");
-        willRetainTopicConfig.setWillTopic("willTopic/iot/"+willRetainTopicConfig.getClientId());
+        willRetainTopicConfig.setWillTopic("iteaj/willTopic/iot/"+willRetainTopicConfig.getClientId());
         willRetainTopicConfig.setWillRetain(true); // 保留的遗嘱
         willRetainTopicConfig.setWillQos(MqttQoS.AT_MOST_ONCE);
         willRetainTopicConfig.setWillMessage("{\"retain\": true}"); // 保留遗嘱测试
         MqttClient willClient = component.createNewClientAndConnect(willRetainTopicConfig);
 
-        scheduler.schedule(() -> {
-            System.out.println("---------------------------------------------------- mqtt测试 ----------------------------------------------------------");
+        System.out.println("---------------------------------------------------- mqtt测试 ----------------------------------------------------------");
 
-            willClient.disconnect(false); // 断线重连测试
-            retainWillClient.disconnect(false); // 断线重连测试
+        willClient.disconnect(true); // 断线重连测试
+        retainWillClient.disconnect(false); // 断线重连测试
 
-            component.clients().forEach(item -> {
-                MqttClient mqttClient = (MqttClient) item;
+        // 测试最多发送一次报文
+        new MqttPublishTestProtocol(MqttQoS.AT_MOST_ONCE, AT_MOST_ONCE_TOPIC, willTopicConfig.getDeviceSn()).request(willTopicConfig);
 
-                // 默认客户端用来做订阅测试, 不做发布测试
-                if(item == component.getClient()) return;
+        // 最少发送一次报文
+        new MqttPublishTestProtocol(MqttQoS.AT_LEAST_ONCE, AT_LEAST_ONCE_TOPIC, willTopicConfig.getDeviceSn()).request(willTopicConfig);
 
-                IotTestProperties.TestMqttConnectProperties clientConfig = (IotTestProperties.TestMqttConnectProperties) mqttClient.getConfig();
-                // 测试最多发送一次报文
-                new MqttPublishTestProtocol(MqttQoS.AT_MOST_ONCE, AT_MOST_ONCE_TOPIC, clientConfig.getDeviceSn()).request(clientConfig);
-
-                // 最少发送一次报文
-                new MqttPublishTestProtocol(MqttQoS.AT_LEAST_ONCE, AT_LEAST_ONCE_TOPIC, clientConfig.getDeviceSn()).request(clientConfig);
-
-                // 确保一定发送一次
-                new MqttPublishTestProtocol(MqttQoS.EXACTLY_ONCE, EXACTLY_ONCE_TOPIC, clientConfig.getDeviceSn()).request(clientConfig);
-
-                try {
-                    Thread.sleep(1000);
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                }
-            });
-        }, Instant.now().plusSeconds(10));
+        // 确保一定发送一次
+        new MqttPublishTestProtocol(MqttQoS.EXACTLY_ONCE, EXACTLY_ONCE_TOPIC, willTopicConfig.getDeviceSn()).request(willTopicConfig);
     }
 
     @Override

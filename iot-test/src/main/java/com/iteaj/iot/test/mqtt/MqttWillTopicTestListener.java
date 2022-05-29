@@ -25,7 +25,7 @@ public class MqttWillTopicTestListener implements MqttSubscribeListener {
 
     @Override
     public MqttTopicSubscription topic() {
-        return new MqttTopicSubscription("willTopic/iot/#", MqttQoS.EXACTLY_ONCE);
+        return new MqttTopicSubscription("iteaj/willTopic/iot/#", MqttQoS.EXACTLY_ONCE);
     }
 
     @Override
