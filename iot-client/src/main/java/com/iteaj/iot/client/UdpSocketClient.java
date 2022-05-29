@@ -3,9 +3,8 @@ package com.iteaj.iot.client;
 import com.iteaj.iot.client.component.UdpClientComponent;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.client.codec.DatagramPacketToMessageDecoder;
-import com.iteaj.iot.ProtocolException;
-import com.iteaj.iot.config.ConnectProperties;
-import com.iteaj.iot.udp.UdpClientConnectProperties;
+import com.iteaj.iot.client.udp.UdpClientConnectProperties;
+import com.iteaj.iot.client.udp.UdpClientMessage;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
@@ -13,8 +12,6 @@ import io.netty.channel.*;
 import io.netty.channel.socket.DatagramPacket;
 import io.netty.channel.socket.nio.NioDatagramChannel;
 
-import java.io.IOException;
-import java.net.InetSocketAddress;
 import java.util.function.Consumer;
 
 public abstract class UdpSocketClient extends SocketClient {

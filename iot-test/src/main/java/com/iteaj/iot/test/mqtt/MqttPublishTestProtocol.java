@@ -44,10 +44,10 @@ public class MqttPublishTestProtocol extends ClientInitiativeProtocol<MqttClient
         MqttClientTestMessage message = requestMessage();
         MqttMessageHead head = message.getHead();
         if(getExecStatus() == ExecStatus.success) {
-            logger.info(TestConst.LOGGER_MQTT_PROTOCOL_DESC, "mqtt自定义", this.qoS
+            logger.info(TestConst.LOGGER_MQTT_PROTOCOL_DESC, "mqtt(Publish)", this.qoS
                     , this.topic, head.getEquipCode(), head.getMessageId(), "通过");
         } else {
-            logger.error(TestConst.LOGGER_MQTT_PROTOCOL_DESC, "mqtt自定义", this.qoS
+            logger.error(TestConst.LOGGER_MQTT_PROTOCOL_DESC, "mqtt(Publish)", this.qoS
                     , this.topic, head.getEquipCode(), head.getMessageId(), "失败("+getExecStatus()+")");
         }
     }

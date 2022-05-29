@@ -1,5 +1,6 @@
-package com.iteaj.iot.server;
+package com.iteaj.iot.server.udp;
 
+import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.udp.UdpMessage;
 
 import java.net.InetSocketAddress;

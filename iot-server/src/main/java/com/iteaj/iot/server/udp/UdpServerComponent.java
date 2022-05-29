@@ -1,6 +1,7 @@
-package com.iteaj.iot.server;
+package com.iteaj.iot.server.udp;
 
 import com.iteaj.iot.SocketMessage;
+import com.iteaj.iot.server.SocketServerComponent;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.socket.DatagramPacket;
 

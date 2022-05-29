@@ -7,8 +7,9 @@ import com.iteaj.iot.ProtocolFactoryDelegation;
 import com.iteaj.iot.codec.adapter.DatagramPacketDecoderAdapter;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.IotSocketServer;
-import com.iteaj.iot.server.UdpServerComponent;
-import com.iteaj.iot.server.UdpServerMessage;
+import com.iteaj.iot.server.udp.UdpServerComponent;
+import com.iteaj.iot.server.udp.UdpServerMessage;
+import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.channel.ChannelPipeline;
 
@@ -16,18 +17,18 @@ import io.netty.channel.ChannelPipeline;
  * 适配Udp DatagramPacket解码组件
  * @param <M>
  */
-public abstract class DatagramPacketDecoderComponent<M extends UdpServerMessage>
+public abstract class DatagramPacketDecoderServerComponent<M extends UdpServerMessage>
         extends UdpServerComponent<M> implements IotSocketServer, IotProtocolFactory<M> {
 
     private ConnectProperties config;
     private ProtocolFactoryDelegation delegation;
     private DatagramPacketDecoderAdapter datagramPacketSimpleHandle;
 
-    public DatagramPacketDecoderComponent(int port) {
+    public DatagramPacketDecoderServerComponent(int port) {
         this(new ConnectProperties(port));
     }
 
-    public DatagramPacketDecoderComponent(ConnectProperties config) {
+    public DatagramPacketDecoderServerComponent(ConnectProperties config) {
         this.config = config;
         this.datagramPacketSimpleHandle = new DatagramPacketDecoderAdapter();
         this.delegation = new ProtocolFactoryDelegation(this, protocolTimeoutStorage());
@@ -96,4 +97,13 @@ public abstract class DatagramPacketDecoderComponent<M extends UdpServerMessage>
         this.doInitChannel((ChannelPipeline) args[0]);
     }
 
+    @Override
+    public ChannelFuture writeAndFlush(String equipCode, Object msg, Object... args) {
+        return super.writeAndFlush(equipCode, msg, args);
+    }
+
+    @Override
+    public ChannelFuture writeAndFlush(String equipCode, Protocol protocol) {
+        return super.writeAndFlush(equipCode, protocol);
+    }
 }

@@ -1,7 +1,7 @@
-package com.iteaj.iot.test.udp;
+package com.iteaj.iot.test.server.udp;
 
 import com.iteaj.iot.message.DefaultMessageHead;
-import com.iteaj.iot.server.UdpServerMessage;
+import com.iteaj.iot.server.udp.UdpServerMessage;
 import com.iteaj.iot.test.TestProtocolType;
 
 import java.net.InetSocketAddress;
@@ -18,7 +18,7 @@ public class UdpTestMessage extends UdpServerMessage {
         super(message);
     }
 
-    public UdpTestMessage(MessageHead head, InetSocketAddress recipient) {
+    public UdpTestMessage(DefaultMessageHead head, InetSocketAddress recipient) {
         super(head, recipient);
     }
 
@@ -28,6 +28,6 @@ public class UdpTestMessage extends UdpServerMessage {
 
     @Override
     protected MessageHead doBuild(byte[] message) {
-        return new DefaultMessageHead(getChannelId(), "", TestProtocolType.Heart);
+        return new DefaultMessageHead(getChannelId(), null, TestProtocolType.CIReq);
     }
 }

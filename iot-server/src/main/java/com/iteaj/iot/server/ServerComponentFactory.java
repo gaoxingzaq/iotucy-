@@ -1,6 +1,7 @@
 package com.iteaj.iot.server;
 
 import com.iteaj.iot.SocketMessage;
+import com.iteaj.iot.server.udp.UdpServerComponent;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.*;
 

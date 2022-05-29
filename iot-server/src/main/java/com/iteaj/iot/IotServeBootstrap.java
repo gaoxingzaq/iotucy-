@@ -9,8 +9,10 @@ import com.iteaj.iot.codec.adapter.SocketMessageDecoderDelegation;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.*;
 import com.iteaj.iot.server.codec.DeviceProtocolEncoder;
+import com.iteaj.iot.server.codec.UdpServerProtocolEncoder;
 import com.iteaj.iot.server.handle.EventManagerHandler;
 import com.iteaj.iot.server.handle.ProtocolBusinessHandler;
+import com.iteaj.iot.server.udp.UdpServerComponent;
 import com.iteaj.iot.server.websocket.impl.DefaultWebSocketServerProtocolHandle;
 import com.iteaj.iot.server.websocket.impl.DefaultWebSocketServerComponent;
 import io.netty.bootstrap.AbstractBootstrap;
@@ -70,6 +72,7 @@ public class IotServeBootstrap implements InitializingBean
     private ServerBootstrap tcpBootstrap;
     private IotThreadManager threadManager;
     public DeviceProtocolEncoder protocolEncoder;
+    private UdpServerProtocolEncoder udpProtocolEncoder;
     private ProtocolBusinessHandler protocolHandler;
 
 
@@ -193,7 +196,7 @@ public class IotServeBootstrap implements InitializingBean
             // 最后设置业务处理器
             p.addLast(SERVER_SERVICE_HANDLER, protocolHandler);
 
-            // 自定义业务处理器
+            // 自定义处理器
             serverComponent.init(p, ch);
         } else {
             logger.error("查无与端口: {}匹配的服务组件: {}, 所有与此端口连接的设备都无法处理", port, TcpServerComponent.class.getSimpleName());
@@ -216,7 +219,8 @@ public class IotServeBootstrap implements InitializingBean
             protected void initChannel(NioDatagramChannel ch) throws Exception {
                 IotSocketServer iotSocketServer = serverComponent.deviceServer();
 
-                serverComponent.init(ch.pipeline(), ch);
+                // 设置编码器
+                ch.pipeline().addFirst(SERVER_ENCODER_HANDLER, udpProtocolEncoder);
 
                 // 新增解码器到处理链第一个位置
                 final ChannelInboundHandlerAdapter decoder = iotSocketServer.getMessageDecoder();
@@ -232,8 +236,14 @@ public class IotServeBootstrap implements InitializingBean
 
                 ch.pipeline().addFirst(SERVER_DECODER_HANDLER, decoder);
 
+                final EventManagerHandler instance = EventManagerHandler.getInstance(COMPONENT_FACTORY);
+                ch.pipeline().addLast(EVENT_MANAGER_HANDLER, instance);
+
                 // 新增业务处理器到处理链到最后一个位置
                 ch.pipeline().addLast(SERVER_SERVICE_HANDLER, new ProtocolBusinessHandler(COMPONENT_FACTORY, BUSINESS_FACTORY));
+
+                // 自定义处理器
+                serverComponent.init(ch.pipeline(), ch);
             }
         });
     }
@@ -289,6 +299,16 @@ public class IotServeBootstrap implements InitializingBean
     @Bean
     public DeviceProtocolEncoder deviceProtocolEncoder(ServerComponentFactory componentFactory) {
         return new DeviceProtocolEncoder(componentFactory);
+    }
+
+    /**
+     * udp协议使用的编码器
+     * @param componentFactory
+     * @return
+     */
+    @Bean
+    public UdpServerProtocolEncoder udpProtocolEncoder(ServerComponentFactory componentFactory) {
+        return this.udpProtocolEncoder = new UdpServerProtocolEncoder(componentFactory);
     }
 
     /**

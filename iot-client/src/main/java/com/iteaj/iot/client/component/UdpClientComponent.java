@@ -1,7 +1,8 @@
 package com.iteaj.iot.client.component;
 
 import com.iteaj.iot.client.*;
-import com.iteaj.iot.udp.UdpClientConnectProperties;
+import com.iteaj.iot.client.udp.UdpClientConnectProperties;
+import com.iteaj.iot.client.udp.UdpClientMessage;
 import io.netty.channel.socket.DatagramPacket;
 
 /**

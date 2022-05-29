@@ -1,4 +1,4 @@
-package com.iteaj.iot.udp;
+package com.iteaj.iot.client.udp;
 
 import com.iteaj.iot.client.ClientConnectProperties;
 
