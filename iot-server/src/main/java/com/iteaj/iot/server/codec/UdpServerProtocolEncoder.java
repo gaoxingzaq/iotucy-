@@ -3,11 +3,11 @@ package com.iteaj.iot.server.codec;
 import com.iteaj.iot.*;
 import com.iteaj.iot.event.ExceptionEvent;
 import com.iteaj.iot.server.ServerComponentFactory;
-import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.ServerSocketProtocol;
 import com.iteaj.iot.server.TcpServerComponent;
 import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.server.udp.UdpServerMessage;
+import com.iteaj.iot.udp.UdpMessageHead;
 import com.iteaj.iot.udp.UdpProtocolException;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelHandler;
@@ -36,13 +36,15 @@ public class UdpServerProtocolEncoder extends ChannelOutboundHandlerAdapter {
 
     @Override
     public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception {
-        if(msg instanceof ServerSocketProtocol) {
-            DatagramPacket packet;
-            ServerSocketProtocol protocol = (ServerSocketProtocol) msg;
-            try {
+        DatagramPacket packet; UdpServerMessage message = null;
+
+        try {
+            if(msg instanceof ServerSocketProtocol) {
+                ServerSocketProtocol protocol = (ServerSocketProtocol) msg;
+
                 //平台主动请求的则写出请求报文
                 if(protocol instanceof ProtocolPreservable) {
-                    UdpServerMessage message = doBuild(protocol.requestMessage(), "平台请求客户端");
+                    message = doBuild(protocol.requestMessage(), "平台请求客户端");
                     packet = new DatagramPacket(Unpooled.wrappedBuffer(message.getMessage()), message.getRecipient(), message.getSender());
 
                     //如果需要保存映射关系,用relationKey作为关联映射
@@ -55,28 +57,40 @@ public class UdpServerProtocolEncoder extends ChannelOutboundHandlerAdapter {
 
                     //如果是设备请求的则写出响应报文
                 } else if(protocol instanceof ClientInitiativeProtocol) {
-                    UdpServerMessage message = doBuild(protocol.responseMessage(), "平台响应客户端");
+                    message = doBuild(protocol.responseMessage(), "平台响应客户端");
                     packet = new DatagramPacket(Unpooled.wrappedBuffer(message.getMessage()), message.getRecipient(), message.getSender());
                 } else {
                     throw new UdpProtocolException("不支持的协议");
                 }
 
                 ctx.write(packet, promise);
-            } catch (Exception exception) {
-                logger.error("UDP服务端编码 编码异常({}) - 设备编号：{} - 协议类型：{} - 已发送异常事件[ExceptionEvent]", exception.getCause()
-                        , protocol.getEquipCode(), protocol.protocolType(), exception);
-                IotServeBootstrap.publishApplicationEvent(new ExceptionEvent(exception, protocol.getEquipCode()));
+            } else if(msg instanceof UdpServerMessage){
+                message = doBuild((SocketMessage) msg, "平台请求客户端");
+                packet = new DatagramPacket(Unpooled.wrappedBuffer(message.getMessage()), message.getRecipient(), message.getSender());
+                ctx.write(packet, promise);
+            } else {
+                ctx.write(msg, promise);
             }
-        } else {
-            ctx.write(msg, promise);
+        } catch (Exception e) {
+            if(message != null) {
+                UdpMessageHead head = message.getHead();
+                logger.error("UDP服务端编码 编码异常 - 接收方：{} - 协议类型：{} - 已发送异常事件[ExceptionEvent]"
+                        ,message.getRecipient(), head != null ? head.getType() : "", e);
+            } else {
+                logger.error("UDP服务端编码 编码异常 - 已发送异常事件[ExceptionEvent]", e);
+            }
+
+            if(e instanceof ProtocolException) {
+                ((ProtocolException) e).setProtocol(msg);
+                IotServeBootstrap.publishApplicationEvent(new ExceptionEvent(e, null));
+            } else {
+                UdpProtocolException exception = new UdpProtocolException("编码失败", e, msg);
+                IotServeBootstrap.publishApplicationEvent(new ExceptionEvent(exception, null));
+            }
         }
     }
 
     protected UdpServerMessage doBuild(SocketMessage message, String desc) throws IOException {
-        if(!(message instanceof UdpServerMessage)) {
-            throw new UdpProtocolException("Udp协议只支持报文类型["+UdpServerMessage.class.getSimpleName()+"]");
-        }
-
         if(message.getMessage() == null) {
             message.writeBuild();
         }

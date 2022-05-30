@@ -9,7 +9,6 @@ import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.IotSocketServer;
 import com.iteaj.iot.server.udp.UdpServerComponent;
 import com.iteaj.iot.server.udp.UdpServerMessage;
-import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.channel.ChannelPipeline;
 
@@ -97,13 +96,4 @@ public abstract class DatagramPacketDecoderServerComponent<M extends UdpServerMe
         this.doInitChannel((ChannelPipeline) args[0]);
     }
 
-    @Override
-    public ChannelFuture writeAndFlush(String equipCode, Object msg, Object... args) {
-        return super.writeAndFlush(equipCode, msg, args);
-    }
-
-    @Override
-    public ChannelFuture writeAndFlush(String equipCode, Protocol protocol) {
-        return super.writeAndFlush(equipCode, protocol);
-    }
 }

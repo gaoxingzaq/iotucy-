@@ -13,6 +13,8 @@ import com.iteaj.iot.server.codec.UdpServerProtocolEncoder;
 import com.iteaj.iot.server.handle.EventManagerHandler;
 import com.iteaj.iot.server.handle.ProtocolBusinessHandler;
 import com.iteaj.iot.server.udp.UdpServerComponent;
+import com.iteaj.iot.server.udp.impl.DefaultUdpConnectProperties;
+import com.iteaj.iot.server.udp.impl.DefaultUdpServerComponent;
 import com.iteaj.iot.server.websocket.impl.DefaultWebSocketServerProtocolHandle;
 import com.iteaj.iot.server.websocket.impl.DefaultWebSocketServerComponent;
 import io.netty.bootstrap.AbstractBootstrap;
@@ -62,7 +64,7 @@ import static com.iteaj.iot.CoreConst.*;
  * @since 1.7
  */
 @Order(88158)
-@EnableConfigurationProperties(IotServerProperties.class)
+@EnableConfigurationProperties({IotServerProperties.class, DefaultUdpConnectProperties.class})
 public class IotServeBootstrap implements InitializingBean
         , BeanFactoryAware, ApplicationListener<ApplicationStartedEvent> {
 
@@ -228,6 +230,8 @@ public class IotServeBootstrap implements InitializingBean
                     throw new ProtocolException("未指定设备报文解码器：" + serverComponent.getName());
                 }
 
+                serverComponent.setChannel(ch);
+
                 if(decoder instanceof SocketMessageDecoderDelegation) {
                     if(((SocketMessageDecoderDelegation<?>) decoder).getDelegation() == null) {
                         ((SocketMessageDecoderDelegation<?>) decoder).setDelegation(serverComponent);
@@ -235,9 +239,6 @@ public class IotServeBootstrap implements InitializingBean
                 }
 
                 ch.pipeline().addFirst(SERVER_DECODER_HANDLER, decoder);
-
-                final EventManagerHandler instance = EventManagerHandler.getInstance(COMPONENT_FACTORY);
-                ch.pipeline().addLast(EVENT_MANAGER_HANDLER, instance);
 
                 // 新增业务处理器到处理链到最后一个位置
                 ch.pipeline().addLast(SERVER_SERVICE_HANDLER, new ProtocolBusinessHandler(COMPONENT_FACTORY, BUSINESS_FACTORY));
@@ -309,6 +310,12 @@ public class IotServeBootstrap implements InitializingBean
     @Bean
     public UdpServerProtocolEncoder udpProtocolEncoder(ServerComponentFactory componentFactory) {
         return this.udpProtocolEncoder = new UdpServerProtocolEncoder(componentFactory);
+    }
+
+    @Bean
+    @ConditionalOnProperty(prefix = "iot.server.udp.default", name = "start", havingValue = "true")
+    public DefaultUdpServerComponent defaultUdpServerComponent(DefaultUdpConnectProperties properties) {
+        return new DefaultUdpServerComponent(properties);
     }
 
     /**

@@ -1,9 +1,9 @@
 package com.iteaj.iot.test.server.udp;
 
 import com.iteaj.iot.ProtocolType;
-import com.iteaj.iot.message.DefaultMessageHead;
 import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.test.TestProtocolType;
+import com.iteaj.iot.udp.UdpMessageHead;
 
 import java.nio.charset.StandardCharsets;
 
@@ -15,15 +15,16 @@ public class UdpTestClientProtocol extends ClientInitiativeProtocol<UdpTestMessa
 
     @Override
     protected UdpTestMessage doBuildResponseMessage() {
-        DefaultMessageHead messageHead = new DefaultMessageHead(getEquipCode()
-                , null, TestProtocolType.CIReq);
-        messageHead.setMessage(requestMessage().getMessage());
-        return new UdpTestMessage(messageHead, requestMessage().getSender());
+        // 将客户端发送的报文原封返回
+        // 客户端请求时sender是客户端地址, 服务端发送时sender就是接收方
+        return new UdpTestMessage(new UdpMessageHead(requestMessage().getMessage()), requestMessage().getSender());
     }
 
     @Override
     protected void doBuildRequestMessage(UdpTestMessage requestMessage) {
-        new UdpTestServerProtocol(getEquipCode(), "请求".getBytes(StandardCharsets.UTF_8), requestMessage.getSender()).request();
+        // 服务端主动发起请求给客户端
+        // 客户端请求时sender是客户端地址, 服务端发送时sender就是接收方
+        new UdpTestServerProtocol("请求".getBytes(StandardCharsets.UTF_8), requestMessage.getSender()).request();
     }
 
     @Override
