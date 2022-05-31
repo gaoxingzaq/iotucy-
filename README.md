@@ -1,4 +1,4 @@
-### iot网络中间件(v2.4.6)
+### iot网络中间件(v2.4.7)
 使用java语言且基于netty, spring boot, redis等开源项目开发来的物联网网络中间件, 支持udp, tcp通讯等底层协议和http, mqtt, websocket(默认实现和自定义协议头实现), modbus(tcp,rtu),plc,dtu(支持心跳，设备注册功能以及AT协议和自定义协议支持),dtu for modbus tcp,dtu for modbus rtu组件适配 等上层协议. 主打工业物联网底层网络交互、设备管理、数据存储、大数据处理. (其中plc包括西门子S7系列，欧姆龙Fins，罗克韦尔CIP，三菱MC). 数据存储将使用taos数据库以及redis消息队列
 #### 如果您觉得的还可以点个star让更多开发者了解此项目
 #### 主要特性
@@ -71,6 +71,9 @@
 1. 新增支持[ProtocolHandleProxy]异步执行 
 2. 修改支持调整多个[ProtocolHandleProxy]执行顺序
 3. 新增websocket支持
+4. 调整mqtt默认实现
+5. 重构udp协议并且新增服务端的udp协议默认实现
+6. 调整客户端重连策略, 第一次15秒，然后每次都会增加时间 总共重连5次
 #### v2.4.6
 1. 调整协议处理器的代理方式(只支持接口代理)
 2. 新增ProtocolHandleProxy类，用来声明是一个[ProtocolHandle]的代理接口
