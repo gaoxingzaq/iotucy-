@@ -46,7 +46,7 @@
 在设备对接的时候厂家一般会提供协议文档，然后就需要我们来选择合适的解码器，当我们确认好了解码器之后就可以开始编码了，下面先开始服务端的对接教程
 #### 3. 服务端教程
 编写服务端网络程序时需要监听某个端口来给客户端连接， 当我们选择某个解码器之后就可以选择对应的服务端解码器组件来开启某个端口，iot框架适配了netty提供的几个常用的解码器
-##### 创建服务端解码器组件
+##### 创建解码器组件
 1. FixedLengthFrameDecoderServerComponent 使用固定长度解码器的服务端组件
 2. LineBasedFrameDecoderServerComponent 使用换行符解码器的服务端组件
 3. DelimiterBasedFrameDecoderServerComponent 使用自定义分隔符解码器的服务端组件
@@ -69,7 +69,7 @@ public class BreakerServerComponent extends LengthFieldBasedFrameDecoderServerCo
 ```
 我们看到上面的组件需要一个泛型参数BreakerServerMessage, 此参数就是报文对象，上面我们说过报文对象是一个二进制数据载体，用于在iot框架各个对象中进行使用，下面我们来看看报文对象除了作为数据载体还有哪些扩展功能
 
-##### 创建服务端报文对象
+##### 创建报文对象
 ```
 // 创建服务端报文对象必须继承ServerMessage类
 public class BreakerServerMessage extends ServerMessage {
@@ -92,7 +92,7 @@ public class BreakerServerMessage extends ServerMessage {
 3. 需要在BreakerServerMessage#doBuild(byte[])方法里初步解析出对应的equipCode、messageId、protocolType几个参数，这也是对客户端请求数据的初步解析
 
 当我们创建了组件和报文类之后就可以启动应用了， 这时候日志里面会打印出组件配置的端口已经开启监听了。到了这里已经开了一个好头了算是成功了一半了，接下来就是创建协议对象了，从厂家那里拿到的协议文档至少包含一个协议， 一般我们建议为文档里面的每个协议创建一个对应的协议对象(Protocol)
-##### 创建服务端协议对象
+##### 创建协议对象
 
 ### 快速上手
 首先创建一个springboot应用，在项目的pom.xml文件里面引入需要的iot模块，以开发服务端为例
