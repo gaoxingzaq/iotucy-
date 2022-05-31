@@ -53,13 +53,19 @@
 前面我们说过组件使用
 我们有了解码器就可以正确的读取客户端发过来的报文了， 但是这时候的报文还是二进制的，我们需要根据对应的协议文档解析出报文里面不同字节代表的意思， 比如电压值是在第几个字节又占用了几个字节呢？
 #### 创建报文
-### 使用教程
-首先创建一个springboot应用
+### 快速上手
+首先创建一个springboot应用，在项目的pom.xml文件里面引入需要的iot模块，以开发服务端为例
 
 ```
-// 注springboot 2.6以上的需要添加一下配置
-spring.main.allow-circular-references=true
+<dependency>
+    <groupId>com.iteaj</groupId>
+    <artifactId>iot-server</artifactId>
+    <version>最新版本号</version>
+</dependency>
 ```
+
+
+
 ### 更新日志
 #### v2.4.7
 1. 新增支持[ProtocolHandleProxy]异步执行 
