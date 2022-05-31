@@ -35,24 +35,65 @@
 
 下面将由一个例子来展开说明iot框架的使用
  **例子：比如服务端接受到客户端报文如下：0x01 11 12 13 05 06 EE FF 八个字节， 如果客户端发送完此报文之后没有连续发送， 服务端接受到的数据就是一包完整的报文， 我们可以很容易的读取缓存区的内容然后进行处理; 那如果第一包发送完之后服务端还在忙其他的时没有及时读取缓冲区内容这时候又接收到了客户端的第二个报文，这时候数据缓冲区的数据如下：0x01 11 12 13 05 06 EE FF 02 21 22 23 25 26 AA BB CC DD，这时候程序读取的缓冲区是两包完整的报文，这时候程序怎么将两包报文拆开处理呢？这时候就需要编解码器上场了！** 
-
-#### 2. 编解码器
 如何处理上面报文粘包和拆包的情况呢？netty提供了一下几种常用的解码器
+#### 2. 编解码器
 1. FixedLengthFrameDecoder: 固定长度解码器是最简单的一种方式，每个包的长度是固定的，比如每个包都是8个字节，那么程序就可以以8字节为单位进行拆包
 2. LineBasedFrameDecoder：换行符解码器是让每个报文都用换行符结尾，这时候程序可以循环读取每个字节判断，如果这个字节是换行符就说明已经读完了一包报文
 3. DelimiterBasedFrameDecoder：如果我们的数据里面刚好包含换行符这时候读取就会出错，这时候可以用自定义分隔符来拆分报文
 4. LengthFieldBasedFrameDecoder：不管是换行符解码还是自定义分隔符解码，都需要循环判断每个字节，如果在一包完整的报文很长的情况下性能会非常差，这时候有个非常好用且性能极高的解码器，长度字段解码，就是在报文里面加入一个长度字段用来标识整个报文的长度
 5. ByteToMessageDecoder：如果还有更好的解码方式可以使用自定义报文解码
 
+在设备对接的时候厂家一般会提供协议文档，然后就需要我们来选择合适的解码器，当我们确认好了解码器之后就可以开始编码了，下面先开始服务端的对接教程
 #### 3. 服务端教程
-我们可以通过设备的协议文档来选择合适的解码器，当我们确认好了解码器之后就需要开始使用此解码器来创建监听端口来接收此客户端的连接，那么iot框架怎么启用监听某个端口呢？
-##### 1. 服务端组件
-我们确认了解码器之后可以通过解码器组件来监听某个端口
+编写服务端网络程序时需要监听某个端口来给客户端连接， 当我们选择某个解码器之后就可以选择对应的服务端解码器组件来开启某个端口，iot框架适配了netty提供的几个常用的解码器
+##### 创建服务端解码器组件
+1. FixedLengthFrameDecoderServerComponent 使用固定长度解码器的服务端组件
+2. LineBasedFrameDecoderServerComponent 使用换行符解码器的服务端组件
+3. DelimiterBasedFrameDecoderServerComponent 使用自定义分隔符解码器的服务端组件
+4. LengthFieldBasedFrameDecoderServerComponent 使用长度字段解码器的服务端组件
+5. ByteToMessageDecoderServerComponent 使用自定义解码器的服务端组件
 
-##### 解码器组件
-前面我们说过组件使用
-我们有了解码器就可以正确的读取客户端发过来的报文了， 但是这时候的报文还是二进制的，我们需要根据对应的协议文档解析出报文里面不同字节代表的意思， 比如电压值是在第几个字节又占用了几个字节呢？
-#### 创建报文
+以下是使用LengthFieldBasedFrameDecoderServerComponent示例
+```
+// 首先：必须先创建一个组件对象来继承LengthFieldBasedFrameDecoderServerComponent
+// 以iot-test模块的断路器服务端模拟为例
+public class BreakerServerComponent extends LengthFieldBasedFrameDecoderServerComponent<BreakerServerMessage> {
+
+    public BreakerServerComponent(ConnectProperties connectProperties) {
+        super(connectProperties, ByteOrder.LITTLE_ENDIAN, 256, 0
+                , 4, 0, 0, true);
+    }
+    xxx 实现省略
+}
+// 注：要求传入ConnectProperties对象作为构造参数， 此对象可以指定ip和端口
+```
+我们看到上面的组件需要一个泛型参数BreakerServerMessage, 此参数就是报文对象，上面我们说过报文对象是一个二进制数据载体，用于在iot框架各个对象中进行使用，下面我们来看看报文对象除了作为数据载体还有哪些扩展功能
+
+##### 创建服务端报文对象
+```
+// 创建服务端报文对象必须继承ServerMessage类
+public class BreakerServerMessage extends ServerMessage {
+
+    public BreakerServerMessage(byte[] message) {
+        super(message);
+    }
+
+    //省略其他构造函数
+
+    @Override
+    protected MessageHead doBuild(byte[] message) {
+        this.messageBody = MessageCreator.buildBreakerBody(message);
+        return MessageCreator.buildBreakerHeader(message);
+    }
+}
+```
+1. 首先报文对象的构造函数BreakerServerMessage#BreakerServerMessage(byte[])必须存在
+2. 报文对象是连接组件和协议的桥梁，所以需要为每个服务端组件创建一个与之对应的报文对象
+3. 需要在BreakerServerMessage#doBuild(byte[])方法里初步解析出对应的equipCode、messageId、protocolType几个参数，这也是对客户端请求数据的初步解析
+
+当我们创建了组件和报文类之后就可以启动应用了， 这时候日志里面会打印出组件配置的端口已经开启监听了。到了这里已经开了一个好头了算是成功了一半了，接下来就是创建协议对象了，从厂家那里拿到的协议文档至少包含一个协议， 一般我们建议为文档里面的每个协议创建一个对应的协议对象(Protocol)
+##### 创建服务端协议对象
+
 ### 快速上手
 首先创建一个springboot应用，在项目的pom.xml文件里面引入需要的iot模块，以开发服务端为例
 
