@@ -93,6 +93,49 @@ public class BreakerServerMessage extends ServerMessage {
 
 当我们创建了组件和报文类之后就可以启动应用了， 这时候日志里面会打印出组件配置的端口已经开启监听了。到了这里已经开了一个好头了算是成功了一半了，接下来就是创建协议对象了，从厂家那里拿到的协议文档至少包含一个协议， 一般我们建议为文档里面的每个协议创建一个对应的协议对象(Protocol)
 ##### 创建协议对象
+协议对象就是用来将接收到的二进制数据解析成和协议文档里对应的字段的；出于框架架构的需要我们将协议分成两种类型 如下：
+1. ClientInitiativeProtocol 声明此协议是客户端主动发起的协议  比如断路器主动上报当前的电流、电压、或报警
+2. ServerInitiativeProtocol 声明此协议是服务端主动发起的协议  比如服务端下发断开断路器的指令
+
+首先我们先看一下ClientInitiativeProtocol方法声明， 还是以断路器为例
+
+```
+// 用来接收断路器主动上报的电压电流等数据
+public class DataAcceptProtocol extends ClientInitiativeProtocol<BreakerServerMessage> {
+
+    private double v; // 电压
+    private double i; // 电流
+    private double power1; // 有功功率
+    private double power2; // 无功功率
+    private double py; // 功率因素
+
+    public DataAcceptProtocol(BreakerServerMessage requestMessage) {
+        super(requestMessage);
+    }
+
+    @Override
+    protected void doBuildRequestMessage(BreakerServerMessage requestMessage) {
+        byte[] message = requestMessage.getBody().getMessage();
+        this.v = ByteUtil.bytesToInt(message, 0) / 100.0;
+        this.i = ByteUtil.bytesToInt(message, 4) / 100.0;
+        this.power1 = ByteUtil.bytesToInt(message, 8) / 100.0;
+        this.power2 = ByteUtil.bytesToInt(message, 12) / 100.0;
+        this.py = ByteUtil.bytesToShort(message, 16) / 100.0;
+    }
+
+    // 响应断路器的请求
+    @Override
+    protected BreakerServerMessage doBuildResponseMessage() {
+        Message.MessageHead head = requestMessage().getHead();
+        return new BreakerServerMessage(MessageCreator.buildBreakerHeader(head
+                .getEquipCode(), head.getMessageId(), 4, head.getType()),
+                MessageCreator.buildBreakerBody(StatusCode.Success));
+    }
+
+    // 省略其他
+}
+```
+
 
 ### 快速上手
 首先创建一个springboot应用，在项目的pom.xml文件里面引入需要的iot模块，以开发服务端为例
