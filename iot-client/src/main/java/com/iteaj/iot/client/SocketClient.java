@@ -30,7 +30,18 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
 
     private Channel channel;
     private Bootstrap bootstrap;
-    private volatile boolean reconnectFlag;
+    /**
+     * 重连时间
+     */
+    private long reconnectTime;
+    /**
+     * 重连次数
+     */
+    private int reconnectTimes;
+    /**
+     * 重连标记
+     */
+    private boolean reconnectFlag;
     private ClientConnectProperties config;
     private SocketClientComponent clientComponent;
 
@@ -39,6 +50,8 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
     public SocketClient(SocketClientComponent clientComponent, ClientConnectProperties config) {
         this.config = config;
         this.clientComponent = clientComponent;
+        this.reconnectTime = config.getReconnect();
+
         if(this.config == null) {
             throw new IllegalArgumentException("未指定连接配置[ConnectProperties]");
         }
@@ -90,6 +103,8 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
             if(this.getChannel() == null || !this.getChannel().isActive()) {
                 return this.doConnect(consumer == null ? (future) -> {
                     if(future.isSuccess()) {
+                        this.reconnectTimes = 0; // 恢复重连次数计数
+                        this.reconnectTime = getConfig().getReconnect(); // 恢复重连时间
                         if (logger.isDebugEnabled()) {
                             logger.debug("客户端({}) 连接服务器成功 - 远程主机 {}:{} - 客户端标识：{}"
                                     , getClientComponent().getName(), this.getHost(), this.getPort(), getConfig().connectKey());
@@ -126,7 +141,7 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
                 } else {
                     // 此处重连需要符合其中某个条件 1. 客户端是默认客户端 2. 此客户端曾经连接成功过
                     if(clientComponent.getClient() == this || clientComponent.getClient(getConfig()) != null) {
-                        this.reconnection(((ChannelFuture) future).channel());
+                        this.reconnection();
                     }
                 }
             }
@@ -158,7 +173,7 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
         if(remove) { // 移除
             getClientComponent().removeClient(getConfig());
         } else { // 重连
-            reconnection(this.channel);
+            reconnection();
         }
     }
 
@@ -200,28 +215,32 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
     /**
      * 断线重连
      * @see ClientConnectProperties#getReconnect() 重连时间
-     * @param channel
      */
-    public synchronized void reconnection(Channel channel) {
-        long reconnectTime = getConfig().getReconnect();
+    public synchronized void reconnection() {
         // 指定了重连时间并且客户端未激活
-        if(!this.reconnectFlag && reconnectTime > 0 && !this.getChannel().isActive()) {
-            this.reconnectFlag = true;
-            logger.warn("客户端({}) 断线重连 - 等待重连时间：{}(s) - 远程主机 {}:{} - 客户端标识：{}"
-                    , getClientComponent().getName(), reconnectTime, this.getHost(), this.getPort(), getConfig().connectKey());
+        // 重连五次
+        if(!this.reconnectFlag && this.reconnectTimes < 5 && this.reconnectTime > 0 && !this.getChannel().isActive()) {
+            this.reconnectFlag = true; this.reconnectTimes ++;
+            logger.warn("客户端({}) 断线重连(第{}次) - 等待重连时间：{}(s) - 远程主机 {}:{} - 客户端标识：{}"
+                    , getClientComponent().getName(), this.reconnectTimes, reconnectTime, this.getHost(), this.getPort(), getConfig().connectKey());
             IotThreadManager.instance().getDeviceManageEventExecutor().schedule(() -> {
-                this.reconnectFlag = false;
                 this.connect((future) -> {
                     final ChannelFuture channelFuture = (ChannelFuture) future;
                     if(channelFuture.isSuccess()) {
+                        this.reconnectTimes = 0;
+                        this.reconnectTime = this.getConfig().getReconnect();
                         logger.info("客户端({}) 重连成功 - 远程主机 {}:{} - 客户端标识：{}", getClientComponent().getName()
                                 , this.getHost(), this.getPort(), getConfig().connectKey());
                     } else {
+                        // 连接失败, 增加下一次重连的时间
+                        this.reconnectTime = this.reconnectTime + this.reconnectTime * this.reconnectTimes;
                         logger.error("客户端({}) 重连失败 - 远程主机 {}:{} - 客户端标识：{}", getClientComponent().getName()
                                 , this.getHost(), this.getPort(), getConfig().connectKey(), channelFuture.cause());
                     }
-                }, 2000);
-            }, reconnectTime, TimeUnit.SECONDS);
+
+                    this.reconnectFlag = false;
+                }, 3000);
+            }, this.reconnectTime, TimeUnit.SECONDS);
         }
     }
 

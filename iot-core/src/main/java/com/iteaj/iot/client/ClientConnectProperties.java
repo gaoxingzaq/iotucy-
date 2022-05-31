@@ -13,9 +13,9 @@ public class ClientConnectProperties extends ConnectProperties {
 
     /**
      * 断开重连时间周期(秒)
-     * 用于客户端
+     * 重试5次, 每次在次基础上递增
      */
-    private long reconnect = 60;
+    private long reconnect = 15;
 
     /**
      * 客户端唯一标识key

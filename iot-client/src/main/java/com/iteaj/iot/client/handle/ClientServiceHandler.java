@@ -113,7 +113,7 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
          * @see SocketClient#disconnect() 如果是主动断开连接则将移除客户端
          */
         if(client instanceof SocketClient) {
-            ((SocketClient) client).reconnection(ctx.channel());
+            ((SocketClient) client).reconnection();
 
             // 发布掉线事件
             IotClientBootstrap.publishApplicationEvent(new ClientStatusEvent(client, ClientStatus.offline, clientComponent));

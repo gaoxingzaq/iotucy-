@@ -44,8 +44,8 @@ public class WebSocketClient extends TcpSocketClient {
     }
 
     @Override
-    public synchronized void reconnection(Channel channel) {
-        Object o = channel.attr(CoreConst.WEBSOCKET_CLOSE).get();
+    public synchronized void reconnection() {
+        Object o = getChannel().attr(CoreConst.WEBSOCKET_CLOSE).get();
         /**
          * 属于关闭请求, 直接移除客户端
          * @see com.iteaj.iot.websocket.WebSocketEncoder#encode(ChannelHandlerContext, Object, List)
@@ -53,7 +53,7 @@ public class WebSocketClient extends TcpSocketClient {
         if(o instanceof Boolean) {
             this.disconnect(true);
         } else {
-            super.reconnection(channel);
+            super.reconnection();
         }
     }
 }
