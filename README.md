@@ -32,6 +32,8 @@
 4. 同步：在调用请求的时候，请求线程会加锁阻塞，直到接收到响应或者超时来解锁
 5. 异步：在调用请求的时候，请求线程在发送完报文后直接返回，不阻塞调用线程， 而是注册一个回调函数，等到对方响应或者超时的时候在做业务处理
 6. 编解码器：用来对网络上的二进制数据进行拆包和粘包的处理对象
+7. 协议工厂(ProtocolFactory)：用来创建各个协议对象的地方(因为一个客户端可能包含多个功能(协议), 每个功能对应一个协议对象那就会有很多协议对象，协议工厂用来管理协议对象的创建)
+8. 协议处理器(ProtocolHandle): 用来对协议做业务处理的
 
 下面将由一个例子来展开说明iot框架的使用
  **例子：比如服务端接受到客户端报文如下：0x01 11 12 13 05 06 EE FF 八个字节， 如果客户端发送完此报文之后没有连续发送， 服务端接受到的数据就是一包完整的报文， 我们可以很容易的读取缓存区的内容然后进行处理; 那如果第一包发送完之后服务端还在忙其他的时没有及时读取缓冲区内容这时候又接收到了客户端的第二个报文，这时候数据缓冲区的数据如下：0x01 11 12 13 05 06 EE FF 02 21 22 23 25 26 AA BB CC DD，这时候程序读取的缓冲区是两包完整的报文，这时候程序怎么将两包报文拆开处理呢？这时候就需要编解码器上场了！** 
@@ -135,7 +137,198 @@ public class DataAcceptProtocol extends ClientInitiativeProtocol<BreakerServerMe
     // 省略其他
 }
 ```
+平台已经可以接收设备主动上报的数据了，那平台要怎么主动给设备发送数据呢？ServerInitiativeProtocol协议就是用来声明一个协议是平台主动发给客户端的，下面以平台下发给断路器切换开关为例
 
+```
+/**
+ * 切换断路器的开闭状态
+ */
+public class SwitchStatusProtocol extends ServerInitiativeProtocol<BreakerServerMessage> {
+
+    private String deviceSn;
+
+    public SwitchStatusProtocol(String deviceSn) {
+        this.deviceSn = deviceSn;
+    }
+
+    /**
+     * 构建要发送给断路器的报文
+     */
+    @Override
+    protected BreakerServerMessage doBuildRequestMessage() throws IOException {
+        DefaultMessageHead messageHead = MessageCreator.buildBreakerHeader(Long.valueOf(this.deviceSn), 0, protocolType());
+        return new BreakerServerMessage(messageHead);
+    }
+
+    /**
+     * 处理断路器对此处请求的响应
+     */
+    @Override
+    protected void doBuildResponseMessage(BreakerServerMessage message) {
+        /*设备响应是否切换成功的处理*/
+    }
+
+    @Override
+    public BreakerProtocolType protocolType() {
+        return BreakerProtocolType.SwitchStatus;
+    }
+}
+// 然后在业务代码里面调用请求方法：new SwitchStatusProtocol(deviceSn).request(); 这样就可以向指定的设备发起请求了
+```
+
+##### 报文头对象
+看到现在我们已经可以接收到设备的请求和主动发起请求给设备了，但是有一个问题，一般一台设备会包含很多功能(协议)，因为每个功能都会创建一个协议对象那么问题来了，当设备发给平台的时候平台怎么知道需要交给哪个协议处理呢？ 一般来说如果有多个协议那么协议文档一般会有一个字段用来区分的， 比如报文：0x01 11 12 13 05 06 EE FF的第二个字节 0x11作为协议类型字段，比如01代表切换开关，02代表上报温湿度，03代表锁断路器；所以我们需要先解析出协议类型(如果有的话)
+我们在看一下报文对象：需要在doBuild方法里面先解析出报文头(MessageHead)，报文头里面需要包含设备编号和协议类型等信息
+```
+// 先看一下报文头的接口声明，其中type就是用来声明一个客户端的协议类型的
+interface MessageHead {
+
+    /**
+     * 设备编号
+     * @return
+     */
+    String getEquipCode();
+
+    /**
+     * 报文的唯一编号
+     * @return
+     */
+    String getMessageId();
+
+    /**
+     * 获取交易类型
+     * @return
+     */
+    <T> T getType();
+
+    byte[] getMessage();
+
+    default int getLength() {
+        return getMessage().length;
+    }
+}
+// 然后在报文对象里面解析出报文头
+public class BreakerServerMessage extends ServerMessage {
+    //省略其他构造函数
+    @Override
+    protected MessageHead doBuild(byte[] message) {
+        this.messageBody = MessageCreator.buildBreakerBody(message);
+        return MessageCreator.buildBreakerHeader(message);
+    }
+}
+```
+##### 协议工厂
+上面已经解析出了对应的协议类型了，下一步就需要创建协议对象来解析对应的报文了。上面说过组件对象用来管理整个框架中的各个接口, 首先组件对象实现了协议工厂接口 如下：
+
+```
+// 协议工厂接口
+public interface IotProtocolFactory<T extends SocketMessage> extends StorageManager<String, Protocol>
+// 组件对象实现了协议工厂接口 如下
+public abstract class TcpDecoderServerComponent<M extends ServerMessage> extends TcpServerComponent<M> implements IotSocketServer, IotProtocolFactory<M>
+```
+所以我们可以在组件里面来管理各个协议对象的创建，以断路器组件为例：
+
+```
+public class BreakerServerComponent extends LengthFieldBasedFrameDecoderServerComponent<BreakerServerMessage> {
+    @Override
+    public AbstractProtocol getProtocol(BreakerServerMessage message) {
+         **// 因为我们已经解析出了协议类型了，所以可以通过协议类型创建对应的协议** 
+        BreakerProtocolType type = message.getHead().getType();
+
+        // 断路器主动推送电压和电流值
+        if(type == BreakerProtocolType.PushData) {
+            return new DataAcceptProtocol(message);
+        } else { // 移除平台主动请求的协议
+            return remove(message.getHead().getMessageId());
+        }
+    }
+    // 省略其他方法
+}
+
+```
+##### 协议处理器
+现在我们已经通过协议解析出了客户端给我们的数据了，接下去就是对这些数据进行处理, 比如数据入库，实时批处理，缓存等等操作，iot框架提供了一个专门的接口处理业务，先看协议处理器的声明 如下：
+
+```
+public interface ProtocolHandle<T extends Protocol> {
+
+    Method method = ReflectionUtils.findMethod(ProtocolHandle.class, "handle", Protocol.class);
+
+    /**
+     * 协议的业务处理
+     * @param protocol
+     */
+    Object handle(T protocol);
+
+}
+```
+只有一个方法handle，注意泛型参数<T extends Protocol>，此参数用来声明此处理器是用于处理哪个协议的，所以理论上一个协议对象有一个与之对应的处理器(不需要业务处理的协议就不需要创建)，那问题来了，程序是怎么根据协议对象获取对应的处理器的呢？这时候需要将协议处理器对象注入到spring容器，将此对象交由spring容器管理，所以我们需要一个处理器工厂用来可以方便的通过协议对象获取对应的协议处理器对象 声明如下：
+
+```
+public abstract class BusinessFactory<T extends ProtocolHandle> implements InitializingBean, BeanFactoryAware {
+
+    private ListableBeanFactory beanFactory;
+    private HashMap<Class<? extends Protocol>, T> mapper;
+
+    // 通过协议类型对象获取对应的协议处理器对象
+    public T getProtocolHandle(Class<? extends Protocol> protocolClazz){
+        return mapper.get(protocolClazz);
+    }
+    // 省略其他接口
+}
+```
+下面我们看一下断路器的协议处理器对象：
+```
+// 注入到spring容器
+@Component
+public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol> {
+    // 比如做数据入库、发送到mqtt网关、缓存到redis、提交到
+    @Override
+    public Object handle(DataAcceptProtocol protocol) {
+        final int i = RandomUtil.randomInt(1, 9);
+        if(i % 2 == 0) { // 测试自动创建数据表
+            TaosBreakerUsingStable entity = new TaosBreakerUsingStable(protocol.getEquipCode());
+            entity.setI(protocol.getI());
+            entity.setV(protocol.getV());
+            entity.setPy(protocol.getPy());
+            entity.setSn(protocol.getEquipCode());
+            entity.setPower1(protocol.getPower1());
+            entity.setPower2(protocol.getPower2());
+
+            return entity;
+        } else { // 测试插入数据表
+            TaosBreakerDataTable dataTable = new TaosBreakerDataTable();
+            dataTable.setI(protocol.getI());
+            dataTable.setV(protocol.getV());
+            dataTable.setPy(protocol.getPy());
+            dataTable.setTs(new Date());
+            dataTable.setSn(protocol.getEquipCode());
+            dataTable.setPower1(protocol.getPower1());
+            dataTable.setPower2(protocol.getPower2());
+            return dataTable;
+        }
+    }     
+}
+```
+##### 响应客户端请求
+如果我们需要确认客户端的请求， 比如断路器要同步平台的时间, 这时候平台接收到请求之后需要将时间按照协议格式发给客户端这时候要怎么将数据给客户端？还是以断路器为例：
+
+```
+// 比如当我们收到断路器上报的电压电流值之后需要跟断路器说一声我已经收到你发送的值了，可以在 #doBuildResponseMessage()方法里面根据协议文档的要求构建要发送给断路器的报文, 平台会主动响应给断路器
+public class DataAcceptProtocol extends ClientInitiativeProtocol<BreakerServerMessage> {
+    // 确认断路器请求
+    @Override
+    protected BreakerServerMessage doBuildResponseMessage() {
+        Message.MessageHead head = requestMessage().getHead();
+        return new BreakerServerMessage(MessageCreator.buildBreakerHeader(head
+                .getEquipCode(), head.getMessageId(), 4, head.getType()),
+                MessageCreator.buildBreakerBody(StatusCode.Success));
+    }
+    // 省略其他
+}
+```
+到了这里这个iot框架已经实现了闭环了，接收客户端数据 -> 数据解析 -> 业务处理 -> 响应给客户端 或者 平台请求客户端 -> 客户端反馈处理结果 -> 平台接收结果 -> 业务处理。但是还有很多的细节需要处理，比如协议的同步和异步处理，设备的注册等等。接着往下看!
+##### 协议同步请求
 
 ### 快速上手
 首先创建一个springboot应用，在项目的pom.xml文件里面引入需要的iot模块，以开发服务端为例
