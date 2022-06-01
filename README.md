@@ -235,12 +235,12 @@ public abstract class TcpDecoderServerComponent<M extends ServerMessage> extends
 public class BreakerServerComponent extends LengthFieldBasedFrameDecoderServerComponent<BreakerServerMessage> {
     @Override
     public AbstractProtocol getProtocol(BreakerServerMessage message) {
-         **// 因为我们已经解析出了协议类型了，所以可以通过协议类型创建对应的协议** 
+        // 因为我们已经解析出了协议类型了，所以可以通过协议类型创建对应的协议
         BreakerProtocolType type = message.getHead().getType();
 
         // 断路器主动推送电压和电流值
         if(type == BreakerProtocolType.PushData) {
-             **return new DataAcceptProtocol(message);** 
+             return new DataAcceptProtocol(message);
         } else { // 移除平台主动请求的协议
             return remove(message.getHead().getMessageId());
         }
@@ -358,14 +358,14 @@ public class BreakerServerMessage extends ServerMessage {
 public class BreakerServerComponent extends LengthFieldBasedFrameDecoderServerComponent<BreakerServerMessage> {
     @Override
     public AbstractProtocol getProtocol(BreakerServerMessage message) {
-         **// 因为我们已经解析出了协议类型了，所以可以通过协议类型创建对应的协议** 
+        // 因为我们已经解析出了协议类型了，所以可以通过协议类型创建对应的协议
         BreakerProtocolType type = message.getHead().getType();
 
         // 断路器主动推送电压和电流值
         if(type == BreakerProtocolType.PushData) {
             return new DataAcceptProtocol(message);
         } else { // 移除平台主动请求的协议
-             **return remove(message.getHead().getMessageId());** 
+            return remove(message.getHead().getMessageId());
         }
     }
     // 省略其他方法
