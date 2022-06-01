@@ -44,6 +44,7 @@
 3. DelimiterBasedFrameDecoder：如果我们的数据里面刚好包含换行符这时候读取就会出错，这时候可以用自定义分隔符来拆分报文
 4. LengthFieldBasedFrameDecoder：不管是换行符解码还是自定义分隔符解码，都需要循环判断每个字节，如果在一包完整的报文很长的情况下性能会非常差，这时候有个非常好用且性能极高的解码器，长度字段解码，就是在报文里面加入一个长度字段用来标识整个报文的长度
 5. ByteToMessageDecoder：如果还有更好的解码方式可以使用自定义报文解码
+6. SimpleChannelInboundHandler：简单的解码器
 
 在设备对接的时候厂家一般会提供协议文档，然后就需要我们来选择合适的解码器，当我们确认好了解码器之后就可以开始编码了，下面先开始服务端的对接教程
 #### 3. 服务端教程
@@ -54,6 +55,8 @@
 3. DelimiterBasedFrameDecoderServerComponent 使用自定义分隔符解码器的服务端组件
 4. LengthFieldBasedFrameDecoderServerComponent 使用长度字段解码器的服务端组件
 5. ByteToMessageDecoderServerComponent 使用自定义解码器的服务端组件
+6. DatagramPacketDecoderServerComponent udp协议的服务端组件
+7. SimpleChannelDecoderComponent 简单自定义解码器对应的组件
 
 以下是使用LengthFieldBasedFrameDecoderServerComponent示例
 ```
@@ -237,7 +240,7 @@ public class BreakerServerComponent extends LengthFieldBasedFrameDecoderServerCo
 
         // 断路器主动推送电压和电流值
         if(type == BreakerProtocolType.PushData) {
-            return new DataAcceptProtocol(message);
+             **return new DataAcceptProtocol(message);** 
         } else { // 移除平台主动请求的协议
             return remove(message.getHead().getMessageId());
         }
@@ -329,9 +332,53 @@ public class DataAcceptProtocol extends ClientInitiativeProtocol<BreakerServerMe
 ```
 到了这里这个iot框架已经实现了闭环了，接收客户端数据 -> 数据解析 -> 业务处理 -> 响应给客户端 或者 平台请求客户端 -> 客户端反馈处理结果 -> 平台接收结果 -> 业务处理。但是还有很多的细节需要处理，比如协议的同步和异步处理，设备的注册等等。接着往下看!
 ##### 协议异步请求
+异步请求指的是不阻塞调用请求的线程(不等待设备响应只管发送)，这里面会碰到的问题：
+1. 不知道设备有没有接收到请求： 写出去之后可能因为网络等原因导致设备没收到请求或者执行了请求指令应答的时候出现了问题，平台没有收到应答
+解决方案：协议在请求之后保存此协议对象，如果因为网络等原因设备没有应答标记此协议状态为超时，平台可以在超时的时候下发查询指令来查询设备的状态
+2. 设备有没有成功执行此请求：设备收到了请求，但是设备执行请求失败了
+解决方案：由于保存了协议，这时候再设备应答的时候可以取出对应的请求协议，然后解析响应报文就可以知道设备对请求指令的执行状态了
 
 ##### 协议同步请求
-我们知道tcp和http不一样并不是基于同步请求响应模式，也就是说平台给设备发送请求完之后请求线程不会阻塞等待设备的响应，当然也不建议阻塞等待因为太耗费性能，这也是物联网一般不会使用http的原因；因为物联网设备太多如果都使用同步会太耗费服务器资源
+我们知道tcp和http不一样并不是基于同步请求响应模式，也就是说平台给设备发送请求完之后请求线程不会阻塞等待设备的响应，当然也不建议阻塞等待因为太耗费性能，这也是物联网一般不会使用http的原因；因为物联网设备太多如果都使用同步会太耗费服务器资源，但是iot框架提供了一个同步机制，原理是调用请求方法时在写出报文之后加锁阻塞此请求然后等设备响应或者响应超时后释放锁。虽然同步会阻塞请求线程，但是在一些需要实时知道请求结果得场景下(比如前端发起请求之后需要知道执行状态)可以简化是流程
+
+##### messageId
+不管是同步请求还是异步请求，这里都会有个问题就是设备在应答的时候怎么知道此应答对应哪一条请求指令(协议)，我们解决的方法也很简单给每条下发指令的报文做一个标记(MessageId)，设备在应答的时候把请求报文的MessageId原封不懂得发上来，我们只需要通过此messageId获取对应得请求协议对象(保存协议对象时用map存储, messageId作为key, Protocol作为value)，那我们在什么时候解析此messageId呢？ 如下：
+
+```
+// 1. 在报文里面解析报文头得时候一起解析出messageId
+public class BreakerServerMessage extends ServerMessage {
+    //省略其他构造函数
+    @Override
+    protected MessageHead doBuild(byte[] message) {
+        this.messageBody = MessageCreator.buildBreakerBody(message);
+        return MessageCreator.buildBreakerHeader(message);
+    }
+}
+// 2. 在对应得组件里面移除掉对应的协议并且返回
+public class BreakerServerComponent extends LengthFieldBasedFrameDecoderServerComponent<BreakerServerMessage> {
+    @Override
+    public AbstractProtocol getProtocol(BreakerServerMessage message) {
+         **// 因为我们已经解析出了协议类型了，所以可以通过协议类型创建对应的协议** 
+        BreakerProtocolType type = message.getHead().getType();
+
+        // 断路器主动推送电压和电流值
+        if(type == BreakerProtocolType.PushData) {
+            return new DataAcceptProtocol(message);
+        } else { // 移除平台主动请求的协议
+             **return remove(message.getHead().getMessageId());** 
+        }
+    }
+    // 省略其他方法
+}
+interface MessageHead {
+    /**
+     * 报文的唯一编号
+     * @return
+     */
+    String getMessageId();
+}
+```
+
 ### 快速上手
 首先创建一个springboot应用，在项目的pom.xml文件里面引入需要的iot模块，以开发服务端为例
 
