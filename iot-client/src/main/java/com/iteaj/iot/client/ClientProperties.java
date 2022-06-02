@@ -1,6 +1,5 @@
 package com.iteaj.iot.client;
 
-import com.iteaj.iot.client.websocket.WebSocketClientConnectProperties;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @ConfigurationProperties(prefix = "iot.client")
@@ -11,12 +10,12 @@ public class ClientProperties {
      */
     private ClientProxyConnectProperties proxy;
 
-    /**
-     * 默认websocket配置
-     */
-    private WebSocketClientConnectProperties websocket;
-
     public static class ClientProxyConnectProperties extends ClientConnectProperties {
+
+        /**
+         * 是否启用代理客户端
+         */
+        private boolean start;
 
         /**
          * 心跳周期(秒)
@@ -35,7 +34,15 @@ public class ClientProperties {
 
         @Override
         public String connectKey() {
-            return this.getHost() + ":" + this.getPort();
+            return this.deviceSn;
+        }
+
+        public boolean isStart() {
+            return start;
+        }
+
+        public void setStart(boolean start) {
+            this.start = start;
         }
 
         public int getHeart() {

@@ -17,8 +17,10 @@ import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelFutureListener;
 
 import java.io.IOException;
+import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 /**
  * 用来声明此协议是由服务端主动向客户端发起的
@@ -35,19 +37,24 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
     private CountDownLatch downLatch; //同步锁
     private ClientProxyServerProtocol serverProtocol;
     private FreeProtocolHandle freeProtocolHandle;
+
+    /**执行失败原因*/
+    private String reason;
     /** 协议回调状态 */
     private ExecStatus execStatus = ExecStatus.success;
 
     @Override
     public AbstractProtocol exec(BusinessFactory factory) {
-        // 先使用自定义处理器
-        ProtocolHandle protocolService = getProtocolHandle();
+        this.buildResponseMessage();
 
         /**
          * @see #request()
-         * @see #isSyncRequest() 如果是同步请求 业务将交由调用线程执行
+         * @see #isSyncRequest() 如果是同步请求交由调用线程执行 如果是异步调用则交由netty工作线程处理
          */
-        if(protocolService != null && !isSyncRequest()) {
+        if(!isSyncRequest()) {
+            // 先使用自定义处理器
+            ProtocolHandle protocolService = getProtocolHandle();
+
             return this.exec(protocolService);
         }
 
@@ -62,7 +69,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
         try {
             this.requestMessage = this.doBuildRequestMessage();
         } catch (IOException e) {
-            throw new ProtocolException("构建请求报文异常", e);
+            throw new ProtocolException("构建请求报文异常", e.getCause());
         }
         return this;
     }
@@ -86,17 +93,13 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
             // 对于同步请求没有在主线程释放的问题 https://gitee.com/iteaj/iot/issues/I517T3
             this.releaseLock();
         } else { // 异步执行交由工作线程处理
-            try {
-                doBuildResponseMessage(responseMessage());
+            doBuildResponseMessage(responseMessage());
 
-                if(logger.isDebugEnabled() && this.responseMessage() != null) {
-                    Message.MessageHead head = this.responseMessage().getHead();
-                    String messageId = head != null ? head.getMessageId() : null;
-                    logger.debug("服务端主动协议 客户端响应平台 - 客户端编号: {} - 协议类型: {} - messageId: {} - 响应报文: {}"
-                            , getEquipCode(), protocolType().getType(), messageId, this.responseMessage());
-                }
-            } catch (Exception e) {
-                throw new ProtocolException(e);
+            if(logger.isDebugEnabled() && this.responseMessage() != null) {
+                Message.MessageHead head = this.responseMessage().getHead();
+                String messageId = head != null ? head.getMessageId() : null;
+                logger.debug("服务端主动协议 客户端响应平台 - 客户端编号: {} - 协议类型: {} - messageId: {} - 响应报文: {}"
+                        , getEquipCode(), protocolType().getType(), messageId, this.responseMessage());
             }
         }
 
@@ -144,20 +147,13 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
                 throw new ProtocolException("获取不到["+responseMessage().getClass().getSimpleName()+"]对应的组件");
             }
 
-            //向客户端写出协议
-            ChannelFuture channelFuture = component.writeAndFlush(getEquipCode(), this);
-            if(null == channelFuture){ // 写出失败
-                setExecStatus(ExecStatus.offline);
-                exec(getProtocolHandle()); // 直接执行业务
+            ChannelFuture future = writeAndFlush(component);
+            if (future == null) {
+                // 构建响应报文, 需要自己验证错误状态
+                this.doBuildResponseMessage(responseMessage());
+                // 写失败, 直接执行业务
+                exec(getProtocolHandle());
                 return;
-            } else {
-                if(logger.isDebugEnabled()){
-                    channelFuture.addListener((ChannelFutureListener) future -> {
-                        String msg = future.isSuccess() ? "成功" : "失败";
-                        logger.debug("服务端主动协议({}) - 客户端编号: {}- 协议类型: {} - 请求报文: {}",
-                                msg, getEquipCode(), protocolType(), requestMessage());
-                    });
-                }
             }
 
             /**
@@ -165,7 +161,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
              * @see #getTimeout() 等待超时
              */
             if(isSyncRequest()) {
-                syncDeadValidate(channelFuture.channel());
+                syncDeadValidate(future.channel());
 
                 boolean await = getDownLatch().await(getTimeout(), TimeUnit.MILLISECONDS);
                 if(!await) {
@@ -184,13 +180,48 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
         } catch (InterruptedException e) {
             throw new ProtocolException("执行中断", e);
         } catch (Exception e) {
-            logger.error("平台请求客户端 请求异常 - 客户端编号: {} - 协议类型: {}", getEquipCode(), protocolType(), e);
             if(e instanceof ProtocolException) {
                 throw e;
             } else {
                 throw new ProtocolException("请求异常", e);
             }
         }
+    }
+
+    /**
+     * 写报文到客户端
+     * @param component
+     * @return
+     * @throws InterruptedException
+     */
+    protected ChannelFuture writeAndFlush(SocketServerComponent component) throws InterruptedException {
+        Optional<ChannelFuture> optional = component.writeAndFlush(getEquipCode(), this);
+        ChannelFuture future = optional.get();
+
+        //先等待写出完成
+        if(optional.isPresent()) {
+            boolean await = future.await(getTimeout(), TimeUnit.MILLISECONDS);
+            if(!await) {
+                setExecStatus(ExecStatus.timeout);
+            }
+
+            if(future.cause() != null) {
+                this.setExecStatus(ExecStatus.fail);
+                this.reason = future.cause().getMessage();
+            }
+        } else {
+            this.reason = "设备断线或不在线";
+            setExecStatus(ExecStatus.offline);
+        }
+
+        if(getExecStatus() != ExecStatus.success) {
+            return null;
+        } else if(logger.isDebugEnabled()){
+            logger.debug("服务端主动协议({}) - 客户端编号: {}- 协议类型: {} - 请求报文: {}",
+                    component.getName(), getEquipCode(), protocolType(), requestMessage());
+        }
+
+        return future;
     }
 
     /**
@@ -316,9 +347,9 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
             clientProxyServerProtocol.setResponseMessage(responseMessage);
 
             // 写出报文到客户端
-            ChannelFuture channelFuture = DevicePipelineManager.getInstance(ProxyServerMessage.class)
+            Optional<ChannelFuture> optional = DevicePipelineManager.getInstance(ProxyServerMessage.class)
                     .writeAndFlush(clientProxyServerProtocol.getEquipCode(), clientProxyServerProtocol);
-            channelFuture.addListener(future -> {
+            optional.orElseThrow(() -> new ProtocolException("应答代理客户端失败, 掉线或者不存在["+clientProxyServerProtocol.getEquipCode()+"]")).addListener(future -> {
                 String msg = future.isSuccess() ? "成功" : "失败";
                 if(logger.isDebugEnabled()) {
                     logger.debug("平台响应代理客户端({}) 客户端编号: {} - messageId: {} - 代理客户端编号: {} - ctrl: {}", msg
@@ -405,6 +436,14 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
         if(isSyncRequest()) {
             getDownLatch().countDown();
         }
+    }
+
+    public String getReason() {
+        return reason;
+    }
+
+    public void setReason(String reason) {
+        this.reason = reason;
     }
 
     protected CountDownLatch getDownLatch() {

@@ -13,9 +13,8 @@ import java.io.IOException;
  * ,也不会有设备请求此协议的报文</p>
  *
  * @see LocalLoopMessage  此协议使用的报文
- * Create Date By 2017-09-29
  * @author iteaj
- * @since 1.7
+ * @since 1.8
  */
 public class LocalLoopProtocol extends ServerInitiativeProtocol<LocalLoopMessage> {
 

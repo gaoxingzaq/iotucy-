@@ -8,6 +8,8 @@ import com.iteaj.iot.server.component.LengthFieldBasedFrameDecoderServerComponen
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 
+import java.util.Optional;
+
 /**
  * 标准的Modbus Tcp服务组件
  * @param <M>
@@ -39,7 +41,7 @@ public abstract class ModbusTcpServerComponent<M extends ModbusTcpServerMessage>
     }
 
     @Override
-    public ChannelFuture writeAndFlush(String equipCode, Protocol protocol) {
+    public Optional<ChannelFuture> writeAndFlush(String equipCode, Protocol protocol) {
         Channel channel = getDeviceManager().find(equipCode);
         if(channel != null) {
             ModbusTcpHeader head = (ModbusTcpHeader)protocol.requestMessage().getHead();

@@ -3,6 +3,7 @@ package com.iteaj.iot.server.handle;
 import com.iteaj.iot.*;
 import com.iteaj.iot.business.BusinessFactory;
 import com.iteaj.iot.client.ClientProxyServerProtocol;
+import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.event.ExceptionEvent;
 import com.iteaj.iot.event.ExceptionEventListener;
 import com.iteaj.iot.message.UnParseBodyMessage;
@@ -76,11 +77,14 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
             if(protocol instanceof ServerSocketProtocol){
                 // 服务端主动请求客户端 客户端的响应报文
                 if(protocol instanceof ServerInitiativeProtocol) {
-                    protocol.setResponseMessage(msg).buildResponseMessage();
-
-                    // 客户端主动向服务端发起的请求
+                    protocol.setResponseMessage(msg);
+                // 客户端主动向服务端发起的请求
                 } else if(protocol instanceof ClientInitiativeProtocol) {
-                    protocol.buildRequestMessage();
+                    if(protocol.requestMessage() == null) {
+                        protocol.setRequestMessage(msg);
+                    }
+                } else { // 交给下一个处理器处理
+                    ctx.fireChannelRead(msg);
                 }
 
                 if(protocol instanceof BusinessAction) {
@@ -94,7 +98,6 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
                         return;
                     }
                 }
-
             } else if(protocol instanceof NoneDealProtocol) {
                 return;
             } else {
@@ -104,7 +107,6 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
             this.exceptionCaught(ctx, e);
         }
     }

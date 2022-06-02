@@ -8,6 +8,7 @@ import com.iteaj.iot.ProtocolType;
 public enum BreakerProtocolType implements ProtocolType {
 
     PushData((byte) 0x01, "数据上报"),
+    SwitchStatus((byte) 0x02, "切换状态"),
     ;
 
     public byte code;

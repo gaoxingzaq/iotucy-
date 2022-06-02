@@ -50,19 +50,11 @@ public abstract class ServerInitiativeSyncProtocol<M extends ServerMessage> exte
              */
             synchronized (channel) {
                 //向客户端写出协议
-                ChannelFuture channelFuture = component.writeAndFlush(getEquipCode(), this);
-                if(null == channelFuture){ // 写出失败
-                    setExecStatus(ExecStatus.offline);
-                    exec(getProtocolHandle()); // 直接执行业务
+                ChannelFuture channelFuture = this.writeAndFlush(component);
+                if(channelFuture == null) {
+                    // 执行业务
+                    exec(getProtocolHandle());
                     return;
-                } else {
-                    if(logger.isDebugEnabled()){
-                        channelFuture.addListener((ChannelFutureListener) future -> {
-                            String msg = future.isSuccess() ? "成功" : "失败";
-                            logger.debug("服务端主动协议({}) - 客户端编号: {}- 协议类型: {} - 请求报文: {}",
-                                    msg, getEquipCode(), protocolType(), requestMessage());
-                        });
-                    }
                 }
 
                 /**

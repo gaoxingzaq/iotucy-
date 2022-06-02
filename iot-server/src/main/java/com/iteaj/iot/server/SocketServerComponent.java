@@ -55,7 +55,7 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
      * @param args 自定义参数
      * @return
      */
-    public ChannelFuture writeAndFlush(String equipCode, Object msg, Object... args) {
+    public Optional<ChannelFuture> writeAndFlush(String equipCode, Object msg, Object... args) {
         return getDeviceManager().writeAndFlush(equipCode, msg, args);
     }
 
@@ -67,7 +67,7 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
      * @param protocol 要写出的协议
      * @return
      */
-    public ChannelFuture writeAndFlush(String equipCode, Protocol protocol) {
+    public Optional<ChannelFuture> writeAndFlush(String equipCode, Protocol protocol) {
         return this.writeAndFlush(equipCode, protocol, null);
     }
 

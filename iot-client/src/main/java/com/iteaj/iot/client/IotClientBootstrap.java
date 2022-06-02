@@ -12,6 +12,7 @@ import com.iteaj.iot.client.websocket.WebSocketClientListener;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.context.event.ApplicationStartedEvent;
@@ -27,6 +28,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Order(88168)
+@AutoConfigureAfter(IotCoreConfiguration.class)
 @EnableConfigurationProperties(ClientProperties.class)
 public class IotClientBootstrap implements InitializingBean, ApplicationListener<ApplicationStartedEvent>, ApplicationContextAware {
 
@@ -145,7 +147,7 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
     }
 
     @Bean
-    @ConditionalOnExpression("${iot.client.proxy.port:0} != 0")
+    @ConditionalOnExpression("${iot.client.proxy.start:false}")
     public ProxyClientComponent proxyClientComponent() {
         return new ProxyClientComponent(properties.getProxy());
     }

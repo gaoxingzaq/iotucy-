@@ -11,6 +11,7 @@ import io.netty.channel.socket.DatagramPacket;
 import io.netty.channel.socket.nio.NioDatagramChannel;
 
 import java.util.List;
+import java.util.Optional;
 
 public abstract class UdpServerComponent<M extends UdpServerMessage> extends SocketServerComponent<M, DatagramPacket> {
 
@@ -30,7 +31,7 @@ public abstract class UdpServerComponent<M extends UdpServerMessage> extends Soc
     }
 
     @Override
-    public ChannelFuture writeAndFlush(String equipCode, Object msg, Object... args) {
+    public Optional<ChannelFuture> writeAndFlush(String equipCode, Object msg, Object... args) {
         if(msg instanceof Protocol) {
             return this.writeAndFlush(equipCode, (Protocol) msg);
         } else if(msg instanceof Message){
@@ -43,11 +44,11 @@ public abstract class UdpServerComponent<M extends UdpServerMessage> extends Soc
             }
         }
 
-        return getChannel().writeAndFlush(msg);
+        return Optional.of(getChannel().writeAndFlush(msg));
     }
 
     @Override
-    public ChannelFuture writeAndFlush(String equipCode, Protocol protocol) {
+    public Optional<ChannelFuture> writeAndFlush(String equipCode, Protocol protocol) {
         Message requestMessage = protocol.requestMessage();
         if(!(requestMessage instanceof UdpServerMessage)) {
             throw new UdpProtocolException("udp协议只支持服务端报文类型["+UdpServerMessage.class.getSimpleName()+"]");
@@ -57,7 +58,7 @@ public abstract class UdpServerComponent<M extends UdpServerMessage> extends Soc
             throw new UdpProtocolException("未指定接收方地址[recipient]");
         }
 
-        return getChannel().writeAndFlush(protocol);
+        return Optional.of(getChannel().writeAndFlush(protocol));
     }
 
     public NioDatagramChannel getChannel() {

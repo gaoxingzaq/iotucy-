@@ -4,6 +4,8 @@ import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.group.ChannelGroup;
 
+import java.util.Optional;
+
 /**
  * <p>设备链接管理</p>
  * 用来管理设备和链接的映射关系
@@ -41,7 +43,7 @@ public interface DeviceManager extends ChannelGroup {
      * @param args 自定义参数
      * @return
      */
-    ChannelFuture writeAndFlush(String equipCode, Object msg, Object... args);
+    Optional<ChannelFuture> writeAndFlush(String equipCode, Object msg, Object... args);
 
     /**
      * 写出协议
@@ -51,5 +53,5 @@ public interface DeviceManager extends ChannelGroup {
      * @param protocol 要写出的协议
      * @return
      */
-    ChannelFuture writeAndFlush(String equipCode, Protocol protocol);
+    Optional<ChannelFuture> writeAndFlush(String equipCode, Protocol protocol);
 }

@@ -2,7 +2,7 @@ package com.iteaj.iot.plc;
 
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.client.ClientConnectProperties;
-import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
+import com.iteaj.iot.client.protocol.ClientInitiativeSyncProtocol;
 import com.iteaj.iot.plc.siemens.AddressType;
 import com.iteaj.iot.utils.ByteUtil;
 import org.springframework.util.CollectionUtils;
@@ -16,7 +16,7 @@ import java.util.function.Function;
  * 注：非线程安全 同一个客户端 {@link PlcTcpClient}不能跨线程调用
  * @param <M>
  */
-public abstract class PlcClientProtocol<M extends PlcClientMessage> extends ClientInitiativeProtocol<M> implements PlcReadWrite {
+public abstract class PlcClientProtocol<M extends PlcClientMessage> extends ClientInitiativeSyncProtocol<M> implements PlcReadWrite {
 
     /**
      *  word的长度
@@ -390,8 +390,4 @@ public abstract class PlcClientProtocol<M extends PlcClientMessage> extends Clie
     public int getWordLength() {
         return wordLength;
     }
-
-    @Override
-    protected abstract Class<M> getMessageClass();
-
 }

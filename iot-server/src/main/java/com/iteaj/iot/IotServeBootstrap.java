@@ -37,6 +37,7 @@ import org.springframework.beans.factory.BeanFactoryAware;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -64,6 +65,7 @@ import static com.iteaj.iot.CoreConst.*;
  * @since 1.7
  */
 @Order(88158)
+@AutoConfigureAfter(IotCoreConfiguration.class)
 @EnableConfigurationProperties({IotServerProperties.class, DefaultUdpConnectProperties.class})
 public class IotServeBootstrap implements InitializingBean
         , BeanFactoryAware, ApplicationListener<ApplicationStartedEvent> {

@@ -97,8 +97,8 @@ public class DefaultWebSocketServerProtocol extends ClientInitiativeProtocol<Def
         SocketServerComponent serverComponent = IotServeBootstrap.getServerComponent(DefaultWebSocketServerMessage.class);
         if(serverComponent instanceof DefaultWebSocketServerComponent) {
             WebSocketCloseHead closeHead = new WebSocketCloseHead(equipCode);
-            return Optional.of(serverComponent.writeAndFlush(equipCode,
-                    new DefaultWebSocketServerMessage(closeHead, new WebSocketCloseBody(status, reasonText), WebSocketFrameType.Close)));
+            return serverComponent.writeAndFlush(equipCode,
+                    new DefaultWebSocketServerMessage(closeHead, new WebSocketCloseBody(status, reasonText), WebSocketFrameType.Close));
         } else {
             throw new IllegalStateException("未启用websocket组件[DefaultWebSocketServerComponent]");
         }
@@ -150,8 +150,8 @@ public class DefaultWebSocketServerProtocol extends ClientInitiativeProtocol<Def
     public static Optional<ChannelFuture> write(String equipCode, String msg) {
         SocketServerComponent serverComponent = IotServeBootstrap.getServerComponent(DefaultWebSocketServerMessage.class);
         if(serverComponent instanceof DefaultWebSocketServerComponent) {
-            return Optional.of(serverComponent.writeAndFlush(equipCode,
-                    new DefaultWebSocketServerMessage(msg.getBytes(StandardCharsets.UTF_8)).setFrameType(WebSocketFrameType.Text)));
+            return serverComponent.writeAndFlush(equipCode,
+                    new DefaultWebSocketServerMessage(msg.getBytes(StandardCharsets.UTF_8)).setFrameType(WebSocketFrameType.Text));
         } else {
             throw new IllegalStateException("未启用websocket组件[DefaultWebSocketServerComponent]");
         }
@@ -166,8 +166,8 @@ public class DefaultWebSocketServerProtocol extends ClientInitiativeProtocol<Def
     public static Optional<ChannelFuture> write(String equipCode, byte[] msg) {
         SocketServerComponent serverComponent = IotServeBootstrap.getServerComponent(DefaultWebSocketServerMessage.class);
         if(serverComponent instanceof DefaultWebSocketServerComponent) {
-            return Optional.of(serverComponent.writeAndFlush(equipCode
-                    , new DefaultWebSocketServerMessage(msg).setFrameType(WebSocketFrameType.Binary)));
+            return serverComponent.writeAndFlush(equipCode
+                    , new DefaultWebSocketServerMessage(msg).setFrameType(WebSocketFrameType.Binary));
         } else {
             throw new IllegalStateException("未启用websocket组件[DefaultWebSocketServerComponent]");
         }

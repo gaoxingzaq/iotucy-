@@ -10,6 +10,8 @@ import com.iteaj.iot.server.dtu.LengthFieldBasedFrameForDtuDecoderServerComponen
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 
+import java.util.Optional;
+
 /**
  * 适用于：<hr>
  *     首先使用Dtu连网, dtu必须第一个报文必须上报设备编号
@@ -51,7 +53,7 @@ public class ModbusTcpForDtuServerComponent<M extends ModbusTcpForDtuMessage> ex
     }
 
     @Override
-    public ChannelFuture writeAndFlush(String equipCode, Protocol protocol) {
+    public Optional<ChannelFuture> writeAndFlush(String equipCode, Protocol protocol) {
         Channel channel = getDeviceManager().find(equipCode);
         if(channel != null) {
             ModbusTcpHeader head = (ModbusTcpHeader)protocol.requestMessage().getHead();

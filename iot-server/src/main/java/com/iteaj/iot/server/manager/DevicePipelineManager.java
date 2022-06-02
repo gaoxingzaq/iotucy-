@@ -14,6 +14,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentMap;
 import java.util.stream.Collectors;
 
@@ -170,7 +171,7 @@ public class DevicePipelineManager extends DefaultChannelGroup implements Device
     }
 
     @Override
-    public ChannelFuture writeAndFlush(String equipCode, Object msg, Object... args) {
+    public Optional<ChannelFuture> writeAndFlush(String equipCode, Object msg, Object... args) {
         if(msg instanceof Protocol) {
             return this.writeAndFlush(equipCode, (Protocol) msg);
         } else {
@@ -184,21 +185,21 @@ public class DevicePipelineManager extends DefaultChannelGroup implements Device
             if(null == channel) {
                 logger.warn("设备在线管理({}) 无此设备或设备断线 - 设备编号: {} - 已连接：{} - 已注册：{}"
                         , this.name(), equipCode, size(), useSize());
-                return null;
+                return Optional.ofNullable(null);
 
             } else if(!channel.isActive()) { // 设备已经取消注册, 删除设备
                 remove(equipCode);
                 logger.warn("设备在线管理({}) 设备断线 - 设备编号: {} - 已连接：{} - 已注册：{}"
                         , this.name(), equipCode, size(), useSize());
-                return null;
+                return Optional.ofNullable(null);
             }
 
-            return channel.writeAndFlush(msg);
+            return Optional.of(channel.writeAndFlush(msg));
         }
     }
 
     @Override
-    public ChannelFuture writeAndFlush(String equipCode, Protocol protocol) {
+    public Optional<ChannelFuture> writeAndFlush(String equipCode, Protocol protocol) {
         if(StringUtils.isBlank(equipCode))
             throw new IllegalArgumentException("设备编号不能为空");
         if(null == protocol) {
@@ -210,12 +211,12 @@ public class DevicePipelineManager extends DefaultChannelGroup implements Device
             logger.warn("设备在线管理({}) 无此设备或设备断线 - 设备编号: {} - 已连接：{} - 已注册：{} - 协议: {}"
                     , this.name(), equipCode, this.size(), this.useSize(), protocol.protocolType());
 
-            return null;
+            return Optional.ofNullable(null);
         } else if(!channel.isActive()) { // 设备已经取消注册, 删除设备
             remove(equipCode);
             logger.warn("设备在线管理({}) 设备断线 - 设备编号: {} - 已连接：{} - 已注册：{} - 协议: {}"
                     , this.name(), equipCode, this.size(), this.useSize(), protocol.protocolType());
-            return null;
+            return Optional.ofNullable(null);
         }
 
         Message message = protocol.requestMessage();
@@ -223,7 +224,7 @@ public class DevicePipelineManager extends DefaultChannelGroup implements Device
             ((ServerMessage) message).setChannelId(channel.id().asShortText());
         }
 
-        return channel.writeAndFlush(protocol);
+        return Optional.of(channel.writeAndFlush(protocol));
     }
 
     protected EventExecutor getExecutor() {

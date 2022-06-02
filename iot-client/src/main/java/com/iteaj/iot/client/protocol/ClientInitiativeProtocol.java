@@ -23,6 +23,8 @@ import java.util.concurrent.TimeoutException;
  */
 public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends ClientSocketProtocol<C> implements ProtocolPreservable {
 
+    /**异常原因*/
+    private String reason;
     private long timeout = 10 * 1000; // 超时时间, 默认10秒
     private CountDownLatch downLatch; //同步锁
 
@@ -85,10 +87,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
     @Override
     public ClientSocketProtocol<C> buildResponseMessage() {
         try {
-            // 只对成功的报文进行报文构建
-            if(this.getExecStatus() == ExecStatus.success) {
-                doBuildResponseMessage(responseMessage());
-            }
+            doBuildResponseMessage(responseMessage());
 
             return null;
         } finally {
@@ -120,14 +119,13 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
              */
             SocketClient client = getIotClient();
 
-            // 发起请求, 写出请求报文
-            ChannelFuture request = client.writeAndFlush(this);
-            if(!request.isDone()) { // 还没有发送完成
-                if(getTimeout() > 0) {
-                    request.get(getTimeout(), TimeUnit.MILLISECONDS); // 此处用来等待报文发送成功
-                }
-            } else if(request.cause() != null) { // 发送完成但是失败了
-                throw new ClientProtocolException("写出报文失败：" + request.cause().getMessage(), request.cause());
+            /**
+             * 写报文
+             */
+            writeAndFlush(client);
+
+            if(getExecStatus() != ExecStatus.success) {
+                this.buildResponseMessage();
             }
 
             /**
@@ -159,12 +157,25 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
             throw new ClientProtocolException(e);
         } catch (ExecutionException e) {
             if(e.getCause() instanceof ClosedChannelException) {
-                throw new ClientProtocolException("请求失败 连接关闭", e.getCause());
+                throw new ClientProtocolException("请求失败 - 连接关闭", e.getCause());
             } else {
-                throw new ClientProtocolException("请求失败 未知错误", e);
+                throw new ClientProtocolException("请求失败 - 知错误", e);
             }
         } catch (TimeoutException e) {
-            throw new ClientProtocolException("请求失败 请求超时", e);
+            throw new ClientProtocolException("请求失败 - 超时", e);
+        }
+    }
+
+    protected void writeAndFlush(SocketClient client) throws InterruptedException, ExecutionException, TimeoutException {
+        // 发起请求, 写出请求报文
+        ChannelFuture request = client.writeAndFlush(this);
+        boolean await = request.await(getTimeout() > 0 ? getTimeout() : 3000, TimeUnit.MILLISECONDS);
+        if(!await) {
+            this.reason = "请求超时";
+            setExecStatus(ExecStatus.timeout);
+        } else if(request.cause() != null) {
+            setExecStatus(ExecStatus.fail);
+            this.reason = request.cause().getMessage();
         }
     }
 

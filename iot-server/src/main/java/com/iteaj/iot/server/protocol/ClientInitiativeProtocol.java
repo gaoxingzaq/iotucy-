@@ -22,6 +22,7 @@ public abstract class ClientInitiativeProtocol<M extends ServerMessage> extends 
 
     @Override
     public AbstractProtocol exec(BusinessFactory factory) {
+        this.buildRequestMessage();
         return this.exec(factory.getProtocolHandle(getClass()));
     }
 
