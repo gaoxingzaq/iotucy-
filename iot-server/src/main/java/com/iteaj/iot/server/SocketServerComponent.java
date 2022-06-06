@@ -139,6 +139,11 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
     }
 
     @Override
+    public boolean isDecoder(Channel channel, ReferenceCounted msg) {
+        return getFilter().orElse(CombinedFilter.DEFAULT).isDecoder(channel, msg);
+    }
+
+    @Override
     public Optional<CombinedFilter> getFilter() {
         return FilterManager.getInstance().getFilter(getClass());
     }

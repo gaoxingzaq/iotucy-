@@ -1,6 +1,8 @@
 package com.iteaj.iot.codec.filter;
 
 import com.iteaj.iot.FrameworkComponent;
+import io.netty.channel.Channel;
+import io.netty.util.ReferenceCounted;
 import org.springframework.core.GenericTypeResolver;
 
 /**
@@ -9,7 +11,7 @@ import org.springframework.core.GenericTypeResolver;
  */
 public interface CombinedFilter<C extends FrameworkComponent> extends ClientRegister<C>, DecoderFilter<C> {
 
-    CombinedFilter DEFAULT = new CombinedFilter() {};
+    CombinedFilter DEFAULT = new CombinedFilter(){};
 
     @Override
     default Class<C> component() {

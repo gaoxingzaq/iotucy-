@@ -3,6 +3,7 @@ package com.iteaj.iot.codec.adapter;
 import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.codec.SocketMessageDecoder;
 import io.netty.buffer.ByteBuf;
+import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.socket.DatagramPacket;
 import io.netty.util.ReferenceCounted;
@@ -25,6 +26,11 @@ public interface SocketMessageDecoderDelegation<R extends ReferenceCounted> exte
     SocketMessageDecoder<R> getDelegation();
 
     SocketMessageDecoderDelegation setDelegation(SocketMessageDecoder<R> delegation);
+
+    @Override
+    default boolean isDecoder(Channel channel, ReferenceCounted msg) {
+        return this.getDelegation().isDecoder(channel, msg);
+    }
 
     @Override
     default SocketMessage doUdpDecode(ChannelHandlerContext ctx, DatagramPacket in) {

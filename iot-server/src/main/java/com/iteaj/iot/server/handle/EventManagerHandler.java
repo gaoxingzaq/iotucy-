@@ -112,13 +112,13 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
         //获取设备编号
         String equipCode = (String) ctx.channel().attr(CoreConst.EQUIP_CODE).get();
         if(null == equipCode) {
-            Message.MessageHead messageHead = filter.equipRegister(msg.getHead(), null, ctx.channel());
+            Message.MessageHead messageHead = filter.register(msg.getHead(), null, ctx.channel(), component);
             equipCode = messageHead.getEquipCode();
 
             // 注册设备编号到对应的Channel
             ctx.channel().attr(CoreConst.EQUIP_CODE).setIfAbsent(equipCode);
         } else {
-            filter.equipRegister(msg.getHead(), equipCode, ctx.channel());
+            filter.register(msg.getHead(), equipCode, ctx.channel(), component);
         }
 
         DeviceManager deviceManager = component.getDeviceManager();
@@ -167,7 +167,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
         InetSocketAddress localAddress = (InetSocketAddress) channel.localAddress();
         SocketServerComponent component = componentFactory.getByPort(localAddress.getPort());
         Optional<CombinedFilter> componentFilter = (Optional<CombinedFilter>) component.getFilter();
-        if(!componentFilter.orElse(CombinedFilter.DEFAULT).isActivation(channel)) {
+        if(!componentFilter.orElse(CombinedFilter.DEFAULT).isActivation(channel, component)) {
             channel.close();
         } else {
             DeviceManager deviceManager = component.getDeviceManager();

@@ -6,6 +6,7 @@ import com.iteaj.iot.codec.adapter.DelimiterBasedFrameMessageDecoderAdapter;
 import com.iteaj.iot.codec.adapter.FixedLengthFrameDecoderAdapter;
 import com.iteaj.iot.codec.adapter.LengthFieldBasedFrameMessageDecoderAdapter;
 import com.iteaj.iot.codec.adapter.LineBasedFrameMessageDecoderAdapter;
+import com.iteaj.iot.codec.filter.DecoderFilter;
 import com.iteaj.iot.udp.UdpMessage;
 import com.iteaj.iot.udp.UdpProtocolException;
 import io.netty.buffer.ByteBuf;
@@ -23,7 +24,7 @@ import java.util.List;
  * 报文{@link SocketMessage}解码器
  * 使用此解码器务必保留默认的报文构造函数{@link SocketMessage#SocketMessage(byte[])}
  */
-public interface SocketMessageDecoder<R extends ReferenceCounted> {
+public interface SocketMessageDecoder<R extends ReferenceCounted> extends DecoderFilter {
 
     /**
      * 使用默认的构造函数 {@link SocketMessage#SocketMessage(byte[])} 构造实体报文
@@ -33,8 +34,8 @@ public interface SocketMessageDecoder<R extends ReferenceCounted> {
      * @throws Exception
      */
     default SocketMessage proxy(ChannelHandlerContext ctx, R in) throws Exception {
-        // 此处一定要判断, 因为上层解码器有可能返回null的情况
-        if(in == null) {
+        // 先校验是否需要解码
+        if(!isDecoder(ctx.channel(), in)) {
             return null;
         }
 

@@ -16,9 +16,10 @@ public interface ClientRegister<C extends FrameworkComponent> extends Filter<C> 
      * 此连接是否可激活
      * @see ChannelInboundHandler#channelActive(ChannelHandlerContext)
      * @param channel
-     * @return true：运行客户端连接  false：关闭此连接
+     * @param component
+     * @return true：允许客户端连接  false：直接关闭连接
      */
-    default boolean isActivation(Channel channel) {
+    default boolean isActivation(Channel channel, C component) {
         return true;
     }
 
@@ -28,9 +29,11 @@ public interface ClientRegister<C extends FrameworkComponent> extends Filter<C> 
      * @param head {@link com.iteaj.iot.SocketMessage#doBuild(byte[])}
      * @param equipCode 设编号 在没有注册之前此参数是null
      * @param channel 当前连接通道
+     * @param component 组件
      * @return @param head
      */
-    default Message.MessageHead equipRegister(Message.MessageHead head, String equipCode, Channel channel) {
+    default Message.MessageHead register(Message.MessageHead head
+            , String equipCode, Channel channel, C component) {
         return head;
     }
 

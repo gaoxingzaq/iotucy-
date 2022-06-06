@@ -16,6 +16,6 @@ public interface DecoderFilter<C extends FrameworkComponent> extends Filter<C> {
      * @return {@code Boolean} 返回true继续解码  false放弃解码  如果要丢弃此报文需要自行处理{@link ReferenceCounted#release()}
      */
     default boolean isDecoder(Channel channel, ReferenceCounted msg) {
-        return true;
+        return msg == null ? false : true;
     }
 }

@@ -85,11 +85,12 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
                         pipeline.addFirst(CLIENT_DECODER_HANDLER, decoder);
                         pipeline.addFirst(CLIENT_ENCODER_HANDLER, createProtocolEncoder());
 
+                        // 业务处理器新增到最后
+                        pipeline.addLast(CLIENT_SERVICE_HANDLER, new ClientServiceHandler(getClientComponent()));
+
                         // 自定义处理器
                         SocketClient.this.doInitChannel(channel);
 
-                        // 业务处理器新增到最后
-                        pipeline.addLast(CLIENT_SERVICE_HANDLER, new ClientServiceHandler(getClientComponent()));
                     }
                 });
 

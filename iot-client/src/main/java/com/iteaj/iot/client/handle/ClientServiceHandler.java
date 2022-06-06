@@ -5,6 +5,7 @@ import com.iteaj.iot.client.*;
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
+import com.iteaj.iot.codec.filter.CombinedFilter;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.event.*;
 import com.iteaj.iot.protocol.NoneDealProtocol;
@@ -13,6 +14,8 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.Optional;
 
 import static com.iteaj.iot.CoreConst.CLIENT_KEY;
 
@@ -100,6 +103,14 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
         }
 
         IotClientBootstrap.publishApplicationEvent(new ExceptionEvent(cause, null));
+    }
+
+    @Override
+    public void channelActive(ChannelHandlerContext ctx) throws Exception {
+        Optional<CombinedFilter> filter = clientComponent.getFilter();
+        if(!filter.orElse(CombinedFilter.DEFAULT).isActivation(ctx.channel(), clientComponent)) {
+            ctx.channel().close();
+        }
     }
 
     @Override
