@@ -1,5 +1,9 @@
 package com.iteaj.iot;
 
+import com.iteaj.iot.codec.filter.CombinedFilter;
+
+import java.util.Optional;
+
 /**
  * 用来声明和设备对接时用来管理设备的设备组件
  */
@@ -27,6 +31,12 @@ public interface FrameworkComponent {
      * 在spring容器启动完成并且netty和框架的组件都加载和初始化完成之后调用
      */
     default void finished() {}
+
+    /**
+     * 组件流程过滤器
+     * @return
+     */
+    Optional<CombinedFilter> getFilter();
 
     /**
      * 设备相关协议的协议工厂

@@ -3,11 +3,13 @@ package com.iteaj.iot.server.handle;
 import com.iteaj.iot.CoreConst;
 import com.iteaj.iot.DeviceManager;
 import com.iteaj.iot.IotServeBootstrap;
-import com.iteaj.iot.event.ClientStatusEvent;
+import com.iteaj.iot.Message;
+import com.iteaj.iot.codec.filter.CombinedFilter;
 import com.iteaj.iot.event.ClientStatus;
+import com.iteaj.iot.event.ClientStatusEvent;
 import com.iteaj.iot.message.UnParseBodyMessage;
-import com.iteaj.iot.server.SocketServerComponent;
 import com.iteaj.iot.server.ServerComponentFactory;
+import com.iteaj.iot.server.SocketServerComponent;
 import io.netty.channel.*;
 import io.netty.handler.timeout.IdleState;
 import io.netty.handler.timeout.IdleStateEvent;
@@ -17,13 +19,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.net.InetSocketAddress;
+import java.util.Optional;
 
 /**
  * <p>事件管理处理器</p>
  * 用来管理平台上的各类事件
- * Create Date By 2017-09-08
  * @author iteaj
- * @since 1.7
+ * @since 1.8
  */
 @ChannelHandler.Sharable
 public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBodyMessage> {
@@ -104,16 +106,21 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
             return;
         }
 
+        SocketServerComponent component = componentFactory.getByClass(msg.getClass());
+        CombinedFilter filter = (CombinedFilter) component.getFilter().orElse(CombinedFilter.DEFAULT);
+
         //获取设备编号
         String equipCode = (String) ctx.channel().attr(CoreConst.EQUIP_CODE).get();
         if(null == equipCode) {
-            equipCode = msg.getHead().getEquipCode();
+            Message.MessageHead messageHead = filter.equipRegister(msg.getHead(), null, ctx.channel());
+            equipCode = messageHead.getEquipCode();
 
-            // 设置设备编号到对应的Channel
+            // 注册设备编号到对应的Channel
             ctx.channel().attr(CoreConst.EQUIP_CODE).setIfAbsent(equipCode);
+        } else {
+            filter.equipRegister(msg.getHead(), equipCode, ctx.channel());
         }
 
-        SocketServerComponent component = componentFactory.getByClass(msg.getClass());
         DeviceManager deviceManager = component.getDeviceManager();
         Channel channel = deviceManager.find(equipCode);
         //设备还没有注册到设备管理器,则注册
@@ -156,16 +163,23 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
 
     @Override
     public void channelActive(ChannelHandlerContext ctx) throws Exception {
-        InetSocketAddress localAddress = (InetSocketAddress) ctx.channel().localAddress();
-        DeviceManager deviceManager = componentFactory.getByPort(localAddress.getPort()).getDeviceManager();
-        deviceManager.add(ctx.channel());
-        int activeCount = deviceManager.size();
+        Channel channel = ctx.channel();
+        InetSocketAddress localAddress = (InetSocketAddress) channel.localAddress();
+        SocketServerComponent component = componentFactory.getByPort(localAddress.getPort());
+        Optional<CombinedFilter> componentFilter = (Optional<CombinedFilter>) component.getFilter();
+        if(!componentFilter.orElse(CombinedFilter.DEFAULT).isActivation(channel)) {
+            channel.close();
+        } else {
+            DeviceManager deviceManager = component.getDeviceManager();
+            deviceManager.add(channel);
+            int activeCount = deviceManager.size();
 
-        if(logger.isTraceEnabled()) {
-            InetSocketAddress address = (InetSocketAddress) ctx.channel().remoteAddress();
-            logger.trace("客户端激活 客户端地址：{} - 当前连接数： {}", address.getHostName()+":"+address.getPort(), activeCount);
+            if(logger.isTraceEnabled()) {
+                InetSocketAddress address = (InetSocketAddress) channel.remoteAddress();
+                logger.trace("客户端激活 客户端地址：{} - 当前连接数： {}", address.getHostName()+":"+address.getPort(), activeCount);
+            }
+            super.channelActive(ctx);
         }
-        super.channelActive(ctx);
     }
 
     @Override

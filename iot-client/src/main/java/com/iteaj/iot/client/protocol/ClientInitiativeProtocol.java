@@ -159,7 +159,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
             if(e.getCause() instanceof ClosedChannelException) {
                 throw new ClientProtocolException("请求失败 - 连接关闭", e.getCause());
             } else {
-                throw new ClientProtocolException("请求失败 - 知错误", e);
+                throw new ClientProtocolException("请求失败 - 未知错误", e);
             }
         } catch (TimeoutException e) {
             throw new ClientProtocolException("请求失败 - 超时", e);

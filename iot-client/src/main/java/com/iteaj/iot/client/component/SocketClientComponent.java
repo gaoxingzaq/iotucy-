@@ -3,6 +3,7 @@ package com.iteaj.iot.client.component;
 import com.iteaj.iot.*;
 import com.iteaj.iot.client.*;
 import com.iteaj.iot.codec.SocketMessageDecoder;
+import com.iteaj.iot.codec.filter.CombinedFilter;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.EventLoopGroup;
 import io.netty.channel.nio.NioEventLoopGroup;
@@ -15,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.lang.reflect.Constructor;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 基于socket的客户端组件 主要tcp, upd等
@@ -176,6 +178,11 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
             });
         }, 3000).syncUninterruptibly();
         return newClient;
+    }
+
+    @Override
+    public Optional<CombinedFilter> getFilter() {
+        return FilterManager.getInstance().getFilter(getClass());
     }
 
     @Override

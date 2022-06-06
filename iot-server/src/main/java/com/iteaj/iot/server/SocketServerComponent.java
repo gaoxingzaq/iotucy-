@@ -2,6 +2,7 @@ package com.iteaj.iot.server;
 
 import com.iteaj.iot.*;
 import com.iteaj.iot.codec.SocketMessageDecoder;
+import com.iteaj.iot.codec.filter.CombinedFilter;
 import com.iteaj.iot.server.component.TcpDecoderServerComponent;
 import com.iteaj.iot.server.manager.DevicePipelineManager;
 import io.netty.channel.Channel;
@@ -135,6 +136,11 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
     @Override
     public M createMessage(byte[] message) {
         return BeanUtils.instantiateClass(this.resolveConstructor(), message);
+    }
+
+    @Override
+    public Optional<CombinedFilter> getFilter() {
+        return FilterManager.getInstance().getFilter(getClass());
     }
 
     /**

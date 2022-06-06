@@ -45,6 +45,12 @@ public interface Message {
         String getEquipCode();
 
         /**
+         * 设置设备编号
+         * @param equipCode
+         */
+        void setEquipCode(String equipCode);
+
+        /**
          * 报文的唯一编号
          * @return
          */
