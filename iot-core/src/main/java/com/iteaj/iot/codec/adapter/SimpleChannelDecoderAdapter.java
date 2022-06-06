@@ -13,18 +13,25 @@ public class SimpleChannelDecoderAdapter extends SimpleChannelInboundHandler<Byt
 
     private SocketMessageDecoder delegation;
 
+    /**
+     * autoRelease false
+     * @param delegation
+     */
     public SimpleChannelDecoderAdapter(SocketMessageDecoder delegation) {
-        this.delegation = delegation;
+        this(false, delegation);
     }
 
+    /**
+     * @param autoRelease
+     * @param delegation
+     */
     public SimpleChannelDecoderAdapter(boolean autoRelease, SocketMessageDecoder delegation) {
         super(autoRelease);
         this.delegation = delegation;
     }
 
     public SimpleChannelDecoderAdapter(Class<? extends ByteBuf> inboundMessageType, SocketMessageDecoder delegation) {
-        super(inboundMessageType);
-        this.delegation = delegation;
+        this(inboundMessageType, false, delegation);
     }
 
     public SimpleChannelDecoderAdapter(Class<? extends ByteBuf> inboundMessageType, boolean autoRelease, SocketMessageDecoder delegation) {
