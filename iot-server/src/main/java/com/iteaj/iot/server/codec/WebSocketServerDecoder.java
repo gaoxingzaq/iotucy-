@@ -5,6 +5,7 @@ import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.codec.SocketMessageDecoder;
 import com.iteaj.iot.codec.adapter.SocketMessageDecoderDelegation;
+import com.iteaj.iot.codec.filter.CombinedFilter;
 import com.iteaj.iot.server.websocket.WebSocketServerComponent;
 import com.iteaj.iot.server.websocket.WebSocketServerComponentAbstract;
 import com.iteaj.iot.websocket.WebSocketServerMessage;
@@ -20,6 +21,8 @@ import io.netty.util.CharsetUtil;
 import io.netty.util.ReferenceCounted;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.Optional;
 
 import static io.netty.handler.codec.http.HttpUtil.isKeepAlive;
 
@@ -119,11 +122,8 @@ public class WebSocketServerDecoder extends SimpleChannelInboundHandler<Object> 
      */
     private void handleHttpRequest(ChannelHandlerContext ctx, HttpRequest req) {
         //要求Upgrade为websocket，过滤掉get/Post
-        if (!req.decoderResult().isSuccess()
-                || (!"websocket".equals(req.headers().get("Upgrade")))) {
-            //若不是websocket方式，则创建BAD_REQUEST的req，返回给客户端
-            sendHttpResponse(ctx, req, new DefaultFullHttpResponse(
-                    req.protocolVersion(), HttpResponseStatus.BAD_REQUEST));
+        Optional<WebSocketFilter> filter = this.component.getFilter();
+        if(!filter.orElse(WebSocketFilter.DEFAULT).handShaker(ctx.channel(), req)) {
             logger.warn("报文解码({}) Http Upgrade失败 - uri：{} - Upgrade：{}", component.getName()
                     , req.uri(), req.headers().get("Upgrade"), req.decoderResult().cause());
             return;

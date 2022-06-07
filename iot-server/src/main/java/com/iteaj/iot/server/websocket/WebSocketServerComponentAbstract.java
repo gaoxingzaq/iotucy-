@@ -1,10 +1,12 @@
 package com.iteaj.iot.server.websocket;
 
 import com.iteaj.iot.IotThreadManager;
+import com.iteaj.iot.codec.filter.CombinedFilter;
 import com.iteaj.iot.server.codec.WebSocketServerDecoder;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.component.TcpDecoderServerComponent;
 import com.iteaj.iot.websocket.WebSocketEncoder;
+import com.iteaj.iot.websocket.WebSocketFilter;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.*;
 import io.netty.channel.group.ChannelGroup;
@@ -153,6 +155,16 @@ public abstract class WebSocketServerComponentAbstract<M extends WebSocketServer
             }
         } else {
             return Optional.empty();
+        }
+    }
+
+    @Override
+    public Optional<CombinedFilter> getFilter() {
+        Optional<CombinedFilter> filter = super.getFilter();
+        if(filter.isPresent() && filter.get() instanceof WebSocketFilter) {
+            return filter;
+        } else {
+            throw new IllegalArgumentException("WebSocket只支持类型["+WebSocketFilter.class.getSimpleName()+"]");
         }
     }
 

@@ -14,26 +14,37 @@ import static io.netty.handler.codec.http.HttpUtil.isKeepAlive;
 
 public interface WebSocketFilter<C extends WebSocketComponent> extends CombinedFilter<C> {
 
-    WebSocketFilter DEFAULT = new WebSocketFilter() {};
+    WebSocketFilter DEFAULT = request -> HttpResponseStatus.OK;
 
     /**
      * websocket请求握手阶段过滤
      * @param channel
      * @param request 升级websocket的请求
-     * @return
+     * @return true 继续握手 false 停止握手并响应失败
      */
     default boolean handShaker(Channel channel, HttpRequest request) {
         if (!request.decoderResult().isSuccess()
                 || (!"websocket".equals(request.headers().get("Upgrade")))) {
             //若不是websocket方式，则创建BAD_REQUEST的req，返回给客户端
-            responseError(channel, request,  HttpResponseStatus.BAD_REQUEST);
-            return false;
+            return fail(channel, request,  HttpResponseStatus.BAD_REQUEST);
         } else {
-            return true;
+            HttpResponseStatus status = this.authentication(request);
+            if(status != HttpResponseStatus.OK) {
+                return fail(channel, request, status);
+            }
         }
+
+        return true;
     }
 
-    default void responseError(Channel channel, HttpRequest req, HttpResponseStatus status) {
+    /**
+     * 身份认证
+     * @param request
+     * @return {@link  HttpResponseStatus#OK}继续握手  返回其他则停止握手并返回失败
+     */
+    HttpResponseStatus authentication(HttpRequest request);
+
+    default boolean fail(Channel channel, HttpRequest req, HttpResponseStatus status) {
         DefaultFullHttpResponse response = new DefaultFullHttpResponse(req.protocolVersion(), status);
         response.content().writeBytes(status.reasonPhrase().getBytes(StandardCharsets.UTF_8));
 
@@ -42,5 +53,7 @@ public interface WebSocketFilter<C extends WebSocketComponent> extends CombinedF
         if (!isKeepAlive(req)) {
             f.addListener(ChannelFutureListener.CLOSE);
         }
+
+        return false;
     }
 }
