@@ -54,6 +54,6 @@ public class LineClientHandle implements IotTestHandle, ClientProtocolHandle<Lin
 
     @Override
     public int getOrder() {
-        return 1000 * 50;
+        return 10000 * 50;
     }
 }

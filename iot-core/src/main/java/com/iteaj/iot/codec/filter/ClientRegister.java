@@ -8,7 +8,7 @@ import io.netty.channel.ChannelInboundHandler;
 import io.netty.util.AttributeKey;
 
 /**
- * 客户端注册过滤
+ * 客户端编号注册和连接过滤
  */
 public interface ClientRegister<C extends FrameworkComponent> extends Filter<C> {
 
@@ -25,6 +25,7 @@ public interface ClientRegister<C extends FrameworkComponent> extends Filter<C> 
 
     /**
      * 客户端编号注册
+     * 主要用于将连接和客户端编号进行绑定
      * @see Channel#attr(AttributeKey)
      * @param head {@link com.iteaj.iot.SocketMessage#doBuild(byte[])}
      * @param equipCode 设编号 在没有注册之前此参数是null

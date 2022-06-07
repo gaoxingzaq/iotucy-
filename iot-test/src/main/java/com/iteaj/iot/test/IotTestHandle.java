@@ -4,5 +4,5 @@ import org.springframework.core.Ordered;
 
 public interface IotTestHandle extends Ordered {
 
-    void start();
+    void start() throws Exception;
 }

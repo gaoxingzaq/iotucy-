@@ -24,6 +24,7 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 
 public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengthRequestProtocol>, IotTestHandle {
 
@@ -51,8 +52,8 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
     }
 
     @Override
-    public void start() {
-        System.out.println("------------------------------------------------ 协议API测试(固定长度解码器) -----------------------------------------------------");
+    public void start() throws Exception {
+        System.out.println("------------------------------------------------ 开始协议API测试(客户端固定长度解码器) -----------------------------------------------------");
         ClientConnectProperties config = component.getConfig();
         for(int i=0; i<10; i++) {
             ClientConnectProperties properties = new IotTestProperties.TestMultiConnectConfig();
@@ -71,7 +72,7 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
         if (clients.isEmpty()) return;
 
         int size = component.clients().size();
-        ChannelFuture future = (ChannelFuture) component.clients().get(4).disconnect(true);
+        ChannelFuture future = (ChannelFuture) component.clients().get(1).disconnect(true);
         future.addListener(future1 -> {
             int newSize = component.clients().size();
             Long deviceSn = (Long)future.channel().attr(CoreConst.EQUIP_CODE).get();
@@ -80,9 +81,9 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
             } else {
                 logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线移除测试", "disconnect(true)", deviceSn, "失败");
             }
-        });
+        }).syncUninterruptibly();
 
-        FixedLengthFrameClient iotClient = (FixedLengthFrameClient) component.clients().get(7);
+        FixedLengthFrameClient iotClient = (FixedLengthFrameClient) component.clients().get(3);
         ChannelFuture reconnect = iotClient.disconnect(false);
         reconnect.addListener(future1 -> {
             ChannelFuture channelFuture = (ChannelFuture) future1;
@@ -93,9 +94,9 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
                     FixedLengthClientMessage build = FixedLengthClientMessage.build(deviceSn, TestProtocolType.CIReq);
                     new FixedLengthRequestProtocol(build).request(iotClient.getConfig(), protocol -> {
                         if(protocol.getExecStatus() == ExecStatus.success) {
-                            logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线请求测试", "disconnect(false) + request()", deviceSn, "通过");
+                            logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线请求重连测试", "disconnect(false) + request()", deviceSn, "通过");
                         } else {
-                            logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线请求测试", "disconnect(false) + request()", deviceSn, "失败");
+                            logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线请求重连测试", "disconnect(false) + request()", deviceSn, "失败");
                         }
 
                         return null;
@@ -105,6 +106,56 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
                 logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线测试", "isActive()", deviceSn, "失败");
             }
         });
+
+        scheduler.execute(() -> {
+            final long id = Thread.currentThread().getId();
+            // 客户端同步请求测试
+            FixedLengthFrameClient syncClient = (FixedLengthFrameClient) component.clients().get(5);
+            Long syncDeviceSn = (Long) syncClient.getChannel().attr(CoreConst.EQUIP_CODE).get();
+            FixedLengthClientMessage build = FixedLengthClientMessage.build(syncDeviceSn, TestProtocolType.CIReq);
+            new FixedLengthRequestProtocol(build).sync(2000).request(syncClient.getConfig(), protocol -> {
+                final long id1 = Thread.currentThread().getId();
+
+                if(protocol.getExecStatus() == ExecStatus.success) {
+                    if(id == id1) {
+                        logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "客户端同步测试", "sync(long) + request()", syncDeviceSn, "通过");
+                    } else {
+                        logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "客户端同步测试", "sync(long) + request()", syncDeviceSn, "失败");
+                    }
+                } else {
+                    if(id == id1) {
+                        logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "客户端同步超时测试", "sync(long) + request()", syncDeviceSn, "通过");
+                    } else {
+                        logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "客户端同步超时测试", "sync(long) + request()", syncDeviceSn, "失败");
+                    }
+                }
+
+                return null;
+            });
+
+            FixedLengthFrameClient asyncClient = (FixedLengthFrameClient) component.clients().get(7);
+            Long asyncDeviceSn = (Long) asyncClient.getChannel().attr(CoreConst.EQUIP_CODE).get();
+            new FixedLengthRequestProtocol(build).timeout(2000).request(asyncClient.getConfig(), protocol -> {
+                final long id1 = Thread.currentThread().getId();
+                if(protocol.getExecStatus() == ExecStatus.success) {
+                    if(id != id1) {
+                        logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "客户端异步测试", "timeout(long) + request()", asyncDeviceSn, "通过");
+                    } else {
+                        logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "客户端异步测试", "timeout(long) + request()", asyncDeviceSn, "失败");
+                    }
+                } else {
+                    if(id != id1) {
+                        logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "客户端异步超时测试", "timeout(long) + request()", asyncDeviceSn, "通过");
+                    } else {
+                        logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "客户端异步超时测试", "timeout(long) + request()", asyncDeviceSn, "失败");
+                    }
+                }
+
+                return null;
+            });
+        });
+
+        TimeUnit.SECONDS.sleep(9);
     }
 
     @Override

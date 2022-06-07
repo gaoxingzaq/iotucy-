@@ -1,8 +1,6 @@
 package com.iteaj.iot.codec.filter;
 
 import com.iteaj.iot.FrameworkComponent;
-import io.netty.channel.Channel;
-import io.netty.util.ReferenceCounted;
 import org.springframework.core.GenericTypeResolver;
 
 /**

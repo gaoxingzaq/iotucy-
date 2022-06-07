@@ -45,17 +45,21 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
 
     @Override
     public AbstractProtocol exec(BusinessFactory factory) {
-        this.buildResponseMessage();
 
         /**
          * @see #request()
          * @see #isSyncRequest() 如果是同步请求交由调用线程执行 如果是异步调用则交由netty工作线程处理
          */
         if(!isSyncRequest()) {
+            this.buildResponseMessage();
+
             // 先使用自定义处理器
             ProtocolHandle protocolService = getProtocolHandle();
 
             return this.exec(protocolService);
+        } else {
+            // 对于同步请求没有在主线程释放的问题 https://gitee.com/iteaj/iot/issues/I517T3
+            this.releaseLock(); // 释放锁
         }
 
         return null;
@@ -88,19 +92,13 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
      */
     @Override
     public ServerInitiativeProtocol buildResponseMessage() {
-        // 如果是同步请求先释放锁, 由调用线程执行
-        if(this.isSyncRequest()) {
-            // 对于同步请求没有在主线程释放的问题 https://gitee.com/iteaj/iot/issues/I517T3
-            this.releaseLock();
-        } else { // 异步执行交由工作线程处理
-            doBuildResponseMessage(responseMessage());
+        doBuildResponseMessage(responseMessage());
 
-            if(logger.isDebugEnabled() && this.responseMessage() != null) {
-                Message.MessageHead head = this.responseMessage().getHead();
-                String messageId = head != null ? head.getMessageId() : null;
-                logger.debug("服务端主动协议 客户端响应平台 - 客户端编号: {} - 协议类型: {} - messageId: {} - 响应报文: {}"
-                        , getEquipCode(), protocolType().getType(), messageId, this.responseMessage());
-            }
+        if(logger.isDebugEnabled() && this.responseMessage() != null) {
+            Message.MessageHead head = this.responseMessage().getHead();
+            String messageId = head != null ? head.getMessageId() : null;
+            logger.debug("服务端主动协议 客户端响应平台 - 客户端编号: {} - 协议类型: {} - messageId: {} - 响应报文: {}"
+                    , getEquipCode(), protocolType().getType(), messageId, this.responseMessage());
         }
 
         return this;

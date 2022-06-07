@@ -12,6 +12,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 import java.math.RoundingMode;
 import java.time.Instant;
+import java.util.concurrent.TimeUnit;
 
 public class OmronTcpTestHandle implements ClientProtocolHandle<OmronTcpProtocol>, IotTestHandle {
 
@@ -23,7 +24,7 @@ public class OmronTcpTestHandle implements ClientProtocolHandle<OmronTcpProtocol
     }
 
     @Override
-    public void start() {
+    public void start() throws Exception {
         long currentTimeMillis = System.currentTimeMillis();
         System.out.println("--------------------------------------- 开始欧姆龙PLC测试 ------------------------------------------");
         boolean randomBool = RandomUtil.randomInt(0, 2) == 0 ? false : true;
@@ -104,6 +105,7 @@ public class OmronTcpTestHandle implements ClientProtocolHandle<OmronTcpProtocol
         int[] d263s = new OmronTcpProtocol().readUInt16("D263", (short) 3);
 
         System.out.println("------------------------------- 欧姆龙PLC总测试时间：" + (System.currentTimeMillis() - currentTimeMillis) + " (ms) ---------------------------------");
+        TimeUnit.SECONDS.sleep(2);
     }
 
     @Override

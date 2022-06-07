@@ -15,8 +15,7 @@ public class IotTestStartListener implements ApplicationListener<ApplicationRead
                     .getBeanProvider(IotTestHandle.class).orderedStream().forEach(item -> {
                 try {
                     item.start();
-                    System.out.println("\n");
-                    TimeUnit.SECONDS.sleep(3);
+                    System.out.println();
                 } catch (Exception e) {
                     e.printStackTrace();
                 }

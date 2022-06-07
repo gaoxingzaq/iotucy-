@@ -34,6 +34,11 @@ public class MessageCreator {
         return new DefaultMessageHead(deviceSn, messageId, protocolType);
     }
 
+    public static FixedLengthClientMessage buildFixedLengthClientMessage(long deviceSn, String messageId, TestProtocolType protocolType) {
+        DefaultMessageHead messageHead = buildFixedMessageHeader(deviceSn, messageId, -1, protocolType);
+        return new FixedLengthClientMessage(messageHead);
+    }
+
     public static FixedLengthClientMessage buildFixedLengthClientMessage(long deviceSn, long incVal, TestProtocolType protocolType) {
         DefaultMessageHead messageHead = buildFixedMessageHeader(deviceSn, ClientSnGen.getMessageId(), incVal, protocolType);
         return new FixedLengthClientMessage(messageHead);
@@ -50,7 +55,7 @@ public class MessageCreator {
      * 设备编号 + messageId + type + 递增值
      */
     private static DefaultMessageHead buildFixedMessageHeader(long deviceSn, String messageId, long incVal, TestProtocolType protocolType) {
-        DefaultMessageHead messageHead = new DefaultMessageHead(deviceSn + "", messageId, TestProtocolType.Heart);
+        DefaultMessageHead messageHead = new DefaultMessageHead(deviceSn + "", messageId, protocolType);
 
         int ordinal = protocolType.ordinal();
         byte[] type = ByteUtil.getBytes(ordinal); // 协议类型

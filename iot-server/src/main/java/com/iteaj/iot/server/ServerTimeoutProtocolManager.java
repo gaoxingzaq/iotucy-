@@ -35,7 +35,7 @@ public class ServerTimeoutProtocolManager extends AbstractProtocolTimeoutManager
 
                return protocol.getEquipCode();
            } finally {
-               // 同步请求则释放锁 有调用线程执行业务
+               // 同步请求则释放锁 由调用线程继续执行业务
                if(((ServerInitiativeProtocol<?>) protocol).isSyncRequest()) {
                    ((ServerInitiativeProtocol<?>) protocol).releaseLock();
                } else {

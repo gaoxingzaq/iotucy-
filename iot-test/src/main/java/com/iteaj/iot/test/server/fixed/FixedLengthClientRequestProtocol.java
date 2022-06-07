@@ -1,5 +1,6 @@
 package com.iteaj.iot.test.server.fixed;
 
+import cn.hutool.core.util.RandomUtil;
 import com.iteaj.iot.DeviceManager;
 import com.iteaj.iot.Message;
 import com.iteaj.iot.ProtocolType;
@@ -7,6 +8,8 @@ import com.iteaj.iot.server.manager.DevicePipelineManager;
 import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.test.MessageCreator;
 import com.iteaj.iot.test.TestProtocolType;
+
+import java.util.concurrent.TimeUnit;
 
 public class FixedLengthClientRequestProtocol extends ClientInitiativeProtocol<FixedLengthServerMessage> {
 
@@ -25,7 +28,13 @@ public class FixedLengthClientRequestProtocol extends ClientInitiativeProtocol<F
 
     @Override
     protected void doBuildRequestMessage(FixedLengthServerMessage requestMessage) {
-
+        int timeout = RandomUtil.randomInt(1, 3);
+        try {
+            // 用于测试服务端超时
+            TimeUnit.SECONDS.sleep(timeout);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
     }
 
     @Override

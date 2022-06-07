@@ -18,6 +18,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.concurrent.TimeUnit;
 
 /**
  * create time: 2021/9/3
@@ -46,7 +47,7 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
     }
 
     @Override
-    public void start() {
+    public void start() throws Exception{
         IotTestProperties.TestMqttConnectProperties config = properties.getMqtt();
 
         IotTestProperties.TestMqttConnectProperties willTopicConfig = new IotTestProperties.TestMqttConnectProperties();
@@ -67,7 +68,7 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
         willRetainTopicConfig.setWillMessage("{\"retain\": true}"); // 保留遗嘱测试
         MqttClient willClient = component.createNewClientAndConnect(willRetainTopicConfig);
 
-        System.out.println("---------------------------------------------------- mqtt测试 ----------------------------------------------------------");
+        System.out.println("---------------------------------------------------- 开始mqtt测试 ----------------------------------------------------------");
 
         willClient.disconnect(true); // 断线重连测试
         retainWillClient.disconnect(false); // 断线重连测试
@@ -80,6 +81,9 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
 
         // 确保一定发送一次
         new MqttPublishTestProtocol(MqttQoS.EXACTLY_ONCE, EXACTLY_ONCE_TOPIC, willTopicConfig.getDeviceSn()).request(willTopicConfig);
+
+        TimeUnit.SECONDS.sleep(3);
+        System.out.println("---------------------------------------------------- 结束mqtt测试 ----------------------------------------------------------");
     }
 
     @Override

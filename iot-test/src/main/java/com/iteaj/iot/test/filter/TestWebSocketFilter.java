@@ -26,7 +26,7 @@ public class TestWebSocketFilter implements WebSocketFilter<DefaultWebSocketServ
         if(equipCode == null) {
             Attribute<HttpRequestWrapper> attr = channel.attr(CoreConst.WEBSOCKET_REQ);
             HttpRequestWrapper httpRequestWrapper = attr.get();
-            httpRequestWrapper.getQueryParam("id").ifPresent(deviceSn -> head.setEquipCode(deviceSn));
+            httpRequestWrapper.getQueryParam("client").ifPresent(deviceSn -> head.setEquipCode(deviceSn));
         } else {
             head.setEquipCode(equipCode);
         }

@@ -50,6 +50,8 @@ public class FixedLengthClientComponent extends FixedLengthFrameClientComponent<
         TestProtocolType type = message.getHead().getType();
         if(type == TestProtocolType.CIReq) {
             return remove(message.getHead().getMessageId());
+        } else if(type == TestProtocolType.PIReq) {
+            return new FixedLengthServerRequestProtocol(message);
         }
 
         return null;

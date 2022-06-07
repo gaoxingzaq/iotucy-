@@ -18,6 +18,7 @@ import java.math.RoundingMode;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 public class SiemensS7TestHandle implements ClientProtocolHandle<SiemensS7Protocol>, IotTestHandle {
 
@@ -33,7 +34,7 @@ public class SiemensS7TestHandle implements ClientProtocolHandle<SiemensS7Protoc
     }
 
     @Override
-    public void start() {
+    public void start() throws Exception {
         System.out.println("--------------------------------------- 开始西门子PLC测试 ------------------------------------------");
         long currentTimeMillis = System.currentTimeMillis();
         new SiemensS7Protocol().write("DB1.0.2", false);
@@ -123,6 +124,7 @@ public class SiemensS7TestHandle implements ClientProtocolHandle<SiemensS7Protoc
         logger.info("读写连续的Double - 地址：{} - 写：{} - 读：{} - 状态：{}", "DB1.900", doubles, readDouble, TestPlcUtils.arrayEquals(doubles, readDouble));
 
         System.out.println("------------------------------ 西门子PLC总测试时间：" + (System.currentTimeMillis() - currentTimeMillis) + " (ms)-------------------------------");
+        TimeUnit.SECONDS.sleep(2);
     }
 
     @Override

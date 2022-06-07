@@ -14,6 +14,8 @@ import java.util.Optional;
 @ConditionalOnProperty(prefix = "iot.server", name = "websocket.start", havingValue = "true")
 public class TestGroupServerListener implements WebSocketServerListener {
 
+    private String client = "WEBSOCKET:IOT";
+
     @Override
     public String uri() {
         return "/group";
@@ -21,21 +23,37 @@ public class TestGroupServerListener implements WebSocketServerListener {
 
     @Override
     public void onText(DefaultWebSocketServerProtocol protocol) {
-        Optional<String> id = protocol.requestMessage().getQueryParam("random");
-        DefaultWebSocketServerProtocol.writeGroup(uri(), "random="+id.orElse(""));
+        Optional<String> id = protocol.requestMessage().getQueryParam("group");
+        // 过滤掉参数=WEBSOCKET:IOT的客户端
+        DefaultWebSocketServerProtocol.writeGroup(uri(), id.get()
+                , new WebSocketChannelMatcher(((channel, request) -> !(request.getQueryParam("client").get().equals(client)))))
+                .get().awaitUninterruptibly();
+
+        // 单独向客户端编号：WEBSOCKET:IOT 写数据测试
+        DefaultWebSocketServerProtocol.write(client, client);
     }
 
     @Override
     public void onClose(DefaultWebSocketServerProtocol protocol) {
         // 关闭相同uri的一组客户端
-        Optional<String> id = protocol.requestMessage().getQueryParam("random");
-        DefaultWebSocketServerProtocol.closeGroup(uri(), WebSocketCloseStatus.NORMAL_CLOSURE, "random="+id.orElse(""));
+        Optional<String> id = protocol.requestMessage().getQueryParam("group");
+
+        // 过滤掉参数=WEBSOCKET:IOT的客户端
+        DefaultWebSocketServerProtocol.closeGroup(uri(), WebSocketCloseStatus.NORMAL_CLOSURE, id.get()
+                , new WebSocketChannelMatcher(((channel, request) -> !(request.getQueryParam("client").get().equals(client)))))
+                .get().awaitUninterruptibly();
     }
 
     @Override
     public void onBinary(DefaultWebSocketServerProtocol protocol) {
-        Optional<String> id = protocol.requestMessage().getQueryParam("random");
-        DefaultWebSocketServerProtocol.writeGroup(uri(), ("random="+id.orElse("")).getBytes(StandardCharsets.UTF_8)
-                , new WebSocketChannelMatcher(((channel, request) -> request.getQueryParam("random").isPresent()))); // 过滤掉没有random参数的客户端
+        Optional<String> id = protocol.requestMessage().getQueryParam("group");
+
+        // 过滤掉参数=WEBSOCKET:IOT的客户端
+        DefaultWebSocketServerProtocol.writeGroup(uri(), id.get().getBytes(StandardCharsets.UTF_8)
+                , new WebSocketChannelMatcher(((channel, request) -> !(request.getQueryParam("client").get().equals(client)))))
+                .get().awaitUninterruptibly();
+
+        // 单独向客户端编号：WEBSOCKET:IOT 写数据测试
+        DefaultWebSocketServerProtocol.write(client, client.getBytes(StandardCharsets.UTF_8));
     }
 }

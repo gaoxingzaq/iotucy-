@@ -62,7 +62,7 @@ public class BreakerDataHandle implements IotTestHandle {
         }
 
         try {
-            TimeUnit.SECONDS.sleep(3);
+            TimeUnit.SECONDS.sleep(1);
         } catch (InterruptedException e) {
             e.printStackTrace();
         }
@@ -100,7 +100,7 @@ public class BreakerDataHandle implements IotTestHandle {
 
     @Override
     public int getOrder() {
-        return 1000 * 60;
+        return 1000 * 90;
     }
 
     public class PushTask implements Runnable {

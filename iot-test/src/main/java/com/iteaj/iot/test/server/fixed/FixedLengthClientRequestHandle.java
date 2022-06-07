@@ -3,8 +3,6 @@ package com.iteaj.iot.test.server.fixed;
 import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.redis.handle.RedisListHandle;
 import com.iteaj.iot.server.ServerProtocolHandle;
-import com.iteaj.iot.taos.TaosHandle;
-import com.iteaj.iot.test.IotTestProperties;
 import com.iteaj.iot.test.TestConst;
 import com.iteaj.iot.test.taos.TaosBreakerUsingStable;
 import org.slf4j.Logger;
@@ -20,13 +18,9 @@ import java.util.List;
 public class FixedLengthClientRequestHandle implements ServerProtocolHandle<FixedLengthClientRequestProtocol>
         , RedisListHandle<FixedLengthClientRequestProtocol, TaosBreakerUsingStable> {
 
-    private boolean testStatus = false;
-    @Autowired
-    private IotTestProperties properties;
     @Autowired
     private ThreadPoolTaskScheduler scheduler;
-    @Autowired
-    private TestFixedLengthDecoderComponent component;
+
     private Logger logger = LoggerFactory.getLogger(getClass());
 
     // 从redis消费数据
@@ -39,49 +33,54 @@ public class FixedLengthClientRequestHandle implements ServerProtocolHandle<Fixe
     @Override
     public Object handle(FixedLengthClientRequestProtocol protocol) {
         final String equipCode = protocol.getEquipCode();
-        if(!testStatus) {
-            testStatus = true; // 只测试一次
-            scheduler.execute(() -> {
-                final long id = Thread.currentThread().getId();
-                new FixedLengthServerRequestProtocol(equipCode).sync(2000).request(protocol1 -> {
-                    final long id1 = Thread.currentThread().getId();
-                    if(protocol1 instanceof FixedLengthServerRequestProtocol) {
-                        final String messageId = protocol1.requestMessage().getHead().getMessageId();
-                        final ExecStatus execStatus = ((FixedLengthServerRequestProtocol) protocol1).getExecStatus();
-                        if(execStatus == ExecStatus.timeout) {
-                            // 同步请求 调用线程 == 执行线程
-                            if(id == id1) {
-                                logger.info(TestConst.LOGGER_PROTOCOL_DESC, component.getName()
-                                        , "同步超时测试", equipCode, messageId, "通过");
-                            } else {
-                                logger.info(TestConst.LOGGER_PROTOCOL_DESC, component.getName()
-                                        , "同步超时测试", equipCode, messageId, "失败");
-                            }
-                        }
-                    }
-                    return null;
-                });
 
-                new FixedLengthServerRequestProtocol(equipCode).timeout(2000).request(protocol2 -> {
-                    final long id1 = Thread.currentThread().getId();
-                    if(protocol2 instanceof FixedLengthServerRequestProtocol) {
-                        final String messageId = protocol2.requestMessage().getHead().getMessageId();
-                        final ExecStatus execStatus = ((FixedLengthServerRequestProtocol) protocol2).getExecStatus();
-                        if(execStatus == ExecStatus.timeout) {
-                            // 异步请求 调用线程 != 执行线程
-                            if(id != id1) {
-                                logger.info(TestConst.LOGGER_PROTOCOL_DESC, component.getName()
-                                        , "异步超时测试", equipCode, messageId, "通过");
-                            } else {
-                                logger.info(TestConst.LOGGER_PROTOCOL_DESC, component.getName()
-                                        , "异步超时测试", equipCode, messageId, "失败");
-                            }
+        scheduler.execute(() -> {
+            final long id = Thread.currentThread().getId();
+            new FixedLengthServerRequestProtocol(equipCode).sync(2000).request(protocol1 -> {
+                final long id1 = Thread.currentThread().getId();
+                if(protocol1 instanceof FixedLengthServerRequestProtocol) {
+                    final ExecStatus execStatus = ((FixedLengthServerRequestProtocol) protocol1).getExecStatus();
+                    // 同步请求 调用线程 == 执行线程
+                    if(execStatus == ExecStatus.timeout) {
+                        if(id == id1) {
+                            logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "服务端同步超时测试", "sync(long) + request()", equipCode, "通过");
+                        } else {
+                            logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "服务端同步超时测试", "sync(long) + request()", equipCode, "失败");
+                        }
+                    } else {
+                        if(id == id1) {
+                            logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "服务端同步测试", "sync(long) + request()", equipCode, "通过");
+                        } else {
+                            logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "服务端同步测试", "sync(long) + request()", equipCode, "失败");
                         }
                     }
-                    return null;
-                });
+                }
+
+                return null;
             });
-        }
+
+            new FixedLengthServerRequestProtocol(equipCode).timeout(2000).request(protocol2 -> {
+                final long id1 = Thread.currentThread().getId();
+                if(protocol2 instanceof FixedLengthServerRequestProtocol) {
+                    final ExecStatus execStatus = ((FixedLengthServerRequestProtocol) protocol2).getExecStatus();
+                    if(execStatus == ExecStatus.timeout) {
+                        // 异步请求 调用线程 != 执行线程
+                        if(id != id1) {
+                            logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "服务端异步超时测试", "timeout(long) + request()", equipCode, "通过");
+                        } else {
+                            logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "服务端异步超时测试", "timeout(long) + request()", equipCode, "失败");
+                        }
+                    } else {
+                        if(id != id1) {
+                            logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "服务端异步测试", "timeout(long) + request()", equipCode, "通过");
+                        } else {
+                            logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "服务端异步测试", "timeout(long) + request()", equipCode, "失败");
+                        }
+                    }
+                }
+                return null;
+            });
+        });
 
         return null;
     }
