@@ -27,10 +27,10 @@ public class TestGroupServerListener implements WebSocketServerListener {
         // 过滤掉参数=WEBSOCKET:IOT的客户端
         DefaultWebSocketServerProtocol.writeGroup(uri(), id.get()
                 , new WebSocketChannelMatcher(((channel, request) -> !(request.getQueryParam("client").get().equals(client)))))
-                .get().awaitUninterruptibly();
-
-        // 单独向客户端编号：WEBSOCKET:IOT 写数据测试
-        DefaultWebSocketServerProtocol.write(client, client);
+                .get().addListener(future -> {
+                    // 单独向客户端编号：WEBSOCKET:IOT 写数据测试
+                    DefaultWebSocketServerProtocol.write(client, client);
+                });
     }
 
     @Override
@@ -51,9 +51,10 @@ public class TestGroupServerListener implements WebSocketServerListener {
         // 过滤掉参数=WEBSOCKET:IOT的客户端
         DefaultWebSocketServerProtocol.writeGroup(uri(), id.get().getBytes(StandardCharsets.UTF_8)
                 , new WebSocketChannelMatcher(((channel, request) -> !(request.getQueryParam("client").get().equals(client)))))
-                .get().awaitUninterruptibly();
+                .get().addListener(future -> {
+                    // 单独向客户端编号：WEBSOCKET:IOT 写数据测试
+                    DefaultWebSocketServerProtocol.write(client, client.getBytes(StandardCharsets.UTF_8));
+                });
 
-        // 单独向客户端编号：WEBSOCKET:IOT 写数据测试
-        DefaultWebSocketServerProtocol.write(client, client.getBytes(StandardCharsets.UTF_8));
     }
 }

@@ -68,7 +68,6 @@ public class TestGroupClientListener implements WebSocketClientListener, Initial
             Integer value = this.tempResult.get("text");
             this.tempResult.put("text", value + 1);
         }
-
         if(protocol.getText().equals(client)) {
             if(tempResult.get("text") == clientNum) {
                 logger.info("websocket测试 文本测试 - 客户端数量：{} - 收到返回数量：{} - 状态：通过", clientNum, clientNum);
