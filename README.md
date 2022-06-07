@@ -394,6 +394,10 @@ interface MessageHead {
 
 
 ### 更新日志
+#### v2.4.8
+1. 新增组件过滤器, 支持连接过滤，黑白名单过滤, 设备编号注册过滤
+2. 修改服务端同步调用接口
+3. 新增websocket过滤器，支持请求认证
 #### v2.4.7
 1. 新增支持[ProtocolHandleProxy]异步执行 
 2. 修改支持调整多个[ProtocolHandleProxy]执行顺序
