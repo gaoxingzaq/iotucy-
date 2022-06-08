@@ -11,7 +11,8 @@ import com.iteaj.iot.utils.UniqueIdGen;
 
 public class ProxyClientComponent extends TcpClientComponent<ProxyClientMessage> {
 
-    private static final String DefaultProxyClient = "DefaultClient:Proxy:SN";
+    public static final String ProxyClientPrefix = "Proxy:SN:";
+    public static final String DefaultProxyClient = "Default:Proxy:SN";
     public ProxyClientComponent(ClientProperties.ClientProxyConnectProperties config) {
         super(config);
         if(config.getDeviceSn() == null) {
@@ -25,7 +26,7 @@ public class ProxyClientComponent extends TcpClientComponent<ProxyClientMessage>
         if(config instanceof ClientProperties.ClientProxyConnectProperties) {
             clientProxy = (ClientProperties.ClientProxyConnectProperties) config;
             if(clientProxy.getDeviceSn() == null) {
-                clientProxy.setDeviceSn("Proxy:" + UniqueIdGen.deviceSn());
+                clientProxy.setDeviceSn(ProxyClientPrefix + UniqueIdGen.deviceSn());
             }
         } else {
             throw new IllegalArgumentException("请使用代理客户端配置对象[ClientProperties.ClientProxy]");

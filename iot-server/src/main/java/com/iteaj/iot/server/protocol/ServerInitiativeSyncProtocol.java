@@ -14,6 +14,7 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * 服务端同步协议
+ * 用于同一连接只能采用同步请求的方式的协议
  * @param <M>
  */
 public abstract class ServerInitiativeSyncProtocol<M extends ServerMessage> extends ServerInitiativeProtocol<M>{
@@ -46,7 +47,7 @@ public abstract class ServerInitiativeSyncProtocol<M extends ServerMessage> exte
             syncRequestHandle(component, channel);
 
             /**
-             * 建议再采集设备数据的时候需要有一定的时间间隔(由于使用同步获取数据所以就算没有也不会出问题)
+             * 同一连接使用同步的方式调用
              */
             synchronized (channel) {
                 //向客户端写出协议
@@ -66,11 +67,6 @@ public abstract class ServerInitiativeSyncProtocol<M extends ServerMessage> exte
                     if(!await) {
                         this.execTimeoutHandle(component);
                     }
-
-                    // 不在主线程调用问题 https://gitee.com/iteaj/iot/issues/I517T3
-                    // 不在主线程捕获问题 https://gitee.com/iteaj/iot/issues/I517Y0
-                    // 构建响应报文
-                    this.doBuildResponseMessage(responseMessage());
 
                     // 执行业务
                     exec(getProtocolHandle());

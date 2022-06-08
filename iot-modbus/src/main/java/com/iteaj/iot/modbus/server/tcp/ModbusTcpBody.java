@@ -4,6 +4,7 @@ import com.iteaj.iot.Message;
 import com.iteaj.iot.modbus.consts.ModbusCode;
 import com.iteaj.iot.modbus.consts.ModbusErrCode;
 import com.iteaj.iot.utils.ByteUtil;
+import io.netty.buffer.Unpooled;
 
 public class ModbusTcpBody implements Message.MessageBody {
 
@@ -154,6 +155,18 @@ public class ModbusTcpBody implements Message.MessageBody {
         }
 
         return body;
+    }
+
+    public static ModbusTcpBody copy(ModbusTcpBody body) {
+        ModbusTcpBody modbusTcpBody = new ModbusTcpBody();
+        modbusTcpBody.num = body.getNum();
+        modbusTcpBody.code = body.getCode();
+        modbusTcpBody.start = body.getStart();
+        modbusTcpBody.errCode = body.getErrCode();
+
+        modbusTcpBody.content = body.getContent() != null ? body.getContent().clone() : null;
+        modbusTcpBody.message = body.getMessage() != null ? body.getMessage().clone() : null;
+        return modbusTcpBody;
     }
 
     public boolean isSuccess() {

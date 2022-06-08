@@ -51,12 +51,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
          * @see #isSyncRequest() 如果是同步请求交由调用线程执行 如果是异步调用则交由netty工作线程处理
          */
         if(!isSyncRequest()) {
-            this.buildResponseMessage();
-
-            // 先使用自定义处理器
-            ProtocolHandle protocolService = getProtocolHandle();
-
-            return this.exec(protocolService);
+            return this.exec(getProtocolHandle());
         } else {
             // 对于同步请求没有在主线程释放的问题 https://gitee.com/iteaj/iot/issues/I517T3
             this.releaseLock(); // 释放锁
@@ -147,8 +142,6 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
 
             ChannelFuture future = writeAndFlush(component);
             if (future == null) {
-                // 构建响应报文, 需要自己验证错误状态
-                this.doBuildResponseMessage(responseMessage());
                 // 写失败, 直接执行业务
                 exec(getProtocolHandle());
                 return;
@@ -165,11 +158,6 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
                 if(!await) {
                     this.execTimeoutHandle(component);
                 }
-
-                // 构建响应报文
-                // 不在主线程调用问题 https://gitee.com/iteaj/iot/issues/I517T3
-                // 不在主线程捕获问题 https://gitee.com/iteaj/iot/issues/I517Y0
-                this.doBuildResponseMessage(responseMessage());
 
                 // 执行业务
                 exec(getProtocolHandle());
@@ -194,7 +182,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
      */
     protected ChannelFuture writeAndFlush(SocketServerComponent component) throws InterruptedException {
         Optional<ChannelFuture> optional = component.writeAndFlush(getEquipCode(), this);
-        ChannelFuture future = optional.get();
+        ChannelFuture future = optional.orElse(null);
 
         //先等待写出完成
         if(optional.isPresent()) {
@@ -276,6 +264,11 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
 
     @Override
     public ServerInitiativeProtocol exec(ProtocolHandle handle) {
+        // 构建响应报文
+        // 不在主线程调用问题 https://gitee.com/iteaj/iot/issues/I517T3
+        // 不在主线程捕获问题 https://gitee.com/iteaj/iot/issues/I517Y0
+        this.buildResponseMessage();
+
         Object respObject = null;
         if(handle != null) {
             respObject = handle.handle(this);

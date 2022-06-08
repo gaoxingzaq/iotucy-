@@ -23,6 +23,18 @@ public class ModbusTcpHeader extends DefaultMessageHead {
         super(equipCode, messageId, type);
     }
 
+    public static ModbusTcpHeader copy(ModbusTcpHeader head) {
+        ModbusTcpHeader header = new ModbusTcpHeader();
+        header.length = head.length;
+        header.nextId = head.getNextId();
+        header.unitId = head.getUnitId();
+        header.setType(header.getType());
+        header.setEquipCode(head.getEquipCode());
+        header.setMessageId(head.getMessageId());
+        header.setMessage(head.getMessage() != null ? head.getMessage().clone() : null);
+        return header;
+    }
+
     public ModbusTcpHeader buildNextId(short nextId) {
         this.nextId = nextId;
         ByteUtil.addBytes(this.getMessage(), ByteUtil.getBytesOfReverse(nextId), 0); // transactionId

@@ -83,7 +83,6 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
         new MqttPublishTestProtocol(MqttQoS.EXACTLY_ONCE, EXACTLY_ONCE_TOPIC, willTopicConfig.getDeviceSn()).request(willTopicConfig);
 
         TimeUnit.SECONDS.sleep(3);
-        System.out.println("---------------------------------------------------- 结束mqtt测试 ----------------------------------------------------------");
     }
 
     @Override

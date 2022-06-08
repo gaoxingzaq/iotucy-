@@ -13,14 +13,11 @@ import com.iteaj.iot.utils.ByteUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
-import java.time.Instant;
+import java.util.concurrent.TimeUnit;
 
 public class ModbusTestHandle implements ClientProtocolHandle<ModbusTcpClientCommonProtocol>, IotTestHandle {
 
-    @Autowired
-    private ThreadPoolTaskScheduler scheduler;
     @Autowired
     private ModbusTcpClientComponent modbusTcpClientComponent;
 
@@ -32,7 +29,7 @@ public class ModbusTestHandle implements ClientProtocolHandle<ModbusTcpClientCom
     }
 
     @Override
-    public void start() {
+    public void start() throws Exception {
         System.out.println("------------------ modbus客户端测试时使用的服务端模拟工具地址(https://gitee.com/qsaker/QtSwissArmyKnife) -------------");
 
         //测试读写单个线圈
@@ -121,6 +118,8 @@ public class ModbusTestHandle implements ClientProtocolHandle<ModbusTcpClientCom
 
             return null;
         });
+
+        TimeUnit.SECONDS.sleep(3);
     }
 
     @Override

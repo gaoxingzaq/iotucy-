@@ -2,6 +2,7 @@ package com.iteaj.iot.test.modbus.dtu;
 
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
+import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.modbus.client.tcp.ModbusTcpClientCommonProtocol;
 import com.iteaj.iot.modbus.client.tcp.ModbusTcpClientMessage;
 import com.iteaj.iot.modbus.server.rtu.ModbusRtuBody;
@@ -34,9 +35,15 @@ public class ModbusRtuForDtuClientTestProtocol extends ServerInitiativeProtocol<
         ModbusTcpHeader modbusTcpHeader = ModbusRtuOverTcpUtils.toTcpHeader(requestMessage.getHead(), (short) modbusTcpBody.getLength());
 
         ModbusTcpClientCommonProtocol commonProtocol = ModbusTcpClientCommonProtocol.build(modbusTcpHeader, modbusTcpBody);
-        commonProtocol.sync(2000).request();
+        commonProtocol.sync(2000).request(protocol -> {
+            if(protocol.getExecStatus() == ExecStatus.success) {
+                this.tcpClientMessage = commonProtocol.responseMessage();
+            } else {
+                logger.error("modbus over失败");
+            }
+            return null;
+        });
 
-        this.tcpClientMessage = commonProtocol.responseMessage();
     }
 
     @Override

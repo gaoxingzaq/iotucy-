@@ -139,6 +139,6 @@ public class TestGroupClientListener implements WebSocketClientListener, Initial
 
     @Override
     public int getOrder() {
-        return 0;
+        return 1500;
     }
 }

@@ -155,7 +155,7 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
             });
         });
 
-        TimeUnit.SECONDS.sleep(9);
+        TimeUnit.SECONDS.sleep(11);
     }
 
     @Override

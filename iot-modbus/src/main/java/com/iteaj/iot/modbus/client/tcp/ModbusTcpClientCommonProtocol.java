@@ -1,7 +1,7 @@
 package com.iteaj.iot.modbus.client.tcp;
 
-import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
+import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.modbus.*;
 import com.iteaj.iot.modbus.consts.ModbusCode;
 import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
@@ -9,12 +9,7 @@ import com.iteaj.iot.modbus.server.tcp.ModbusTcpBody;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpMessageBuilder;
 import com.iteaj.iot.utils.ByteUtil;
-import org.springframework.util.CollectionUtils;
 import org.springframework.util.ObjectUtils;
-
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Modbus tcp 客户端通用协议
@@ -49,22 +44,24 @@ public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<Modb
 
     @Override
     public void doBuildResponseMessage(ModbusTcpClientMessage message) {
-        ModbusCode code = message.getBody().getCode();
-        byte[] content = message.getBody().getContent();
-        // 异常交由开发者自己处理 https://gitee.com/iteaj/iot/issues/I517Y0
-        if(message.getBody().getErrCode() != null) {
-            return;
-        }
+        if(getExecStatus() == ExecStatus.success) {
+            ModbusCode code = message.getBody().getCode();
+            byte[] content = message.getBody().getContent();
+            // 异常交由开发者自己处理 https://gitee.com/iteaj/iot/issues/I517Y0
+            if(message.getBody().getErrCode() != null) {
+                return;
+            }
 
-        switch (code) {
-            case Read01:
-            case Read02:
-                this.payload = new RealCoilPayload(this.start, content); break;
-            case Read03:
-            case Read04:
-                this.payload = new ReadPayload(content, this.start); break;
-            default:
-                this.payload = WritePayload.getInstance();
+            switch (code) {
+                case Read01:
+                case Read02:
+                    this.payload = new RealCoilPayload(this.start, content); break;
+                case Read03:
+                case Read04:
+                    this.payload = new ReadPayload(content, this.start); break;
+                default:
+                    this.payload = WritePayload.getInstance();
+            }
         }
     }
 
