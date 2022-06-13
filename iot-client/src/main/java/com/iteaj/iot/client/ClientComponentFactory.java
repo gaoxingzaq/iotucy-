@@ -16,12 +16,15 @@ import java.util.Map;
 public class ClientComponentFactory implements InitializingBean {
 
     private IotThreadManager threadManager;
-    private List<ClientComponent> clientComponents;
+    private List<ClientComponent> clientComponents = new ArrayList<>();
     private Map<Class<? extends ClientMessage>, ClientComponent> messageComponentMap = new HashMap(8);
 
     public ClientComponentFactory(IotThreadManager threadManager, List<ClientComponent> clientComponents) {
         this.threadManager = threadManager;
-        this.clientComponents = clientComponents;
+        // https://gitee.com/iteaj/iot/issues/I5BWTA
+        if(!CollectionUtils.isEmpty(clientComponents)) {
+            this.clientComponents = clientComponents;
+        }
     }
 
     public List<ClientComponent> getComponents() {
