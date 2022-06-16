@@ -93,17 +93,12 @@ public class DefaultWebSocketClientProtocol extends ServerInitiativeProtocol<Def
      * @param text UTF-8
      * @return
      */
-    public static Optional<ChannelFuture> writer(WebSocketClientConnectProperties properties, String text) {
+    public static ChannelFuture writer(WebSocketClientConnectProperties properties, String text) {
         ClientComponent component = IotClientBootstrap.getClientComponentFactory().getByClass(DefaultWebSocketClientMessage.class);
         if(component instanceof DefaultWebSocketClientComponent) {
-            IotClient client = component.getClient(properties);
-            if(client instanceof WebSocketClient) {
-                DefaultWebSocketClientMessage message = new DefaultWebSocketClientMessage(text
-                        .getBytes(StandardCharsets.UTF_8)).setFrameType(WebSocketFrameType.Text);
-                return Optional.ofNullable(((WebSocketClient) client).getChannel().writeAndFlush(message));
-            } else {
-                throw new WebSocketException("查找不到客户端["+properties.connectKey()+"]");
-            }
+            DefaultWebSocketClientMessage message = new DefaultWebSocketClientMessage(text
+                    .getBytes(StandardCharsets.UTF_8)).setFrameType(WebSocketFrameType.Text);
+            return ((DefaultWebSocketClientComponent) component).writeAndFlush(properties, message);
         } else {
             throw new WebSocketException("未注入组件["+DefaultWebSocketClientComponent.class+"]");
         }
@@ -115,16 +110,11 @@ public class DefaultWebSocketClientProtocol extends ServerInitiativeProtocol<Def
      * @param binaryData
      * @return
      */
-    public static Optional<ChannelFuture> writer(WebSocketClientConnectProperties properties, byte[] binaryData) {
+    public static ChannelFuture writer(WebSocketClientConnectProperties properties, byte[] binaryData) {
         ClientComponent component = IotClientBootstrap.getClientComponentFactory().getByClass(DefaultWebSocketClientMessage.class);
         if(component instanceof DefaultWebSocketClientComponent) {
-            IotClient client = component.getClient(properties);
-            if(client instanceof WebSocketClient) {
-                DefaultWebSocketClientMessage message = new DefaultWebSocketClientMessage(binaryData).setFrameType(WebSocketFrameType.Binary);
-                return Optional.ofNullable(((WebSocketClient) client).getChannel().writeAndFlush(message));
-            } else {
-                throw new WebSocketException("查找不到客户端["+properties.connectKey()+"]");
-            }
+            DefaultWebSocketClientMessage message = new DefaultWebSocketClientMessage(binaryData).setFrameType(WebSocketFrameType.Binary);
+            return ((DefaultWebSocketClientComponent) component).writeAndFlush(properties, message);
         } else {
             throw new WebSocketException("未注入组件["+DefaultWebSocketClientComponent.class+"]");
         }
@@ -137,7 +127,7 @@ public class DefaultWebSocketClientProtocol extends ServerInitiativeProtocol<Def
      * @param reasonText 关闭原因
      * @return
      */
-    public static Optional<ChannelFuture> close(WebSocketClientConnectProperties properties, WebSocketCloseStatus status, String reasonText) {
+    public static ChannelFuture close(WebSocketClientConnectProperties properties, WebSocketCloseStatus status, String reasonText) {
         ClientComponent component = IotClientBootstrap.getClientComponentFactory().getByClass(DefaultWebSocketClientMessage.class);
         if(component instanceof DefaultWebSocketClientComponent) {
             IotClient client = component.getClient(properties);
@@ -145,7 +135,7 @@ public class DefaultWebSocketClientProtocol extends ServerInitiativeProtocol<Def
                 WebSocketCloseHead closeHead = new WebSocketCloseHead(null);
                 WebSocketCloseBody closeBody = new WebSocketCloseBody(status, reasonText);
                 DefaultWebSocketClientMessage message = new DefaultWebSocketClientMessage(closeHead, closeBody).setFrameType(WebSocketFrameType.Close);
-                return Optional.ofNullable(((WebSocketClient) client).getChannel().writeAndFlush(message));
+                return ((WebSocketClient) client).getChannel().writeAndFlush(message);
             } else {
                 throw new WebSocketException("查找不到客户端["+properties.connectKey()+"]");
             }

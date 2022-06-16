@@ -28,7 +28,7 @@ public abstract class SingleTcpClientComponent<M extends ClientMessage> extends 
     }
 
     @Override
-    public IotClient getClient(Object clientKey) {
+    public TcpSocketClient getClient(Object clientKey) {
         return tcpSocketClient;
     }
 

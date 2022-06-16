@@ -19,7 +19,6 @@ import io.netty.channel.ChannelPipeline;
 public abstract class DatagramPacketDecoderServerComponent<M extends UdpServerMessage>
         extends UdpServerComponent<M> implements IotSocketServer, IotProtocolFactory<M> {
 
-    private ConnectProperties config;
     private ProtocolFactoryDelegation delegation;
     private DatagramPacketDecoderAdapter datagramPacketSimpleHandle;
 
@@ -28,7 +27,7 @@ public abstract class DatagramPacketDecoderServerComponent<M extends UdpServerMe
     }
 
     public DatagramPacketDecoderServerComponent(ConnectProperties config) {
-        this.config = config;
+        super(config);
         this.datagramPacketSimpleHandle = new DatagramPacketDecoderAdapter();
         this.delegation = new ProtocolFactoryDelegation(this, protocolTimeoutStorage());
     }
@@ -59,16 +58,6 @@ public abstract class DatagramPacketDecoderServerComponent<M extends UdpServerMe
     @Override
     public Object getStorage() {
         return this.delegation.getStorage();
-    }
-
-    @Override
-    public int port() {
-        return this.config.getPort();
-    }
-
-    @Override
-    public ConnectProperties config() {
-        return this.config;
     }
 
     @Override

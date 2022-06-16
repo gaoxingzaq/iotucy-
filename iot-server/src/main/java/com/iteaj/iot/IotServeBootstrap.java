@@ -10,6 +10,7 @@ import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.*;
 import com.iteaj.iot.server.codec.DeviceProtocolEncoder;
 import com.iteaj.iot.server.codec.UdpServerProtocolEncoder;
+import com.iteaj.iot.server.endpoints.ServerHealthWebsocketEndpoint;
 import com.iteaj.iot.server.handle.EventManagerHandler;
 import com.iteaj.iot.server.handle.ProtocolBusinessHandler;
 import com.iteaj.iot.server.udp.UdpServerComponent;
@@ -375,6 +376,12 @@ public class IotServeBootstrap implements InitializingBean
     @ConditionalOnBean(DefaultWebSocketServerComponent.class)
     public DefaultWebSocketServerProtocolHandle defaultWebSocketProtocolHandle() {
         return new DefaultWebSocketServerProtocolHandle();
+    }
+
+    @Bean
+    @ConditionalOnBean(DefaultWebSocketServerComponent.class)
+    public ServerHealthWebsocketEndpoint serverHealthWebsocketEndpoint(ServerComponentFactory factory) {
+        return new ServerHealthWebsocketEndpoint(factory);
     }
 
     @Override

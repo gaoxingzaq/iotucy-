@@ -21,6 +21,12 @@ public interface FrameworkComponent {
     String getDesc();
 
     /**
+     * 开启时间
+     * @return
+     */
+    long startTime();
+
+    /**
      * 初始化组件
      * @param args
      */

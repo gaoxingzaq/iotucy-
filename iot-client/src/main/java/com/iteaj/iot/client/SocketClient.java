@@ -252,6 +252,10 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
      * @return
      */
     public ChannelFuture writeAndFlush(ClientSocketProtocol clientProtocol) {
+        return this.writeAndFlush(clientProtocol, null);
+    }
+
+    public ChannelFuture writeAndFlush(Object msg, Object... args) {
         if(this.getChannel() == null || !this.getChannel().isActive()) {
             try {
                 // 尝试重连, 并且等待
@@ -265,7 +269,7 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
                     final ChannelFuture channelFuture = (ChannelFuture) future;
                     // 重连成功后写出报文
                     if(channelFuture.isSuccess()) {
-                        this.writeAndFlush(clientProtocol);
+                        this.writeAndFlush(msg);
                     }
                 }).syncUninterruptibly();
             } catch (BlockingOperationException e) {
@@ -274,9 +278,9 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
                 throw new ProtocolException("写报文尝试重连失败 " + e.getMessage() , e);
             }
         } else if(this.getChannel().isWritable()){
-            return this.getChannel().writeAndFlush(clientProtocol);
+            return this.getChannel().writeAndFlush(msg);
         } else {
-            return this.getChannel().newFailedFuture(new UnWritableProtocolException(clientProtocol));
+            return this.getChannel().newFailedFuture(new UnWritableProtocolException(msg));
         }
     }
 

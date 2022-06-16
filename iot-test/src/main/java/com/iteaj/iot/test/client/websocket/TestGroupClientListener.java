@@ -9,6 +9,7 @@ import com.iteaj.iot.test.IotTestHandle;
 import com.iteaj.iot.test.IotTestProperties;
 import com.iteaj.iot.websocket.WebSocketCloseBody;
 import io.netty.handler.codec.http.websocketx.WebSocketCloseStatus;
+import io.netty.handler.codec.http.websocketx.WebSocketScheme;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
@@ -49,10 +50,9 @@ public class TestGroupClientListener implements WebSocketClientListener, Initial
 
     @Override
     public String uri() {
-        String host = properties.getHost();
         IotServerProperties.WebSocketConnectProperties websocket = serverProperties.getWebsocket();
         clientConnectProperties = new WebSocketClientConnectProperties(String
-                .format("ws://%s:%d/group?client=%s&group=%s", host, websocket.getPort(), this.client, this.clientGroup));
+                .format("ws://%s:%d/group?client=%s&group=%s", websocket.getHost(), websocket.getPort(), this.client, this.clientGroup));
         return clientConnectProperties.getUri().toString();
     }
 

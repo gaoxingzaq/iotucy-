@@ -3,6 +3,7 @@ package com.iteaj.iot.server.udp;
 import com.iteaj.iot.Message;
 import com.iteaj.iot.Protocol;
 import com.iteaj.iot.SocketMessage;
+import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.SocketServerComponent;
 import com.iteaj.iot.udp.UdpProtocolException;
 import io.netty.channel.ChannelFuture;
@@ -19,6 +20,10 @@ public abstract class UdpServerComponent<M extends UdpServerMessage> extends Soc
      * udp通道
      */
     private NioDatagramChannel channel;
+
+    public UdpServerComponent(ConnectProperties connectProperties) {
+        super(connectProperties);
+    }
 
     @Override
     public SocketMessage proxy(ChannelHandlerContext ctx, DatagramPacket in) throws Exception {

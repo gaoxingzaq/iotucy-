@@ -3,6 +3,7 @@ package com.iteaj.iot.server;
 import com.iteaj.iot.*;
 import com.iteaj.iot.codec.SocketMessageDecoder;
 import com.iteaj.iot.codec.filter.CombinedFilter;
+import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.component.TcpDecoderServerComponent;
 import com.iteaj.iot.server.manager.DevicePipelineManager;
 import io.netty.channel.Channel;
@@ -22,15 +23,27 @@ import java.util.Optional;
  * 用来封装需要监听在TCP端口的设备的所需要的服务端组件
  */
 public abstract class SocketServerComponent<M extends ServerMessage, R extends ReferenceCounted>
-        implements FrameworkComponent, InitializingBean, SocketMessageDecoder<R> {
+        implements FrameworkComponent, IotSocketServer, InitializingBean, SocketMessageDecoder<R> {
 
+    private long startTime;
     private Class<M> messageClass;
     private Constructor<M> constructor;
     private DeviceManager deviceManager;
     private IotThreadManager threadManager;
     private IotSocketServer iotSocketServer;
     private IotProtocolFactory protocolFactory;
+    private ConnectProperties connectProperties;
     private ProtocolTimeoutStorage protocolTimeoutManager;
+
+    public SocketServerComponent(ConnectProperties connectProperties) {
+        this.connectProperties = connectProperties;
+    }
+
+    @Override
+    public void finished() {
+        FrameworkComponent.super.finished();
+        this.startTime = System.currentTimeMillis();
+    }
 
     /**
      * 创建设备服务端
@@ -47,7 +60,19 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
         return iotSocketServer;
     }
 
-    protected abstract IotSocketServer createDeviceServer();
+    @Override
+    public int port() {
+        return this.connectProperties.getPort();
+    }
+
+    @Override
+    public ConnectProperties config() {
+        return this.connectProperties;
+    }
+
+    protected IotSocketServer createDeviceServer() {
+        return this;
+    }
 
     /**
      * 写出报文
@@ -208,5 +233,10 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
     @Autowired
     protected void setThreadManager(IotThreadManager threadManager) {
         this.threadManager = threadManager;
+    }
+
+    @Override
+    public long startTime() {
+        return startTime;
     }
 }

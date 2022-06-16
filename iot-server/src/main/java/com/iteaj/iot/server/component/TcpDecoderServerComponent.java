@@ -17,34 +17,17 @@ import java.lang.reflect.Constructor;
  * @author iteaj
  * @since 1.0
  */
-public abstract class TcpDecoderServerComponent<M extends ServerMessage> extends TcpServerComponent<M>
-        implements IotSocketServer, IotProtocolFactory<M> {
+public abstract class TcpDecoderServerComponent<M extends ServerMessage> extends TcpServerComponent<M> implements IotProtocolFactory<M> {
 
-    private ConnectProperties connectProperties;
     private ProtocolFactoryDelegation delegation;
 
     public TcpDecoderServerComponent(ConnectProperties connectProperties) {
-        this.connectProperties = connectProperties;
+        super(connectProperties);
         this.delegation = new ProtocolFactoryDelegation(this, protocolTimeoutStorage());
     }
 
     @Override
     public abstract String getName();
-
-    @Override
-    public int port() {
-        return this.connectProperties.getPort();
-    }
-
-    @Override
-    public ConnectProperties config() {
-        return this.connectProperties;
-    }
-
-    @Override
-    protected IotSocketServer createDeviceServer() {
-        return this;
-    }
 
     @Override
     protected IotProtocolFactory createProtocolFactory() {
