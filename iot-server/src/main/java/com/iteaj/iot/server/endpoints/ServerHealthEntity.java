@@ -10,7 +10,12 @@ public class ServerHealthEntity {
     /**
      * 应用启动时间
      */
-    private long appStartTime;
+    private long startTime;
+
+    /**
+     * 采集时间
+     */
+    private long collectTime;
 
     /**
      * 系统信息
@@ -22,10 +27,11 @@ public class ServerHealthEntity {
      */
     private ServerInfo server;
 
-    public ServerHealthEntity(long appStartTime, SystemInfo system, ServerInfo server) {
-        this.appStartTime = appStartTime;
+    public ServerHealthEntity(long startTime, SystemInfo system, ServerInfo server) {
         this.system = system;
         this.server = server;
+        this.startTime = startTime;
+        this.collectTime = System.currentTimeMillis();
     }
 
     public static class SystemInfo {
@@ -70,7 +76,7 @@ public class ServerHealthEntity {
         private String protocol;
 
         /**
-         * 服务启动时间
+         * 组件端口启动时间
          */
         private long startTime;
 
@@ -146,12 +152,20 @@ public class ServerHealthEntity {
         }
     }
 
-    public long getAppStartTime() {
-        return appStartTime;
+    public long getCollectTime() {
+        return collectTime;
     }
 
-    public void setAppStartTime(long appStartTime) {
-        this.appStartTime = appStartTime;
+    public void setCollectTime(long collectTime) {
+        this.collectTime = collectTime;
+    }
+
+    public long getStartTime() {
+        return startTime;
+    }
+
+    public void setStartTime(long startTime) {
+        this.startTime = startTime;
     }
 
     public SystemInfo getSystem() {

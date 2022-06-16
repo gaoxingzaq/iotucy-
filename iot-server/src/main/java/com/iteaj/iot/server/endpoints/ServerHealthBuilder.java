@@ -36,13 +36,13 @@ public class ServerHealthBuilder {
 
     public static String textBuild(long appStartTime, ServerComponentFactory factory) {
         ServerHealthEntity entity = ServerHealthBuilder.build(factory);
-        entity.setAppStartTime(appStartTime);
+        entity.setStartTime(appStartTime);
         return JSON.toJSONString(entity);
     }
 
     public static byte[] binaryBuild(long appStartTime, ServerComponentFactory factory) {
         ServerHealthEntity entity = ServerHealthBuilder.build(factory);
-        entity.setAppStartTime(appStartTime);
+        entity.setStartTime(appStartTime);
         return JSON.toJSONBytes(entity);
     }
 }
