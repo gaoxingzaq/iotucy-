@@ -161,11 +161,15 @@ public abstract class WebSocketServerComponentAbstract<M extends WebSocketServer
     @Override
     public Optional<CombinedFilter> getFilter() {
         Optional<CombinedFilter> filter = super.getFilter();
-        if(filter.isPresent() && filter.get() instanceof WebSocketFilter) {
-            return filter;
-        } else {
-            throw new IllegalArgumentException("WebSocket只支持类型["+WebSocketFilter.class.getSimpleName()+"]");
+        if(filter.isPresent()) {
+            if(filter.get() instanceof WebSocketFilter) {
+                return filter;
+            }else {
+                throw new IllegalArgumentException("WebSocket只支持类型["+WebSocketFilter.class.getSimpleName()+"]");
+            }
         }
+
+        return filter;
     }
 
     public boolean isAllowExtensions() {
