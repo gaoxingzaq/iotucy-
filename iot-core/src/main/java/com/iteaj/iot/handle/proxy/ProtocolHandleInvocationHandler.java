@@ -24,28 +24,28 @@ public abstract class ProtocolHandleInvocationHandler implements InvocationHandl
         if(method.getName().equals(ProtocolHandle.method.getName())) {
             final Object invoke = method.invoke(target, args);
             if(invoke != null) {
-                try {
-                    if(getTarget().filter(invoke, getProxyClass())) {
-                        Executor executor = getTarget().executor(invoke, getProxyClass());
-                        // 异步处理代理业务
-                        if(executor != null) {
-                            executor.execute(() -> {
-                                try {
-                                    proxyHandle(invoke, proxy);
-                                } catch (Exception e) {
-                                    exceptionHandle(invoke, e);
-                                }
-                            });
+                if(getTarget().filter(invoke, getProxyClass())) {
+                    Executor executor = getTarget().executor(invoke, getProxyClass());
+                    // 异步处理代理业务
+                    if(executor != null) {
+                        executor.execute(() -> {
+                            try {
+                                proxyHandle(invoke, proxy);
+                            } catch (Exception e) {
+                                exceptionHandle(invoke, e);
+                            }
+                        });
 
-                            return invoke;
-                        } else { // 同步执行
-                            return proxyHandle(invoke, proxy);
-                        }
-                    } else {
                         return invoke;
+                    } else { // 同步执行
+                        try {
+                            return proxyHandle(invoke, proxy);
+                        } catch (Throwable e) {
+                            exceptionHandle(invoke, e);
+                        }
                     }
-                } catch (Throwable e) {
-                    exceptionHandle(invoke, e);
+                } else {
+                    return invoke;
                 }
 
                 return invoke;

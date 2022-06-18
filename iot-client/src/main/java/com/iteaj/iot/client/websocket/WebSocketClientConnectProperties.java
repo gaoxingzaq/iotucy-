@@ -1,8 +1,13 @@
 package com.iteaj.iot.client.websocket;
 
 import com.iteaj.iot.client.ClientConnectProperties;
+import com.iteaj.iot.utils.UrlUtils;
 import com.iteaj.iot.websocket.WebSocketException;
+import io.netty.handler.codec.http.DefaultHttpHeaders;
+import io.netty.handler.codec.http.HttpHeaderNames;
+import io.netty.handler.codec.http.HttpHeaderValues;
 import io.netty.handler.codec.http.HttpHeaders;
+import io.netty.handler.codec.http.websocketx.WebSocketScheme;
 import io.netty.handler.codec.http.websocketx.WebSocketVersion;
 
 import java.net.URI;
@@ -28,7 +33,20 @@ public class WebSocketClientConnectProperties extends ClientConnectProperties {
      * @param uri e.g ws://host:port/test
      */
     public WebSocketClientConnectProperties(String uri) {
-        this(uri, null, null, uri);
+        this(uri, null, null, UrlUtils.uriCutParam(uri));
+    }
+
+    /**
+     *
+     * @param scheme
+     * @param remoteHost
+     * @param remotePort
+     * @param subUri /test or /test?a=1
+     */
+    public WebSocketClientConnectProperties(WebSocketScheme scheme, String remoteHost, Integer remotePort, String subUri) {
+        this(scheme.name() + "://" + remoteHost + ":" + remotePort + UrlUtils.subUrlOfRootStart(subUri));
+        this.setHost(remoteHost);
+        this.setPort(remotePort);
     }
 
     /**
@@ -44,6 +62,20 @@ public class WebSocketClientConnectProperties extends ClientConnectProperties {
         this.setConnectKey(connectKey);
         this.setLocalHost(localHost);
         this.setLocalPort(localPort);
+    }
+
+    /**
+     * @param name {@link HttpHeaderNames}
+     * @param value {@link HttpHeaderValues}
+     * @return
+     */
+    public HttpHeaders addHeader(String name, Object value) {
+        if(this.customHeaders == null) {
+            this.customHeaders = new DefaultHttpHeaders();
+        }
+
+        this.customHeaders.add(name, value);
+        return this.customHeaders;
     }
 
     public boolean isAllowExtensions() {

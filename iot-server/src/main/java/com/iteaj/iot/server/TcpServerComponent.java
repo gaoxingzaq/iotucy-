@@ -1,5 +1,6 @@
 package com.iteaj.iot.server;
 
+import com.iteaj.iot.config.ConnectProperties;
 import io.netty.buffer.ByteBuf;
 
 /**
@@ -8,4 +9,7 @@ import io.netty.buffer.ByteBuf;
  */
 public abstract class TcpServerComponent<M extends ServerMessage> extends SocketServerComponent<M, ByteBuf> {
 
+    public TcpServerComponent(ConnectProperties connectProperties) {
+        super(connectProperties);
+    }
 }

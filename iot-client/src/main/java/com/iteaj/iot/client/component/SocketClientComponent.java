@@ -2,6 +2,7 @@ package com.iteaj.iot.client.component;
 
 import com.iteaj.iot.*;
 import com.iteaj.iot.client.*;
+import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.codec.SocketMessageDecoder;
 import com.iteaj.iot.codec.filter.CombinedFilter;
 import io.netty.channel.ChannelFuture;
@@ -25,6 +26,7 @@ import java.util.Optional;
 public abstract class SocketClientComponent<M extends ClientMessage, R extends ReferenceCounted> extends ProtocolFactory<M>
         implements ClientComponent<M>, SocketMessageDecoder<R>, IotProtocolFactory<M>, InitializingBean {
 
+    private long startTime;
     /**
      * 默认客户端
      * @see #getConfig()
@@ -66,6 +68,12 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
     }
 
     @Override
+    public void finished() {
+        ClientComponent.super.finished();
+        this.startTime = System.currentTimeMillis();
+    }
+
+    @Override
     public void connect() {
         if(this.getConfig() != null) {
             this.getClient().connect((future) -> {
@@ -100,14 +108,53 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
         return null;
     }
 
+    /**
+     * 写出报文
+     * @param properties 客户端配置
+     * @param msg 发送的协议
+     * @param args 自定义参数
+     * @return
+     */
+    public ChannelFuture writeAndFlush(ClientConnectProperties properties, Object msg, Object... args) {
+        SocketClient socketClient = this.getOrElseCreate(properties);
+        return socketClient.writeAndFlush(msg, args);
+    }
+
+    /**
+     * 写出协议
+     * @see Protocol#requestMessage() 请求的报文
+     * @see Protocol#responseMessage() 响应的报文
+     * @param properties 客户端配置
+     * @param protocol 要写出的协议
+     * @return
+     */
+    public ChannelFuture writeAndFlush(ClientConnectProperties properties, ClientSocketProtocol protocol) {
+        return this.writeAndFlush(properties, protocol, null);
+    }
+
     @Override
     public List<IotClient> clients() {
         return clientManager.clients();
     }
 
     @Override
-    public IotClient getClient(Object clientKey) {
-        return clientManager.getClient(clientKey);
+    public SocketClient getClient(Object clientKey) {
+        return (SocketClient) clientManager.getClient(clientKey);
+    }
+
+
+    /**
+     * 获取客户端 如果不存在则创建
+     * @param properties
+     * @return
+     */
+    public synchronized SocketClient getOrElseCreate(ClientConnectProperties properties) {
+        SocketClient client = this.getClient(properties);
+        if(client == null) {
+            return this.createNewClientAndConnect(properties);
+        }
+
+        return client;
     }
 
     @Override
@@ -178,6 +225,11 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
             });
         }, 3000).syncUninterruptibly();
         return newClient;
+    }
+
+    @Override
+    public long startTime() {
+        return startTime;
     }
 
     @Override
