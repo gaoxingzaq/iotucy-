@@ -17,17 +17,17 @@ public interface WebSocketServerListener {
      * 发送文本帧事件处理
      * @param protocol
      */
-    void onText(DefaultWebSocketServerProtocol protocol);
+    default void onText(DefaultWebSocketServerProtocol protocol) {}
 
     /**
      * 发送关闭帧事件处理
      * @param protocol
      */
-    void onClose(DefaultWebSocketServerProtocol protocol);
+    default void onClose(DefaultWebSocketServerProtocol protocol) {}
 
     /**
      * 发送二进制事件处理
      * @param protocol
      */
-    void onBinary(DefaultWebSocketServerProtocol protocol);
+    default void onBinary(DefaultWebSocketServerProtocol protocol) {}
 }

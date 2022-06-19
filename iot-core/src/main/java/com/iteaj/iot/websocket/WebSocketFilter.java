@@ -28,9 +28,13 @@ public interface WebSocketFilter<C extends WebSocketComponent> extends CombinedF
             //若不是websocket方式，则创建BAD_REQUEST的req，返回给客户端
             return fail(channel, request,  HttpResponseStatus.BAD_REQUEST);
         } else {
-            HttpResponseStatus status = this.authentication(request);
-            if(status != HttpResponseStatus.OK) {
-                return fail(channel, request, status);
+            try {
+                HttpResponseStatus status = this.authentication(request);
+                if(status != HttpResponseStatus.OK) {
+                    return fail(channel, request, status);
+                }
+            } catch (Exception e) {
+                return this.fail(channel, request, HttpResponseStatus.INTERNAL_SERVER_ERROR);
             }
         }
 
@@ -38,12 +42,19 @@ public interface WebSocketFilter<C extends WebSocketComponent> extends CombinedF
     }
 
     /**
-     * 身份认证
+     * 身份认证在websocket握手时
      * @param request
      * @return {@link  HttpResponseStatus#OK}继续握手  返回其他则停止握手并返回失败
      */
     HttpResponseStatus authentication(HttpRequest request);
 
+    /**
+     * 响应客户端失败
+     * @param channel
+     * @param req
+     * @param status 失败状态
+     * @return
+     */
     default boolean fail(Channel channel, HttpRequest req, HttpResponseStatus status) {
         DefaultFullHttpResponse response = new DefaultFullHttpResponse(req.protocolVersion(), status);
         response.content().writeBytes(status.reasonPhrase().getBytes(StandardCharsets.UTF_8));

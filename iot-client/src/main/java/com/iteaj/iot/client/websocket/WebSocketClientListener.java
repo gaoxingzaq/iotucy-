@@ -25,20 +25,20 @@ public interface WebSocketClientListener {
     void onConnect(DefaultWebSocketClientProtocol protocol);
 
     /**
-     * 发送文本帧事件处理
+     * 接收文本帧事件处理
      * @param protocol
      */
-    void onText(DefaultWebSocketClientProtocol protocol);
+    default void onText(DefaultWebSocketClientProtocol protocol) {}
 
     /**
-     * 发送关闭帧事件处理
+     * 接收关闭帧事件处理
      * @param protocol
      */
-    void onClose(DefaultWebSocketClientProtocol protocol);
+    default void onClose(DefaultWebSocketClientProtocol protocol) {}
 
     /**
-     * 发送二进制事件处理
+     * 接收二进制事件处理
      * @param protocol
      */
-    void onBinary(DefaultWebSocketClientProtocol protocol);
+    default void onBinary(DefaultWebSocketClientProtocol protocol) {}
 }
