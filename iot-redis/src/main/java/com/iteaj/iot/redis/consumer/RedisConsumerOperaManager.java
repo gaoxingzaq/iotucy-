@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -22,12 +23,12 @@ import java.util.stream.Collectors;
 public class RedisConsumerOperaManager implements InitializingBean, DisposableBean {
 
     private RedisProperties config;
+
+    private Executor executor;
     /**
      * 所有消费对象列表
      */
     private List<RedisConsumerOpera> operas;
-
-    private ThreadPoolTaskExecutor executor;
 
     /**
      * 用来处理需要阻塞的消费对线
@@ -50,7 +51,7 @@ public class RedisConsumerOperaManager implements InitializingBean, DisposableBe
 
     private Logger logger = LoggerFactory.getLogger(getClass());
 
-    public RedisConsumerOperaManager(List<RedisConsumerOpera> operas, ThreadPoolTaskExecutor executor, RedisProperties config) {
+    public RedisConsumerOperaManager(List<RedisConsumerOpera> operas, Executor executor, RedisProperties config) {
         this.operas = operas;
         this.config = config;
         this.executor = executor;
@@ -111,11 +112,6 @@ public class RedisConsumerOperaManager implements InitializingBean, DisposableBe
         if(!consumerExecutorService.isShutdown()) {
             consumerExecutorService.shutdownNow();
             logger.error("关闭Redis消费任务算法执行器成功");
-        }
-
-        final ThreadPoolExecutor poolExecutor = executor.getThreadPoolExecutor();
-        if(!poolExecutor.isShutdown()) {
-            executor.destroy();
         }
     }
 

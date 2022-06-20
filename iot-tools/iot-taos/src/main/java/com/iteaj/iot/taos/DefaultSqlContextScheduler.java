@@ -9,13 +9,13 @@ import java.time.Instant;
 public class DefaultSqlContextScheduler implements TaosSqlContextScheduler {
 
     @Autowired
-    private TaskScheduler taskScheduler;
+    private TaskScheduler iotTaskExecutor;
 
     @Override
     public void scheduler(SqlContext sqlContext) {
         final TaosHandle handle = sqlContext.getTaosHandle();
 
         // 加入任务调度
-        taskScheduler.scheduleWithFixedDelay(sqlContext, Instant.now(), Duration.ofSeconds(handle.period()));
+        iotTaskExecutor.scheduleWithFixedDelay(sqlContext, Instant.now(), Duration.ofSeconds(handle.period()));
     }
 }

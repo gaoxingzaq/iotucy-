@@ -16,8 +16,6 @@ public class MqttGatewayTestHandle implements ClientProtocolHandle<MqttSubscribe
         , MqttGatewayJsonHandle<MqttSubscribeTestProtocol, Object>, InitializingBean {
 
     @Autowired
-    private ThreadPoolTaskExecutor executor;
-    @Autowired
     private IotTestProperties iotTestProperties;
     private MqttGatewayConnectProperties properties;
 

@@ -20,6 +20,7 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 import java.util.List;
+import java.util.concurrent.Executor;
 
 @EnableConfigurationProperties(IotRedisProperties.class)
 @AutoConfigureBefore(name = "org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration")
@@ -58,8 +59,8 @@ public class IotRedisConfiguration {
     @Bean
     @ConditionalOnProperty(prefix = "iot.redis", value = "consumer", havingValue = "true")
     public RedisConsumerOperaManager redisConsumerOperaManager(List<RedisConsumerOpera> operas
-            , ThreadPoolTaskExecutor executor, RedisProperties redisProperties) {
-        return new RedisConsumerOperaManager(operas, executor, redisProperties);
+            , Executor iotTaskExecutor, RedisProperties redisProperties) {
+        return new RedisConsumerOperaManager(operas, iotTaskExecutor, redisProperties);
     }
 
     @Bean

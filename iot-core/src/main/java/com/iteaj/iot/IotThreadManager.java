@@ -13,6 +13,7 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 import org.springframework.core.env.Environment;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 /**
  * 线程管理
@@ -23,6 +24,7 @@ public class IotThreadManager implements InitializingBean, DisposableBean, Appli
     private EventLoopGroup workerGroup;
     private ApplicationContext applicationContext;
     private EventExecutor deviceManageEventExecutor;
+    private ThreadPoolTaskScheduler schedulerExecutor;
     private static IotThreadManager threadManager = new IotThreadManager();
     private final static String IOT_SERVER_BOOTSTRAP = "com.iteaj.iot.IotServeBootstrap";
 //    private final static String IOT_CLIENT_BOOTSTRAP = "com.iteaj.iot.client.IotClientBootstrap";
@@ -92,5 +94,13 @@ public class IotThreadManager implements InitializingBean, DisposableBean, Appli
      */
     public EventExecutor getDeviceManageEventExecutor() {
         return deviceManageEventExecutor;
+    }
+
+    public ThreadPoolTaskScheduler getSchedulerExecutor() {
+        return schedulerExecutor;
+    }
+
+    public void setSchedulerExecutor(ThreadPoolTaskScheduler schedulerExecutor) {
+        this.schedulerExecutor = schedulerExecutor;
     }
 }
