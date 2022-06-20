@@ -1,7 +1,10 @@
 package com.iteaj.iot;
 
 import io.netty.handler.logging.LogLevel;
+import org.springframework.boot.autoconfigure.task.TaskSchedulingProperties;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+
+import java.time.Duration;
 
 import static io.netty.handler.logging.LogLevel.DEBUG;
 
@@ -29,6 +32,66 @@ public class IotCoreProperties {
      */
     private short coreThreadNum = 1;
 
+    /**
+     * 线程任务执行器配置
+     */
+    private IotTaskExecutionProperties task;
+
+    public static class IotTaskExecutionProperties {
+
+        /**
+         * 线程池线程数量
+         */
+        private int coreSize = 3;
+
+        /**
+         * Iot Executor Thread
+         */
+        private String threadNamePrefix = "IET-";
+
+        /**
+         * Whether the executor should wait for scheduled tasks to complete on shutdown.
+         */
+        private boolean awaitTermination;
+
+        /**
+         * Maximum time the executor should wait for remaining tasks to complete.
+         */
+        private Duration awaitTerminationPeriod;
+
+        public int getCoreSize() {
+            return coreSize;
+        }
+
+        public void setCoreSize(int coreSize) {
+            this.coreSize = coreSize;
+        }
+
+        public String getThreadNamePrefix() {
+            return threadNamePrefix;
+        }
+
+        public void setThreadNamePrefix(String threadNamePrefix) {
+            this.threadNamePrefix = threadNamePrefix;
+        }
+
+        public boolean isAwaitTermination() {
+            return awaitTermination;
+        }
+
+        public void setAwaitTermination(boolean awaitTermination) {
+            this.awaitTermination = awaitTermination;
+        }
+
+        public Duration getAwaitTerminationPeriod() {
+            return awaitTerminationPeriod;
+        }
+
+        public void setAwaitTerminationPeriod(Duration awaitTerminationPeriod) {
+            this.awaitTerminationPeriod = awaitTerminationPeriod;
+        }
+    }
+
     public LogLevel getLevel() {
         return level;
     }
@@ -54,5 +117,13 @@ public class IotCoreProperties {
     public IotCoreProperties setCoreThreadNum(short coreThreadNum) {
         this.coreThreadNum = coreThreadNum;
         return this;
+    }
+
+    public IotTaskExecutionProperties getTask() {
+        return task;
+    }
+
+    public void setTask(IotTaskExecutionProperties task) {
+        this.task = task;
     }
 }

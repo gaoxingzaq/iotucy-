@@ -30,25 +30,23 @@ public class DtuFirstDeviceSnPackageHandler extends ChannelInboundHandlerAdapter
                 if (attr.get() == null) { // 设备编号不存在说明是DTU第一次上报设备编号
                     buildDeviceSnMessage(ctx, buf);
                 } else {
-                    while (buf.readableBytes() > 0) {
-                        byte[] message = new byte[buf.readableBytes()];
-                        // 标记读索引
-                        // 解码异常 #I51ASQ
-                        buf.markReaderIndex().readBytes(message);
+                    byte[] message = new byte[buf.readableBytes()];
+                    // 标记读索引
+                    // 解码异常 #I51ASQ
+                    buf.markReaderIndex().readBytes(message);
 
-                        // 如果dtu除了上报设备编号的报文外, dtu自身还有其他的功能(心跳或者AT指令)
-                        // 注：需要开发者自己做粘包处理
-                        ServerMessage serverMessage = messageDecoder.decodeBefore((String) attr.get(), message, buf);
-                        if (serverMessage != null) {
-                            buf.release();
-                            serverMessage.setChannelId(ctx.channel().id().asShortText());
-                            super.channelRead(ctx, serverMessage.readBuild());
-                        } else {
-                            // 恢复读索引
-                            // 解码异常 #I51ASQ
-                            buf.resetReaderIndex();
-                            super.channelRead(ctx, msg);
-                        }
+                    // 如果dtu除了上报设备编号的报文外, dtu自身还有其他的功能(心跳或者AT指令)
+                    // 注：需要开发者自己做粘包处理
+                    ServerMessage serverMessage = messageDecoder.decodeBefore((String) attr.get(), message, buf);
+                    if (serverMessage != null) {
+                        buf.release();
+                        serverMessage.setChannelId(ctx.channel().id().asShortText());
+                        super.channelRead(ctx, serverMessage.readBuild());
+                    } else {
+                        // 恢复读索引
+                        // 解码异常 #I51ASQ
+                        buf.resetReaderIndex();
+                        super.channelRead(ctx, msg);
                     }
                 }
             }
