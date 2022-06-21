@@ -1,11 +1,13 @@
 package com.iteaj.iot.server.endpoints;
 
+import com.alibaba.fastjson.JSON;
 import com.iteaj.iot.server.ServerComponentFactory;
 import com.iteaj.iot.server.websocket.WebSocketServerListener;
 import com.iteaj.iot.server.websocket.impl.DefaultWebSocketServerProtocol;
 import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
+import org.springframework.util.StringUtils;
 
 import java.util.Optional;
 
@@ -28,7 +30,17 @@ public class ServerHealthWebsocketEndpoint implements WebSocketServerListener, A
 
     @Override
     public void onText(DefaultWebSocketServerProtocol protocol) {
+        String requestText = protocol.readText();
         Optional<String> type = protocol.requestMessage().getQueryParam("type");
+        if(StringUtils.hasText(requestText) && !type.isPresent()) {
+            try {
+                type = Optional.ofNullable(JSON.parseObject(requestText).getString("type"));
+            } catch (Exception e) {
+                protocol.response(Result.fail("请求参数只支持Json格式").textJson());
+                return;
+            }
+        }
+
         if(type.isPresent()) {
             Result info;
             switch (type.get()) {
@@ -41,7 +53,7 @@ public class ServerHealthWebsocketEndpoint implements WebSocketServerListener, A
                 case "server":
                     info = Result.success(ServerHealthBuilder.buildComponentInfo(componentFactory));
                     break;
-                default: info = Result.fail("错误的参数["+type+"], 可选值[jvm, system, server]");
+                default: info = Result.fail("错误的参数值["+type+"], 可选值[jvm, system, server]");
             }
 
             protocol.response(info.textJson());

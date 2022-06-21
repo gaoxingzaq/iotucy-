@@ -24,10 +24,10 @@ public class MqttGatewayProtocolTestHandle implements MqttGatewayProtocolHandle 
         MqttGatewayMessage message = protocol.requestMessage();
         MqttMessageHead head = message.getHead();
         if(protocol.getExecStatus() == ExecStatus.success) {
-            logger.info(TestConst.LOGGER_PROTOCOL_DESC, component.getName(), message.getQos()
-                    , head.getEquipCode(), head.getMessageId(), "通过" );
+            logger.info(TestConst.LOGGER_MQTT_PROTOCOL_DESC, component.getName(), message.getQos()
+                    , message.getTopic(), head.getEquipCode(), head.getMessageId(), "通过" );
         } else {
-            logger.error(TestConst.LOGGER_PROTOCOL_DESC, component.getName(), message.getQos()
+            logger.error(TestConst.LOGGER_MQTT_PROTOCOL_DESC, component.getName(), message.getQos()
                     , head.getEquipCode(), head.getMessageId(), protocol.getEquipCode());
         }
         return null;

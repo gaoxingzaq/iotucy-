@@ -106,12 +106,10 @@ public class RedisConsumerOperaManager implements InitializingBean, DisposableBe
     public void destroy() throws Exception {
         if(blockExecutorService != null) {
             blockExecutorService.shutdownNow();
-            logger.error("关闭Redis阻塞队列线程池成功");
         }
 
         if(!consumerExecutorService.isShutdown()) {
             consumerExecutorService.shutdownNow();
-            logger.error("关闭Redis消费任务算法执行器成功");
         }
     }
 
@@ -193,7 +191,9 @@ public class RedisConsumerOperaManager implements InitializingBean, DisposableBe
 
                         Thread.sleep(5 * 1000);
                     }
-                } catch (Exception e) {
+                } catch (InterruptedException e) {
+                    return; // 线程中断 直接返回
+                }catch (Exception e) {
                     logger.error("Redis消费任务算法异常({})", e.getMessage(), e);
                 } finally {
                     continue;

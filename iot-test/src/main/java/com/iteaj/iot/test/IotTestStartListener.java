@@ -1,16 +1,19 @@
 package com.iteaj.iot.test;
 
+import org.springframework.beans.factory.DisposableBean;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.ApplicationListener;
 
 import java.util.concurrent.TimeUnit;
 
-public class IotTestStartListener implements ApplicationListener<ApplicationReadyEvent> {
+public class IotTestStartListener implements ApplicationListener<ApplicationReadyEvent>, DisposableBean {
+
+    private Thread thread;
 
     @Override
     public void onApplicationEvent(ApplicationReadyEvent applicationStartedEvent) {
 
-        new Thread(() -> {
+        this.thread = new Thread(() -> {
             applicationStartedEvent.getApplicationContext().getBeanFactory()
                     .getBeanProvider(IotTestHandle.class).orderedStream().forEach(item -> {
                 try {
@@ -20,6 +23,13 @@ public class IotTestStartListener implements ApplicationListener<ApplicationRead
                     e.printStackTrace();
                 }
             });
-        }).start();
+        });
+
+        this.thread.start();
+    }
+
+    @Override
+    public void destroy() throws Exception {
+        this.thread.interrupt();
     }
 }
