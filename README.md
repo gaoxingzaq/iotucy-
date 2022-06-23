@@ -16,12 +16,6 @@
 1. 单设备sdk开发(RMB: 800 - 5000)
 2. 设备协议对接，根据协议数量计算(RMB: 800+)
 3. 完整物联网项目开发(价格详谈)
-#### 并发测试
-1. [测试包下载地址](https://gitee.com/iteaj/iot/attach_files/929239/download)
-2. 使用方法：测试包是一个springboot应用，需要安装jdk环境，下载下来后在控制台输入运行命令：`java -jar -Diot.num=5000 iot-test-2.3.0.jar`。 其中iot.num参数用来指定要创建的连接数。此测试应用是用iot-test打包的源码请看iot-test模块
-3. 测试方式：首先会快速创建iot.num指定的连接数量, 然后会定时(3秒)从这些数量的连接中随机取出一台并且发送报文。其中包含有一个获取服务器实时配置数据的连接，用来实时报告测试服务器的运行状态。整个测试服务端会开启两个监听端口(15800, 15811)
-4. 测试环境的配置：2核8G centos8.0 带宽2M
-5. 服务启动前资源详情：可用内存：5634MB  启动后(客户端连接还没创建)：5418MB
 #### 模拟工具
 1. [QtSwissArmyKnife](https://gitee.com/qsaker/QtSwissArmyKnife) 支持udp、tcp、modbus、websocket、串口等调试
 2. [IotClient](https://github.com/zhaopeiym/IoTClient) 支持plc(西门子，欧姆龙，三菱)，modbus，串口，mqtt，tcp, udp等模拟和调试
