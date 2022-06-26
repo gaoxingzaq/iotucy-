@@ -18,6 +18,14 @@ public class ClientSnGen {
         return worker.nextId();
     }
 
+    /**
+     * 36进制编号
+     * @return
+     */
+    public static String get36ClientSn() {
+        return Long.toString(getClientSn(), 36).toUpperCase();
+    }
+
     public static String getClientSn(String prefix) {
         return prefix + worker.nextId();
     }

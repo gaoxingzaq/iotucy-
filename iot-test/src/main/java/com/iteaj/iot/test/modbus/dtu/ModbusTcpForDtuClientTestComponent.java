@@ -39,7 +39,7 @@ public class ModbusTcpForDtuClientTestComponent extends ModbusTcpClientComponent
          * 此处的设备编号必须使用TCP_作为前缀
          * @see ModbusDtuTestHandle#handle(DtuDeviceSnProtocol) 此处使用前缀区分是Tcp还是Rtu进行测试
          */
-        String deviceSn = "TCP_" + ClientSnGen.getClientSn() + "";
+        String deviceSn = "TCP_IOT_MODBUS_01";
         return new ModbusTcpClient(this, config) {
 
             @Override

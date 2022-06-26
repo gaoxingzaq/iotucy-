@@ -207,8 +207,7 @@ public class IotTestAutoConfiguration {
 
     // Dtu设备模拟组件(Modbus Tcp)
     @Bean
-    @ConditionalOnBean(ModbusTcpForDtuServerComponent.class)
-    @ConditionalOnExpression("${iot.test.client:false}")
+    @ConditionalOnExpression("${iot.test.client:false} and ${iot.test.modbus-tcp-dtu.start:false}")
     public ModbusTcpForDtuClientTestComponent tcpForDtuModbusClientTestComponent() {
         String host = properties.getServerHost();
         Integer port = properties.getModbusTcpDtu().getPort();
@@ -224,8 +223,7 @@ public class IotTestAutoConfiguration {
 
     // Dtu设备模拟组件(Modbus Rtu)
     @Bean
-    @ConditionalOnBean(ModbusRtuForDtuServerComponent.class)
-    @ConditionalOnExpression("${iot.test.client:false}")
+    @ConditionalOnExpression("${iot.test.client:false} and ${iot.test.modbus-rtu-dtu.start:false}")
     public ModbusRtuForDtuClientTestComponent rtuForDtuModbusClientTestComponent() {
         String host = properties.getServerHost();
         Integer port = properties.getModbusRtuDtu().getPort();

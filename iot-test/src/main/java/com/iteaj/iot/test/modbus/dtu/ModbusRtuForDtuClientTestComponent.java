@@ -57,7 +57,7 @@ public class ModbusRtuForDtuClientTestComponent extends SimpleChannelInboundClie
          * 此处的设备编号必须使用RTU_作为前缀
          * @see ModbusDtuTestHandle#handle(DtuDeviceSnProtocol) 此处使用前缀区分是Tcp还是Rtu进行测试
          */
-        String rtuDeviceSn = "RTU_" + ClientSnGen.getClientSn() + "";
+        String rtuDeviceSn = "RTU_IOT_MODBUS_01";
         return new SimpleChannelInboundClient(this, config) {
 
             @Override
