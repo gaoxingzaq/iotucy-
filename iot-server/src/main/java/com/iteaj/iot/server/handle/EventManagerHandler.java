@@ -5,6 +5,7 @@ import com.iteaj.iot.DeviceManager;
 import com.iteaj.iot.IotServeBootstrap;
 import com.iteaj.iot.Message;
 import com.iteaj.iot.codec.filter.CombinedFilter;
+import com.iteaj.iot.codec.filter.RegisterParams;
 import com.iteaj.iot.event.ClientStatus;
 import com.iteaj.iot.event.ClientStatusEvent;
 import com.iteaj.iot.message.UnParseBodyMessage;
@@ -112,13 +113,14 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
         //获取设备编号
         String equipCode = (String) ctx.channel().attr(CoreConst.EQUIP_CODE).get();
         if(null == equipCode) {
-            Message.MessageHead messageHead = filter.register(msg.getHead(), null, ctx.channel(), component);
+            Message.MessageHead messageHead = filter.register(msg.getHead()
+                    , null, new RegisterParams(msg, ctx.channel(), component));
             equipCode = messageHead.getEquipCode();
 
             // 注册设备编号到对应的Channel
             ctx.channel().attr(CoreConst.EQUIP_CODE).setIfAbsent(equipCode);
         } else {
-            filter.register(msg.getHead(), equipCode, ctx.channel(), component);
+            filter.register(msg.getHead(), equipCode, new RegisterParams(msg, ctx.channel(), component));
         }
 
         DeviceManager deviceManager = component.getDeviceManager();

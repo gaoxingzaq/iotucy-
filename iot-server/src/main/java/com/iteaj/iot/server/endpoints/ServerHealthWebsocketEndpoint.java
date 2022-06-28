@@ -25,7 +25,7 @@ public class ServerHealthWebsocketEndpoint implements WebSocketServerListener, A
 
     @Override
     public String uri() {
-        return "/iot/endpoint/health";
+        return "/ws/endpoint/health";
     }
 
     @Override

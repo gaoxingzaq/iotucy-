@@ -29,12 +29,10 @@ public interface ClientRegister<C extends FrameworkComponent> extends Filter<C> 
      * @see Channel#attr(AttributeKey)
      * @param head {@link com.iteaj.iot.SocketMessage#doBuild(byte[])}
      * @param equipCode 设编号 在没有注册之前此参数是null
-     * @param channel 当前连接通道
-     * @param component 组件
+     * @param params 注册参数
      * @return @param head
      */
-    default Message.MessageHead register(Message.MessageHead head
-            , String equipCode, Channel channel, C component) {
+    default Message.MessageHead register(Message.MessageHead head, String equipCode, RegisterParams params) {
         return head;
     }
 
