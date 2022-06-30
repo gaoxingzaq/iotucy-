@@ -29,7 +29,7 @@ public class ServerHealthBuilder {
                 .setOs(system.getName())
                 .setArch(system.getArch())
                 .setVersion(system.getVersion())
-                .setProcessCpuLoad(system.getSystemCpuLoad())
+                .setProcessCpuLoad(system.getProcessCpuLoad())
                 .setProcessCpuTime(system.getProcessCpuTime())
                 .setFreePMSize(system.getFreePhysicalMemorySize())
                 .setTotalPMSize(system.getTotalPhysicalMemorySize());
