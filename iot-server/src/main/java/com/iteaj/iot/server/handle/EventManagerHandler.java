@@ -73,29 +73,24 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
      * @param ctx
      */
     protected void timeoutHandle(final ChannelHandlerContext ctx, String desc){
-        ctx.channel().close().addListener((ChannelFutureListener) future -> {
-            String equipCode = (String) ctx.channel().attr(CoreConst.EQUIP_CODE).get();
-            InetSocketAddress address = (InetSocketAddress) ctx.channel().remoteAddress();
-            final String target = address.getHostString()+":"+address.getPort();
+        if(ctx.channel().isActive()) {
+            ctx.channel().close().addListener((ChannelFutureListener) future -> {
+                String equipCode = (String) ctx.channel().attr(CoreConst.EQUIP_CODE).get();
+                InetSocketAddress address = (InetSocketAddress) ctx.channel().remoteAddress();
+                final String target = address.getHostString()+":"+address.getPort();
 
-            if(future.isSuccess()){
                 InetSocketAddress localAddress = (InetSocketAddress) ctx.channel().localAddress();
                 SocketServerComponent component = componentFactory.getByPort(localAddress.getPort());
-
-                //链接关闭的时候移除对应的设备
-                if(StringUtils.isNotBlank(equipCode)) {
-                    DeviceManager deviceManager = component.getDeviceManager();
-                    deviceManager.remove(equipCode);
+                if(future.isSuccess()){
+                    if(logger.isDebugEnabled()) {
+                        logger.debug("客户端超时下线({}) {} - 客户端编号: {} - 客户端地址: {} - 状态: 下线成功"
+                                , component.getName(), desc, equipCode, target);
+                    }
+                } else {
+                    logger.warn("客户端超时下线({}) {} - 客户端编号: {} - 客户端地址: {} - 状态: 下线失败", component.getName(), desc, equipCode, target, future.cause());
                 }
-
-                if(logger.isDebugEnabled()) {
-                    logger.debug("客户端超时下线({}) {} - 客户端编号: {} - 客户端地址: {} - 状态: 下线成功"
-                            , component.getName(), desc, equipCode, target);
-                }
-            } else if(logger.isWarnEnabled()) {
-                logger.warn("客户端超时下线({}) {} - 客户端编号: {} - 客户端地址: {} - 状态: 下线失败", desc, equipCode, target);
-            }
-        });
+            });
+        }
 
         return;
     }
@@ -107,56 +102,47 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
             return;
         }
 
-        SocketServerComponent component = componentFactory.getByClass(msg.getClass());
-        CombinedFilter filter = (CombinedFilter) component.getFilter().orElse(CombinedFilter.DEFAULT);
-
         //获取设备编号
         String equipCode = (String) ctx.channel().attr(CoreConst.EQUIP_CODE).get();
-        if(null == equipCode) {
+        if(null == equipCode) { // 设备编号还没有注册则注册
+            SocketServerComponent component = componentFactory.getByClass(msg.getClass());
+            DeviceManager deviceManager = component.getDeviceManager();
+
+            CombinedFilter filter = (CombinedFilter) component.getFilter().orElse(CombinedFilter.DEFAULT);
             Message.MessageHead messageHead = filter.register(msg.getHead()
-                    , null, new RegisterParams(msg, ctx.channel(), component));
+                    , new RegisterParams(msg, ctx.channel(), component));
+
             equipCode = messageHead.getEquipCode();
-
-            // 注册设备编号到对应的Channel
-            ctx.channel().attr(CoreConst.EQUIP_CODE).setIfAbsent(equipCode);
-        } else {
-            filter.register(msg.getHead(), equipCode, new RegisterParams(msg, ctx.channel(), component));
-        }
-
-        DeviceManager deviceManager = component.getDeviceManager();
-        Channel channel = deviceManager.find(equipCode);
-        //设备还没有注册到设备管理器,则注册
-        if(null == channel){
-            deviceManager.add(equipCode, ctx.pipeline().channel());
-
-            //触发设备上线事件
-            IotServeBootstrap.publishApplicationEvent(new ClientStatusEvent(equipCode
-                    , ClientStatus.online, component));
-
-            if(logger.isDebugEnabled()) {
-                logger.debug("客户端上线({}) - 客户端编号: {} - 服务: {}"
-                        , component.getName(), equipCode, component.getDesc());
-            }
-        } else { //设备已经存在,判断是否是同一台设备
-
-            final String deviceSn = equipCode;
-            //不是同一台设备则关闭早期一台
-            if(channel != ctx.channel()){
-                channel.close().addListener((ChannelFutureListener) future -> {
-                    String status = future.isSuccess() ? "成功" : "失败";
-                    if(logger.isWarnEnabled()) {
-                        logger.warn("客户端冲突({}) - 客户端编号: {} - 处理: 移除早期的一台 - 关闭状态：{}"
-                                , component.getName(), deviceSn, status);
+            if(equipCode != null) {
+                // 注册设备编号到对应的Channel
+                Object ifAbsent = ctx.channel().attr(CoreConst.EQUIP_CODE).setIfAbsent(equipCode);
+                if(ifAbsent == null) { // 注册成功
+                    Channel channel = deviceManager.find(equipCode);
+                    // 出现同一个编号两个连接再用的情况
+                    if(channel != null && channel != ctx.channel()) {
+                        if(channel.isActive()) { // 上一个还未关闭连接
+                            if(component.isOverride()) { // 组件已设置了可以覆写上一个连接
+                                deviceManager.remove(channel); // 不管关闭成功与否都移除前一个连接
+                                channel.attr(CoreConst.CLIENT_OVERRIDE_CLOSED).set(Boolean.valueOf(true)); // 标记此连接因重复而已经被关闭
+                                channel.close(); // 关闭前一个连接
+                            }
+                        } else {
+                            boolean remove = deviceManager.remove(equipCode);// 移除设备连接
+                            if(remove && logger.isDebugEnabled()) {
+                                logger.warn("客户端冲突({}) - 客户端编号: {} - 处理: 移除早期的一台", component.getName(), messageHead.getEquipCode());
+                            }
+                        }
                     }
-                });
 
-                // 先移除早期的一台
-                deviceManager.remove(equipCode);
-                // 新增最新的设备
-                deviceManager.add(equipCode, ctx.pipeline().channel());
+                    deviceManager.add(equipCode, ctx.channel());
 
-                //触发设备上线事件
-                IotServeBootstrap.publishApplicationEvent(new ClientStatusEvent(equipCode, ClientStatus.online, component));
+                    //触发设备上线事件
+                    IotServeBootstrap.publishApplicationEvent(new ClientStatusEvent(equipCode, ClientStatus.online, component));
+
+                    if(logger.isDebugEnabled()) {
+                        logger.debug("客户端上线({}) - 客户端编号: {}", component.getName(), equipCode);
+                    }
+                }
             }
         }
 
@@ -178,8 +164,9 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
 
             if(logger.isTraceEnabled()) {
                 InetSocketAddress address = (InetSocketAddress) channel.remoteAddress();
-                logger.trace("客户端激活 客户端地址：{} - 当前连接数： {}", address.getHostName()+":"+address.getPort(), activeCount);
+                logger.trace("客户端激活 客户端地址：{} - 当前激活数： {}", address.getHostName()+":"+address.getPort(), activeCount);
             }
+
             super.channelActive(ctx);
         }
     }
@@ -193,23 +180,31 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
             SocketServerComponent serverComponent = componentFactory.getByPort(address.getPort());
 
             Object equipCode = attribute.get();
-            if(equipCode != null) {
+            if(equipCode != null && logger.isWarnEnabled()) {
                 //触发设备下线事件
                 InetSocketAddress remoteAddress = (InetSocketAddress) ctx.channel().remoteAddress();
-                IotServeBootstrap.publishApplicationEvent(new ClientStatusEvent(equipCode, ClientStatus.offline, serverComponent));
+                // 设备不是因为连接重复从而导致的关闭
+                Boolean aBoolean = ctx.channel().attr(CoreConst.CLIENT_OVERRIDE_CLOSED).get();
+                if(aBoolean == null) {
+                    IotServeBootstrap.publishApplicationEvent(new ClientStatusEvent(equipCode, ClientStatus.offline, serverComponent));
+                    if(logger.isWarnEnabled()) {
+                        logger.warn("客户端断线({}) 连接关闭 - 客户端编号: {} - 客户端地址: {}", serverComponent.getName()
+                                , equipCode, remoteAddress.getHostString()+":"+remoteAddress.getPort());
+                    }
+                } else {
+                    if(logger.isWarnEnabled()) {
+                        logger.warn("客户端断线({}) 客户端重复导致被剔除下线 - 客户端编号: {} - 客户端地址: {}", serverComponent.getName()
+                                , equipCode, remoteAddress.getHostString()+":"+remoteAddress.getPort());
+                    }
+                }
 
-                logger.warn("客户端断线({}) 客户端编号: {} - 客户端地址: {}", serverComponent.getName()
-                        , equipCode, remoteAddress.getHostString()+":"+remoteAddress.getPort());
-
-                return;
             } else if(logger.isWarnEnabled()) {
                 InetSocketAddress remoteAddress = (InetSocketAddress) ctx.channel().remoteAddress();
                 if(remoteAddress != null && serverComponent != null) {
                     // 一般没有设备编号也不会保存到设备管理器
-                    logger.warn("客户端断线({}) 客户端异常 - 客户端地址: {}", serverComponent.getName()
+                    logger.warn("客户端断线({}) 客户端异常 - 客户端编号: 未注册 - 客户端地址: {}", serverComponent.getName()
                             , remoteAddress.getHostString()+":"+remoteAddress.getPort());
                 }
-
             }
 
         } finally {

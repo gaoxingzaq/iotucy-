@@ -120,9 +120,8 @@ public class DevicePipelineManager extends DefaultChannelGroup implements Device
 
     @Override
     public boolean add(String equipCode, Channel channel) {
-        boolean b = clientChannels.putIfAbsent(equipCode, channel) == null;
-        boolean add = this.add(channel);
-        return add && b;
+        this.add(channel);
+        return clientChannels.putIfAbsent(equipCode, channel) == null;
     }
 
     @Override
@@ -151,14 +150,22 @@ public class DevicePipelineManager extends DefaultChannelGroup implements Device
 
     @Override
     public boolean remove(Object o) {
+        Object deviceSn;
         if(o instanceof Channel) {
             // 移除对应的客户端
-            Object deviceSn = ((Channel) o).attr(CoreConst.EQUIP_CODE).get();
+            deviceSn = ((Channel) o).attr(CoreConst.EQUIP_CODE).get();
             if(deviceSn instanceof String) {
                 clientChannels.remove(deviceSn);
             }
         } else if(o instanceof String) {
             o = clientChannels.remove(o);
+        } else {
+            throw new IllegalArgumentException("只支持客户端key类型[String or Channel]");
+        }
+
+        if(logger.isDebugEnabled()) {
+            logger.debug("客户端管理器({}) 移除客户端 - 客户端编号: 未注册 - 连接数: {} - 注册数: {}"
+                    , name(), o != null ? o : "未注册", size(), clientChannels.size());
         }
 
         return super.remove(o);

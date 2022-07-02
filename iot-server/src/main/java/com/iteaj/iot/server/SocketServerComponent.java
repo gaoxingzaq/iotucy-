@@ -26,6 +26,10 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
         implements FrameworkComponent, IotSocketServer, InitializingBean, SocketMessageDecoder<R> {
 
     private long startTime;
+    /**
+     * 如果设备编号重复 是否覆改掉上一台
+     */
+    private boolean override;
     private Class<M> messageClass;
     private Constructor<M> constructor;
     private DeviceManager deviceManager;
@@ -36,6 +40,7 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
     private ProtocolTimeoutStorage protocolTimeoutManager;
 
     public SocketServerComponent(ConnectProperties connectProperties) {
+        this.override = true;
         this.connectProperties = connectProperties;
     }
 
@@ -238,5 +243,17 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
     @Override
     public long startTime() {
         return startTime;
+    }
+
+    /**
+     * 覆盖上一台相同设备编号的设备
+     * @return
+     */
+    public boolean isOverride() {
+        return override;
+    }
+
+    public void setOverride(boolean override) {
+        this.override = override;
     }
 }

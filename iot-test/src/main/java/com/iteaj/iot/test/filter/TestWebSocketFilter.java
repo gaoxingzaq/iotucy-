@@ -20,13 +20,9 @@ public class TestWebSocketFilter implements WebSocketFilter<DefaultWebSocketServ
     }
 
     @Override
-    public Message.MessageHead register(Message.MessageHead head, String equipCode, RegisterParams params) {
-        if(equipCode == null) {
-            HttpRequestWrapper httpRequestWrapper = params.getValue(CoreConst.WEBSOCKET_REQ);
-            httpRequestWrapper.getQueryParam("client").ifPresent(deviceSn -> head.setEquipCode(deviceSn));
-        } else {
-            head.setEquipCode(equipCode);
-        }
+    public Message.MessageHead register(Message.MessageHead head, RegisterParams params) {
+        HttpRequestWrapper httpRequestWrapper = params.getValue(CoreConst.WEBSOCKET_REQ);
+        httpRequestWrapper.getQueryParam("client").ifPresent(deviceSn -> head.setEquipCode(deviceSn));
 
         return head;
     }

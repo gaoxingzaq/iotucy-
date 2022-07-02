@@ -59,6 +59,11 @@ public interface CoreConst {
     AttributeKey<HttpRequestWrapper> WEBSOCKET_REQ = AttributeKey.newInstance("IOT:WEBSOCKET:REQ");
 
     /**
+     * 标识客户端连接因为重复而被关闭
+     */
+    AttributeKey<Boolean> CLIENT_OVERRIDE_CLOSED = AttributeKey.newInstance("IOT:CLIENT:OVERRIDE:CLOSED");
+
+    /**
      * Websocket关闭标识
      */
     AttributeKey<Boolean> WEBSOCKET_CLOSE = AttributeKey.newInstance("IOT:WEBSOCKET:CLOSE");
