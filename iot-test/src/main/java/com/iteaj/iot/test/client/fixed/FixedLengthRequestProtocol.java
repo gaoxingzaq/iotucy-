@@ -1,6 +1,7 @@
 package com.iteaj.iot.test.client.fixed;
 
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
+import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.test.TestProtocolType;
 import com.iteaj.iot.utils.ByteUtil;
 
@@ -24,8 +25,10 @@ public class FixedLengthRequestProtocol extends ClientInitiativeProtocol<FixedLe
 
     @Override
     public void doBuildResponseMessage(FixedLengthClientMessage responseMessage) {
-        byte[] message = responseMessage.getMessage();
-        this.clientNum = ByteUtil.bytesToLong(message, 20);
+        if(getExecStatus() == ExecStatus.success) {
+            byte[] message = responseMessage.getMessage();
+            this.clientNum = ByteUtil.bytesToLong(message, 20);
+        }
     }
 
     @Override
