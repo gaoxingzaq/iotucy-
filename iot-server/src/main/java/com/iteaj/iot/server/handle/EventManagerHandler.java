@@ -97,8 +97,8 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, UnParseBodyMessage msg) throws Exception {
-        if(msg.getHead() == null || msg.getHead().getEquipCode() == null) {
-            logger.error("事件管理器错误, 没办法注册设备到设备管理器, 请检查报文是否包含报文头及报文头包含设备编号 - 报文: {}", msg);
+        if(msg.getHead() == null) {
+            logger.error("未构建出报文头[{}#doBuild(byte[])]", msg.getClass().getSimpleName());
             return;
         }
 
@@ -124,7 +124,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
                             if(component.isOverride()) { // 组件已设置了可以覆写上一个连接
                                 deviceManager.remove(channel); // 不管关闭成功与否都移除前一个连接
                                 channel.attr(CoreConst.CLIENT_OVERRIDE_CLOSED).set(Boolean.valueOf(true)); // 标记此连接因重复而已经被关闭
-                                channel.close(); // 关闭前一个连接
+                                channel.close().syncUninterruptibly(); // 关闭前一个连接
                             }
                         } else {
                             boolean remove = deviceManager.remove(equipCode);// 移除设备连接
@@ -143,6 +143,13 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
                         logger.debug("客户端上线({}) - 客户端编号: {}", component.getName(), equipCode);
                     }
                 }
+            } else {
+                logger.error("注册设备编号 报文头未设置设备编号导致设备注册失败"); return;
+            }
+        } else {
+            msg.getHead().setEquipCode(equipCode); // 设置设备编号
+            if(msg.getHead().getEquipCode() == null) {
+                logger.error("注册设备编号 报文头未设置设备编号导致设备注册失败"); return;
             }
         }
 

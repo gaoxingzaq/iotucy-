@@ -50,6 +50,10 @@ public class IotCoreConfiguration {
     @Lazy
     public ThreadPoolTaskScheduler iotTaskExecutor(IotThreadManager iotThreadManager) {
         IotCoreProperties.IotTaskExecutionProperties properties = coreProperties.getTask();
+        if(properties == null) {
+            properties = new IotCoreProperties.IotTaskExecutionProperties();
+        }
+
         TaskSchedulerBuilder builder = new TaskSchedulerBuilder();
         builder = builder.poolSize(properties.getCoreSize());
         builder = builder.awaitTermination(properties.isAwaitTermination());
