@@ -135,7 +135,8 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
 
             FixedLengthFrameClient asyncClient = (FixedLengthFrameClient) component.clients().get(7);
             Long asyncDeviceSn = (Long) asyncClient.getChannel().attr(CoreConst.EQUIP_CODE).get();
-            new FixedLengthRequestProtocol(build).timeout(2000).request(asyncClient.getConfig(), protocol -> {
+            FixedLengthClientMessage asyncBuild = FixedLengthClientMessage.build(asyncDeviceSn, TestProtocolType.CIReq);
+            new FixedLengthRequestProtocol(asyncBuild).timeout(2000).request(asyncClient.getConfig(), protocol -> {
                 final long id1 = Thread.currentThread().getId();
                 if(protocol.getExecStatus() == ExecStatus.success) {
                     if(id != id1) {
