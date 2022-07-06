@@ -39,7 +39,7 @@ public class ModbusTcpForDtuServerComponent<M extends ModbusTcpForDtuMessage> ex
 
     @Override
     public String getName() {
-        return "ModbusTcpServerForDtu";
+        return "ModbusTcpForDtu";
     }
 
     @Override

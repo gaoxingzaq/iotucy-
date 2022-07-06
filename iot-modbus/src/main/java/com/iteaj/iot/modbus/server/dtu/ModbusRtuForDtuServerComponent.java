@@ -21,7 +21,7 @@ public class ModbusRtuForDtuServerComponent<M extends ModbusRtuForDtuMessage> ex
 
     @Override
     public String getName() {
-        return "ModbusRtuServerForDtu";
+        return "ModbusRtuForDtu";
     }
 
     @Override
