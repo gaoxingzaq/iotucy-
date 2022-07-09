@@ -202,7 +202,7 @@ public class IotTestAutoConfiguration {
     @Bean
     @ConditionalOnExpression("${iot.test.modbus-tcp-dtu.start:false} and ${iot.test.server:false}")
     public ModbusTcpForDtuServerComponent modbusTcpDtuDecodeComponent() {
-        return new ModbusTcpForDtuServerComponent(properties.getModbusTcpDtu(), new DtuAtTestAware());
+        return new ModbusTcpForDtuServerComponent(properties.getModbusTcpDtu());
     }
 
     // Dtu设备模拟组件(Modbus Tcp)

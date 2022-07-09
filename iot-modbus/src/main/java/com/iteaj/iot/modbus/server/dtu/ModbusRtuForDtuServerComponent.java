@@ -12,7 +12,7 @@ import com.iteaj.iot.server.dtu.SimpleChannelForDtuDecoderComponent;
 public class ModbusRtuForDtuServerComponent<M extends ModbusRtuForDtuMessage> extends SimpleChannelForDtuDecoderComponent<M> {
 
     public ModbusRtuForDtuServerComponent(ConnectProperties connectProperties) {
-        super(connectProperties);
+        this(connectProperties, new ModbusRtuMessageAware());
     }
 
     public ModbusRtuForDtuServerComponent(ConnectProperties connectProperties, DtuMessageAware<M> dtuMessageAwareDelegation) {

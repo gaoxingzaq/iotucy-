@@ -21,8 +21,8 @@ public class DtuDeviceSnProtocol extends ClientInitiativeProtocol<ServerMessage>
 
     @Override
     protected void doBuildRequestMessage(ServerMessage requestMessage) {
-        if(logger.isTraceEnabled()) {
-            logger.trace("获取DTU设备协议");
+        if(logger.isDebugEnabled()) {
+            logger.trace("DTU设备 注册设备编号 - 设备编号: {}", requestMessage.getHead().getEquipCode());
         }
     }
 

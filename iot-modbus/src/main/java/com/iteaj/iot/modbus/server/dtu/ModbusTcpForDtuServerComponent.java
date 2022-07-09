@@ -21,15 +21,15 @@ import java.util.Optional;
 public class ModbusTcpForDtuServerComponent<M extends ModbusTcpForDtuMessage> extends LengthFieldBasedFrameForDtuDecoderServerComponent<M> {
 
     public ModbusTcpForDtuServerComponent(ConnectProperties connectProperties) {
-        this(connectProperties, 512);
-    }
-
-    public ModbusTcpForDtuServerComponent(ConnectProperties connectProperties, DtuMessageAware<M> dtuMessageAware) {
-        this(connectProperties, 512, dtuMessageAware);
+        this(connectProperties, new ModbusTcpMessageAware<>());
     }
 
     public ModbusTcpForDtuServerComponent(ConnectProperties connectProperties, int maxFrameLength) {
-        super(connectProperties, maxFrameLength, 4, 2, 0, 0, true);
+        this(connectProperties, maxFrameLength, new ModbusTcpMessageAware<>());
+    }
+
+    public ModbusTcpForDtuServerComponent(ConnectProperties connectProperties, DtuMessageAware<M> dtuMessageAware) {
+        this(connectProperties, 1024, dtuMessageAware);
     }
 
     public ModbusTcpForDtuServerComponent(ConnectProperties connectProperties, int maxFrameLength, DtuMessageAware<M> dtuMessageAware) {

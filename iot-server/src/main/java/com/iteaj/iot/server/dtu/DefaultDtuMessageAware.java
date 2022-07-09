@@ -33,20 +33,30 @@ public class DefaultDtuMessageAware<M extends ServerMessage> implements DtuMessa
         if(head != null) {
             // 设备编号注册
             if(head.getType() == DtuCommonProtocolType.DEVICE_SN) {
+                // DTU设备注册包
                 return this.getDeviceSnRegisterProtocol(message);
-
-                // 心跳包适配
             } else if(head.getType() == DtuCommonProtocolType.HEARTBEAT) {
+                // DTU心跳包
                 return this.getHeartbeatProtocol(message);
-
-                // AT指令适配
             } else if(head.getType() == DtuCommonProtocolType.AT) {
+                // DTU AT协议
                 return (AbstractProtocol) factory.remove(head.getMessageId());
+            } else if(head.getType() == DtuCommonProtocolType.DTU) {
+                // DTU私有协议
+                return this.getDtuPrivateProtocol(message);
             }
-
         }
 
         return null;
+    }
+
+    /**
+     * 返回DTU设备的私有协议
+     * @param message
+     * @return
+     */
+    private AbstractProtocol getDtuPrivateProtocol(M message) {
+        return new DtuPrivateProtocol(message);
     }
 
     /**
