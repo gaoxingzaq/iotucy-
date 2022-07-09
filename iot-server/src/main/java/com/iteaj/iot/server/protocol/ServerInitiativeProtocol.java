@@ -87,16 +87,14 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
      */
     @Override
     public ServerInitiativeProtocol buildResponseMessage() {
-        doBuildResponseMessage(responseMessage());
-
         if(logger.isDebugEnabled() && this.responseMessage() != null) {
             Message.MessageHead head = this.responseMessage().getHead();
             String messageId = head != null ? head.getMessageId() : null;
-            logger.debug("服务端主动协议 客户端响应平台 - 客户端编号: {} - 协议类型: {} - messageId: {} - 响应报文: {}"
+            logger.debug("服务端主动协议 客户端响应平台 - 客户端编号: {} - 协议类型: {} - messageId: {} - 报文: {}"
                     , getEquipCode(), protocolType().getType(), messageId, this.responseMessage());
         }
 
-        return this;
+        doBuildResponseMessage(responseMessage()); return this;
     }
 
     /**
@@ -203,8 +201,9 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
         if(getExecStatus() != ExecStatus.success) {
             return null;
         } else if(logger.isDebugEnabled()){
-            logger.debug("服务端主动协议({}) - 客户端编号: {}- 协议类型: {} - 请求报文: {}",
-                    component.getName(), getEquipCode(), protocolType(), requestMessage());
+            M message = requestMessage();
+            logger.debug("服务端主动协议 平台请求客户端 - 客户端编号: {} - 协议类型: {} - messageId: {} - 报文: {}",
+                    getEquipCode(), protocolType(), message.getHead().getMessageId(), message);
         }
 
         return future;
