@@ -3,12 +3,10 @@ package com.iteaj.iot.server.protocol;
 import com.iteaj.iot.IotServeBootstrap;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.ProtocolType;
-import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.SocketServerComponent;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
-import io.netty.channel.ChannelFutureListener;
 
 import java.util.concurrent.TimeUnit;
 
@@ -18,6 +16,10 @@ import java.util.concurrent.TimeUnit;
  * @param <M>
  */
 public abstract class ServerInitiativeSyncProtocol<M extends ServerMessage> extends ServerInitiativeProtocol<M>{
+
+    public ServerInitiativeSyncProtocol() {
+        this.sync(3000); // 默认同步时间
+    }
 
     @Override
     public void request() throws ProtocolException {
@@ -76,7 +78,6 @@ public abstract class ServerInitiativeSyncProtocol<M extends ServerMessage> exte
         } catch (InterruptedException e) {
             throw new ProtocolException(e, this);
         } catch (Exception e) {
-            logger.error("平台请求客户端 请求异常 - 客户端编号: {} - 协议类型: {}", getEquipCode(), protocolType(), e);
             if(e instanceof ProtocolException) {
                 throw e;
             } else {
@@ -85,7 +86,7 @@ public abstract class ServerInitiativeSyncProtocol<M extends ServerMessage> exte
         }
     }
 
-    protected abstract void syncRequestHandle(SocketServerComponent component, Channel channel);
+    protected void syncRequestHandle(SocketServerComponent component, Channel channel) { }
 
     @Override
     public abstract ProtocolType protocolType();

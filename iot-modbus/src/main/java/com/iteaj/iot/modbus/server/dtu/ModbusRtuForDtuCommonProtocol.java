@@ -33,13 +33,12 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeSyncProtocol<
      */
     private int start;
 
-    private ProtocolType type;
-
     private Payload payload;
+
+    private ProtocolType type;
 
     protected ModbusRtuForDtuCommonProtocol(ProtocolType type, ModbusRtuForDtuMessage message) {
         this.type = type;
-        this.sync(3000); // 默认同步时间
         this.setRequestMessage(message);
     }
 
@@ -48,9 +47,8 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeSyncProtocol<
     }
 
     protected ModbusRtuForDtuCommonProtocol(int start, ModbusCode code, ModbusRtuForDtuMessage message) {
-        this.start = start;
         this.type = code;
-        this.sync(3000); // 默认同步时间
+        this.start = start;
         this.setRequestMessage(message);
     }
 

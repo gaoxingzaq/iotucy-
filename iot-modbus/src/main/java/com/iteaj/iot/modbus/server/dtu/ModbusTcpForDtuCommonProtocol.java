@@ -12,7 +12,7 @@ import com.iteaj.iot.modbus.server.tcp.ModbusTcpBody;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpMessageBuilder;
 import com.iteaj.iot.server.dtu.DtuCommonProtocol;
-import com.iteaj.iot.server.protocol.ServerInitiativeProtocol;
+import com.iteaj.iot.server.protocol.ServerInitiativeSyncProtocol;
 import com.iteaj.iot.utils.ByteUtil;
 import org.springframework.util.ObjectUtils;
 
@@ -24,7 +24,7 @@ import java.io.IOException;
  *     1. 所以太频繁的操作同一台客户端可能导致数据被覆盖(建议间隔200-500毫秒操作设备)
  *     2. iot已经做了一定的处理 {@link ModbusTcpHeader#buildMessageId()}
  */
-public class ModbusTcpForDtuCommonProtocol extends ServerInitiativeProtocol<ModbusTcpForDtuMessage>
+public class ModbusTcpForDtuCommonProtocol extends ServerInitiativeSyncProtocol<ModbusTcpForDtuMessage>
         implements ModbusCommonProtocol, DtuCommonProtocol<ModbusTcpForDtuMessage> {
 
     /**
