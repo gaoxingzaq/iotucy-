@@ -15,7 +15,6 @@ import io.netty.channel.*;
 import io.netty.handler.timeout.IdleState;
 import io.netty.handler.timeout.IdleStateEvent;
 import io.netty.util.Attribute;
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -140,16 +139,16 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
                     IotServeBootstrap.publishApplicationEvent(new ClientStatusEvent(equipCode, ClientStatus.online, component));
 
                     if(logger.isDebugEnabled()) {
-                        logger.debug("客户端上线({}) - 客户端编号: {}", component.getName(), equipCode);
+                        logger.debug("客户端上线({}) - 客户端编号: {} - 客户端地址: {}", component.getName(), equipCode, ctx.channel().remoteAddress());
                     }
                 }
             } else {
-                logger.error("注册设备编号 报文头未设置设备编号导致设备注册失败"); return;
+                logger.error("注册设备编号({}) 报文头未设置设备编号导致设备注册失败 - 客户端地址: {}", component.getName(), ctx.channel().remoteAddress()); return;
             }
         } else {
             msg.getHead().setEquipCode(equipCode); // 设置设备编号
             if(msg.getHead().getEquipCode() == null) {
-                logger.error("注册设备编号 报文头未设置设备编号导致设备注册失败"); return;
+                logger.error("注册设备编号 报文头未设置设备编号导致设备注册失败 - 客户端地址: {}", ctx.channel().remoteAddress()); return;
             }
         }
 
@@ -167,11 +166,12 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
         } else {
             DeviceManager deviceManager = component.getDeviceManager();
             deviceManager.add(channel);
-            int activeCount = deviceManager.size();
+
+            // 设置客户端上线时间
+            channel.attr(CoreConst.CLIENT_ONLINE_TIME).set(System.currentTimeMillis());
 
             if(logger.isTraceEnabled()) {
-                InetSocketAddress address = (InetSocketAddress) channel.remoteAddress();
-                logger.trace("客户端激活 客户端地址：{} - 当前激活数： {}", address.getHostName()+":"+address.getPort(), activeCount);
+                logger.trace("客户端激活 客户端地址：{}", channel.remoteAddress());
             }
 
             super.channelActive(ctx);
@@ -195,13 +195,11 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
                 if(aBoolean == null) {
                     IotServeBootstrap.publishApplicationEvent(new ClientStatusEvent(equipCode, ClientStatus.offline, serverComponent));
                     if(logger.isWarnEnabled()) {
-                        logger.warn("客户端断线({}) 连接关闭 - 客户端编号: {} - 客户端地址: {}", serverComponent.getName()
-                                , equipCode, remoteAddress.getHostString()+":"+remoteAddress.getPort());
+                        logger.warn("客户端断线({}) 连接关闭 - 客户端编号: {} - 客户端地址: {}", serverComponent.getName(), equipCode, remoteAddress);
                     }
                 } else {
                     if(logger.isWarnEnabled()) {
-                        logger.warn("客户端断线({}) 客户端重复导致被剔除下线 - 客户端编号: {} - 客户端地址: {}", serverComponent.getName()
-                                , equipCode, remoteAddress.getHostString()+":"+remoteAddress.getPort());
+                        logger.warn("客户端断线({}) 客户端重复导致被剔除下线 - 客户端编号: {} - 客户端地址: {}", serverComponent.getName(), equipCode, remoteAddress);
                     }
                 }
 
@@ -209,8 +207,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
                 InetSocketAddress remoteAddress = (InetSocketAddress) ctx.channel().remoteAddress();
                 if(remoteAddress != null && serverComponent != null) {
                     // 一般没有设备编号也不会保存到设备管理器
-                    logger.warn("客户端断线({}) 客户端异常 - 客户端编号: 未注册 - 客户端地址: {}", serverComponent.getName()
-                            , remoteAddress.getHostString()+":"+remoteAddress.getPort());
+                    logger.warn("客户端断线({}) 客户端异常 - 客户端编号: 未注册 - 客户端地址: {}", serverComponent.getName(), remoteAddress);
                 }
             }
 

@@ -72,4 +72,9 @@ public interface CoreConst {
      * 客户端key
      */
     AttributeKey<ClientConnectProperties> CLIENT_KEY = AttributeKey.newInstance("IOT:ClientKey");
+
+    /**
+     * 客户端连接时间
+     */
+    AttributeKey<Long> CLIENT_ONLINE_TIME = AttributeKey.newInstance("IOT:CLIENT:ONLINE:TIME");
 }
