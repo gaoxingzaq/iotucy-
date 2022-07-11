@@ -25,7 +25,7 @@ public class DtuFirstDeviceSnPackageHandler extends ChannelInboundHandlerAdapter
     public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
         if(msg instanceof ByteBuf) {
             ByteBuf buf = (ByteBuf) msg;
-            while (buf.readableBytes() > 0) {
+            if (buf.readableBytes() > 0) {
                 Attribute attr = ctx.channel().attr(CoreConst.EQUIP_CODE);
                 if (attr.get() == null) { // 设备编号不存在说明是DTU第一次上报设备编号
                     buildDeviceSnMessage(ctx, buf);

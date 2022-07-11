@@ -66,11 +66,6 @@ public class ModbusTcpForDtuServerComponent<M extends ModbusTcpForDtuMessage> ex
         return super.writeAndFlush(equipCode, protocol);
     }
 
-    /**
-     * 注：子类必须覆盖此方法, 返回对应的报文<M>
-     * @param message
-     * @return
-     */
     @Override
     public M createMessage(byte[] message) {
         return (M) new ModbusTcpForDtuMessage(message);
