@@ -1,6 +1,7 @@
 package com.iteaj.iot.server.dtu;
 
 import com.iteaj.iot.CoreConst;
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.dtu.message.DtuMessage;
 import io.netty.buffer.ByteBuf;
@@ -25,28 +26,29 @@ public class DtuFirstDeviceSnPackageHandler extends ChannelInboundHandlerAdapter
     public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
         if(msg instanceof ByteBuf) {
             ByteBuf buf = (ByteBuf) msg;
-            if (buf.readableBytes() > 0) {
+            while (buf.readableBytes() > 0) { // 如果没有读完需等下一包的到来从而继续读取, 不做循环处理
                 Attribute attr = ctx.channel().attr(CoreConst.EQUIP_CODE);
                 if (attr.get() == null) { // 设备编号不存在说明是DTU第一次上报设备编号
                     buildDeviceSnMessage(ctx, buf);
                 } else {
                     byte[] message = new byte[buf.readableBytes()];
-                    // 标记读索引
-                    // 解码异常 #I51ASQ
-                    buf.markReaderIndex().readBytes(message);
 
+                    // 解码异常 #I51ASQ
+                    buf.copy().readBytes(message);
                     // 如果dtu除了上报设备编号的报文外, dtu自身还有其他的功能(心跳或者AT指令)
                     // 注：需要开发者自己做粘包处理
                     ServerMessage serverMessage = messageDecoder.decodeBefore((String) attr.get(), message, buf);
                     if (serverMessage != null) {
-                        buf.release();
-                        serverMessage.setChannelId(ctx.channel().id().asShortText());
-                        super.channelRead(ctx, serverMessage.readBuild());
+                        ProtocolType protocolType = ((DtuMessage) serverMessage).getProtocolType();
+                        // 交由下一个解码handle处理
+                        if(protocolType == DtuCommonProtocolType.PASSED) {
+                            super.channelRead(ctx, msg);
+                        } else { // 已经解码完成 交由业务处理器处理
+                            serverMessage.setChannelId(ctx.channel().id().asShortText());
+                            super.channelRead(ctx, serverMessage.readBuild());
+                        }
                     } else {
-                        // 恢复读索引
-                        // 解码异常 #I51ASQ
-                        buf.resetReaderIndex();
-                        super.channelRead(ctx, msg);
+                        return; // 等待下一个报文的到来
                     }
 
                 }

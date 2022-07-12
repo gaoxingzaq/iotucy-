@@ -1,6 +1,5 @@
 package com.iteaj.iot.modbus.server.dtu;
 
-import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.modbus.consts.ModbusCode;
 import com.iteaj.iot.modbus.consts.ModbusErrCode;
 import com.iteaj.iot.server.dtu.DefaultDtuMessageAware;
@@ -18,11 +17,11 @@ public class ModbusTcpMessageAware<M extends ModbusTcpForDtuMessage> extends Def
     }
 
     @Override
-    protected ProtocolType customizeType(String equipCode, byte[] message, ByteBuf msg) {
+    protected M customizeType(String equipCode, byte[] message, ByteBuf msg) {
         // modbus tcp 协议报文长度不能小于8
         // 小于8说明是dtu的报文
         if(message.length < 8) {
-            return DtuCommonProtocolType.DTU;
+            return createMessage(DtuCommonProtocolType.DTU, msg);
         }
 
         // 获取modbus tcp的功能码
@@ -33,9 +32,10 @@ public class ModbusTcpMessageAware<M extends ModbusTcpForDtuMessage> extends Def
                 ModbusCode.INSTANCE((byte) code);
                 ModbusErrCode.valueOf(message[8]);
 
-                return null;
+                // 交由下个modbus协议处理器处理
+                return createMessage(DtuCommonProtocolType.PASSED, msg);
             } catch (IllegalStateException e) {
-                return DtuCommonProtocolType.DTU;
+                return createMessage(DtuCommonProtocolType.DTU, msg);
             }
         }
 
@@ -43,20 +43,32 @@ public class ModbusTcpMessageAware<M extends ModbusTcpForDtuMessage> extends Def
         if(code >= 0x01 && code <= 0x10) {
             try {
                 ModbusCode.INSTANCE((byte) code);
-                // 判断modbus tcp报文长度字段
+
                 short length = ByteUtil.bytesToShortOfReverse(message, 4);
-                // 报文的长度必须 >= modbus tcp的长度
-                // 如果报文的长度大于modbus tcp的长度说明modbus tcp的报文和dtu的报文产生了粘包
                 if(message.length < length + 6) {
-                    return DtuCommonProtocolType.DTU;
+                    if(isDtu(message)) {
+                        return createMessage(DtuCommonProtocolType.DTU, msg);
+                    } else {
+                        return null;
+                    }
                 }
+
+                // 交由下个modbus协议解码器解析modbus报文
+                return createMessage(DtuCommonProtocolType.PASSED, msg);
             } catch (IllegalStateException e) { // 不是modbus协议的功能码
-                return DtuCommonProtocolType.DTU;
+                return createMessage(DtuCommonProtocolType.DTU, msg);
             }
         } else { // 不存在功能码说明不是modbus协议
-            return DtuCommonProtocolType.DTU;
+            return createMessage(DtuCommonProtocolType.DTU, msg);
         }
+    }
 
-        return null;
+    /**
+     * 如果长度不够校验是否时dtu报文
+     * @param message
+     * @return 默认 false(说明是modbus的拆包等待下一包的到来)
+     */
+    protected boolean isDtu(byte[] message) {
+        return false;
     }
 }

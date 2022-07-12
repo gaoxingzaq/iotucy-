@@ -41,6 +41,12 @@ public class ModbusRtuForDtuServerComponent<M extends ModbusRtuForDtuMessage> ex
         return (M) new ModbusRtuForDtuMessage(message);
     }
 
+    /**
+     * 此方法需要配合使用 {@link ModbusRtuMessageAware}
+     * @param ctx
+     * @param in
+     * @return
+     */
     @Override
     public M doTcpDecode(ChannelHandlerContext ctx, ByteBuf in) {
         try {
