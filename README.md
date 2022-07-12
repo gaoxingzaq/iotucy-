@@ -388,6 +388,9 @@ interface MessageHead {
 
 
 ### 更新日志
+#### v2.5.2
+1. 修改modbus for dtu的心跳解析方法没有被委托问题
+2. 新增modbus for dtu可以自定义dtu协议
 #### v2.5.1
 1. 修改modbus tcp for dtu协议为同步协议
 2. 客户端编号注册过滤新增关闭连接功能
