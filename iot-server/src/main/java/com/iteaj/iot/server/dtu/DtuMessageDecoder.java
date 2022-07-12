@@ -26,6 +26,7 @@ public interface DtuMessageDecoder<M extends ServerMessage> extends SocketMessag
 
     @Override
     default String resolveHeartbeat(byte[] message) {
+        // https://gitee.com/iteaj/iot/issues/I5GN72
         return getDtuMessageAwareDelegation().resolveHeartbeat(message);
     }
 
