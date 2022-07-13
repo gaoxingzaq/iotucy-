@@ -69,7 +69,7 @@ public class ClientProtocolEncoder extends MessageToMessageEncoder<ClientSocketP
         if(logger.isTraceEnabled()) {
             Message.MessageHead head = message.getHead();
             logger.trace("客户端报文编码({}) {} - 设备编号：{} - messageId: {}, 报文: {}"
-                    ,clientComponent.getName(), desc, head.getEquipCode(), head.getMessageId(), ByteUtil.bytesToHex(message.getMessage()));
+                    ,clientComponent.getName(), desc, head.getEquipCode(), head.getMessageId(), ByteUtil.bytesToHexByFormat(message.getMessage()));
         }
 
         return message;

@@ -13,6 +13,8 @@ import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.socket.DatagramPacket;
 import io.netty.util.ReferenceCounted;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 
 import java.net.InetSocketAddress;
@@ -25,6 +27,8 @@ import java.util.List;
  * 使用此解码器务必保留默认的报文构造函数{@link SocketMessage#SocketMessage(byte[])}
  */
 public interface SocketMessageDecoder<R extends ReferenceCounted> extends DecoderFilter {
+
+    Logger DECODER_LOGGER = LoggerFactory.getLogger(SocketMessageDecoder.class);
 
     /**
      * 使用默认的构造函数 {@link SocketMessage#SocketMessage(byte[])} 构造实体报文
@@ -53,6 +57,11 @@ public interface SocketMessageDecoder<R extends ReferenceCounted> extends Decode
             message.setRemote(ctx.channel().remoteAddress());
             // {@code SocketMessage#setChannelId(String)}必须在{@code AbstractMessage#readBuild()}之前调用
             message.setChannelId(ctx.channel().id().asShortText());
+
+            // 打印解析出来的报文
+            if(DECODER_LOGGER.isTraceEnabled()) {
+                DECODER_LOGGER.trace("报文解码 解码成功 - 地址：{} - 类型：{} - 报文：{}", message.getRemote(), message.getClass().getSimpleName(), message);
+            }
 
             // 构建报文
             return readBuild(message);

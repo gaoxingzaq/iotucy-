@@ -10,6 +10,8 @@ import com.iteaj.iot.client.component.TcpClientComponent;
  */
 public class OmronComponent extends TcpClientComponent<OmronMessage> {
 
+    public OmronComponent() { }
+
     public OmronComponent(OmronConnectProperties config) {
         super(config);
     }
