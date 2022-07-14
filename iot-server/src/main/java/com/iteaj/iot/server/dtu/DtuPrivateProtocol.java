@@ -11,8 +11,6 @@ import org.slf4j.LoggerFactory;
  */
 public class DtuPrivateProtocol extends ClientInitiativeProtocol<ServerMessage> {
 
-    private static Logger logger = LoggerFactory.getLogger(DtuPrivateProtocol.class);
-
     public DtuPrivateProtocol(ServerMessage requestMessage) {
         super(requestMessage);
     }
@@ -24,8 +22,9 @@ public class DtuPrivateProtocol extends ClientInitiativeProtocol<ServerMessage> 
 
     @Override
     protected void doBuildRequestMessage(ServerMessage requestMessage) {
-        if(logger.isDebugEnabled()) {
-            logger.debug("DTU设备 DTU私有协议 - 设备编号: {} - 报文: {}", requestMessage.getHead().getEquipCode(), requestMessage);
+        if(DtuConsts.logger.isDebugEnabled()) {
+            DtuConsts.logger.debug("DTU设备 {} - 设备编号: {} - 协议类型: {} - 报文: {}"
+                    , requestMessage.getHead().getEquipCode(), protocolType().getDesc(), protocolType(), requestMessage);
         }
     }
 

@@ -3,12 +3,8 @@ package com.iteaj.iot.server.dtu;
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public class DtuDeviceSnProtocol extends ClientInitiativeProtocol<ServerMessage> {
-
-    private static Logger logger = LoggerFactory.getLogger(DtuDeviceSnProtocol.class);
 
     public DtuDeviceSnProtocol(ServerMessage requestMessage) {
         super(requestMessage);
@@ -21,8 +17,9 @@ public class DtuDeviceSnProtocol extends ClientInitiativeProtocol<ServerMessage>
 
     @Override
     protected void doBuildRequestMessage(ServerMessage requestMessage) {
-        if(logger.isDebugEnabled()) {
-            logger.trace("DTU设备 注册设备编号 - 设备编号: {}", requestMessage.getHead().getEquipCode());
+        if(DtuConsts.logger.isDebugEnabled()) {
+            DtuConsts.logger.debug("DTU设备 {} - 设备编号: {} - 协议类型: {} - 报文: {}"
+                    , requestMessage.getHead().getEquipCode(), protocolType().getDesc(), protocolType(), requestMessage);
         }
     }
 
