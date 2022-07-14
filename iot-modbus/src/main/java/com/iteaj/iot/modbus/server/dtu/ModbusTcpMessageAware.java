@@ -21,7 +21,7 @@ public class ModbusTcpMessageAware<M extends ModbusTcpForDtuMessage> extends Def
         // modbus tcp 协议报文长度不能小于8
         // 小于8说明是dtu的报文
         if(message.length < 8) {
-            return createMessage(DtuCommonProtocolType.DTU, msg);
+            return null; // 不能校验 等待下一个报文
         }
 
         // 获取modbus tcp的功能码

@@ -21,8 +21,8 @@ public class ModbusRtuMessageAware<M extends ModbusRtuForDtuMessage> extends Def
     protected M customizeType(String equipCode, byte[] message, ByteBuf msg) {
         // modbus rtu 协议报文长度不能小于2
         // 小于5说明是dtu的报文
-        if(message.length < 5) {
-            return createMessage(DtuCommonProtocolType.DTU, msg);
+        if(message.length < 3) {
+            return null; // 不能判断, 等待下一个报文
         }
 
         // 获取modbus tcp的功能码

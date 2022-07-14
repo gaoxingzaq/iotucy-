@@ -5,6 +5,8 @@ import com.iteaj.iot.IotProtocolFactory;
 import com.iteaj.iot.server.ServerMessage;
 import io.netty.buffer.ByteBuf;
 
+import java.nio.charset.StandardCharsets;
+
 /**
  * 过滤Dtu设备特有的报文, 比如心跳包或者AT指令
  */
@@ -16,7 +18,7 @@ public interface DtuMessageAware<M extends ServerMessage> {
      * @return
      */
     default String resolveHeartbeat(byte[] message) {
-        return new String(message);
+        return new String(message, StandardCharsets.UTF_8);
     }
 
     /**
@@ -25,7 +27,7 @@ public interface DtuMessageAware<M extends ServerMessage> {
      * @return
      */
     default String resolveEquipCode(byte[] equipMessage) {
-        return new String(equipMessage);
+        return new String(equipMessage, StandardCharsets.UTF_8);
     }
 
     /**
