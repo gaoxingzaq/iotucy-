@@ -152,11 +152,16 @@ public class DefaultDtuMessageAware<M extends ServerMessage> implements DtuMessa
     }
 
     /**
-     * 释放是AT指令
+     * 是否是AT指令(默认以AT开头的指令)
      * @param message
      * @return
      */
     protected byte[] readAtMsg(String equipCode, byte[] message, ByteBuf msg) {
+        if(message[0] == 'A' && message[1] == 'T') {
+            message = new byte[msg.readableBytes()];
+            msg.readBytes(message);
+            return message;
+        }
         return null;
     }
 
