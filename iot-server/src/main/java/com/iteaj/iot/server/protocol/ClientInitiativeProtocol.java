@@ -36,9 +36,8 @@ public abstract class ClientInitiativeProtocol<M extends ServerMessage> extends 
         if(null != business) {
             business.handle(this);
         } else {
-            if(logger.isDebugEnabled()) {
-                logger.debug("客户端主动请求 没有指定[ServerProtocolHandle] - 协议类型: {} - 协议描述: {} - 说明: 不对此协议做业务处理"
-                        , protocolType().getType(), desc());
+            if(logger.isTraceEnabled()) {
+                logger.warn("客户端主动请求 没有指定[ServerProtocolHandle] - 协议类型: {} - 协议描述: {} - 说明: 不对此协议做业务处理", protocolType().getType(), desc());
             }
         }
 
