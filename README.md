@@ -374,8 +374,8 @@ interface MessageHead {
     String getMessageId();
 }
 ```
-### DTU服务端教程
-#### modbus for dtu
+### DTU服务端使用教程
+#### DTU + modbus协议
 对于使用modbus协议且通过RS282 RS485连接dtu的设备可以使用已经写好的服务端组件直接开发，以下是使用教程
 1. 首先在自己的spring boot项目的pom.xml文件里面导入jar包
 
@@ -450,14 +450,8 @@ read03Protocol.request(protocol -> {
     return null;
 });
 ```
+#### 启用DTU AT支持
 
-```
-<dependency>
-    <groupId>com.iteaj</groupId>
-    <artifactId>iot-server</artifactId>
-    <version>最新版本号</version>
-</dependency>
-```
 
 
 
