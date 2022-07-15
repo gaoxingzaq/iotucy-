@@ -375,6 +375,10 @@ interface MessageHead {
 }
 ```
 ### DTU服务端使用教程
+#### DTU编号注册
+dtu设备连网时发送的第一包将作为可以标识此dtu的唯一编号(DTU设备编号)，基本上所有的dtu都是可以配置注册包和心跳包(默认使用字符串格式)
+#### DTU心跳包
+iot默认的心跳包和dtu编号(DTU设备编号)是一致的， 也就是说dtu配置的心跳包的内容和dtu编号一致的话iot将会作为心跳包(默认使用字符串格式)
 #### DTU + modbus协议
 对于使用modbus协议且通过RS282 RS485连接dtu的设备可以使用已经写好的服务端组件直接开发，以下是使用教程
 1. 首先在自己的spring boot项目的pom.xml文件里面导入jar包
@@ -450,10 +454,11 @@ read03Protocol.request(protocol -> {
     return null;
 });
 ```
-#### 启用DTU AT支持
+#### DTU启用AT支持
 
+#### DTU私有指令支持
 
-
+#### 自定义DTU组件
 
 ### 更新日志
 #### v2.5.2
