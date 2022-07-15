@@ -374,9 +374,82 @@ interface MessageHead {
     String getMessageId();
 }
 ```
+### DTU服务端教程
+#### modbus for dtu
+对于使用modbus协议且通过RS282 RS485连接dtu的设备可以使用已经写好的服务端组件直接开发，以下是使用教程
+1. 首先在自己的spring boot项目的pom.xml文件里面导入jar包
 
-### 快速上手
-首先创建一个springboot应用，在项目的pom.xml文件里面引入需要的iot模块，以开发服务端为例
+```
+<dependency>
+    <groupId>com.iteaj</groupId>
+    <version>${iot.version}</version>
+    <artifactId>iot-server</artifactId>
+</dependency>
+<dependency>
+    <groupId>com.iteaj</groupId>
+    <version>${iot.version}</version>
+    <artifactId>iot-modbus</artifactId>
+</dependency>
+```
+2. 然后需要将用到的modbus对应的组件注入到spring容器
+
+```
+// 如果设备使用modbus rtu协议则使用此组件
+@Bean
+public ModbusRtuForDtuServerComponent modbusRtuForDtuServerComponent() {
+    // 监听7058端口
+    return new ModbusRtuForDtuServerComponent(new ConnectProperties(7058));
+}
+
+// 如果设备使用modbus tcp协议则使用此组件
+@Bean
+public ModbusTcpForDtuServerComponent modbusTcpForDtuServerComponent() {
+    // 监听7068端口
+    return new ModbusTcpForDtuServerComponent(new ConnectProperties(7068));
+}
+```
+3. 最后就是使用通用的modbus协议操作设备了， 我们以03读功能为例说明怎么读取设备的数据
+注意：在操作设备前需要先确保dtu在线，并且dtu已经连接支持modbus协议的设备
+
+```
+// modbus rtu协议操作设备教程
+ModbusRtuForDtuCommonProtocol read03Protocol = ModbusRtuForDtuCommonProtocol.buildRead03(...);
+read03Protocol.request(protocol -> {
+    // 首先判断协议的执行状态
+    if(read03Protocol.getExecStatus() == ExecStatus.success) {
+        ModbusRtuForDtuMessage responseMessage = read03Protocol.responseMessage();
+        ModbusRtuBody body = responseMessage.getBody();
+        if(body.isSuccess()) { // 设备执行指令成功
+            Payload payload = read03Protocol.getPayload();
+            int value = payload.readInt(0);
+            // ...
+        } else { // 设备执行指令失败
+            ModbusErrCode code = body.getErrCode();
+            // ...
+        }
+    }
+    return null;
+});
+
+// modbus tcp协议操作设备教程
+ModbusTcpForDtuCommonProtocol read03Protocol = ModbusTcpForDtuCommonProtocol.buildRead03(...);
+read03Protocol.request(protocol -> {
+    // 首先判断协议的执行状态
+    if(read03Protocol.getExecStatus() == ExecStatus.success) {
+        ModbusTcpForDtuMessage responseMessage = read03Protocol.responseMessage();
+        ModbusTcpBody body = responseMessage.getBody();
+        if(body.isSuccess()) { // 设备执行指令成功
+            Payload payload = read03Protocol.getPayload();
+            int value = payload.readInt(0);
+            // ...
+        } else { // 设备执行指令失败
+            ModbusErrCode code = body.getErrCode();
+            // ...
+        }
+    }
+    return null;
+});
+```
 
 ```
 <dependency>
