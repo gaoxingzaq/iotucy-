@@ -1,4 +1,4 @@
-### 物联网网络中间件(v2.5.1)
+### 物联网网络中间件(v2.5.2)
 使用java语言且基于netty, spring boot, redis等开源项目开发来的物联网网络中间件, 支持udp, tcp通讯等底层协议和http, mqtt, websocket(默认实现和自定义协议头实现), modbus(tcp,rtu),plc,dtu(支持心跳，设备注册功能以及AT协议和自定义协议支持),dtu for modbus tcp,dtu for modbus rtu组件适配 等上层协议. 主打工业物联网底层网络交互、设备管理、数据存储、大数据处理. (其中plc包括西门子S7系列，欧姆龙Fins，罗克韦尔CIP，三菱MC). 数据存储将使用taos数据库以及redis消息队列
 #### 如果您觉得的还可以点个star让更多开发者了解此项目
 #### 主要特性
@@ -374,7 +374,7 @@ interface MessageHead {
     String getMessageId();
 }
 ```
-### DTU服务端使用教程
+### DTU使用教程
 #### DTU编号注册
 dtu设备连网时发送的第一包将作为可以标识此dtu的唯一编号(DTU设备编号)，基本上所有的dtu都是可以配置注册包和心跳包(默认使用字符串格式)
 #### DTU心跳包
