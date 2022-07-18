@@ -13,10 +13,7 @@
 - 支持作为mqtt网关，将从工业物联网采集的数据更加简单方便的发布到mqtt服务器
 - 支持常用的物联网协议比如：mqtt、plc、modbus、websocket
 - 支持通过dtu方式使用modbus协议操作plc
-#### 合作方式(qq: 97235681)
-1. 单设备sdk开发(RMB: 800 - 5000)
-2. 设备协议对接，根据协议数量计算(RMB: 800+)
-3. 完整物联网项目开发(价格详谈)
+
 #### 模拟工具
 1. [QtSwissArmyKnife](https://gitee.com/qsaker/QtSwissArmyKnife) 支持udp、tcp、modbus、websocket、串口等调试
 2. [IotClient](https://github.com/zhaopeiym/IoTClient) 支持plc(西门子，欧姆龙，三菱)，modbus，串口，mqtt，tcp, udp等模拟和调试
