@@ -6,18 +6,32 @@ import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.message.DefaultMessageHead;
 import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.dtu.message.DtuMessage;
+import com.iteaj.iot.utils.ByteUtil;
 import io.netty.buffer.ByteBuf;
 
 import java.nio.charset.StandardCharsets;
 
 public class DefaultDtuMessageAware<M extends ServerMessage> implements DtuMessageAware<M> {
 
+    private DtuMessageType messageType;
     private DtuMessageDecoder<M> decoder;
 
-    public DefaultDtuMessageAware() { }
+    public DefaultDtuMessageAware() {
+        this(DtuMessageType.ASCII);
+    }
+
+    public DefaultDtuMessageAware(DtuMessageType messageType) {
+        this.messageType = messageType;
+    }
 
     public DefaultDtuMessageAware(DtuMessageDecoder decoder) {
+        this(DtuMessageType.ASCII);
         this.decoder = decoder;
+    }
+
+    @Override
+    public DtuMessageType messageType() {
+        return this.messageType;
     }
 
     /**
@@ -78,6 +92,20 @@ public class DefaultDtuMessageAware<M extends ServerMessage> implements DtuMessa
     }
 
     /**
+     * 通过设备编号获取心跳包文的长度
+     * @param equipCode 心跳包和注册包必须一致
+     * @return
+     */
+    protected int heartbeatLength(String equipCode) {
+        DtuMessageType messageType = getDecoder().messageType();
+        if(messageType == DtuMessageType.ASCII) {
+            return equipCode.getBytes(StandardCharsets.US_ASCII).length;
+        } else {
+            return ByteUtil.hexToByte(equipCode).length;
+        }
+    }
+
+    /**
      * 在下一个解码器解析之前调用
      * @param equipCode 设备编号
      * @param message 已经读取的报文 {@link ByteBuf#slice()}
@@ -85,41 +113,34 @@ public class DefaultDtuMessageAware<M extends ServerMessage> implements DtuMessa
      * @return return null会继续解码 而如果return M不继续解码直接做业务处理
      */
     public M decodeBefore(String equipCode, byte[] message, ByteBuf msg) {
-        String strMsg = resolveHeartbeat(message);
+        // https://gitee.com/iteaj/iot/issues/I5GN72
+        String strMsg = getDecoder().resolveHeartbeat(message);
         // 以设备编号开头则说明包含的部分就是心跳报文
         if(strMsg.startsWith(equipCode)) {
-            message = new byte[equipCode.getBytes(StandardCharsets.UTF_8).length];
+            message = new byte[this.heartbeatLength(equipCode)];
             msg.readBytes(message); // 读取设备编号长度的报文
-            try {
-                M heartMessage = createMessage(message);
-                if(heartMessage instanceof DtuMessage) {
-                    ((DtuMessage) heartMessage).setEquipCode(equipCode);
 
-                    // 心跳协议
-                    ((DtuMessage) heartMessage).setProtocolType(DtuCommonProtocolType.HEARTBEAT);
-                }
+            M heartMessage = createMessage(message);
+            if(heartMessage instanceof DtuMessage) {
+                ((DtuMessage) heartMessage).setEquipCode(equipCode);
 
-                return heartMessage;
-            } finally {
-                msg.release();
+                // 心跳协议
+                ((DtuMessage) heartMessage).setProtocolType(DtuCommonProtocolType.HEARTBEAT);
             }
+
+            return heartMessage;
         }
 
         // 如果是At指令的响应
         byte[] atMsg; M customizeMessage;
         if((atMsg = readAtMsg(equipCode, message, msg)) != null) { // 需要自定义读取多少长度报文
-            try {
-                M atMessage = createMessage(atMsg);
-                if(atMessage instanceof DtuMessage) {
-                    ((DtuMessage) atMessage).setEquipCode(equipCode);
-                    ((DtuMessage) atMessage).setProtocolType(DtuCommonProtocolType.AT);
-                }
-
-                return atMessage;
-            } finally {
-                msg.release();
+            M atMessage = createMessage(atMsg);
+            if(atMessage instanceof DtuMessage) {
+                ((DtuMessage) atMessage).setEquipCode(equipCode);
+                ((DtuMessage) atMessage).setProtocolType(DtuCommonProtocolType.AT);
             }
 
+            return atMessage;
             // 自定义协议处理, 默认读取所有报文
         } else if((customizeMessage = customizeType(equipCode, message, msg)) != null) {
             if(((DtuMessage) customizeMessage).getEquipCode() == null) {
@@ -140,12 +161,8 @@ public class DefaultDtuMessageAware<M extends ServerMessage> implements DtuMessa
         byte[] message = new byte[msg.readableBytes()]; // 读取所有可读的报文
         // modbus的报文有modbus handle处理 这边不读取
         if(type != DtuCommonProtocolType.PASSED) {
-            try {
-                msg.readBytes(message);
-                return (M) ((DtuMessage) createMessage(message)).setProtocolType(type);
-            } finally {
-                msg.release();
-            }
+            msg.readBytes(message);
+            return (M) ((DtuMessage) createMessage(message)).setProtocolType(type);
         }
 
         return (M) ((DtuMessage) createMessage(message)).setProtocolType(type);
@@ -162,10 +179,10 @@ public class DefaultDtuMessageAware<M extends ServerMessage> implements DtuMessa
 
     /**
      * 自定义类型
-     * @param equipCode
-     * @param message
-     * @param msg
-     * @return null 说明需要等待下一个报文 如果：{@link DtuCommonProtocolType#PASSED}则交由下一个解码器解码
+     * @param equipCode 设备编号
+     * @param message  未读数据的备份
+     * @param msg 需要读取的报文
+     * @return 返回null 表示等待下一个报文 返回{@link DtuCommonProtocolType#PASSED}表示交由下一个解码器解码
      */
     protected M customizeType(String equipCode, byte[] message, ByteBuf msg) {
         return createMessage(DtuCommonProtocolType.PASSED, msg);

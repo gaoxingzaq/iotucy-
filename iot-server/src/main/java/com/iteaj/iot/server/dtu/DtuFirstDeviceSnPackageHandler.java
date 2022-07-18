@@ -42,10 +42,14 @@ public class DtuFirstDeviceSnPackageHandler extends ChannelInboundHandlerAdapter
                         ProtocolType protocolType = ((DtuMessage) serverMessage).getProtocolType();
                         // 交由下一个解码handle处理
                         if(protocolType == DtuCommonProtocolType.PASSED) {
-                            super.channelRead(ctx, msg);
-                        } else { // 已经解码完成 交由业务处理器处理
+                            super.channelRead(ctx, msg); // 此处的报文释放交由对应的解码器
+                        } else { // 解码成功 交由下一个业务处理器处理
                             serverMessage.setChannelId(ctx.channel().id().asShortText());
                             super.channelRead(ctx, serverMessage.readBuild());
+
+                            if(buf.readableBytes() == 0) {
+                                buf.release(); // 没有剩余的报文可读取 释放已经读取的报文
+                            }
                         }
                     } else {
                         return; // 等待下一个报文的到来

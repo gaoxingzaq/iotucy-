@@ -3,6 +3,7 @@ package com.iteaj.iot.modbus.server.dtu;
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.dtu.DtuMessageAware;
+import com.iteaj.iot.server.dtu.DtuMessageType;
 import com.iteaj.iot.server.dtu.SimpleChannelForDtuDecoderComponent;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
@@ -17,7 +18,11 @@ public class ModbusRtuForDtuServerComponent<M extends ModbusRtuForDtuMessage> ex
         this(connectProperties, new ModbusRtuMessageAware());
     }
 
-    public ModbusRtuForDtuServerComponent(ConnectProperties connectProperties, DtuMessageAware<M> dtuMessageAwareDelegation) {
+    public ModbusRtuForDtuServerComponent(ConnectProperties connectProperties, DtuMessageType messageType) {
+        this(connectProperties, new ModbusRtuMessageAware(messageType));
+    }
+
+    public ModbusRtuForDtuServerComponent(ConnectProperties connectProperties, ModbusRtuMessageAware<M> dtuMessageAwareDelegation) {
         super(connectProperties, dtuMessageAwareDelegation);
     }
 

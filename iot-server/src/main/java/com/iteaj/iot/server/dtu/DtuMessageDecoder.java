@@ -20,6 +20,11 @@ public interface DtuMessageDecoder<M extends ServerMessage> extends SocketMessag
     DtuMessageAware<M> getDtuMessageAwareDelegation();
 
     @Override
+    default DtuMessageType messageType() {
+        return getDtuMessageAwareDelegation().messageType();
+    }
+
+    @Override
     default String resolveEquipCode(byte[] equipMessage) {
         return getDtuMessageAwareDelegation().resolveEquipCode(equipMessage);
     }

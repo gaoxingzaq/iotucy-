@@ -11,6 +11,7 @@ import com.iteaj.iot.plc.omron.OmronComponent;
 import com.iteaj.iot.plc.siemens.SiemensS7Component;
 import com.iteaj.iot.redis.IotRedisConfiguration;
 import com.iteaj.iot.server.ServerBootstrapInitializing;
+import com.iteaj.iot.server.dtu.DtuMessageType;
 import com.iteaj.iot.taos.IotTaosAutoConfiguration;
 import com.iteaj.iot.test.client.breaker.BreakerClientComponent;
 import com.iteaj.iot.test.client.breaker.BreakerDataHandle;
@@ -217,7 +218,7 @@ public class IotTestAutoConfiguration {
     @Bean
     @ConditionalOnExpression("${iot.test.modbus-rtu-dtu.start:false} and ${iot.test.server:false}")
     public ModbusRtuForDtuServerComponent modbusRtuForDtuComponent() {
-        return new ModbusRtuForDtuServerComponent(properties.getModbusRtuDtu());
+        return new ModbusRtuForDtuServerComponent(properties.getModbusRtuDtu(), DtuMessageType.HEX);
     }
 
     // Dtu设备模拟组件(Modbus Rtu)

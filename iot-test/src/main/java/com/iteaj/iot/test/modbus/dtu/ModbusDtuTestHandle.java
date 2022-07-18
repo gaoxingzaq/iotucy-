@@ -24,9 +24,7 @@ import com.iteaj.iot.utils.ByteUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
-import java.time.Instant;
 import java.util.concurrent.TimeUnit;
 
 public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProtocol>, IotTestHandle {
@@ -40,8 +38,6 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
     @Autowired(required = false)
     private ModbusRtuForDtuServerComponent rtuForDtuComponent;
 
-    @Autowired
-    private ThreadPoolTaskScheduler scheduler;
     @Autowired
     private IotTestProperties properties;
     private Logger logger = LoggerFactory.getLogger(getClass());
@@ -89,6 +85,7 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
         if(this.modbusRtuDeviceSn != null) {
             String equipCode = this.modbusRtuDeviceSn;
             System.out.println("-------------------------------------- Modbus Rtu For Dtu 测试 ----------------------------------------------");
+            long start = System.currentTimeMillis();
             if(properties.isDtuAtStart()) {
                 System.out.println("发送AT指令(Modbus Rtu)：@DTU:0000:GSN");
                 ModbusRtuForDtuCommonProtocol.build(equipCode, "@DTU:0000:GSN".getBytes(), DtuCommonProtocolType.AT).request(protocol -> {
@@ -198,13 +195,15 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
                 return null;
             });
 
-            System.out.println();
+            long l = System.currentTimeMillis() - start;
+            System.out.println("    总耗时：" + l + "(ms)   平均耗时：" + l / 12.0 + "(ms)");
             TimeUnit.SECONDS.sleep(1);
         }
 
         if(this.modbusTcpDeviceSn != null) {
             String equipCode = this.modbusTcpDeviceSn;
             System.out.println("-------------------------------------- Modbus Tcp For Dtu 测试 ----------------------------------------------");
+            long start = System.currentTimeMillis();
             if(properties.isDtuAtStart()) {
                 System.out.println("发送AT指令(Modbus Tcp)：@DTU:0000:ICCID");
                 ModbusTcpForDtuCommonProtocol.build(equipCode, "@DTU:0000:ICCID".getBytes(), DtuCommonProtocolType.AT).request(protocol -> {
@@ -315,6 +314,8 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
                 return null;
             });
 
+            long l = System.currentTimeMillis() - start;
+            System.out.println("    总耗时：" + l + "(ms)   平均耗时：" + l / 12.0 + "(ms)");
             TimeUnit.SECONDS.sleep(1);
         }
 

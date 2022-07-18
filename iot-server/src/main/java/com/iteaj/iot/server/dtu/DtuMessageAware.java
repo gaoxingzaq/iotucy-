@@ -3,6 +3,7 @@ package com.iteaj.iot.server.dtu;
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.IotProtocolFactory;
 import com.iteaj.iot.server.ServerMessage;
+import com.iteaj.iot.utils.ByteUtil;
 import io.netty.buffer.ByteBuf;
 
 import java.nio.charset.StandardCharsets;
@@ -13,12 +14,24 @@ import java.nio.charset.StandardCharsets;
 public interface DtuMessageAware<M extends ServerMessage> {
 
     /**
+     * 心跳包以及注册包的格式
+     * @return
+     */
+    default DtuMessageType messageType() {
+        return DtuMessageType.ASCII;
+    }
+
+    /**
      * 解析默认心跳报文
      * @param message
      * @return
      */
     default String resolveHeartbeat(byte[] message) {
-        return new String(message, StandardCharsets.UTF_8);
+        if(messageType() == DtuMessageType.ASCII) {
+            return new String(message, StandardCharsets.US_ASCII);
+        } else {
+            return ByteUtil.bytesToHex(message);
+        }
     }
 
     /**
@@ -27,7 +40,11 @@ public interface DtuMessageAware<M extends ServerMessage> {
      * @return
      */
     default String resolveEquipCode(byte[] equipMessage) {
-        return new String(equipMessage, StandardCharsets.UTF_8);
+        if(messageType() == DtuMessageType.ASCII) {
+            return new String(equipMessage, StandardCharsets.US_ASCII);
+        } else {
+            return ByteUtil.bytesToHex(equipMessage);
+        }
     }
 
     /**

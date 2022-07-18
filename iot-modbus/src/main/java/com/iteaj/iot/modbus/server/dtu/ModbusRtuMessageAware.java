@@ -4,10 +4,22 @@ import com.iteaj.iot.modbus.consts.ModbusCode;
 import com.iteaj.iot.modbus.consts.ModbusErrCode;
 import com.iteaj.iot.server.dtu.DefaultDtuMessageAware;
 import com.iteaj.iot.server.dtu.DtuCommonProtocolType;
+import com.iteaj.iot.server.dtu.DtuMessageDecoder;
+import com.iteaj.iot.server.dtu.DtuMessageType;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 
 public class ModbusRtuMessageAware<M extends ModbusRtuForDtuMessage> extends DefaultDtuMessageAware<M> {
+
+    public ModbusRtuMessageAware() { }
+
+    public ModbusRtuMessageAware(DtuMessageType messageType) {
+        super(messageType);
+    }
+
+    public ModbusRtuMessageAware(DtuMessageDecoder decoder) {
+        super(decoder);
+    }
 
     /**
      * 校验是否是标准的modbus协议

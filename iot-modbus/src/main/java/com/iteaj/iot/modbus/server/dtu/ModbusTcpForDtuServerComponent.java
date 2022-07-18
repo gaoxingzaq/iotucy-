@@ -6,6 +6,7 @@ import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpMessageBuilder;
 import com.iteaj.iot.server.dtu.DtuMessageAware;
+import com.iteaj.iot.server.dtu.DtuMessageType;
 import com.iteaj.iot.server.dtu.LengthFieldBasedFrameForDtuDecoderServerComponent;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
@@ -24,15 +25,19 @@ public class ModbusTcpForDtuServerComponent<M extends ModbusTcpForDtuMessage> ex
         this(connectProperties, new ModbusTcpMessageAware<>());
     }
 
-    public ModbusTcpForDtuServerComponent(ConnectProperties connectProperties, int maxFrameLength) {
-        this(connectProperties, maxFrameLength, new ModbusTcpMessageAware<>());
+    public ModbusTcpForDtuServerComponent(ConnectProperties connectProperties, DtuMessageType messageType) {
+        this(connectProperties, new ModbusTcpMessageAware<>(messageType));
     }
 
-    public ModbusTcpForDtuServerComponent(ConnectProperties connectProperties, DtuMessageAware<M> dtuMessageAware) {
+    public ModbusTcpForDtuServerComponent(ConnectProperties connectProperties, ModbusTcpMessageAware<M> dtuMessageAware) {
         this(connectProperties, 1024, dtuMessageAware);
     }
 
-    public ModbusTcpForDtuServerComponent(ConnectProperties connectProperties, int maxFrameLength, DtuMessageAware<M> dtuMessageAware) {
+    public ModbusTcpForDtuServerComponent(ConnectProperties connectProperties, int maxFrameLength, DtuMessageType messageType) {
+        this(connectProperties, maxFrameLength, new ModbusTcpMessageAware<>(messageType));
+    }
+
+    public ModbusTcpForDtuServerComponent(ConnectProperties connectProperties, int maxFrameLength, ModbusTcpMessageAware<M> dtuMessageAware) {
         super(connectProperties, maxFrameLength, 4, 2, 0, 0, true);
         this.setDtuMessageAware(dtuMessageAware);
     }
