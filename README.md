@@ -458,6 +458,9 @@ read03Protocol.request(protocol -> {
 #### 自定义DTU组件
 
 ### 更新日志
+#### v2.5.3
+1. 新增字段来区分dtu注册包和心跳包的报文格式 
+2. 重构dtu报文的释放逻辑
 #### v2.5.2
 1. 修改modbus for dtu的心跳解析方法没有被委托问题
 2. 新增modbus for dtu可以自定义dtu协议
