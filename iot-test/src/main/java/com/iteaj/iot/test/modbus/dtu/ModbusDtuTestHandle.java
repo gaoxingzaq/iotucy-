@@ -45,11 +45,13 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
     @Override
     public Object handle(DtuDeviceSnProtocol deviceSnProtocol) {
         String equipCode = deviceSnProtocol.getEquipCode();
+        // ascii格式
         if(equipCode.startsWith("TCP")) {
             this.modbusTcpDeviceSn = equipCode;
         }
 
-        if(equipCode.startsWith("RTU")) {
+        // 十六进制格式
+        if(equipCode.startsWith("525455")) {
             this.modbusRtuDeviceSn = equipCode;
         }
 

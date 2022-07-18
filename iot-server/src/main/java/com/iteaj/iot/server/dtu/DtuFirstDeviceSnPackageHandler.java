@@ -34,7 +34,7 @@ public class DtuFirstDeviceSnPackageHandler extends ChannelInboundHandlerAdapter
                     byte[] message = new byte[buf.readableBytes()];
 
                     // 解码异常 #I51ASQ
-                    buf.copy().readBytes(message);
+                    buf.duplicate().readBytes(message);
                     // 如果dtu除了上报设备编号的报文外, dtu自身还有其他的功能(心跳或者AT指令)
                     // 注：需要开发者自己做粘包处理
                     ServerMessage serverMessage = messageDecoder.decodeBefore((String) attr.get(), message, buf);
