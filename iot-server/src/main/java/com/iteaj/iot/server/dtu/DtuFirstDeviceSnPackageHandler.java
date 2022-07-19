@@ -26,7 +26,7 @@ public class DtuFirstDeviceSnPackageHandler extends ChannelInboundHandlerAdapter
     public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
         if(msg instanceof ByteBuf) {
             ByteBuf buf = (ByteBuf) msg;
-            while (buf.readableBytes() > 0) { // 如果没有读完需等下一包的到来从而继续读取, 不做循环处理
+            while (buf.isReadable()) { // 如果没有读完需等下一包的到来从而继续读取, 不做循环处理
                 Attribute attr = ctx.channel().attr(CoreConst.EQUIP_CODE);
                 if (attr.get() == null) { // 设备编号不存在说明是DTU第一次上报设备编号
                     buildDeviceSnMessage(ctx, buf);
@@ -37,7 +37,13 @@ public class DtuFirstDeviceSnPackageHandler extends ChannelInboundHandlerAdapter
                     buf.duplicate().readBytes(message);
                     // 如果dtu除了上报设备编号的报文外, dtu自身还有其他的功能(心跳或者AT指令)
                     // 注：需要开发者自己做粘包处理
-                    ServerMessage serverMessage = messageDecoder.decodeBefore((String) attr.get(), message, buf);
+                    ServerMessage serverMessage = null;
+                    try {
+                        serverMessage = messageDecoder.decodeBefore((String) attr.get(), message, buf);
+                    } catch (Exception e) {
+                        // 如果异常直接放弃当前报文
+                        buf.discardReadBytes();
+                    }
                     if (serverMessage != null) {
                         ProtocolType protocolType = ((DtuMessage) serverMessage).getProtocolType();
                         // 交由下一个解码handle处理
@@ -47,7 +53,7 @@ public class DtuFirstDeviceSnPackageHandler extends ChannelInboundHandlerAdapter
                             serverMessage.setChannelId(ctx.channel().id().asShortText());
                             super.channelRead(ctx, serverMessage.readBuild());
 
-                            if(buf.readableBytes() == 0) {
+                            if(!buf.isReadable()) {
                                 buf.release(); // 没有剩余的报文可读取 释放已经读取的报文
                             }
                         }

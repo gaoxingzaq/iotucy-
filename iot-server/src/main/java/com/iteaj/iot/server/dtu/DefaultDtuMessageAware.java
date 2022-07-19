@@ -172,7 +172,7 @@ public class DefaultDtuMessageAware<M extends ServerMessage> implements DtuMessa
     /**
      * 是否是AT指令报文
      * @param message
-     * @return
+     * @return 返回的数据需要从 {@param msg}重新读取
      */
     protected byte[] readAtMsg(String equipCode, byte[] message, ByteBuf msg) {
         return null;
