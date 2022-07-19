@@ -96,6 +96,7 @@ public class DefaultDtuMessageAware<M extends ServerMessage> implements DtuMessa
      * @param equipCode 心跳包和注册包必须一致
      * @return
      */
+    // https://gitee.com/iteaj/iot/issues/I5HO2L
     protected int heartbeatLength(String equipCode) {
         DtuMessageType messageType = getDecoder().messageType();
         if(messageType == DtuMessageType.ASCII) {
