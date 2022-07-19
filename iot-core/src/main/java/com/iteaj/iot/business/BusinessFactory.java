@@ -55,7 +55,9 @@ public abstract class BusinessFactory<T extends ProtocolHandle> implements Initi
         }
 
         mapper.put(type, business);
-        logger.info("注册协议处理器 协议类型[{}] -> 业务类型[{}<{}>]", type.getSimpleName(), business.getClass().getSimpleName(), type.getSimpleName());
+        if(logger.isDebugEnabled()) {
+            logger.debug("注册协议处理器 协议类型[{}] -> 业务类型[{}<{}>]", type.getSimpleName(), business.getClass().getSimpleName(), type.getSimpleName());
+        }
     }
 
     @Override
