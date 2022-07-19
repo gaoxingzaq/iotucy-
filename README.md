@@ -1,4 +1,4 @@
-### 物联网网络中间件(v2.5.1)
+### 物联网网络中间件(v2.5.2)
 使用java语言且基于netty, spring boot, redis等开源项目开发来的物联网网络中间件, 支持udp, tcp通讯等底层协议和http, mqtt, websocket(默认实现和自定义协议头实现), modbus(tcp,rtu),plc,dtu(支持心跳，设备注册功能以及AT协议和自定义协议支持),dtu for modbus tcp,dtu for modbus rtu组件适配 等上层协议. 主打工业物联网底层网络交互、设备管理、数据存储、大数据处理. (其中plc包括西门子S7系列，欧姆龙Fins，罗克韦尔CIP，三菱MC). 数据存储将使用taos数据库以及redis消息队列
 #### 如果您觉得的还可以点个star让更多开发者了解此项目
 #### 主要特性
@@ -13,10 +13,7 @@
 - 支持作为mqtt网关，将从工业物联网采集的数据更加简单方便的发布到mqtt服务器
 - 支持常用的物联网协议比如：mqtt、plc、modbus、websocket
 - 支持通过dtu方式使用modbus协议操作plc
-#### 合作方式(qq: 97235681)
-1. 单设备sdk开发(RMB: 800 - 5000)
-2. 设备协议对接，根据协议数量计算(RMB: 800+)
-3. 完整物联网项目开发(价格详谈)
+
 #### 模拟工具
 1. [QtSwissArmyKnife](https://gitee.com/qsaker/QtSwissArmyKnife) 支持udp、tcp、modbus、websocket、串口等调试
 2. [IotClient](https://github.com/zhaopeiym/IoTClient) 支持plc(西门子，欧姆龙，三菱)，modbus，串口，mqtt，tcp, udp等模拟和调试
@@ -374,21 +371,96 @@ interface MessageHead {
     String getMessageId();
 }
 ```
-
-### 快速上手
-首先创建一个springboot应用，在项目的pom.xml文件里面引入需要的iot模块，以开发服务端为例
+### DTU使用教程
+#### DTU编号注册
+dtu设备连网时发送的第一包将作为可以标识此dtu的唯一编号(DTU设备编号)，基本上所有的dtu都是可以配置注册包和心跳包(默认使用字符串格式)
+#### DTU心跳包
+iot默认的心跳包和dtu编号(DTU设备编号)是一致的， 也就是说dtu配置的心跳包的内容和dtu编号一致的话iot将会作为心跳包(默认使用字符串格式)
+#### DTU + modbus协议
+对于使用modbus协议且通过RS282 RS485连接dtu的设备可以使用已经写好的服务端组件直接开发，以下是使用教程
+1. 首先在自己的spring boot项目的pom.xml文件里面导入jar包
 
 ```
 <dependency>
     <groupId>com.iteaj</groupId>
+    <version>${iot.version}</version>
     <artifactId>iot-server</artifactId>
-    <version>最新版本号</version>
+</dependency>
+<dependency>
+    <groupId>com.iteaj</groupId>
+    <version>${iot.version}</version>
+    <artifactId>iot-modbus</artifactId>
 </dependency>
 ```
+2. 然后需要将用到的modbus对应的组件注入到spring容器
 
+```
+// 如果设备使用modbus rtu协议则使用此组件
+@Bean
+public ModbusRtuForDtuServerComponent modbusRtuForDtuServerComponent() {
+    // 监听7058端口
+    return new ModbusRtuForDtuServerComponent(new ConnectProperties(7058));
+}
 
+// 如果设备使用modbus tcp协议则使用此组件
+@Bean
+public ModbusTcpForDtuServerComponent modbusTcpForDtuServerComponent() {
+    // 监听7068端口
+    return new ModbusTcpForDtuServerComponent(new ConnectProperties(7068));
+}
+```
+3. 最后就是使用通用的modbus协议操作设备了， 我们以03读功能为例说明怎么读取设备的数据
+注意：在操作设备前需要先确保dtu在线，并且dtu已经连接支持modbus协议的设备
+
+```
+// modbus rtu协议操作设备教程
+ModbusRtuForDtuCommonProtocol read03Protocol = ModbusRtuForDtuCommonProtocol.buildRead03(...);
+read03Protocol.request(protocol -> {
+    // 首先判断协议的执行状态
+    if(read03Protocol.getExecStatus() == ExecStatus.success) {
+        ModbusRtuForDtuMessage responseMessage = read03Protocol.responseMessage();
+        ModbusRtuBody body = responseMessage.getBody();
+        if(body.isSuccess()) { // 设备执行指令成功
+            Payload payload = read03Protocol.getPayload();
+            int value = payload.readInt(0);
+            // ...
+        } else { // 设备执行指令失败
+            ModbusErrCode code = body.getErrCode();
+            // ...
+        }
+    }
+    return null;
+});
+
+// modbus tcp协议操作设备教程
+ModbusTcpForDtuCommonProtocol read03Protocol = ModbusTcpForDtuCommonProtocol.buildRead03(...);
+read03Protocol.request(protocol -> {
+    // 首先判断协议的执行状态
+    if(read03Protocol.getExecStatus() == ExecStatus.success) {
+        ModbusTcpForDtuMessage responseMessage = read03Protocol.responseMessage();
+        ModbusTcpBody body = responseMessage.getBody();
+        if(body.isSuccess()) { // 设备执行指令成功
+            Payload payload = read03Protocol.getPayload();
+            int value = payload.readInt(0);
+            // ...
+        } else { // 设备执行指令失败
+            ModbusErrCode code = body.getErrCode();
+            // ...
+        }
+    }
+    return null;
+});
+```
+#### DTU启用AT支持
+
+#### DTU私有指令支持
+
+#### 自定义DTU组件
 
 ### 更新日志
+#### v2.5.3
+1. 新增字段来区分dtu注册包和心跳包的报文格式 
+2. 重构dtu报文的释放逻辑
 #### v2.5.2
 1. 修改modbus for dtu的心跳解析方法没有被委托问题
 2. 新增modbus for dtu可以自定义dtu协议
