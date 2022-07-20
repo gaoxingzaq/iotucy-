@@ -284,7 +284,7 @@ public class ModbusRtuBody implements Message.MessageBody {
 
     @Override
     public String toString() {
-        return ByteUtil.bytesToHex(this.message);
+        return this.getMessage() != null ? ByteUtil.bytesToHexByFormat(this.getMessage()) : "";
     }
 
     @Override

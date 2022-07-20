@@ -219,12 +219,7 @@ public class ModbusTcpBody implements Message.MessageBody {
 
     @Override
     public String toString() {
-        return "ModbusTcpBody{" +
-                "num=" + num +
-                ", start=" + start +
-                ", code=" + code +
-                '}' +
-                " HEX=" + (this.getMessage() != null ? ByteUtil.bytesToHexByFormat(this.getMessage()) : "");
+        return this.getMessage() != null ? ByteUtil.bytesToHexByFormat(this.getMessage()) : "";
     }
 
     @Override
