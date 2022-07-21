@@ -1,26 +1,34 @@
 package com.iteaj.iot.test.server.fixed;
 
+import com.iteaj.iot.IotServeBootstrap;
+import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.redis.handle.RedisListHandle;
 import com.iteaj.iot.server.ServerProtocolHandle;
+import com.iteaj.iot.server.SocketServerComponent;
+import com.iteaj.iot.server.protocol.ServerInitiativeProtocol;
+import com.iteaj.iot.test.ClientSnGen;
+import com.iteaj.iot.test.IotTestHandle;
 import com.iteaj.iot.test.TestConst;
 import com.iteaj.iot.test.taos.TaosBreakerUsingStable;
+import io.netty.channel.Channel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 固定长度+redis测试
  */
 public class FixedLengthClientRequestHandle implements ServerProtocolHandle<FixedLengthClientRequestProtocol>
-        , RedisListHandle<FixedLengthClientRequestProtocol, TaosBreakerUsingStable> {
+        , RedisListHandle<FixedLengthClientRequestProtocol, TaosBreakerUsingStable>, IotTestHandle {
 
+    private String equipCode;
     @Autowired
     private ThreadPoolTaskScheduler scheduler;
-
     private Logger logger = LoggerFactory.getLogger(getClass());
 
     // 从redis消费数据
@@ -32,7 +40,7 @@ public class FixedLengthClientRequestHandle implements ServerProtocolHandle<Fixe
     // 此方法直接写业务
     @Override
     public Object handle(FixedLengthClientRequestProtocol protocol) {
-        final String equipCode = protocol.getEquipCode();
+        final String equipCode = this.equipCode = protocol.getEquipCode();
 
         scheduler.execute(() -> {
             final long id = Thread.currentThread().getId();
@@ -94,4 +102,47 @@ public class FixedLengthClientRequestHandle implements ServerProtocolHandle<Fixe
         return "Fixed_Redis_Key";
     }
 
+    @Override
+    public void start() throws Exception {
+        String equipCode = ClientSnGen.getMessageId();
+
+        SocketServerComponent serverComponent = IotServeBootstrap.getServerComponent(FixedLengthServerMessage.class);
+        Channel channel = serverComponent.getDeviceManager().find(this.equipCode);
+        if(channel.isActive()) {
+            channel.deregister();
+            new FixedLengthServerRequestProtocol(this.equipCode).timeout(2000).request(protocol -> {
+                if(protocol.getExecStatus() != ExecStatus.success) {
+                    logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "设备解除注册异步测试", "request()", equipCode, "通过(" + protocol.getExecStatus() + ")");
+                } else {
+                    logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "设备解除注册异步测试", "request()", equipCode, "失败");
+                }
+            });
+
+            new FixedLengthServerRequestProtocol(this.equipCode).sync(2000).request(protocol -> {
+                if(protocol.getExecStatus() != ExecStatus.success) {
+                    logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "设备解除注册同步测试", "sync(long) + request()", equipCode, "通过("+protocol.getExecStatus()+")");
+                } else {
+                    logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "设备解除注册同步测试", "sync(long) + request()", equipCode, "失败");
+                }
+            });
+        }
+        try {
+            new FixedLengthServerRequestProtocol(equipCode).request();
+        } catch (ProtocolException e) {
+            logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "无设备异步测试", "request()", equipCode, "通过("+e.getMessage()+")");
+        }
+
+        try {
+            new FixedLengthServerRequestProtocol(equipCode).sync(1000).request();
+        } catch (ProtocolException e) {
+            logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "无设备同步测试", "sync(long) + request()", equipCode, "通过("+e.getMessage()+")");
+        }
+
+        TimeUnit.SECONDS.sleep(2);
+    }
+
+    @Override
+    public int getOrder() {
+        return 1000 * 50;
+    }
 }
