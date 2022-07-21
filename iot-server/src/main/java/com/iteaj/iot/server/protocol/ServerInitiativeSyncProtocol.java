@@ -3,6 +3,7 @@ package com.iteaj.iot.server.protocol;
 import com.iteaj.iot.IotServeBootstrap;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.ProtocolType;
+import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.SocketServerComponent;
 import io.netty.channel.Channel;
@@ -45,16 +46,15 @@ public abstract class ServerInitiativeSyncProtocol<M extends ServerMessage> exte
             // 死锁校验
             syncDeadValidate(channel);
 
-            // 同步请求处理
-            syncRequestHandle(component, channel);
+            // 请求报文处理
+            requestMessageHandle(component, channel);
 
             /**
              * 同一连接使用同步的方式调用
              */
             synchronized (channel) {
                 //向客户端写出协议
-                ChannelFuture channelFuture = this.writeAndFlush(component);
-                if(channelFuture == null) {
+                if(this.writeAndFlush(component) != ExecStatus.success) {
                     // 执行业务
                     exec(getProtocolHandle());
                     return;
@@ -86,7 +86,14 @@ public abstract class ServerInitiativeSyncProtocol<M extends ServerMessage> exte
         }
     }
 
-    protected void syncRequestHandle(SocketServerComponent component, Channel channel) { }
+    /**
+     * 做一些请求报文对象{@link ServerMessage}的初始化工作
+     * @param component
+     * @param channel
+     */
+    protected void requestMessageHandle(SocketServerComponent component, Channel channel) {
+        requestMessage().setChannelId(channel.id().asShortText());
+    }
 
     @Override
     public abstract ProtocolType protocolType();

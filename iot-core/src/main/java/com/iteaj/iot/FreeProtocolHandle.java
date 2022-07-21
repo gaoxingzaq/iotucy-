@@ -5,4 +5,6 @@ package com.iteaj.iot;
  */
 public interface FreeProtocolHandle<T extends Protocol> extends ProtocolHandle<T> {
 
+    @Override
+    Object handle(T protocol);
 }

@@ -53,7 +53,8 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeSyncProtocol<
     }
 
     @Override
-    protected void syncRequestHandle(SocketServerComponent component, Channel channel) {
+    protected void requestMessageHandle(SocketServerComponent component, Channel channel) {
+        super.requestMessageHandle(component, channel);
         requestMessage().getHead().setMessageId(channel.id().asShortText());
     }
 

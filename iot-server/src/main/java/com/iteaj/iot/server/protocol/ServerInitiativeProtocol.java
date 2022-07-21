@@ -2,25 +2,23 @@ package com.iteaj.iot.server.protocol;
 
 import com.iteaj.iot.*;
 import com.iteaj.iot.business.BusinessFactory;
-import com.iteaj.iot.client.ClientProxySync;
 import com.iteaj.iot.client.ClientProxyServerProtocol;
-import com.iteaj.iot.proxy.ProxyClientMessageUtil;
-import com.iteaj.iot.proxy.ProxyServerMessage;
-import com.iteaj.iot.proxy.ProxyClientResponseBody;
+import com.iteaj.iot.client.ClientProxySync;
 import com.iteaj.iot.consts.ExecStatus;
-import com.iteaj.iot.server.SocketServerComponent;
-import com.iteaj.iot.server.ServerSocketProtocol;
+import com.iteaj.iot.proxy.ProxyClientMessageUtil;
+import com.iteaj.iot.proxy.ProxyClientResponseBody;
+import com.iteaj.iot.proxy.ProxyServerMessage;
 import com.iteaj.iot.server.ServerMessage;
+import com.iteaj.iot.server.ServerSocketProtocol;
+import com.iteaj.iot.server.SocketServerComponent;
 import com.iteaj.iot.server.manager.DevicePipelineManager;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
-import io.netty.channel.ChannelFutureListener;
 
 import java.io.IOException;
 import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 
 /**
  * 用来声明此协议是由服务端主动向客户端发起的
@@ -114,6 +112,14 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
 
     /**
      * 平台主动向外发起请求
+     * @see #request(FreeProtocolHandle)
+     */
+    public void request(ServerProtocolCallHandle handle) throws ProtocolException {
+        this.request((FreeProtocolHandle) handle);
+    }
+
+    /**
+     * 平台主动向外发起请求
      */
     public <P extends ServerInitiativeProtocol<M>> void request(FreeProtocolHandle<P> handle) throws ProtocolException {
         this.freeProtocolHandle = handle;
@@ -135,11 +141,18 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
             //获取客户端管理器
             SocketServerComponent component = IotServeBootstrap.getServerComponent(requestMessage().getClass());
             if(component == null) {
-                throw new ProtocolException("获取不到["+responseMessage().getClass().getSimpleName()+"]对应的组件");
+                throw new IllegalStateException("获取不到["+responseMessage().getClass().getSimpleName()+"]对应的组件");
             }
 
-            ChannelFuture future = writeAndFlush(component);
-            if (future == null) {
+            // 获取并校验设备连接
+            Channel channel = component.getDeviceManager().find(getEquipCode());
+            if(channel == null) {
+                throw new IllegalStateException("无此设备或设备断线["+getEquipCode()+"]");
+            }
+
+            this.requestMessageHandle(component, channel);
+
+            if (writeAndFlush(component) != ExecStatus.success) {
                 // 写失败, 直接执行业务
                 exec(getProtocolHandle());
                 return;
@@ -150,7 +163,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
              * @see #getTimeout() 等待超时
              */
             if(isSyncRequest()) {
-                syncDeadValidate(future.channel());
+                syncDeadValidate(channel);
 
                 boolean await = getDownLatch().await(getTimeout(), TimeUnit.MILLISECONDS);
                 if(!await) {
@@ -167,46 +180,45 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
             if(e instanceof ProtocolException) {
                 throw e;
             } else {
-                throw new ProtocolException("请求异常", e);
+                throw new ProtocolException(e.getMessage(), e);
             }
         }
     }
 
     /**
+     * 做一些请求报文对象{@link ServerMessage}的初始化工作
+     * @param component
+     * @param channel
+     */
+    protected void requestMessageHandle(SocketServerComponent component, Channel channel) {
+        requestMessage().setChannelId(channel.id().asShortText());
+    }
+
+    /**
      * 写报文到客户端
      * @param component
-     * @return
+     * @return true 成功  false 失败
      * @throws InterruptedException
      */
-    protected ChannelFuture writeAndFlush(SocketServerComponent component) throws InterruptedException {
-        Optional<ChannelFuture> optional = component.writeAndFlush(getEquipCode(), this);
-        ChannelFuture future = optional.orElse(null);
+    protected ExecStatus writeAndFlush(SocketServerComponent component) throws InterruptedException {
+        ExecStatus result = getExecStatus();
+        ChannelFuture future = (ChannelFuture) component.writeAndFlush(getEquipCode(), this).get();
 
-        //先等待写出完成
-        if(optional.isPresent()) {
-            boolean await = future.await(getTimeout(), TimeUnit.MILLISECONDS);
-            if(!await) {
-                setExecStatus(ExecStatus.timeout);
-            }
-
-            if(future.cause() != null) {
-                this.setExecStatus(ExecStatus.fail);
-                this.reason = future.cause().getMessage();
-            }
-        } else {
-            this.reason = "设备断线或不在线";
-            setExecStatus(ExecStatus.offline);
+        if(!future.await(getTimeout(), TimeUnit.MILLISECONDS)) {
+            this.reason = "请求超时";
+            setExecStatus(result = ExecStatus.timeout);
         }
 
-        if(getExecStatus() != ExecStatus.success) {
-            return null;
+        if(!future.isSuccess()) {
+            this.setExecStatus(result = ExecStatus.fail);
+            this.reason = future.cause() != null ? future.cause().getMessage() : "请求失败";
         } else if(logger.isDebugEnabled()){
             M message = requestMessage();
             logger.debug("服务端主动协议 平台请求客户端 - 客户端编号: {} - 协议类型: {} - messageId: {} - 报文: {}",
                     getEquipCode(), protocolType(), message.getHead().getMessageId(), message);
         }
 
-        return future;
+        return result;
     }
 
     /**
@@ -221,6 +233,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
     }
 
     protected void execTimeoutHandle(SocketServerComponent component) {
+        this.reason = "请求超时";
         setExecStatus(ExecStatus.timeout);
         if(isRelation()) { // 移除掉对应的协议
             try {
@@ -256,9 +269,9 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
      * @param timeout 阻塞超时时间
      * @return
      */
-    public ServerInitiativeProtocol sync(long timeout) {
+    public <P extends ServerInitiativeProtocol> P sync(long timeout) {
         setDownLatch(new CountDownLatch(1));
-        return timeout(timeout);
+        return (P) timeout(timeout);
     }
 
     @Override
