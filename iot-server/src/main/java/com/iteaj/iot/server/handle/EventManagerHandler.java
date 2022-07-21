@@ -135,12 +135,13 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
 
                     deviceManager.add(equipCode, ctx.channel());
 
-                    //触发设备上线事件
-                    IotServeBootstrap.publishApplicationEvent(new ClientStatusEvent(equipCode, ClientStatus.online, component));
-
                     if(logger.isDebugEnabled()) {
                         logger.debug("客户端上线({}) - 客户端编号: {} - 客户端地址: {}", component.getName(), equipCode, ctx.channel().remoteAddress());
                     }
+
+                    //触发设备上线事件
+                    IotServeBootstrap.publishApplicationEvent(new ClientStatusEvent(equipCode, ClientStatus.online, component));
+
                 }
             } else {
                 logger.error("注册设备编号({}) 报文头未设置设备编号导致设备注册失败 - 客户端地址: {}", component.getName(), ctx.channel().remoteAddress()); return;
