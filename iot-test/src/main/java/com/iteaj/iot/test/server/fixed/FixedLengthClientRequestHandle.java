@@ -110,6 +110,14 @@ public class FixedLengthClientRequestHandle implements ServerProtocolHandle<Fixe
         Channel channel = serverComponent.getDeviceManager().find(this.equipCode);
         if(channel.isActive()) {
             channel.deregister();
+            new FixedLengthServerRequestProtocol(this.equipCode).sync(2000).request(protocol -> {
+                if(protocol.getExecStatus() != ExecStatus.success) {
+                    logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "设备解除注册同步测试", "sync(long) + request()", equipCode, "通过("+protocol.getExecStatus()+")");
+                } else {
+                    logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "设备解除注册同步测试", "sync(long) + request()", equipCode, "失败");
+                }
+            });
+
             new FixedLengthServerRequestProtocol(this.equipCode).timeout(2000).request(protocol -> {
                 if(protocol.getExecStatus() != ExecStatus.success) {
                     logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "设备解除注册异步测试", "request()", equipCode, "通过(" + protocol.getExecStatus() + ")");
@@ -118,13 +126,8 @@ public class FixedLengthClientRequestHandle implements ServerProtocolHandle<Fixe
                 }
             });
 
-            new FixedLengthServerRequestProtocol(this.equipCode).sync(2000).request(protocol -> {
-                if(protocol.getExecStatus() != ExecStatus.success) {
-                    logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "设备解除注册同步测试", "sync(long) + request()", equipCode, "通过("+protocol.getExecStatus()+")");
-                } else {
-                    logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "设备解除注册同步测试", "sync(long) + request()", equipCode, "失败");
-                }
-            });
+            // 关闭此链接
+            channel.close();
         }
         try {
             new FixedLengthServerRequestProtocol(equipCode).request();
