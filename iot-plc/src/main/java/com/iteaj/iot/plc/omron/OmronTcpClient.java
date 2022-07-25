@@ -58,7 +58,7 @@ public class OmronTcpClient extends PlcTcpClient {
                     OmronTcpClient.this.setSuccess();
 
                     // 发布客户端上线事件
-                    IotClientBootstrap.publishApplicationEvent(new ClientStatusEvent(this, ClientStatus.online, getClientComponent()));
+                    IotClientBootstrap.publishApplicationEvent(new ClientStatusEvent(OmronTcpClient.this, ClientStatus.online, getClientComponent()));
                     if(logger.isDebugEnabled()) {
                         logger.debug("PLC({}) 握手响应 - 状态：{} - 报文：{}"
                                 , getName(), "成功", ByteUtil.bytesToHex(message));

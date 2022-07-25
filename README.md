@@ -461,6 +461,9 @@ read03Protocol.request(protocol -> {
 #### v2.5.3
 1. 新增字段来区分dtu注册包和心跳包的报文格式 
 2. 重构dtu报文的释放逻辑
+3. 重构ProtocolHandleProxy的代理逻辑
+4. 新增并完善协议api的测试用例
+5. 重构写数据到库的底层逻辑和架构 便以扩展更多数据库和使用者自定义对接
 #### v2.5.2
 1. 修改modbus for dtu的心跳解析方法没有被委托问题
 2. 新增modbus for dtu可以自定义dtu协议

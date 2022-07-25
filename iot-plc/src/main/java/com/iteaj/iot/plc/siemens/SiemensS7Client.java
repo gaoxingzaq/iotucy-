@@ -80,7 +80,7 @@ public class SiemensS7Client extends PlcTcpClient {
                 } else {
                     SiemensS7Client.this.setSuccess();
                     // 发布客户端上线事件
-                    IotClientBootstrap.publishApplicationEvent(new ClientStatusEvent(this, ClientStatus.online, getClientComponent()));
+                    IotClientBootstrap.publishApplicationEvent(new ClientStatusEvent(SiemensS7Client.this, ClientStatus.online, getClientComponent()));
 
                     if(logger.isDebugEnabled()) {
                         logger.debug("PLC({}) 报文协商响应(初始化完成) - 型号：{} - 状态：{} - 报文：{}", getName(), getConfig().getModel(), "成功", ByteUtil.bytesToHex(message));
