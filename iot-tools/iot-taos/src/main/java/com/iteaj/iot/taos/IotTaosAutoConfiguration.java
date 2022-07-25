@@ -1,10 +1,16 @@
 package com.iteaj.iot.taos;
 
 import com.iteaj.iot.taos.proxy.TaosHandleProxyMatcher;
+import org.springframework.beans.BeansException;
+import org.springframework.beans.factory.BeanFactory;
+import org.springframework.beans.factory.BeanFactoryAware;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
+import org.springframework.boot.autoconfigure.AutoConfigureBefore;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -21,16 +27,31 @@ import javax.sql.DataSource;
  */
 @Configuration
 @EnableScheduling
-public class IotTaosAutoConfiguration {
+@EnableConfigurationProperties(IotTaosProperties.class)
+public class IotTaosAutoConfiguration implements BeanFactoryAware {
+
+    public static BeanFactory beanFactory;
+
+    @Override
+    public void setBeanFactory(BeanFactory beanFactory) throws BeansException {
+        IotTaosAutoConfiguration.beanFactory = beanFactory;
+    }
 
     @Configuration
     @AutoConfigureAfter(DataSourceAutoConfiguration.class)
     public static class DataSourceConfiguration {
 
         @Bean
-        @ConditionalOnMissingBean(name = "jdbcTemplate")
-        public JdbcTemplate jdbcTemplate(DataSource dataSource) {
+        @ConditionalOnMissingBean(name = "taosJdbcTemplate")
+        public JdbcTemplate taosJdbcTemplate(IotTaosProperties properties) {
+            DataSource dataSource = properties.getDatasource().build();
             return new JdbcTemplate(dataSource);
+        }
+
+        @Bean
+        @ConditionalOnMissingBean(name = "taosDataSource")
+        public DataSource taosDataSource(IotTaosProperties properties) {
+            return properties.getDatasource().build();
         }
     }
 
@@ -38,12 +59,6 @@ public class IotTaosAutoConfiguration {
     @ConditionalOnMissingBean(TaosSqlManager.class)
     public TaosSqlManager taosSqlManager() {
         return new DefaultTaosSqlManager();
-    }
-
-    @Bean
-    @ConditionalOnMissingBean(TaosSqlContextScheduler.class)
-    public TaosSqlContextScheduler taosSqlContextScheduler() {
-        return new DefaultSqlContextScheduler();
     }
 
     @Bean
