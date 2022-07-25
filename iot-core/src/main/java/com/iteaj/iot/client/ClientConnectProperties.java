@@ -42,12 +42,7 @@ public class ClientConnectProperties extends ConnectProperties {
     }
 
     public ClientConnectProperties(String remoteHost, Integer remotePort) {
-        super(remoteHost, remotePort);
-    }
-
-    public ClientConnectProperties(String remoteHost, Integer remotePort, Integer localPort) {
-        super(remoteHost, remotePort);
-        this.localPort = localPort;
+        this(remoteHost, remotePort, (Integer) null);
     }
 
     public ClientConnectProperties(String remoteHost, Integer remotePort, String connectKey) {
@@ -55,10 +50,15 @@ public class ClientConnectProperties extends ConnectProperties {
         this.connectKey = connectKey;
     }
 
+    public ClientConnectProperties(String remoteHost, Integer remotePort, Integer localPort) {
+        this(remoteHost, remotePort, null, localPort);
+    }
+
     public ClientConnectProperties(String remoteHost, Integer remotePort, String localHost, Integer localPort) {
         super(remoteHost, remotePort);
         this.localHost = localHost;
         this.localPort = localPort;
+        this.connectKey = remoteHost + ":" + remotePort;
     }
 
     public ClientConnectProperties(Integer remotePort, long allIdleTime, long readerIdleTime, long writerIdleTime) {
@@ -67,6 +67,7 @@ public class ClientConnectProperties extends ConnectProperties {
 
     public ClientConnectProperties(String remoteHost, Integer remotePort, long allIdleTime, long readerIdleTime, long writerIdleTime) {
         super(remoteHost, remotePort, allIdleTime, readerIdleTime, writerIdleTime);
+        this.connectKey = remoteHost + ":" + remotePort;
     }
 
     public SocketAddress remoteSocketAddress() {
@@ -94,9 +95,13 @@ public class ClientConnectProperties extends ConnectProperties {
      */
     public String connectKey() {
         if(connectKey == null) {
-            this.connectKey = getHost() + ":" + getPort();
+            return getHost() + ":" + getPort();
         }
 
+        return connectKey;
+    }
+
+    protected String getConnectKey() {
         return connectKey;
     }
 

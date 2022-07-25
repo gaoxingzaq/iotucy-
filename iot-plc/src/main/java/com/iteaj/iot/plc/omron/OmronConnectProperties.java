@@ -15,38 +15,24 @@ public class OmronConnectProperties extends ClientConnectProperties {
      */
     private byte DA1;
 
-    private String omronConnectKey;
-
     protected OmronConnectProperties() { }
 
     public OmronConnectProperties(String remoteHost, Integer remotePort) {
-        super(remoteHost, remotePort);
-        this.setHost(remoteHost);
+        this(remoteHost, remotePort, null);
     }
 
     public OmronConnectProperties(String remoteHost, Integer remotePort, String localHost) {
-        super(remoteHost, remotePort, localHost, null);
-        this.setHost(remoteHost);
-        this.setLocalHost(localHost);
+        this(remoteHost, remotePort, localHost, null);
     }
 
     public OmronConnectProperties(String remoteHost, Integer remotePort, String localHost, Integer localPort) {
         super(remoteHost, remotePort, localHost, localPort);
+        this.setHost(remoteHost); this.setLocalHost(localHost);
     }
 
-    public OmronConnectProperties(String remoteHost, Integer remotePort, long allIdleTime, long readerIdleTime, long writerIdleTime) {
+    public OmronConnectProperties(String remoteHost, Integer remotePort, String localHost, long allIdleTime, long readerIdleTime, long writerIdleTime) {
         super(remoteHost, remotePort, allIdleTime, readerIdleTime, writerIdleTime);
-        this.setHost(remoteHost);
-    }
-
-    @Override
-    public String connectKey() {
-        if(this.omronConnectKey == null) {
-            this.omronConnectKey = super.connectKey() + ":" + SA1 + ":" + DA1;
-            this.setConnectKey(this.omronConnectKey);
-        }
-
-        return this.omronConnectKey;
+        this.setHost(remoteHost); this.setLocalHost(localHost);
     }
 
     public byte getSA1() {

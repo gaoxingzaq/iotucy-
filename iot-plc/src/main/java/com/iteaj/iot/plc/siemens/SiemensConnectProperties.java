@@ -31,7 +31,11 @@ public class SiemensConnectProperties extends ClientConnectProperties {
         this(remoteHost, 102, model);
     }
 
-    public SiemensConnectProperties(String remoteHost, int remotePort, SiemensModel model) {
+    public SiemensConnectProperties(String remoteHost, SiemensModel model, byte slot, byte rack) {
+        this(remoteHost, 102, model, slot, rack);
+    }
+
+    public SiemensConnectProperties(String remoteHost, Integer remotePort, SiemensModel model) {
         this(remoteHost, remotePort, model, (byte) 0, (byte) 0);
     }
 
@@ -41,10 +45,19 @@ public class SiemensConnectProperties extends ClientConnectProperties {
     }
 
     public SiemensConnectProperties(String remoteHost, int remotePort, SiemensModel model, byte slot, byte rack) {
-        super(remoteHost, remotePort, remoteHost + ":" + remotePort + ":" + model + ":" + rack + "_" + slot);
+        super(remoteHost, remotePort, remoteHost + ":" + remotePort + ":" + rack + "_" + slot);
         this.slot = slot;
         this.rack = rack;
         this.model = model;
+    }
+
+    @Override
+    public String connectKey() {
+        if(getConnectKey() == null) {
+            return super.connectKey() + ":" + this.getRack() + "_" + this.getSlot();
+        }
+
+        return this.getConnectKey();
     }
 
     public SiemensModel getModel() {
