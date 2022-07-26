@@ -1,9 +1,9 @@
 ### 物联网网络中间件(v2.5.2)
 使用java语言且基于netty, spring boot, redis等开源项目开发来的物联网网络中间件, 支持udp, tcp通讯等底层协议和http, mqtt, websocket(默认实现和自定义协议头实现), modbus(tcp,rtu),plc,dtu(支持心跳，设备注册功能以及AT协议和自定义协议支持),dtu for modbus tcp,dtu for modbus rtu组件适配 等上层协议. 主打工业物联网底层网络交互、设备管理、数据存储、大数据处理. (其中plc包括西门子S7系列，欧姆龙Fins，罗克韦尔CIP，三菱MC). 数据存储将使用taos数据库以及redis消息队列
 #### 如果您觉得的还可以点个star让更多开发者了解此项目
-- [项目演示](http://iot.iteaj.com/#/login)
-- [演示项目后端](https://gitee.com/iteaj/iboot)
-- [演示项目前端](https://gitee.com/iteaj/ivzone)
+- [项目演示网址](http://iot.iteaj.com/#/login)
+- [演示项目后端代码](https://gitee.com/iteaj/iboot)
+- [演示项目前端代码](https://gitee.com/iteaj/ivzone)
 #### 主要特性
 - 支持服务端启动监听多个端口, 统一所有协议可使用的api接口
 - 包含一套代理客户端通信协议，支持调用：客户端 -> 服务端 -> 设备 -> 服务端 -> 客户端
