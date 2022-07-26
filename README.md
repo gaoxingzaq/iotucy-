@@ -1,6 +1,9 @@
 ### 物联网网络中间件(v2.5.2)
 使用java语言且基于netty, spring boot, redis等开源项目开发来的物联网网络中间件, 支持udp, tcp通讯等底层协议和http, mqtt, websocket(默认实现和自定义协议头实现), modbus(tcp,rtu),plc,dtu(支持心跳，设备注册功能以及AT协议和自定义协议支持),dtu for modbus tcp,dtu for modbus rtu组件适配 等上层协议. 主打工业物联网底层网络交互、设备管理、数据存储、大数据处理. (其中plc包括西门子S7系列，欧姆龙Fins，罗克韦尔CIP，三菱MC). 数据存储将使用taos数据库以及redis消息队列
 #### 如果您觉得的还可以点个star让更多开发者了解此项目
+- [项目演示网址(支持DTU和PLC调试)](http://iot.iteaj.com/#/login)
+- [演示项目后端代码(springboot)](https://gitee.com/iteaj/iboot)
+- [演示项目前端代码(vue3+antdv3+vite2)](https://gitee.com/iteaj/ivzone)
 #### 主要特性
 - 支持服务端启动监听多个端口, 统一所有协议可使用的api接口
 - 包含一套代理客户端通信协议，支持调用：客户端 -> 服务端 -> 设备 -> 服务端 -> 客户端
@@ -456,7 +459,9 @@ read03Protocol.request(protocol -> {
 #### DTU私有指令支持
 
 #### 自定义DTU组件
-
+### netty使用教程
+#### netty内存释放检测
+1. jvm启动参数加上(不建议正式环境使用)：-Dio.netty.leakDetectionLevel=paranoid -Dio.netty.leakDetection.targetRecords=8
 ### 更新日志
 #### v2.5.3
 1. 新增字段来区分dtu注册包和心跳包的报文格式 
@@ -466,6 +471,7 @@ read03Protocol.request(protocol -> {
 5. 重构写数据到库的底层逻辑和架构 便以扩展更多数据库和使用者自定义对接
 6. 修改客户端connectKey的构造生成方式
 7. 修改plc客户端监听连接事件时事件源错误问题
+8. 修改plc(西门子和欧姆龙)内存没有释放问题
 #### v2.5.2
 1. 修改modbus for dtu的心跳解析方法没有被委托问题
 2. 新增modbus for dtu可以自定义dtu协议
