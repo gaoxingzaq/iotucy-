@@ -52,7 +52,8 @@ public class SiemensS7Client extends PlcTcpClient {
             public SocketMessage doTcpDecode(ChannelHandlerContext ctx, ByteBuf decode) {
                 int readableBytes = (decode).readableBytes();
                 byte[] message = new byte[readableBytes];
-                (decode).readBytes(message);
+                (decode).readBytes(message).release();
+
                 if(message[8] == 0x03) { // 0x03 属于读写指令的响应
                     String messageId = ctx.channel().id().asShortText();
                     return new SiemensS7Message(message).setChannelId(messageId);

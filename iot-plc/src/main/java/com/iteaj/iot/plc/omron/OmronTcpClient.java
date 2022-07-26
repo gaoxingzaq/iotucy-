@@ -49,7 +49,7 @@ public class OmronTcpClient extends PlcTcpClient {
             public SocketMessage doTcpDecode(ChannelHandlerContext ctx, ByteBuf decode) {
                 int readableBytes = (decode).readableBytes();
                 byte[] message = new byte[readableBytes];
-                (decode).readBytes(message);
+                (decode).readBytes(message).release();
 
                 if(message.length != 24) {
                     String channelId = ctx.channel().id().asShortText();

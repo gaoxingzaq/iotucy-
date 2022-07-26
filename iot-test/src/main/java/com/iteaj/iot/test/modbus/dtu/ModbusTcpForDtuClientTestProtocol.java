@@ -26,6 +26,7 @@ public class ModbusTcpForDtuClientTestProtocol extends ServerInitiativeProtocol<
         ModbusTcpHeader header = ModbusTcpHeader.copy(requestMessage().getHead());
 
         ModbusTcpClientCommonProtocol commonProtocol = ModbusTcpClientCommonProtocol.build(header, body);
+        // 可能会提示死锁问题, 这里由于需要同步测试所以有一定的概率导致死锁 并没有逻辑问题
         commonProtocol.sync(2000).request(protocol -> {
             if(protocol.getExecStatus() == ExecStatus.success) {
                 this.message = commonProtocol.responseMessage();
