@@ -459,7 +459,9 @@ read03Protocol.request(protocol -> {
 #### DTU私有指令支持
 
 #### 自定义DTU组件
-
+### netty使用教程
+#### netty内存释放检测
+1. jvm启动参数加上：-Dio.netty.leakDetectionLevel=paranoid -Dio.netty.leakDetection.targetRecords=8
 ### 更新日志
 #### v2.5.3
 1. 新增字段来区分dtu注册包和心跳包的报文格式 
