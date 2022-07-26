@@ -2,6 +2,7 @@ package com.iteaj.iot.client.mqtt.gateway;
 
 import com.iteaj.iot.client.mqtt.message.MqttClientMessage;
 import com.iteaj.iot.client.mqtt.message.MqttMessageHead;
+import com.iteaj.iot.utils.ByteUtil;
 import io.netty.handler.codec.mqtt.MqttQoS;
 
 public class MqttGatewayMessage extends MqttClientMessage {
@@ -29,5 +30,10 @@ public class MqttGatewayMessage extends MqttClientMessage {
     @Override
     protected MqttMessageHead doBuild(byte[] payload) {
         return null;
+    }
+
+    @Override
+    public String toString() {
+        return "MqttGatewayMessage{message="+ByteUtil.bytesToHexByFormat(getBody().getMessage())+"}";
     }
 }

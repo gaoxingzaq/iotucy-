@@ -15,8 +15,8 @@ public class RedisProxyMatcher implements ProtocolHandleProxyMatcher {
     }
 
     @Override
-    public ProtocolHandleInvocationHandler invocationHandler(Object target) {
-        return new ProtocolHandleInvocationHandler(target) {
+    public ProtocolHandleInvocationHandler invocationHandler(Object target, ProtocolHandleProxy handleProxy) {
+        return new ProtocolHandleInvocationHandler(target, handleProxy) {
 
             @Override
             protected Class<? extends ProtocolHandleProxy> getProxyClass() {

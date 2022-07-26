@@ -39,13 +39,13 @@ public class IotTaosAutoConfiguration implements BeanFactoryAware {
 
     @Configuration
     @AutoConfigureAfter(DataSourceAutoConfiguration.class)
-    public static class DataSourceConfiguration {
+    public static class TaosDataSourceConfiguration {
 
         @Bean
         @ConditionalOnMissingBean(name = "taosJdbcTemplate")
         public JdbcTemplate taosJdbcTemplate(IotTaosProperties properties) {
             DataSource dataSource = properties.getDatasource().build();
-            return new JdbcTemplate(dataSource);
+            return IotTaos.databaseSource.taosJdbcTemplate = new JdbcTemplate(dataSource);
         }
 
         @Bean

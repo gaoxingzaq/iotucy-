@@ -1,6 +1,5 @@
 package com.iteaj.iot.handle.proxy;
 
-import com.iteaj.iot.ProtocolHandle;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.config.BeanPostProcessor;
@@ -12,20 +11,20 @@ import java.util.stream.Collectors;
 /**
  * 只支持接口代理
  */
-public class ProtocolProxyHandlePostProcessor implements BeanPostProcessor{
+public class ProtocolHandleProxyPostProcessor implements BeanPostProcessor {
 
     private List<ProtocolHandleProxyMatcher> matchers;
     private ConfigurableListableBeanFactory beanFactory;
     private ObjectProvider<ProtocolHandleProxyMatcher> beanProvider;
 
-    public ProtocolProxyHandlePostProcessor(ConfigurableListableBeanFactory beanFactory) {
+    public ProtocolHandleProxyPostProcessor(ConfigurableListableBeanFactory beanFactory) {
         this.beanFactory = beanFactory;
         this.beanProvider = beanFactory.getBeanProvider(ProtocolHandleProxyMatcher.class);
     }
 
     @Override
     public Object postProcessAfterInitialization(Object bean, String beanName) throws BeansException {
-        if(bean instanceof ProtocolHandle) {
+        if(bean instanceof ProtocolHandleProxy) {
             if(matchers == null) {
                 this.matchers = this.beanProvider.orderedStream().collect(Collectors.toList());
             }
@@ -35,7 +34,7 @@ public class ProtocolProxyHandlePostProcessor implements BeanPostProcessor{
                 Object proxy = bean;
                 for (ProtocolHandleProxyMatcher matcher : this.matchers) {
                     if(matcher.matcher(bean)) {
-                        proxy = matcher.createProxy(proxy);
+                        proxy = matcher.createProxy(proxy, (ProtocolHandleProxy) bean);
                     }
                 }
 

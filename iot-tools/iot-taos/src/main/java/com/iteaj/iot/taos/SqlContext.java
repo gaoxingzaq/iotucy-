@@ -9,16 +9,13 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.SqlParameterValue;
 import org.springframework.util.CollectionUtils;
 
-import java.io.Serializable;
 import java.util.*;
 
-public class SqlContext implements Runnable {
+public class SqlContext {
 
-    private EntityMetas meta;
+    private TaosSqlMeta meta;
 
     private TaosHandle taosHandle;
-
-    private JdbcTemplate jdbcTemplate;
 
     private TruncateLinkedList<EntitySql> entitySqls;
 
@@ -26,7 +23,7 @@ public class SqlContext implements Runnable {
     private static ExpressionParser parser = new SpelExpressionParser();
     private static Logger logger = LoggerFactory.getLogger(SqlContext.class);
 
-    public SqlContext(EntityMetas meta) {
+    public SqlContext(TaosSqlMeta meta) {
         this.meta = meta;
         this.entitySqls = new TruncateLinkedList<>();
     }
@@ -55,7 +52,7 @@ public class SqlContext implements Runnable {
         }
 
         StringBuilder sb = new StringBuilder(Insert);
-        EntityMetas meta = this.getMeta();
+        TaosSqlMeta meta = this.getMeta();
 
         Map<String, List<EntitySql>> stringListMap = new HashMap<>();
         List<SqlParameterValue> parameterValues = new ArrayList<>();
@@ -121,42 +118,6 @@ public class SqlContext implements Runnable {
         return parser.parseExpression(tableName).getValue(entity, String.class);
     }
 
-    @Override
-    public void run() {
-        try {
-            int maxOfPeer = this.getTaosHandle().maxOfPeer();
-            do {
-                final int size = this.entitySqls.size();
-                if(size <= 0) return;
-
-                final int truncateIndex = maxOfPeer > size ? size : maxOfPeer;
-                List<EntitySql> entitySqls = this.entitySqls.subList(0, truncateIndex);
-
-                SqlExecContext  execContext = this.getExecContext(entitySqls, size - truncateIndex);
-                this.doUpdate(execContext, this.jdbcTemplate);
-
-                synchronized (this) {
-                    // 移除已经入库的记录
-                    this.entitySqls.truncate(truncateIndex);
-                }
-
-            } while (this.entitySqls.size() > maxOfPeer);
-        } catch (TaosException e) {
-
-        } catch (Exception e) {
-            logger.error("写入Sql失败", e);
-        }
-    }
-
-    /**
-     * 单条数据入库
-     * @param entity
-     * @return
-     */
-    public int update(Object entity) {
-        return this.doUpdate(this.getExecContext(entity), this.jdbcTemplate);
-    }
-
     public int update(Object entity, JdbcTemplate jdbcTemplate) {
         return this.doUpdate(this.getExecContext(entity), jdbcTemplate);
     }
@@ -186,11 +147,11 @@ public class SqlContext implements Runnable {
         }
     }
 
-    public EntityMetas getMeta() {
+    public TaosSqlMeta getMeta() {
         return meta;
     }
 
-    public void setMeta(EntityMetas meta) {
+    public void setMeta(TaosSqlMeta meta) {
         this.meta = meta;
     }
 
@@ -204,13 +165,5 @@ public class SqlContext implements Runnable {
 
     public void setTaosHandle(TaosHandle taosHandle) {
         this.taosHandle = taosHandle;
-    }
-
-    public JdbcTemplate getJdbcTemplate() {
-        return jdbcTemplate;
-    }
-
-    public void setJdbcTemplate(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
     }
 }

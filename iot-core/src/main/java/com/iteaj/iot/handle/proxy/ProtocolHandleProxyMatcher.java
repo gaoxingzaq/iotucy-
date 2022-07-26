@@ -20,11 +20,11 @@ public interface ProtocolHandleProxyMatcher extends Ordered {
         return 10000;
     }
 
-    default Object createProxy(Object target) {
+    default Object createProxy(Object target, ProtocolHandleProxy handle) {
         final Class<?> targetClass = target.getClass();
         return Proxy.newProxyInstance(targetClass.getClassLoader()
-                , targetClass.getInterfaces(), invocationHandler(target));
+                , targetClass.getInterfaces(), invocationHandler(target, handle));
     }
 
-    ProtocolHandleInvocationHandler invocationHandler(Object target);
+    ProtocolHandleInvocationHandler invocationHandler(Object target, ProtocolHandleProxy handleProxy);
 }

@@ -1,12 +1,12 @@
 package com.iteaj.iot.taos.proxy;
 
-import com.iteaj.iot.handle.proxy.ProtocolHandleInvocationHandler;
 import com.iteaj.iot.handle.proxy.ProtocolHandleProxy;
-import com.iteaj.iot.handle.proxy.ProtocolHandleProxyMatcher;
 import com.iteaj.iot.taos.TaosHandle;
 import com.iteaj.iot.taos.TaosSqlManager;
+import com.iteaj.iot.tools.db.DBManager;
+import com.iteaj.iot.tools.db.DBProtocolHandleProxyMatcher;
 
-public class TaosHandleProxyMatcher implements ProtocolHandleProxyMatcher {
+public class TaosHandleProxyMatcher implements DBProtocolHandleProxyMatcher {
 
     private final TaosSqlManager taosSqlManager;
 
@@ -20,28 +20,12 @@ public class TaosHandleProxyMatcher implements ProtocolHandleProxyMatcher {
     }
 
     @Override
-    public ProtocolHandleInvocationHandler invocationHandler(Object target) {
-        return new ProtocolHandleInvocationHandler(target) {
-
-            @Override
-            protected Class<? extends ProtocolHandleProxy> getProxyClass() {
-                return TaosHandle.class;
-            }
-
-            @Override
-            protected Object proxyHandle(Object value, Object proxy) {
-                taosSqlManager.execute(value, getTarget());
-                return value;
-            }
-
-            @Override
-            public TaosHandle getTarget() {
-                return (TaosHandle) super.getTarget();
-            }
-        };
+    public DBManager getDbManager() {
+        return taosSqlManager;
     }
 
-    public TaosSqlManager getTaosSqlManager() {
-        return taosSqlManager;
+    @Override
+    public Class<? extends ProtocolHandleProxy> getProxyClass() {
+        return TaosHandle.class;
     }
 }

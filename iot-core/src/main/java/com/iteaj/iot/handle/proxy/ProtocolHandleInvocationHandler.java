@@ -13,10 +13,12 @@ import java.util.concurrent.Executor;
 public abstract class ProtocolHandleInvocationHandler implements InvocationHandler {
 
     private Object target;
+    private ProtocolHandleProxy oriTarget;
     protected Logger logger = LoggerFactory.getLogger(getClass());
 
-    public ProtocolHandleInvocationHandler(Object target) {
+    public ProtocolHandleInvocationHandler(Object target, ProtocolHandleProxy oriTarget) {
         this.target = target;
+        this.oriTarget = oriTarget;
     }
 
     @Override
@@ -24,7 +26,7 @@ public abstract class ProtocolHandleInvocationHandler implements InvocationHandl
         if(method.getName().equals(ProtocolHandle.method.getName())) {
             final Object invoke = method.invoke(target, args);
             if(invoke != null) {
-                if(getTarget().filter(invoke, getProxyClass())) {
+                if(getOriTarget().filter(invoke, getProxyClass())) {
                     Executor executor = getTarget().executor(invoke, getProxyClass());
                     // 异步处理代理业务
                     if(executor != null) {
@@ -74,5 +76,9 @@ public abstract class ProtocolHandleInvocationHandler implements InvocationHandl
 
     public ProtocolHandleProxy getTarget() {
         return (ProtocolHandleProxy) target;
+    }
+
+    public ProtocolHandleProxy getOriTarget() {
+        return oriTarget;
     }
 }

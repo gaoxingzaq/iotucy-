@@ -182,23 +182,21 @@ public class DevicePipelineManager extends DefaultChannelGroup implements Device
         if(msg instanceof Protocol) {
             return this.writeAndFlush(equipCode, (Protocol) msg);
         } else {
-            if(StringUtils.isBlank(equipCode))
+            if(StringUtils.isBlank(equipCode)) {
                 throw new IllegalArgumentException("设备编号不能为空");
+            }
+
             if(null == msg) {
                 throw new IllegalArgumentException("请传入要发送的协议报文");
             }
 
             Channel channel = find(equipCode);
             if(null == channel) {
-                logger.warn("设备在线管理({}) 无此设备或设备断线 - 设备编号: {} - 已连接：{} - 已注册：{}"
-                        , this.name(), equipCode, size(), useSize());
-                return Optional.ofNullable(null);
-
+                throw new IllegalStateException("无此设备或设备断线["+equipCode+"]");
             } else if(!channel.isActive()) { // 设备已经取消注册, 删除设备
                 remove(equipCode);
-                logger.warn("设备在线管理({}) 设备断线 - 设备编号: {} - 已连接：{} - 已注册：{}"
-                        , this.name(), equipCode, size(), useSize());
-                return Optional.ofNullable(null);
+                logger.warn("设备在线管理({}) 设备断线 - 设备编号: {} - 已连接：{} - 已注册：{}", this.name(), equipCode, size(), useSize());
+                return Optional.of(channel.newFailedFuture(new ProtocolException("设备断线["+equipCode+"]")));
             }
 
             return Optional.of(channel.writeAndFlush(msg));
@@ -215,20 +213,12 @@ public class DevicePipelineManager extends DefaultChannelGroup implements Device
 
         Channel channel = find(equipCode);
         if(null == channel) {
-            logger.warn("设备在线管理({}) 无此设备或设备断线 - 设备编号: {} - 已连接：{} - 已注册：{} - 协议: {}"
-                    , this.name(), equipCode, this.size(), this.useSize(), protocol.protocolType());
-
-            return Optional.ofNullable(null);
+            throw new IllegalStateException("无此设备或设备断线["+equipCode+"]");
         } else if(!channel.isActive()) { // 设备已经取消注册, 删除设备
             remove(equipCode);
             logger.warn("设备在线管理({}) 设备断线 - 设备编号: {} - 已连接：{} - 已注册：{} - 协议: {}"
                     , this.name(), equipCode, this.size(), this.useSize(), protocol.protocolType());
-            return Optional.ofNullable(null);
-        }
-
-        Message message = protocol.requestMessage();
-        if(message instanceof ServerMessage) {
-            ((ServerMessage) message).setChannelId(channel.id().asShortText());
+            return Optional.of(channel.newFailedFuture(new ProtocolException("设备断线["+equipCode+"]")));
         }
 
         return Optional.of(channel.writeAndFlush(protocol));

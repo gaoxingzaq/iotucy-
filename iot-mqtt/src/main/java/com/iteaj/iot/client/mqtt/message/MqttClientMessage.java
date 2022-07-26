@@ -117,4 +117,13 @@ public abstract class MqttClientMessage extends ClientMessage {
         this.mqttMessage = mqttMessage;
         return this;
     }
+
+    @Override
+    public String toString() {
+        return "MqttClientMessage{" +
+                "qos=" + qos +
+                ", topic='" + topic + '\'' +
+                ", retained=" + retained +
+                '}';
+    }
 }

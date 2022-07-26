@@ -2,8 +2,8 @@ package com.iteaj.iot.taos;
 
 import com.iteaj.iot.tools.annotation.IotField;
 import com.iteaj.iot.tools.annotation.IotFieldMeta;
-import com.iteaj.iot.tools.annotation.IotTag;
 import com.iteaj.iot.tools.annotation.IotTagMeta;
+import com.iteaj.iot.tools.db.sql.SqlMeta;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.jdbc.core.SqlParameterValue;
 import org.springframework.util.CollectionUtils;
@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-public class EntityMetas {
+public class TaosSqlMeta implements SqlMeta {
 
     private STable sTable;
 
@@ -39,11 +39,11 @@ public class EntityMetas {
 
     private static SqlParameterValue NULL = new SqlParameterValue(Types.NULL, null);
 
-    public EntityMetas(Class<?> entityClass) {
+    public TaosSqlMeta(Class<?> entityClass) {
         this.entityClass = entityClass;
     }
 
-    protected EntityMetas resolve(BeanFactory factory) {
+    protected TaosSqlMeta resolve(BeanFactory factory) {
         this.sTable = entityClass.getAnnotation(STable.class);
         if(this.sTable == null) return null;
 
@@ -94,6 +94,19 @@ public class EntityMetas {
         return this;
     }
 
+    /**
+     * 超级表表名
+     * @return
+     */
+    @Override
+    public String getTableName() {
+        return this.sTable.value();
+    }
+
+    public String getTableName(Object entity) {
+        return null;
+    }
+
     public List<SqlParameterValue> getParams(Object entity) {
         List<SqlParameterValue> parameterValue = new ArrayList<>();
 
@@ -104,6 +117,16 @@ public class EntityMetas {
         }
 
         return parameterValue;
+    }
+
+    @Override
+    public String getStatement(Object entity) {
+        return null;
+    }
+
+    @Override
+    public String getStatement(List batch) {
+        return null;
     }
 
     public List<SqlParameterValue> getTagParams(String tableName) {

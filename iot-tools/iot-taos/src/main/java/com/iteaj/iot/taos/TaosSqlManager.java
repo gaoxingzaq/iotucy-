@@ -1,15 +1,18 @@
 package com.iteaj.iot.taos;
 
+import com.iteaj.iot.handle.proxy.ProtocolHandleProxy;
+import com.iteaj.iot.tools.db.DBManager;
+
 import java.util.List;
 
-public interface TaosSqlManager {
+public interface TaosSqlManager<P extends ProtocolHandleProxy> extends DBManager<P> {
 
     /**
      * 解析实体参数到插入sql语句
      * @param entityClass
      * @return 返回insert sql
      */
-    EntityMetas getEntityMeta(Class entityClass);
+    TaosSqlMeta getDBMeta(Object entityClass);
 
     /**
      * 获取sql上下文
@@ -34,34 +37,18 @@ public interface TaosSqlManager {
     SqlContext addEntity(Class entityClass, List<Object> entities);
 
     /**
-     * 单条数据入库
-     * @param entity
-     * @return
-     */
-    int update(Object entity);
-
-    /**
-     * 批量数据入库
-     * @param entityClazz
-     * @param entities
-     * @return
-     */
-    int batchUpdate(Class entityClazz, List<Object> entities);
-
-
-    /**
      * 批量数据入库
      * @param entityClazz
      * @param entities
      * @param size 每次入库条数
      * @return
      */
-    int batchUpdate(Class entityClazz, List<Object> entities, int size);
+    int batchInsert(Class entityClazz, List<Object> entities, int size);
 
     /**
      * 执行
-     * @param entity
+     * @param value
      * @param handle
      */
-    void execute(Object entity, TaosHandle handle);
+    void execute(Object value, P handle);
 }

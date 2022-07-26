@@ -23,7 +23,7 @@ public interface MqttGatewayHandle<T extends Protocol, E> extends ProtocolHandle
     }
 
     default String getEquipCode(E entity) {
-        return getClass().getName();
+        return getClass().getSimpleName();
     }
 
     /**

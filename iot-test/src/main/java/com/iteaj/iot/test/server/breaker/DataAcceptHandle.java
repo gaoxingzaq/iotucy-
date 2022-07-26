@@ -19,11 +19,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.stereotype.Component;
 
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
+import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Component
@@ -33,6 +35,8 @@ public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol
 
     @Autowired
     private IotTestProperties properties;
+    @Autowired
+    private ThreadPoolTaskScheduler taskScheduler;
     private MqttGatewayConnectProperties gatewayConnectProperties;
     private Logger logger = LoggerFactory.getLogger(getClass());
 
@@ -92,11 +96,20 @@ public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol
     }
 
     @Override
+    public Executor executor(Object entity, Class<? extends ProtocolHandleProxy> proxy) {
+        if(proxy == MqttGatewayHandle.class) {
+            return taskScheduler;
+        } else {
+            return null;
+        }
+    }
+
+    @Override
     public void afterPropertiesSet() throws Exception {
         IotTestProperties.TestMqttConnectProperties mqtt = properties.getMqtt();
         if(mqtt != null) {
             this.gatewayConnectProperties = new MqttGatewayConnectProperties(mqtt.getHost()
-                    , mqtt.getPort(), "MqttGatewayTestClientId", "/breaker/gateway");
+                    , mqtt.getPort(), "MqttGatewayTCI", "/breaker/gateway");
         }
     }
 }

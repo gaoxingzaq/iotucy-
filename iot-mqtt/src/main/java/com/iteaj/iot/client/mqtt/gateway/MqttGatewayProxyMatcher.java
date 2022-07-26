@@ -6,6 +6,7 @@ import com.iteaj.iot.client.mqtt.gateway.adapter.MqttGatewayByteHandle;
 import com.iteaj.iot.client.mqtt.gateway.adapter.MqttGatewayJsonHandle;
 import com.iteaj.iot.client.mqtt.message.MqttMessageHead;
 import com.iteaj.iot.handle.proxy.ProtocolHandleInvocationHandler;
+import com.iteaj.iot.handle.proxy.ProtocolHandleProxy;
 import com.iteaj.iot.handle.proxy.ProtocolHandleProxyMatcher;
 import com.iteaj.iot.message.DefaultMessageBody;
 import io.netty.handler.codec.mqtt.MqttQoS;
@@ -19,8 +20,8 @@ public class MqttGatewayProxyMatcher implements ProtocolHandleProxyMatcher {
     }
 
     @Override
-    public ProtocolHandleInvocationHandler invocationHandler(Object target) {
-        return new ProtocolHandleInvocationHandler(target) {
+    public ProtocolHandleInvocationHandler invocationHandler(Object target, ProtocolHandleProxy handleProxy) {
+        return new ProtocolHandleInvocationHandler(target, handleProxy) {
 
             @Override
             public Class<MqttGatewayHandle> getProxyClass() {
@@ -29,13 +30,13 @@ public class MqttGatewayProxyMatcher implements ProtocolHandleProxyMatcher {
 
             @Override
             protected Object proxyHandle(Object value, Object proxy) {
-                final MqttGatewayConnectProperties properties = getTarget().getProperties(value);
+                final MqttGatewayConnectProperties properties = getOriTarget().getProperties(value);
                 if(properties == null) {
                     throw new MqttClientException("请返回正确的mqtt配置[MqttGatewayConnectProperties]");
                 }
                 final MqttQoS qoS = properties.getQoS();
                 final String topic = properties.getTopic();
-                final MqttMessageHead mqttMessageHead = getTarget().getMqttGatewayHead(value);
+                final MqttMessageHead mqttMessageHead = getOriTarget().getMqttGatewayHead(value);
                 final MqttGatewayMessage gatewayMessage = new MqttGatewayMessage(mqttMessageHead, qoS, topic);
 
                 /**
@@ -54,6 +55,10 @@ public class MqttGatewayProxyMatcher implements ProtocolHandleProxyMatcher {
                     throw new MqttClientException("未指定Mqtt要发布的topic在配置[MqttGatewayConnectProperties]");
                 }
 
+                if(logger.isTraceEnabled()) {
+                    logger.trace("MQTT网关代理 发送请求 - 请求配置: {} - 报文: {}", properties, gatewayMessage);
+                }
+
                 // 发送请求
                 new MqttGatewayProtocol(gatewayMessage).request(properties);
                 return value;
@@ -62,6 +67,11 @@ public class MqttGatewayProxyMatcher implements ProtocolHandleProxyMatcher {
             @Override
             public MqttGatewayHandle getTarget() {
                 return (MqttGatewayHandle) super.getTarget();
+            }
+
+            @Override
+            public MqttGatewayHandle getOriTarget() {
+                return (MqttGatewayHandle) super.getOriTarget();
             }
         };
     }
