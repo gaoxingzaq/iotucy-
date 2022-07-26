@@ -469,6 +469,7 @@ read03Protocol.request(protocol -> {
 5. 重构写数据到库的底层逻辑和架构 便以扩展更多数据库和使用者自定义对接
 6. 修改客户端connectKey的构造生成方式
 7. 修改plc客户端监听连接事件时事件源错误问题
+8. 修改plc(西门子和欧姆龙)内存没有释放问题
 #### v2.5.2
 1. 修改modbus for dtu的心跳解析方法没有被委托问题
 2. 新增modbus for dtu可以自定义dtu协议
