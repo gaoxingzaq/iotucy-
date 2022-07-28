@@ -9,10 +9,10 @@ public interface TaosSqlManager<P extends ProtocolHandleProxy> extends DBManager
 
     /**
      * 解析实体参数到插入sql语句
-     * @param entityClass
+     * @param tableName
      * @return 返回insert sql
      */
-    TaosSqlMeta getDBMeta(Object entityClass);
+    TaosSqlMeta getDBMeta(String tableName);
 
     /**
      * 获取sql上下文
@@ -22,19 +22,12 @@ public interface TaosSqlManager<P extends ProtocolHandleProxy> extends DBManager
     SqlContext getSqlContext(Class entityClass);
 
     /**
-     * 新增实体到sql上下文
-     * @param entity
+     * 批量数据入库
+     * @param entityClazz
+     * @param entities
      * @return
      */
-    SqlContext addEntity(Object entity);
-
-    /**
-     * 批量新增实体到sql上下文
-     * @param entityClass
-     * @param entities 所有的对象必须是 {@code entityClass}的实例
-     * @return
-     */
-    SqlContext addEntity(Class entityClass, List<Object> entities);
+    int batchInsert(Class entityClazz, List<Object> entities);
 
     /**
      * 批量数据入库

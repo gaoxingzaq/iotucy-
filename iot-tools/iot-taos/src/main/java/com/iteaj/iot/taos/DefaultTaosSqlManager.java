@@ -1,5 +1,6 @@
 package com.iteaj.iot.taos;
 
+import com.iteaj.iot.tools.db.DBMeta;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeansException;
@@ -24,22 +25,47 @@ public class DefaultTaosSqlManager implements TaosSqlManager<TaosHandle>, BeanFa
 
     private Logger logger = LoggerFactory.getLogger(getClass());
     private Map<Class<?>, SqlContext> sqlContextMap = new ConcurrentHashMap<>(16);
+    private Map<String, TaosSqlMeta> tableNameAndSqlContextMap = new ConcurrentHashMap<>(16);
 
-    public TaosSqlMeta getDBMeta(Object entityClass) {
+    public TaosSqlMeta getDBMeta(Class<?> entityClass) {
         SqlContext sqlContext = sqlContextMap.get(entityClass);
         if(sqlContext == null) {
             synchronized (this) {
-                final TaosSqlMeta taosSqlMeta = new TaosSqlMeta((Class<?>) entityClass).resolve(this.beanFactory);
+                final TaosSqlMeta taosSqlMeta = new TaosSqlMeta(entityClass).resolve(this.beanFactory);
                 if(entityClass == null) {
                     throw new TaosException("["+TaosHandle.class.getSimpleName()+"]对象的返回实体对象必须使用"+STable.class.getSimpleName()+"注解");
                 }
 
                 sqlContext = new SqlContext(taosSqlMeta);
-                sqlContextMap.put((Class<?>) entityClass, sqlContext);
+                sqlContextMap.put(entityClass, sqlContext);
+                tableNameAndSqlContextMap.put(taosSqlMeta.getTableName(), taosSqlMeta);
             }
         }
 
         return sqlContext.getMeta();
+    }
+
+    public TaosSqlMeta getDBMeta(String tableName) {
+        return this.tableNameAndSqlContextMap.get(tableName);
+    }
+
+    @Override
+    public DBMeta remove(String tableName) {
+        return this.tableNameAndSqlContextMap.remove(tableName);
+    }
+
+    @Override
+    public TaosSqlMeta register(String tableName, DBMeta meta) {
+        return this.tableNameAndSqlContextMap.put(tableName, (TaosSqlMeta) meta);
+    }
+
+    @Override
+    public TaosSqlMeta registerIfAbsent(String tableName, DBMeta meta) {
+        if(!this.tableNameAndSqlContextMap.containsKey(tableName)) {
+            return this.tableNameAndSqlContextMap.put(tableName, (TaosSqlMeta) meta);
+        }
+
+        return null;
     }
 
     @Override
@@ -53,43 +79,8 @@ public class DefaultTaosSqlManager implements TaosSqlManager<TaosHandle>, BeanFa
     }
 
     @Override
-    public SqlContext addEntity(Object entity) {
-        SqlContext sqlContext = this.getSqlContext(entity.getClass());
-
-        final String tableName = sqlContext.getTableName(entity);
-
-        // 解析参数
-        List<SqlParameterValue> params = sqlContext.getMeta().getParams(entity);
-        return sqlContext.addEntitySql(tableName, params);
-    }
-
-    @Override
-    public SqlContext addEntity(Class entityClass, List<Object> entities) {
-        SqlContext sqlContext = this.getSqlContext(entityClass);
-
-        entities.forEach(entity -> {
-            String value = sqlContext.getTableName(entity);
-
-            // 解析普通字段参数
-            List<SqlParameterValue> params = sqlContext.getMeta().getParams(entity);
-
-            sqlContext.addEntitySql(new EntitySql(value, params));
-        });
-
-        return sqlContext;
-    }
-
-    @Override
-    public int insert(Object meta, Object entity) {
-        SqlContext sqlContext = this.getSqlContext(entity.getClass());
-
-        final SqlExecContext execContext = sqlContext.getExecContext(entity);
-        return sqlContext.doUpdate(execContext, taosJdbcTemplate);
-    }
-
-    @Override
-    public int batchInsert(Object meta, List<Object> entities) {
-        final SqlContext sqlContext = this.getSqlContext((Class) meta);
+    public int batchInsert(Class entityClazz, List<Object> entities) {
+        final SqlContext sqlContext = this.getSqlContext(entityClazz);
 
         Collection<EntitySql> entitySqls = new ArrayList<>(entities.size());
         entities.forEach(entity -> {
@@ -103,6 +94,24 @@ public class DefaultTaosSqlManager implements TaosSqlManager<TaosHandle>, BeanFa
 
         final SqlExecContext execContext = sqlContext.getExecContext(entitySqls, 0);
         return sqlContext.doUpdate(execContext, taosJdbcTemplate);
+    }
+
+    @Override
+    public int insert(String tableName, Object entity) {
+        SqlContext sqlContext = this.getSqlContext(entity.getClass());
+
+        final SqlExecContext execContext = sqlContext.getExecContext(entity);
+        return sqlContext.doUpdate(execContext, taosJdbcTemplate);
+    }
+
+    @Override
+    public int batchInsert(String tableName, List<Object> entities) {
+        TaosSqlMeta taosSqlMeta = tableNameAndSqlContextMap.get(tableName);
+        if(taosSqlMeta == null) {
+            throw new TaosException("表["+tableName+"]对应的元对象不存在");
+        }
+
+        return this.batchInsert(taosSqlMeta.getEntityClass(), entities);
     }
 
     @Override

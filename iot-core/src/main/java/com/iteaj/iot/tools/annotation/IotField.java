@@ -4,6 +4,7 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import java.sql.Types;
 
 /**
  * 表字段
@@ -13,8 +14,15 @@ import java.lang.annotation.Target;
 public @interface IotField {
 
     /**
-     * 字段名(默认实体类字段名)
+     * 表字段名(默认实体类字段名)
      * @return
      */
     String value() default "";
+
+    /**
+     * 表字段类型
+     * @see java.sql.Types
+     * @return
+     */
+    int type() default Types.NULL;
 }

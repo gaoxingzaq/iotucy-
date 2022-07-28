@@ -3,6 +3,7 @@ package com.iteaj.iot.taos;
 import com.iteaj.iot.tools.annotation.IotField;
 import com.iteaj.iot.tools.annotation.IotFieldMeta;
 import com.iteaj.iot.tools.annotation.IotTagMeta;
+import com.iteaj.iot.tools.db.TableFieldMapper;
 import com.iteaj.iot.tools.db.sql.SqlMeta;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.jdbc.core.SqlParameterValue;
@@ -70,8 +71,7 @@ public class TaosSqlMeta implements SqlMeta {
 
             IotField field = item.getAnnotation(IotField.class);
             if(field != null) {
-                IotFieldMeta meta = new IotFieldMeta(field, Objects.equals(field.value(), "") ? item.getName() : field.value(), item);
-                fields.add(meta);
+                fields.add(new IotFieldMeta(field, item));
             }
         }
 
@@ -147,31 +147,7 @@ public class TaosSqlMeta implements SqlMeta {
 
     private SqlParameterValue getValue(Object entity, Field field) {
         Object value = ReflectionUtils.getField(field, entity);
-        int sqlType = Types.NULL;
-        if(value != null) {
-            if(value instanceof Number) {
-                if(value instanceof Integer) {
-                    sqlType = Types.INTEGER;
-                } else if(value instanceof Long) {
-                    sqlType = Types.BIGINT;
-                } else if(value instanceof Double) {
-                    sqlType = Types.DOUBLE;
-                } else if(value instanceof Float) {
-                    sqlType = Types.FLOAT;
-                } else if(value instanceof Short) {
-                    sqlType = Types.SMALLINT;
-                } else if(value instanceof Byte) {
-                    sqlType = Types.TINYINT;
-                }
-            } else if(value instanceof String) {
-                sqlType = Types.NCHAR;
-            } else if(value instanceof Boolean) {
-                sqlType = Types.BOOLEAN;
-            } else if(value instanceof Date) {
-                sqlType = Types.TIMESTAMP;
-            }
-        }
-
+        int sqlType = TableFieldMapper.valueToTableType(value);
         return new SqlParameterValue(sqlType, value);
     }
 
