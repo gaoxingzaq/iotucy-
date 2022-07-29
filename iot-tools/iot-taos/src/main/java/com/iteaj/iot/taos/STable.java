@@ -1,6 +1,7 @@
 package com.iteaj.iot.taos;
 
 import com.iteaj.iot.Protocol;
+import com.iteaj.iot.tools.annotation.TagsResolver;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -45,13 +46,4 @@ public @interface STable {
      * @return
      */
     boolean using() default false;
-
-    /**
-     * 创建子表需要使用的Tags
-     * @see #using() true
-     * @see #value() 超级表表名
-     * @see #tagsResolver() tags值解析
-     * @return
-     */
-    String[] tags() default {};
 }

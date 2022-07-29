@@ -2,17 +2,19 @@ package com.iteaj.iot.test.taos;
 
 import com.iteaj.iot.taos.STable;
 import com.iteaj.iot.tools.annotation.IotField;
+import com.iteaj.iot.tools.annotation.IotTag;
 
 import java.util.Date;
 
 /**
  * 测试使用超级表自动创建数据表
  */
-@STable(value = "meters", table = "'t_'+#root.sn", tagsResolver = "taosTagResolver", using = true, tags = {"location", "device_sn"})
+@STable(value = "meters", table = "'t_'+#root.sn", tagsResolver = "taosTagResolver", using = true)
 public class TaosBreakerUsingStable {
 
     @IotField
     private Date ts;
+    @IotTag("device_sn")
     private String sn;
     @IotField
     private double v; // 电压
@@ -24,6 +26,9 @@ public class TaosBreakerUsingStable {
     private double power2; // 无功功率
     @IotField
     private double py; // 功率因素
+
+    @IotTag
+    private String location;
 
     public TaosBreakerUsingStable(String sn) {
         this.sn = sn;

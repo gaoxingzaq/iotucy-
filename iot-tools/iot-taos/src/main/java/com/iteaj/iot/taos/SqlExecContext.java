@@ -4,25 +4,13 @@ import org.springframework.jdbc.core.SqlParameterValue;
 
 public class SqlExecContext {
 
-    /**
-     * 记录数
-     */
-    private int count;
-
-    /**
-     * 还未入库条数
-     */
-    private int remain;
-
     private StringBuilder sql;
 
     private SqlParameterValue[] values;
 
 
-    public SqlExecContext(StringBuilder sql, SqlParameterValue[] values, int count, int remain) {
+    public SqlExecContext(StringBuilder sql, SqlParameterValue[] values) {
         this.sql = sql;
-        this.count = count;
-        this.remain = remain;
         this.values = values;
     }
 
@@ -32,22 +20,6 @@ public class SqlExecContext {
 
     public void setSql(StringBuilder sql) {
         this.sql = sql;
-    }
-
-    public int getCount() {
-        return count;
-    }
-
-    public void setCount(int count) {
-        this.count = count;
-    }
-
-    public int getRemain() {
-        return remain;
-    }
-
-    public void setRemain(int remain) {
-        this.remain = remain;
     }
 
     public SqlParameterValue[] getValues() {

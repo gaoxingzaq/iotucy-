@@ -1,15 +1,11 @@
 package com.iteaj.iot.test.taos;
 
 import com.iteaj.iot.taos.STable;
-import com.iteaj.iot.taos.TagValue;
-import com.iteaj.iot.taos.TagsResolver;
+import com.iteaj.iot.tools.annotation.TagsResolver;
 import org.springframework.stereotype.Component;
-
-import java.sql.Types;
 
 /**
  * 用来解析 Tags值
- * @see STable#tags()
  * @see STable#tagsResolver()
  * @see TaosBreakerUsingStable
  */
@@ -19,8 +15,8 @@ public class TaosTagResolver implements TagsResolver {
     private String[] tags = new String[] {"FJ.XM", "FJ.QZ", "FJ.ZZ", "FJ.LY", "FJ.SM", "FJ.FZ", "QZ.AX", "BeiJing", "ShangHai", "ShenZhen"};
 
     @Override
-    public TagValue resolve(String tableName, String tagName) {
+    public Object resolve(String tableName, String tagName) {
         String index = tableName.substring(tableName.length() - 1);
-        return new TagValue(tags[Integer.valueOf(index)], Types.NCHAR);
+        return tags[Integer.valueOf(index)];
     }
 }

@@ -20,7 +20,7 @@ public @interface IotTag {
     String value() default "";
 
     /**
-     * 表字段类型
+     * 表字段类型, 默认实体类字段类型
      * @see java.sql.Types
      * @return
      */

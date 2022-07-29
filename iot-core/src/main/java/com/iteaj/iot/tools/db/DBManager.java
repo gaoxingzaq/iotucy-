@@ -1,8 +1,10 @@
 package com.iteaj.iot.tools.db;
 
 import com.iteaj.iot.handle.proxy.ProtocolHandleProxy;
+import com.iteaj.iot.tools.annotation.IotTable;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 数据管理
@@ -41,7 +43,7 @@ public interface DBManager<P extends ProtocolHandleProxy> {
 
     /**
      * 单条数据入库
-     * @param entity
+     * @param entity {@link Object} or {@link IotMapEntity}
      * @param tableName 用于获取 {@link DBMeta}
      * @see #getDBMeta(String)
      * @return
@@ -49,17 +51,43 @@ public interface DBManager<P extends ProtocolHandleProxy> {
     int insert(String tableName, Object entity);
 
     /**
+     * 单条数据入库
+     * @param value
+     * @param tableName 用于获取 {@link DBMeta}
+     * @see #getDBMeta(String)
+     * @return
+     */
+    int insert(String tableName, Map<String, Object> value);
+
+    /**
+     * @see IotTable
+     * @param entityClazz 必须使用注解{@link IotTable}
+     * @param entity {@link Object} or {@link IotMapEntity}
+     * @return
+     */
+    int insert(Class entityClazz, Object entity);
+
+    /**
      * 批量数据入库
      * @param tableName 用于获取 {@link DBMeta}
-     * @param entities
+     * @param entities {@link Object} or {@link IotMapEntity}
      * @see #getDBMeta(String)
      * @return
      */
     int batchInsert(String tableName, List<Object> entities);
 
     /**
+     * 批量数据入库
+     * @see IotTable
+     * @param entityClazz 必须使用注解{@link IotTable}
+     * @param entities
+     * @return
+     */
+    int batchInsert(Class entityClazz, List<Object> entities);
+
+    /**
      * 执行
-     * @param entity
+     * @param entity {@link Object}
      * @param handle
      */
     void execute(Object entity, P handle);

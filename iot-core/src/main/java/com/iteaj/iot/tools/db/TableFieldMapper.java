@@ -9,26 +9,20 @@ import java.util.Date;
 public class TableFieldMapper {
 
     public static int javaTypeToFieldType(Class type) {
-        if(Number.class.isAssignableFrom(type)) {
-            if(Integer.class == type) {
-                return Types.INTEGER;
-            } else if(Double.class == type) {
-                return Types.DOUBLE;
-            } else if(BigDecimal.class == type) {
-                return Types.DECIMAL;
-            } else if(Long.class == type) {
-                return Types.BIGINT;
-            } else if(Float.class == type) {
-                return Types.FLOAT;
-            } else if(Double.class == type) {
-                return Types.DOUBLE;
-            } else if(Short.class == type) {
-                return Types.SMALLINT;
-            } else if(Byte.class == type) {
-                return Types.TINYINT;
-            } else {
-                return Types.OTHER;
-            }
+        if(Integer.class == type || int.class == type) {
+            return Types.INTEGER;
+        } else if(Double.class == type || double.class == type) {
+            return Types.DOUBLE;
+        } else if(Long.class == type || long.class == type) {
+            return Types.BIGINT;
+        } else if(Float.class == type || float.class == type) {
+            return Types.FLOAT;
+        } else if(Short.class == type || short.class == type) {
+            return Types.SMALLINT;
+        } else if(Byte.class == type || byte.class == type) {
+            return Types.TINYINT;
+        } else if(BigDecimal.class == type) {
+            return Types.DECIMAL;
         } else if(String.class == type) {
             return Types.VARCHAR;
         } else if(Date.class.isAssignableFrom(type)) {

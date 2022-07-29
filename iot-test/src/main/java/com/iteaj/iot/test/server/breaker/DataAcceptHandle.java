@@ -11,9 +11,11 @@ import com.iteaj.iot.redis.producer.ListProducer;
 import com.iteaj.iot.redis.producer.RedisProducer;
 import com.iteaj.iot.server.ServerProtocolHandle;
 import com.iteaj.iot.taos.TaosHandle;
+import com.iteaj.iot.taos.TaosSqlManager;
 import com.iteaj.iot.test.IotTestProperties;
 import com.iteaj.iot.test.taos.TaosBreakerDataTable;
 import com.iteaj.iot.test.taos.TaosBreakerUsingStable;
+import org.checkerframework.checker.units.qual.A;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
@@ -22,9 +24,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.stereotype.Component;
 
-import java.util.Date;
-import java.util.HashSet;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -37,6 +37,9 @@ public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol
     private IotTestProperties properties;
     @Autowired
     private ThreadPoolTaskScheduler taskScheduler;
+    @Autowired(required = false)
+    private TaosSqlManager taosSqlManager;
+
     private MqttGatewayConnectProperties gatewayConnectProperties;
     private Logger logger = LoggerFactory.getLogger(getClass());
 
@@ -71,7 +74,25 @@ public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol
             entity.setPower1(protocol.getPower1());
             entity.setPower2(protocol.getPower2());
 
-            return entity;
+            if(i == 8) {
+                // 手动插入
+                int value = taosSqlManager.insert("meters", entity);
+                return null;
+            } else if(i == 6) {
+                // 使用map值的形式写入数据
+                Map<String, Object> valueMap = new HashMap<>();
+                valueMap.put("ts", new Date());
+                valueMap.put("i", protocol.getI());
+                valueMap.put("v", protocol.getV());
+                valueMap.put("py", protocol.getPy());
+                valueMap.put("sn", protocol.getEquipCode());
+                valueMap.put("power1", protocol.getPower1());
+                valueMap.put("power2", protocol.getPower2());
+                int value = taosSqlManager.insert("meters", valueMap);
+                return null;
+            } else {
+                return entity;
+            }
         } else { // 测试插入数据表
             TaosBreakerDataTable dataTable = new TaosBreakerDataTable();
             dataTable.setI(protocol.getI());
@@ -81,7 +102,14 @@ public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol
             dataTable.setSn(protocol.getEquipCode());
             dataTable.setPower1(protocol.getPower1());
             dataTable.setPower2(protocol.getPower2());
-            return dataTable;
+
+            if(i == 7 || i == 5) {
+                // 手动插入
+                int value = taosSqlManager.insert(TaosBreakerDataTable.class, dataTable);
+                return null;
+            } else {
+                return dataTable;
+            }
         }
     }
 

@@ -14,23 +14,16 @@ public interface DBMeta {
     String getTableName();
 
     /**
-     * 返回参数列表
+     * 字段元列表
+     * @return
+     */
+    List<? extends FieldMeta> getFieldMetas();
+
+    /**
+     * 返回语句的参数列表
      * @param entity
      * @return
      */
     List<?> getParams(Object entity);
 
-    /**
-     * 返回执行语句
-     * @param entity
-     * @return
-     */
-    String getStatement(Object entity);
-
-    /**
-     * 返回执行语句
-     * @param batch
-     * @return
-     */
-    String getStatement(List batch);
 }
