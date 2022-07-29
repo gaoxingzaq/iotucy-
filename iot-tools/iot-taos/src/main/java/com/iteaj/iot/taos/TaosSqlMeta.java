@@ -2,23 +2,19 @@ package com.iteaj.iot.taos;
 
 import com.iteaj.iot.tools.annotation.*;
 import com.iteaj.iot.tools.db.FieldMeta;
-import com.iteaj.iot.tools.db.IotMapEntity;
-import com.iteaj.iot.tools.db.TableFieldMapper;
-import com.iteaj.iot.tools.db.sql.SqlMeta;
+import com.iteaj.iot.tools.db.sql.SqlAnnotationMeta;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.jdbc.core.SqlParameterValue;
 import org.springframework.util.CollectionUtils;
-import org.springframework.util.ReflectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.lang.reflect.Field;
 import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
-public class TaosSqlMeta implements SqlMeta {
+public class TaosSqlMeta extends SqlAnnotationMeta {
 
     private STable sTable;
 
@@ -37,8 +33,6 @@ public class TaosSqlMeta implements SqlMeta {
 
     private String paramSql;
 
-    private Class<?> entityClass;
-
     private String tagInsertSql;
 
     private String tagParamSql;
@@ -46,7 +40,7 @@ public class TaosSqlMeta implements SqlMeta {
     private TagsResolver tagsResolver;
 
     private List<FieldMeta> tags = new ArrayList<>();
-    private List<FieldMeta> fields = new ArrayList<>();
+    private List<FieldMeta> fieldMetas = new ArrayList<>();
 
     private static SqlParameterValue NULL = new SqlParameterValue(Types.NULL, null);
 
@@ -57,7 +51,7 @@ public class TaosSqlMeta implements SqlMeta {
      * @param entityClass
      */
     public TaosSqlMeta(Class<?> entityClass) {
-        this.entityClass = entityClass;
+        super(entityClass);
     }
 
     /**
@@ -77,8 +71,8 @@ public class TaosSqlMeta implements SqlMeta {
      * @param resolver
      */
     public TaosSqlMeta(String dataTableName, List<FieldMeta> fieldMetas, List<FieldMeta> tagMetas, TagsResolver resolver) {
+        super(dataTableName, fieldMetas);
         this.tags = tagMetas;
-        this.fields = fieldMetas;
         this.tagsResolver = resolver;
         this.dataTableName = dataTableName;
         this.handleSqlStatement();
@@ -103,8 +97,9 @@ public class TaosSqlMeta implements SqlMeta {
      * @param resolver
      */
     public TaosSqlMeta(String stableName, String dataTableName, List<FieldMeta> fieldMetas, List<FieldMeta> tagMetas, TagsResolver resolver) {
+        super(stableName, fieldMetas);
         this.tags = tagMetas;
-        this.fields = fieldMetas;
+        this.fieldMetas = fieldMetas;
         this.tagsResolver = resolver;
         this.sTableName = stableName;
         this.dataTableName = dataTableName;
@@ -112,7 +107,7 @@ public class TaosSqlMeta implements SqlMeta {
     }
 
     protected TaosSqlMeta resolve(BeanFactory factory) {
-        this.sTable = entityClass.getAnnotation(STable.class);
+        this.sTable = getEntityClass().getAnnotation(STable.class);
         if(this.sTable == null) return null;
 
         this.sTableName = this.sTable.value();
@@ -122,7 +117,7 @@ public class TaosSqlMeta implements SqlMeta {
             throw new TaosException("数据表名必填[STable#table()]");
         }
 
-        Field[] declaredFields = entityClass.getDeclaredFields();
+        Field[] declaredFields = getEntityClass().getDeclaredFields();
         for(Field item : declaredFields) {
             if(!item.isAccessible()) {
                 item.setAccessible(true);
@@ -130,7 +125,7 @@ public class TaosSqlMeta implements SqlMeta {
 
             IotField field = item.getAnnotation(IotField.class);
             if(field != null) {
-                fields.add(new IotFieldMeta(field, item));
+                fieldMetas.add(new IotFieldMeta(field, item));
             }
 
             IotTag iotTag = item.getAnnotation(IotTag.class);
@@ -142,7 +137,7 @@ public class TaosSqlMeta implements SqlMeta {
         // 使用超级表
         if(this.sTable.using() && !CollectionUtils.isEmpty(this.tags)) {
             if(this.sTable.tagsResolver() == null) {
-                throw new TaosException("["+entityClass.getSimpleName()+"]请在STable里指定TagsResolver");
+                throw new TaosException("["+getEntityClass().getSimpleName()+"]请在STable里指定TagsResolver");
             } else {
                 this.tagsResolver = factory.getBean(this.sTable.tagsResolver(), TagsResolver.class);
             }
@@ -152,15 +147,13 @@ public class TaosSqlMeta implements SqlMeta {
     }
 
     protected TaosSqlMeta handleSqlStatement() {
-        this.paramSql = "("+this.fields.stream().map(item -> "?").collect(Collectors.joining(","))+")";
-        this.insertSql = "(" + this.fields.stream().map(item -> item.getName()).collect(Collectors.joining(","))+")";
+        this.paramSql = "("+this.fieldMetas.stream().map(item -> "?").collect(Collectors.joining(","))+")";
+        this.insertSql = "(" + this.fieldMetas.stream().map(item -> item.getName()).collect(Collectors.joining(","))+")";
 
         if(this.sTable.using() || StringUtils.hasText(this.sTableName)) {
             if(!CollectionUtils.isEmpty(this.tags)) {
                 this.tagInsertSql = "USING " + sTable.value() + " (" + tags.stream().map(item -> item.getName()).collect(Collectors.joining(",")) + ")";
                 this.tagParamSql = "(" + this.tags.stream().map(item -> "?").collect(Collectors.joining(",")) + ")";
-            } else {
-                throw new TaosException("["+entityClass.getSimpleName()+"]使用超级表创建子表必须指定对应的Tags[STable#tags()]");
             }
         }
 
@@ -174,28 +167,6 @@ public class TaosSqlMeta implements SqlMeta {
     @Override
     public String getTableName() {
         return this.sTableName;
-    }
-
-    @Override
-    public List<? extends FieldMeta> getFieldMetas() {
-        return fields;
-    }
-
-    public List<SqlParameterValue> getParams(Object entity) {
-        if(entity instanceof Map) {
-            return resolveMapEntityParams((Map) entity);
-        } else {
-            IotFieldMeta fieldMeta;
-            List<SqlParameterValue> parameterValue = new ArrayList<>();
-
-            for (int i=0; i<this.fields.size(); i++) {
-                fieldMeta = (IotFieldMeta) this.fields.get(i);
-                SqlParameterValue value = getValue(entity, fieldMeta.getField());
-                parameterValue.add(value);
-            }
-
-            return parameterValue;
-        }
     }
 
     public List<SqlParameterValue> getTagParams(String tableName) {
@@ -214,22 +185,12 @@ public class TaosSqlMeta implements SqlMeta {
         return params;
     }
 
-    private SqlParameterValue getValue(Object entity, Field field) {
-        Object value = ReflectionUtils.getField(field, entity);
-        int sqlType = TableFieldMapper.valueToTableType(value);
-        return new SqlParameterValue(sqlType, value);
-    }
-
     public String getInsertSql() {
         return insertSql;
     }
 
     public String getParamSql() {
         return paramSql;
-    }
-
-    public Class<?> getEntityClass() {
-        return entityClass;
     }
 
     public STable getsTable() {
@@ -242,10 +203,6 @@ public class TaosSqlMeta implements SqlMeta {
 
     public List<FieldMeta> getTags() {
         return tags;
-    }
-
-    public List<FieldMeta> getFields() {
-        return fields;
     }
 
     public String getTagInsertSql() {

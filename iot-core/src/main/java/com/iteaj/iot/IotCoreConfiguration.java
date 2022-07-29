@@ -1,8 +1,12 @@
 package com.iteaj.iot;
 
 import com.iteaj.iot.codec.filter.CombinedFilter;
+import com.iteaj.iot.tools.db.rdbms.RdbmsHandle;
+import com.iteaj.iot.tools.db.rdbms.RdbmsManager;
+import com.iteaj.iot.tools.db.rdbms.RdbmsProtocolHandleProxyMatcher;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfigureBefore;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.task.TaskSchedulingAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.task.TaskSchedulerBuilder;
@@ -64,5 +68,25 @@ public class IotCoreConfiguration {
         return iotThreadManager.getSchedulerExecutor();
     }
 
+    /**
+     * 关系型数据库数据采集管理
+     * @return
+     */
+    @Bean
+    @ConditionalOnBean(RdbmsHandle.class)
+    public RdbmsManager rdbmsManager() {
+        return new RdbmsManager(null);
+    }
+
+    /**
+     * 关系型数据库采集代理
+     * @param rdbmsManager
+     * @return
+     */
+    @Bean
+    @ConditionalOnBean(RdbmsHandle.class)
+    public RdbmsProtocolHandleProxyMatcher rdbmsProtocolHandleProxyMatcher(RdbmsManager rdbmsManager) {
+        return new RdbmsProtocolHandleProxyMatcher(rdbmsManager);
+    }
 
 }
