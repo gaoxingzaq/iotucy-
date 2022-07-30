@@ -4,6 +4,7 @@
 - [项目演示网址(支持DTU和PLC调试)](http://iot.iteaj.com/#/login)
 - [演示项目后端代码(springboot)](https://gitee.com/iteaj/iboot)
 - [演示项目前端代码(vue3+antdv3+vite2)](https://gitee.com/iteaj/ivzone)
+#### [使用教程](http://doc.iteaj.com/)
 #### 主要特性
 - 支持服务端启动监听多个端口, 统一所有协议可使用的api接口
 - 包含一套代理客户端通信协议，支持调用：客户端 -> 服务端 -> 设备 -> 服务端 -> 客户端
