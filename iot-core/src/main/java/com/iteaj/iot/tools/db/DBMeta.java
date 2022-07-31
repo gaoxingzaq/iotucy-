@@ -26,4 +26,7 @@ public interface DBMeta {
      */
     List<?> getParams(Object entity);
 
+    String getStatement();
+
+    String getStatement(int size);
 }

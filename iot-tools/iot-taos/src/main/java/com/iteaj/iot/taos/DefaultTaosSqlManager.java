@@ -1,7 +1,6 @@
 package com.iteaj.iot.taos;
 
 import com.iteaj.iot.tools.db.DBMeta;
-import com.iteaj.iot.tools.db.IotMapEntity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeansException;
@@ -9,11 +8,8 @@ import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.BeanFactoryAware;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.SqlParameterValue;
 import org.springframework.util.CollectionUtils;
 
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -146,7 +142,7 @@ public class DefaultTaosSqlManager implements TaosSqlManager<TaosHandle>, BeanFa
     @Override
     public void execute(Object value, TaosHandle handle) {
         SqlContext sqlContext = this.getSqlContext(value.getClass());
-        sqlContext.update(value, handle.jdbcTemplate(value));
+        sqlContext.update(value, handle.taosJdbcTemplate(value));
     }
 
     @Override

@@ -3,6 +3,7 @@ package com.iteaj.iot.tools.db.rdbms;
 import com.iteaj.iot.tools.db.DBManager;
 import com.iteaj.iot.tools.db.DBMeta;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.SqlParameterValue;
 
 import java.util.List;
 import java.util.Map;
@@ -18,22 +19,22 @@ public class RdbmsManager implements DBManager<RdbmsHandle> {
     }
 
     @Override
-    public DBMeta getDBMeta(String tableName) {
-        return tableNameAndMetaMap.get(tableName);
+    public RdbmsMeta getDBMeta(String tableName) {
+        return (RdbmsMeta) tableNameAndMetaMap.get(tableName);
     }
 
     @Override
-    public DBMeta remove(String tableName) {
-        return tableNameAndMetaMap.get(tableName);
+    public RdbmsMeta remove(String tableName) {
+        return (RdbmsMeta) tableNameAndMetaMap.get(tableName);
     }
 
     @Override
-    public DBMeta register(String tableName, DBMeta meta) {
-        return tableNameAndMetaMap.put(tableName, meta);
+    public RdbmsMeta register(String tableName, DBMeta meta) {
+        return (RdbmsMeta) tableNameAndMetaMap.put(tableName, meta);
     }
 
     @Override
-    public DBMeta registerIfAbsent(String tableName, DBMeta meta) {
+    public RdbmsMeta registerIfAbsent(String tableName, DBMeta meta) {
         if(!tableNameAndMetaMap.containsKey(tableName)) {
             tableNameAndMetaMap.put(tableName, meta);
         }
@@ -42,7 +43,9 @@ public class RdbmsManager implements DBManager<RdbmsHandle> {
 
     @Override
     public int insert(String tableName, Object entity) {
-        return 0;
+        RdbmsMeta dbMeta = this.getDBMeta(tableName);
+        List<SqlParameterValue> values = dbMeta.getParams(entity);
+        return rdbmsTemplate.update(dbMeta.getStatement(), values.toArray());
     }
 
     @Override
@@ -67,6 +70,8 @@ public class RdbmsManager implements DBManager<RdbmsHandle> {
 
     @Override
     public void execute(Object entity, RdbmsHandle handle) {
-
+        RdbmsMeta dbMeta = this.getDBMeta(handle.tableName());
+        List<SqlParameterValue> values = dbMeta.getParams(entity);
+        handle.rdbmsJdbcTemplate(entity).update(dbMeta.getStatement(), values.toArray());
     }
 }

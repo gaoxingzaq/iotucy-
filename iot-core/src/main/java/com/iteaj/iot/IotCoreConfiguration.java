@@ -1,12 +1,11 @@
 package com.iteaj.iot;
 
 import com.iteaj.iot.codec.filter.CombinedFilter;
-import com.iteaj.iot.tools.db.rdbms.RdbmsHandle;
-import com.iteaj.iot.tools.db.rdbms.RdbmsManager;
-import com.iteaj.iot.tools.db.rdbms.RdbmsProtocolHandleProxyMatcher;
+import com.iteaj.iot.tools.db.IotJdbcProperties;
+import com.iteaj.iot.tools.db.RdbmsConfiguration;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfigureBefore;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.autoconfigure.task.TaskSchedulingAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.task.TaskSchedulerBuilder;
@@ -24,7 +23,8 @@ import java.util.List;
  * @since 1.0
  */
 @PropertySource("classpath:IOTCore.properties")
-@EnableConfigurationProperties(IotCoreProperties.class)
+@ImportAutoConfiguration(RdbmsConfiguration.class)
+@EnableConfigurationProperties({IotCoreProperties.class, IotJdbcProperties.class})
 @AutoConfigureBefore(TaskSchedulingAutoConfiguration.class)
 public class IotCoreConfiguration {
 
@@ -66,27 +66,6 @@ public class IotCoreConfiguration {
 
         iotThreadManager.setSchedulerExecutor(builder.build());
         return iotThreadManager.getSchedulerExecutor();
-    }
-
-    /**
-     * 关系型数据库数据采集管理
-     * @return
-     */
-    @Bean
-    @ConditionalOnBean(RdbmsHandle.class)
-    public RdbmsManager rdbmsManager() {
-        return new RdbmsManager(null);
-    }
-
-    /**
-     * 关系型数据库采集代理
-     * @param rdbmsManager
-     * @return
-     */
-    @Bean
-    @ConditionalOnBean(RdbmsHandle.class)
-    public RdbmsProtocolHandleProxyMatcher rdbmsProtocolHandleProxyMatcher(RdbmsManager rdbmsManager) {
-        return new RdbmsProtocolHandleProxyMatcher(rdbmsManager);
     }
 
 }

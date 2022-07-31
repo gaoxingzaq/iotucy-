@@ -2,6 +2,7 @@ package com.iteaj.iot.taos;
 
 import com.iteaj.iot.taos.proxy.TaosHandleProxyMatcher;
 import org.springframework.beans.BeansException;
+import org.springframework.beans.factory.BeanCreationException;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.BeanFactoryAware;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
@@ -43,14 +44,16 @@ public class IotTaosAutoConfiguration implements BeanFactoryAware {
 
         @Bean
         @ConditionalOnMissingBean(name = "taosJdbcTemplate")
-        public JdbcTemplate taosJdbcTemplate(IotTaosProperties properties) {
-            DataSource dataSource = properties.getDatasource().build();
-            return IotTaos.databaseSource.taosJdbcTemplate = new JdbcTemplate(dataSource);
+        public JdbcTemplate taosJdbcTemplate(DataSource taosDataSource) {
+            return IotTaos.databaseSource.taosJdbcTemplate = new JdbcTemplate(taosDataSource);
         }
 
         @Bean
         @ConditionalOnMissingBean(name = "taosDataSource")
         public DataSource taosDataSource(IotTaosProperties properties) {
+            if(properties.getDatasource() == null) {
+                throw new BeanCreationException("未配置数据源[iot.taos.datasource.xx]");
+            }
             return properties.getDatasource().build();
         }
     }

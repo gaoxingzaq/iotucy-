@@ -33,6 +33,11 @@ public class IotTestProperties {
     private boolean taosStart;
 
     /**
+     * 是否启用关系型数据库采集测试
+     */
+    private boolean rdbmsStart;
+
+    /**
      * 是否启用redis测试
      */
     private boolean redisStart;
@@ -482,5 +487,13 @@ public class IotTestProperties {
 
     public void setWebsocket(TestWebsocketConnectConfig websocket) {
         this.websocket = websocket;
+    }
+
+    public boolean isRdbmsStart() {
+        return rdbmsStart;
+    }
+
+    public void setRdbmsStart(boolean rdbmsStart) {
+        this.rdbmsStart = rdbmsStart;
     }
 }

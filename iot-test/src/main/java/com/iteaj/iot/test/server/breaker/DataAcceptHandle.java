@@ -15,6 +15,7 @@ import com.iteaj.iot.taos.TaosSqlManager;
 import com.iteaj.iot.test.IotTestProperties;
 import com.iteaj.iot.test.taos.TaosBreakerDataTable;
 import com.iteaj.iot.test.taos.TaosBreakerUsingStable;
+import com.iteaj.iot.tools.db.rdbms.RdbmsHandle;
 import org.checkerframework.checker.units.qual.A;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,7 +31,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 @Component
 @ConditionalOnExpression("${iot.test.breaker.start:false} and ${iot.test.server:false}")
-public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol>, InitializingBean
+public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol>, InitializingBean, RdbmsHandle<DataAcceptProtocol>
         , TaosHandle<DataAcceptProtocol>, RedisListHandle<DataAcceptProtocol, Object>, MqttGatewayJsonHandle<DataAcceptProtocol, Object> {
 
     @Autowired
@@ -51,7 +52,9 @@ public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol
             return true;
         } else if(RedisProducer.class == proxy && properties.isRedisStart()) {
             return true;
-        } else {
+        } else if(RdbmsHandle.class == proxy && properties.isRdbmsStart()) {
+            return true;
+        }else {
             return false;
         }
     }
@@ -74,11 +77,11 @@ public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol
             entity.setPower1(protocol.getPower1());
             entity.setPower2(protocol.getPower2());
 
-            if(i == 8) {
+            if(i == 8 && properties.isTaosStart()) {
                 // 手动插入
                 int value = taosSqlManager.insert("meters", entity);
                 return null;
-            } else if(i == 6) {
+            } else if(i == 6 && properties.isTaosStart()) {
                 // 使用map值的形式写入数据
                 Map<String, Object> valueMap = new HashMap<>();
                 valueMap.put("ts", new Date());
@@ -103,7 +106,7 @@ public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol
             dataTable.setPower1(protocol.getPower1());
             dataTable.setPower2(protocol.getPower2());
 
-            if(i == 7 || i == 5) {
+            if((i == 7 || i == 5) && properties.isTaosStart()) {
                 // 手动插入
                 int value = taosSqlManager.insert(TaosBreakerDataTable.class, dataTable);
                 return null;
@@ -139,5 +142,10 @@ public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol
             this.gatewayConnectProperties = new MqttGatewayConnectProperties(mqtt.getHost()
                     , mqtt.getPort(), "MqttGatewayTCI", "/breaker/gateway");
         }
+    }
+
+    @Override
+    public String tableName() {
+        return "t_collect_data";
     }
 }

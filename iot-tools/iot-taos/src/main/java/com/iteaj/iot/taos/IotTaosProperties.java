@@ -26,7 +26,7 @@ public class IotTaosProperties {
         public DataSource build() {
             DataSourceProperties dataSourceProperties = new DataSourceProperties();
             if(getType() == null) {
-                throw new IllegalArgumentException("为指定数据源类型[iot.taos.datasource.type]");
+                throw new IllegalArgumentException("未指定数据源类型[iot.taos.datasource.type]");
             }
 
             dataSourceProperties.setUrl(getUrl());

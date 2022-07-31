@@ -19,6 +19,7 @@ import java.util.Map;
  */
 public abstract class SqlAnnotationMeta implements SqlMeta {
 
+    private String insertSql;
     private String tableName;
     private Class<?> entityClass;
     private List<FieldMeta> fieldMetas = new ArrayList<>();
@@ -26,11 +27,13 @@ public abstract class SqlAnnotationMeta implements SqlMeta {
     public SqlAnnotationMeta(Class<?> entityClass) {
         this.entityClass = entityClass;
         this.resolveEntityTypeToMetas(entityClass);
+        this.insertSql = this.resolveInsertSql();
     }
 
     public SqlAnnotationMeta(String tableName, List<FieldMeta> fieldMetas) {
         this.tableName = tableName;
         this.fieldMetas = fieldMetas;
+        this.insertSql = this.resolveInsertSql();
     }
 
     protected void resolveEntityTypeToMetas(Class<?> entityClass) {
@@ -55,6 +58,21 @@ public abstract class SqlAnnotationMeta implements SqlMeta {
         }
     }
 
+    protected String resolveInsertSql() {
+        StringBuilder sb = new StringBuilder("insert into (");
+        this.fieldMetas.forEach(meta -> {
+            sb.append(meta.getName()).append(',');
+        });
+
+        // 删除最后一个逗号
+        sb.deleteCharAt(sb.length() - 1).append(" values (");
+        this.fieldMetas.forEach(meta -> {
+            sb.append('?').append(',');
+        });
+
+        return sb.deleteCharAt(sb.length() - 1).append(')').toString();
+    }
+
     public List<SqlParameterValue> getParams(Object entity) {
         if(entity instanceof Map) {
             return resolveMapEntityParams((Map) entity);
@@ -71,6 +89,16 @@ public abstract class SqlAnnotationMeta implements SqlMeta {
 
             return parameterValue;
         }
+    }
+
+    @Override
+    public String getStatement() {
+        return insertSql;
+    }
+
+    @Override
+    public String getStatement(int size) {
+        return null;
     }
 
     @Override

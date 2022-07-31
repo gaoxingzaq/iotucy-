@@ -1,12 +1,11 @@
 package com.iteaj.iot.taos;
 
-import com.iteaj.iot.tools.db.IotJdbc;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * Taos物联网分布式数据库适配
  */
-public interface IotTaos extends IotJdbc {
+public interface IotTaos {
 
     DefaultTaosDatabaseSource databaseSource = new DefaultTaosDatabaseSource();
 
@@ -14,7 +13,7 @@ public interface IotTaos extends IotJdbc {
      * 使用的jdbc模板, 用来支持多Taos数据源
      * @return jdbcTemplate
      */
-    default JdbcTemplate jdbcTemplate(Object entity) {
+    default JdbcTemplate taosJdbcTemplate(Object entity) {
         return databaseSource.taosJdbcTemplate;
     }
 
