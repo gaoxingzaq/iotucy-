@@ -2,6 +2,7 @@ package com.iteaj.iot.test.taos;
 
 import com.iteaj.iot.taos.STable;
 import com.iteaj.iot.tools.annotation.IotField;
+import com.iteaj.iot.tools.annotation.IotTable;
 import com.iteaj.iot.tools.annotation.IotTag;
 
 import java.util.Date;
@@ -9,6 +10,7 @@ import java.util.Date;
 /**
  * 测试使用超级表自动创建数据表
  */
+@IotTable("t_collect_data")
 @STable(value = "meters", table = "'t_'+#root.sn", tagsResolver = "taosTagResolver", using = true)
 public class TaosBreakerUsingStable {
 

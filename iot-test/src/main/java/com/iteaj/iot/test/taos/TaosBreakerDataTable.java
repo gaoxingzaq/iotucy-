@@ -2,12 +2,14 @@ package com.iteaj.iot.test.taos;
 
 import com.iteaj.iot.taos.STable;
 import com.iteaj.iot.tools.annotation.IotField;
+import com.iteaj.iot.tools.annotation.IotTable;
 
 import java.util.Date;
 
 /**
  * 测试直接使用数据表
  */
+@IotTable(value = "t_collect_data")
 @STable(table = "'t_'+#root.sn")
 public class TaosBreakerDataTable {
 

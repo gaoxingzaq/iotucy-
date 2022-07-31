@@ -59,19 +59,22 @@ public abstract class SqlAnnotationMeta implements SqlMeta {
     }
 
     protected String resolveInsertSql() {
-        StringBuilder sb = new StringBuilder("insert into (");
+        StringBuilder sb = new StringBuilder("insert into ")
+                .append(this.getTableName()).append('(');
         this.fieldMetas.forEach(meta -> {
             sb.append(meta.getName()).append(',');
         });
 
         // 删除最后一个逗号
-        sb.deleteCharAt(sb.length() - 1).append(" values (");
+        sb.deleteCharAt(sb.length() - 1).append(") values (");
         this.fieldMetas.forEach(meta -> {
             sb.append('?').append(',');
         });
 
         return sb.deleteCharAt(sb.length() - 1).append(')').toString();
     }
+
+
 
     public List<SqlParameterValue> getParams(Object entity) {
         if(entity instanceof Map) {

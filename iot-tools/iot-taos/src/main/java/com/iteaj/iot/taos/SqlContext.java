@@ -133,26 +133,28 @@ public class SqlContext {
 
     protected int doUpdate(SqlExecContext context, JdbcTemplate jdbcTemplate) throws TaosException {
         int i;
+        long start = System.currentTimeMillis();
         try {
             i = jdbcTemplate.update(context.getSql().toString(), context.getValues());
-            writeLogger(context, null);
+            writeLogger(context, null, start);
         } catch (DataAccessException e) {
-            this.writeLogger(context, e);
+            this.writeLogger(context, e, start);
             throw new TaosException(e);
         }
 
         return i;
     }
 
-    private void writeLogger(SqlExecContext execContext, Throwable cause) {
+    private void writeLogger(SqlExecContext execContext, Throwable cause, long start) {
         if (logger.isTraceEnabled()) {
             StringBuilder sb = new StringBuilder();
             for (SqlParameterValue value : execContext.getValues()) {
                 sb.append(value.getValue()).append(", ");
             }
 
-            logger.trace("TAOS适配 数据入库\r\n\t    Sql：{} \r\n\t params：{}"
-                    , execContext.getSql().toString(), sb.substring(0, sb.length() - 2), cause);
+            logger.trace("TAOS适配 数据入库{}\r\n\t    Sql：{} \r\n\t params：{}"
+                    , System.currentTimeMillis() - start, execContext.getSql().toString()
+                    , sb.substring(0, sb.length() - 2), cause);
         }
     }
 

@@ -5,9 +5,7 @@ import com.iteaj.iot.client.mqtt.gateway.MqttGatewayConnectProperties;
 import com.iteaj.iot.client.mqtt.gateway.MqttGatewayHandle;
 import com.iteaj.iot.client.mqtt.gateway.adapter.MqttGatewayJsonHandle;
 import com.iteaj.iot.handle.proxy.ProtocolHandleProxy;
-import com.iteaj.iot.redis.consumer.ListConsumer;
 import com.iteaj.iot.redis.handle.RedisListHandle;
-import com.iteaj.iot.redis.producer.ListProducer;
 import com.iteaj.iot.redis.producer.RedisProducer;
 import com.iteaj.iot.server.ServerProtocolHandle;
 import com.iteaj.iot.taos.TaosHandle;
@@ -16,7 +14,6 @@ import com.iteaj.iot.test.IotTestProperties;
 import com.iteaj.iot.test.taos.TaosBreakerDataTable;
 import com.iteaj.iot.test.taos.TaosBreakerUsingStable;
 import com.iteaj.iot.tools.db.rdbms.RdbmsHandle;
-import org.checkerframework.checker.units.qual.A;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
@@ -25,9 +22,11 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.stereotype.Component;
 
-import java.util.*;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Executor;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Component
 @ConditionalOnExpression("${iot.test.breaker.start:false} and ${iot.test.server:false}")
@@ -142,10 +141,5 @@ public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol
             this.gatewayConnectProperties = new MqttGatewayConnectProperties(mqtt.getHost()
                     , mqtt.getPort(), "MqttGatewayTCI", "/breaker/gateway");
         }
-    }
-
-    @Override
-    public String tableName() {
-        return "t_collect_data";
     }
 }
