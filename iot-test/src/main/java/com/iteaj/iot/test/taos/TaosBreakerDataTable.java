@@ -1,5 +1,6 @@
 package com.iteaj.iot.test.taos;
 
+import com.iteaj.iot.tools.annotation.IotTableId;
 import com.iteaj.iot.taos.STable;
 import com.iteaj.iot.tools.annotation.IotField;
 import com.iteaj.iot.tools.annotation.IotTable;
@@ -13,9 +14,6 @@ import java.util.Date;
 @STable(table = "'t_'+#root.sn")
 public class TaosBreakerDataTable {
 
-    @IotField
-    private Date ts;
-
     private String sn;
     @IotField
     private double v; // 电压
@@ -26,7 +24,10 @@ public class TaosBreakerDataTable {
     @IotField
     private double power2; // 无功功率
     @IotField
-    private double py; // 功率因素
+    private Double py; // 功率因素
+
+    @IotTableId
+    private Date ts;
 
     public Date getTs() {
         return ts;

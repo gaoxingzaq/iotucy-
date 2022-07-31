@@ -28,7 +28,7 @@ public class DefaultTaosSqlManager implements TaosSqlManager<TaosHandle>, BeanFa
         SqlContext sqlContext = sqlContextMap.get(entityClass);
         if(sqlContext == null) {
             synchronized (this) {
-                final TaosSqlMeta taosSqlMeta = new TaosSqlMeta(entityClass).resolve(this.beanFactory);
+                final TaosSqlMeta taosSqlMeta = new TaosSqlMeta(entityClass).build(this.beanFactory);
                 if(entityClass == null) {
                     throw new TaosException("["+TaosHandle.class.getSimpleName()+"]对象的返回实体对象必须使用"+STable.class.getSimpleName()+"注解");
                 }

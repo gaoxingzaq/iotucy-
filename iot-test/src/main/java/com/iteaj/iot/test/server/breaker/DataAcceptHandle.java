@@ -99,7 +99,7 @@ public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol
             TaosBreakerDataTable dataTable = new TaosBreakerDataTable();
             dataTable.setI(protocol.getI());
             dataTable.setV(protocol.getV());
-            dataTable.setPy(protocol.getPy());
+//            dataTable.setPy(protocol.getPy());
             dataTable.setTs(new Date());
             dataTable.setSn(protocol.getEquipCode());
             dataTable.setPower1(protocol.getPower1());

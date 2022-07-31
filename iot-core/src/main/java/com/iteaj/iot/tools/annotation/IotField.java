@@ -30,11 +30,5 @@ public @interface IotField {
      * 保留小数
      * @return
      */
-    int scale() default 0;
-
-    /**
-     * 如果字段值为null 将使用数据库字段的默认值
-     * @return
-     */
-    boolean nullToDefault() default true;
+    int scale() default -1;
 }

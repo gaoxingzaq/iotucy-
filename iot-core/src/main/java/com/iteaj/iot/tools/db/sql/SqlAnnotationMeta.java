@@ -1,17 +1,12 @@
 package com.iteaj.iot.tools.db.sql;
 
-import com.iteaj.iot.tools.annotation.IotField;
-import com.iteaj.iot.tools.annotation.IotFieldMeta;
-import com.iteaj.iot.tools.annotation.IotTable;
+import com.iteaj.iot.tools.annotation.*;
 import com.iteaj.iot.tools.db.FieldMeta;
-import com.iteaj.iot.tools.db.TableFieldMapper;
-import org.springframework.jdbc.core.SqlParameterValue;
-import org.springframework.util.ReflectionUtils;
+import com.iteaj.iot.tools.db.IdType;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 基于注解的sql元数据
@@ -22,10 +17,11 @@ public abstract class SqlAnnotationMeta implements SqlMeta {
     private String insertSql;
     private String tableName;
     private Class<?> entityClass;
-    private List<FieldMeta> fieldMetas = new ArrayList<>();
+    private List<FieldMeta> fieldMetas;
 
     public SqlAnnotationMeta(Class<?> entityClass) {
         this.entityClass = entityClass;
+        this.fieldMetas = new ArrayList<>();
         this.resolveEntityTypeToMetas(entityClass);
         this.insertSql = this.resolveInsertSql();
     }
@@ -43,11 +39,17 @@ public abstract class SqlAnnotationMeta implements SqlMeta {
         }
 
         this.tableName = table.value();
+
         Field[] fields = entityClass.getDeclaredFields();
         if(fields != null) {
             for (Field item : fields) {
                 if(!item.isAccessible()) {
                     item.setAccessible(true);
+                }
+
+                IotTableId fieldId = item.getAnnotation(IotTableId.class);
+                if(fieldId != null) {
+                    fieldMetas.add(0, new IotTableIdMeta(fieldId, item));
                 }
 
                 IotField field = item.getAnnotation(IotField.class);
@@ -61,6 +63,7 @@ public abstract class SqlAnnotationMeta implements SqlMeta {
     protected String resolveInsertSql() {
         StringBuilder sb = new StringBuilder("insert into ")
                 .append(this.getTableName()).append('(');
+
         this.fieldMetas.forEach(meta -> {
             sb.append(meta.getName()).append(',');
         });
@@ -74,24 +77,14 @@ public abstract class SqlAnnotationMeta implements SqlMeta {
         return sb.deleteCharAt(sb.length() - 1).append(')').toString();
     }
 
+    @Override
+    public String getId() {
+        return null;
+    }
 
-
-    public List<SqlParameterValue> getParams(Object entity) {
-        if(entity instanceof Map) {
-            return resolveMapEntityParams((Map) entity);
-        } else {
-            IotFieldMeta fieldMeta;
-            List<SqlParameterValue> parameterValue = new ArrayList<>();
-
-            for (int i=0; i< this.getFieldMetas().size(); i++) {
-                fieldMeta = (IotFieldMeta) this.getFieldMetas().get(i);
-                Object value = ReflectionUtils.getField(fieldMeta.getField(), entity);
-                int sqlType = TableFieldMapper.valueToTableType(value);
-                parameterValue.add(new SqlParameterValue(sqlType, value));
-            }
-
-            return parameterValue;
-        }
+    @Override
+    public IdType getType() {
+        return null;
     }
 
     @Override
@@ -110,7 +103,7 @@ public abstract class SqlAnnotationMeta implements SqlMeta {
     }
 
     @Override
-    public List<? extends FieldMeta> getFieldMetas() {
+    public List<FieldMeta> getFieldMetas() {
         return fieldMetas;
     }
 

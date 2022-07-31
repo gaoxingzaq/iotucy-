@@ -1,6 +1,7 @@
 package com.iteaj.iot.tools.db.rdbms;
 
 import com.iteaj.iot.tools.db.FieldMeta;
+import com.iteaj.iot.tools.db.IdType;
 import com.iteaj.iot.tools.db.sql.SqlAnnotationMeta;
 
 import java.util.List;

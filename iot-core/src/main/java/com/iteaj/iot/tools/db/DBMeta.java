@@ -17,7 +17,7 @@ public interface DBMeta {
      * 字段元列表
      * @return
      */
-    List<? extends FieldMeta> getFieldMetas();
+    List<FieldMeta> getFieldMetas();
 
     /**
      * 返回语句的参数列表

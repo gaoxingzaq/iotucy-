@@ -2,6 +2,7 @@ package com.iteaj.iot.taos;
 
 import com.iteaj.iot.Protocol;
 import com.iteaj.iot.tools.annotation.TagsResolver;
+import com.iteaj.iot.tools.db.IdType;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -32,6 +33,14 @@ public @interface STable {
      * @return
      */
     String table();
+
+    /**
+     * tags
+     * 要么使用注解要么使用此属性
+     * @see com.iteaj.iot.tools.annotation.IotTag 不能混用
+     * @return
+     */
+    String[] tags() default {};
 
     /**
      * 用来解析tags值, 解析器的名称必须可以通过spring容器获取得到

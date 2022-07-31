@@ -14,4 +14,5 @@ public @interface IotTable {
      * @return
      */
     String value();
+
 }

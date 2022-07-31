@@ -1,20 +1,30 @@
 package com.iteaj.iot.taos;
 
 import com.iteaj.iot.tools.annotation.*;
+import com.iteaj.iot.tools.db.DefaultFieldMeta;
 import com.iteaj.iot.tools.db.FieldMeta;
+import com.iteaj.iot.tools.db.TableFieldMapper;
 import com.iteaj.iot.tools.db.sql.SqlAnnotationMeta;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.jdbc.core.SqlParameterValue;
 import org.springframework.util.CollectionUtils;
+import org.springframework.util.ObjectUtils;
 import org.springframework.util.StringUtils;
 
 import java.lang.reflect.Field;
 import java.sql.Types;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
 public class TaosSqlMeta extends SqlAnnotationMeta {
+
+    /**
+     * 是否使用超级表自动创建数据表
+     */
+    boolean using;
 
     private STable sTable;
 
@@ -40,17 +50,16 @@ public class TaosSqlMeta extends SqlAnnotationMeta {
     private TagsResolver tagsResolver;
 
     private List<FieldMeta> tags = new ArrayList<>();
-    private List<FieldMeta> fieldMetas = new ArrayList<>();
 
     private static SqlParameterValue NULL = new SqlParameterValue(Types.NULL, null);
 
     /**
      * 使用注解生成元数据
      * @see STable
-     * @see #resolve(BeanFactory)
+     * @see #build(BeanFactory)
      * @param entityClass
      */
-    public TaosSqlMeta(Class<?> entityClass) {
+    protected TaosSqlMeta(Class<?> entityClass) {
         super(entityClass);
     }
 
@@ -60,20 +69,8 @@ public class TaosSqlMeta extends SqlAnnotationMeta {
      * @param fieldMetas
      */
     public TaosSqlMeta(String dataTableName, List<FieldMeta> fieldMetas) {
-        this(dataTableName, fieldMetas, null, null);
-    }
-
-    /**
-     * 自定义元数据, 不支持用自动创建数据表
-     * @param dataTableName 数据表表名 支持使用SpEL表达式
-     * @param fieldMetas
-     * @param tagMetas
-     * @param resolver
-     */
-    public TaosSqlMeta(String dataTableName, List<FieldMeta> fieldMetas, List<FieldMeta> tagMetas, TagsResolver resolver) {
         super(dataTableName, fieldMetas);
-        this.tags = tagMetas;
-        this.tagsResolver = resolver;
+        this.using = false;
         this.dataTableName = dataTableName;
         this.handleSqlStatement();
     }
@@ -85,7 +82,19 @@ public class TaosSqlMeta extends SqlAnnotationMeta {
      * @param fieldMetas
      */
     public TaosSqlMeta(String stableName, String dataTableName, List<FieldMeta> fieldMetas) {
+        this(stableName, dataTableName, fieldMetas, true);
+    }
+
+    /**
+     * 自定义元数据 自动创建数据表
+     * @param using 是否自动创建数据表
+     * @param stableName 超级表表名
+     * @param dataTableName 支持使用SpEL表达式
+     * @param fieldMetas
+     */
+    public TaosSqlMeta(String stableName, String dataTableName, List<FieldMeta> fieldMetas, boolean using) {
         this(stableName, dataTableName, fieldMetas, null, null);
+        this.using = using;
     }
 
     /**
@@ -98,18 +107,25 @@ public class TaosSqlMeta extends SqlAnnotationMeta {
      */
     public TaosSqlMeta(String stableName, String dataTableName, List<FieldMeta> fieldMetas, List<FieldMeta> tagMetas, TagsResolver resolver) {
         super(stableName, fieldMetas);
+        this.using = true;
         this.tags = tagMetas;
-        this.fieldMetas = fieldMetas;
         this.tagsResolver = resolver;
         this.sTableName = stableName;
         this.dataTableName = dataTableName;
         this.handleSqlStatement();
     }
 
-    protected TaosSqlMeta resolve(BeanFactory factory) {
+    @Override
+    protected void resolveEntityTypeToMetas(Class<?> entityClass) { }
+
+    @Override
+    protected String resolveInsertSql() { return null; }
+
+    protected TaosSqlMeta build(BeanFactory factory) {
         this.sTable = getEntityClass().getAnnotation(STable.class);
         if(this.sTable == null) return null;
 
+        this.using = this.sTable.using();
         this.sTableName = this.sTable.value();
         this.dataTableName = this.sTable.table();
 
@@ -123,34 +139,50 @@ public class TaosSqlMeta extends SqlAnnotationMeta {
                 item.setAccessible(true);
             }
 
+            IotTableId fieldId = item.getAnnotation(IotTableId.class);
+            if(fieldId != null) {
+                if(!Date.class.isAssignableFrom(item.getType())) {
+                    throw new TaosException("Id注解字段["+item.getName()+"]必须是时间类型");
+                }
+
+                this.getFieldMetas().add(0, new IotTableIdMeta(fieldId, item));
+            }
+
             IotField field = item.getAnnotation(IotField.class);
             if(field != null) {
-                fieldMetas.add(new IotFieldMeta(field, item));
+                this.getFieldMetas().add(new IotFieldMeta(field, item));
             }
-
-            IotTag iotTag = item.getAnnotation(IotTag.class);
-            if(iotTag != null) {
-                tags.add(new IotTagMeta(iotTag, item));
-            }
+            //todo 暂时不支持使用注解的形式处理tags
+//            IotTag iotTag = item.getAnnotation(IotTag.class);
+//            if(iotTag != null) {
+//                tags.add(new IotTagMeta(iotTag, item));
+//            }
         }
 
-        // 使用超级表
-        if(this.sTable.using() && !CollectionUtils.isEmpty(this.tags)) {
-            if(this.sTable.tagsResolver() == null) {
-                throw new TaosException("["+getEntityClass().getSimpleName()+"]请在STable里指定TagsResolver");
-            } else {
+        if(!ObjectUtils.isEmpty(this.sTable.tags())) {
+            if(StringUtils.hasText(this.sTable.tagsResolver())) {
                 this.tagsResolver = factory.getBean(this.sTable.tagsResolver(), TagsResolver.class);
+            } else {
+                throw new TaosException("未设置STable#tagsResolver()");
             }
+
+            this.tags = Arrays.stream(this.sTable.tags())
+                    .map(item -> new DefaultFieldMeta(158168, item))
+                    .collect(Collectors.toList());
         }
 
         return this.handleSqlStatement();
     }
 
     protected TaosSqlMeta handleSqlStatement() {
-        this.paramSql = "("+this.fieldMetas.stream().map(item -> "?").collect(Collectors.joining(","))+")";
-        this.insertSql = "(" + this.fieldMetas.stream().map(item -> item.getName()).collect(Collectors.joining(","))+")";
+        this.paramSql = "("+this.getFieldMetas().stream().map(item -> "?").collect(Collectors.joining(","))+")";
+        this.insertSql = "(" + this.getFieldMetas().stream().map(item -> item.getName()).collect(Collectors.joining(","))+")";
 
-        if(this.sTable.using() || StringUtils.hasText(this.sTableName)) {
+        if(this.sTable.using()) {
+            if(!StringUtils.hasText(this.sTableName)) {
+                throw new TaosException("使用超级表自动创建数据表时超级表的表名必填");
+            }
+
             if(!CollectionUtils.isEmpty(this.tags)) {
                 this.tagInsertSql = "USING " + sTable.value() + " (" + tags.stream().map(item -> item.getName()).collect(Collectors.joining(",")) + ")";
                 this.tagParamSql = "(" + this.tags.stream().map(item -> "?").collect(Collectors.joining(",")) + ")";
@@ -171,16 +203,14 @@ public class TaosSqlMeta extends SqlAnnotationMeta {
 
     public List<SqlParameterValue> getTagParams(String tableName) {
         List<SqlParameterValue> params = new ArrayList<>();
-        if(!CollectionUtils.isEmpty(this.tags)) {
-            this.tags.forEach(item -> {
-                Object tagValue = this.tagsResolver.resolve(tableName, item.getName());
-                if(tagValue != null) {
-                    params.add(new SqlParameterValue(item.getType(), tagValue));
-                } else {
-                    params.add(NULL);
-                }
-            });
-        }
+        this.tags.forEach(item -> {
+            Object tagValue = this.tagsResolver.resolve(tableName, item.getName());
+            if(tagValue != null) {
+                params.add(new SqlParameterValue(TableFieldMapper.valueToTableType(tagValue), tagValue));
+            } else {
+                params.add(NULL);
+            }
+        });
 
         return params;
     }
@@ -223,5 +253,9 @@ public class TaosSqlMeta extends SqlAnnotationMeta {
 
     public String getDataTableName() {
         return dataTableName;
+    }
+
+    public boolean isUsing() {
+        return using;
     }
 }

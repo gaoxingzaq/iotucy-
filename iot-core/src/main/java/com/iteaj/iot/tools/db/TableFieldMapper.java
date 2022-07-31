@@ -68,7 +68,7 @@ public class TableFieldMapper {
                 return Types.VARCHAR;
             }
         } else {
-            return Types.NULL;
+            return Types.OTHER;
         }
     }
 }

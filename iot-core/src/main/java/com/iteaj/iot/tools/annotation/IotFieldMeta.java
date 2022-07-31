@@ -19,20 +19,16 @@ public class IotFieldMeta extends DefaultFieldMeta implements FieldMeta {
     private IotField iotField;
 
     public IotFieldMeta(IotField iotField, Field field) {
-        super(Types.NULL, null);
+        super(iotField.type(), iotField.value());
         this.field = field;
         this.iotField = iotField;
         // 通过java属性类型获取表字段类型
         if(iotField.type() == Types.NULL) {
             this.setType(TableFieldMapper.javaTypeToFieldType(field.getType()));
-        } else {
-            this.setType(iotField.type());
         }
 
         // 处理字段名
-        if(StringUtils.hasText(iotField.value())) {
-            this.setName(iotField.value());
-        } else {
+        if(!StringUtils.hasText(this.getName())) {
             this.setName(field.getName());
         }
     }
