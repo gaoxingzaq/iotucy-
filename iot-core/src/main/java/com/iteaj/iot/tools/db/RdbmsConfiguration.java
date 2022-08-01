@@ -1,7 +1,7 @@
 package com.iteaj.iot.tools.db;
 
 import com.iteaj.iot.tools.db.rdbms.RdbmsHandle;
-import com.iteaj.iot.tools.db.rdbms.RdbmsManager;
+import com.iteaj.iot.tools.db.rdbms.RdbmsSqlManager;
 import com.iteaj.iot.tools.db.rdbms.RdbmsProtocolHandleProxyMatcher;
 import org.springframework.beans.factory.BeanCreationException;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
@@ -37,17 +37,17 @@ public class RdbmsConfiguration {
      * @return
      */
     @Bean
-    public RdbmsManager rdbmsManager(JdbcTemplate rdbmsJdbcTemplate) {
-        return new RdbmsManager(rdbmsJdbcTemplate);
+    public RdbmsSqlManager rdbmsManager(JdbcTemplate rdbmsJdbcTemplate) {
+        return new RdbmsSqlManager(rdbmsJdbcTemplate);
     }
 
     /**
      * 关系型数据库采集代理
-     * @param rdbmsManager
+     * @param rdbmsSqlManager
      * @return
      */
     @Bean
-    public RdbmsProtocolHandleProxyMatcher rdbmsProtocolHandleProxyMatcher(RdbmsManager rdbmsManager) {
-        return new RdbmsProtocolHandleProxyMatcher(rdbmsManager);
+    public RdbmsProtocolHandleProxyMatcher rdbmsProtocolHandleProxyMatcher(RdbmsSqlManager rdbmsSqlManager) {
+        return new RdbmsProtocolHandleProxyMatcher(rdbmsSqlManager);
     }
 }

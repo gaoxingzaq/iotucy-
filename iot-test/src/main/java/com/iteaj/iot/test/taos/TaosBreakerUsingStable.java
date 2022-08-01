@@ -10,8 +10,8 @@ import java.util.Date;
 /**
  * 测试使用超级表自动创建数据表
  */
-@IotTable("t_collect_data")
-@STable(value = "meters", table = "'t_'+#root.sn", tagsResolver = "taosTagResolver", using = true, tags = {"location", "sn"})
+@IotTable("t_collect_map")
+@STable(value = "meters", table = "'t_'+#root.sn", tagsResolver = "taosTagResolver", using = true, tags = {"location", "device_sn"})
 public class TaosBreakerUsingStable {
 
     @IotTableId

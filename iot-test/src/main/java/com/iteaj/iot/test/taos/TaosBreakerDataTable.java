@@ -10,7 +10,7 @@ import java.util.Date;
 /**
  * 测试直接使用数据表
  */
-@IotTable(value = "t_collect_data")
+@IotTable(value = "t_collect_entity")
 @STable(table = "'t_'+#root.sn")
 public class TaosBreakerDataTable {
 

@@ -1,6 +1,7 @@
 package com.iteaj.iot.taos;
 
 import com.iteaj.iot.tools.db.DBMeta;
+import com.iteaj.iot.tools.db.rdbms.RdbmsMeta;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeansException;
@@ -35,7 +36,6 @@ public class DefaultTaosSqlManager implements TaosSqlManager<TaosHandle>, BeanFa
 
                 sqlContext = new SqlContext(taosSqlMeta);
                 sqlContextMap.put(entityClass, sqlContext);
-                tableNameAndSqlContextMap.put(taosSqlMeta.getTableName(), sqlContext);
             }
         }
 
@@ -52,14 +52,20 @@ public class DefaultTaosSqlManager implements TaosSqlManager<TaosHandle>, BeanFa
     }
 
     @Override
-    public TaosSqlMeta register(String tableName, DBMeta meta) {
-        return this.tableNameAndSqlContextMap.put(tableName, new SqlContext((TaosSqlMeta) meta)).getMeta();
+    public TaosSqlMeta register(DBMeta meta) {
+        if(meta instanceof TaosSqlMeta) {
+            SqlContext sqlContext = new SqlContext((TaosSqlMeta) meta);
+            this.tableNameAndSqlContextMap.put(meta.getTableName(), sqlContext);
+            return sqlContext.getMeta();
+        }
+
+        throw new TaosException("只支持["+ TaosSqlMeta.class.getSimpleName()+"]类型对象");
     }
 
     @Override
-    public TaosSqlMeta registerIfAbsent(String tableName, DBMeta meta) {
-        if(!this.tableNameAndSqlContextMap.containsKey(tableName)) {
-            return this.tableNameAndSqlContextMap.put(tableName, new SqlContext((TaosSqlMeta) meta)).getMeta();
+    public TaosSqlMeta registerIfAbsent(DBMeta meta) {
+        if(!this.tableNameAndSqlContextMap.containsKey(meta.getTableName())) {
+            return this.register(meta);
         }
 
         return null;

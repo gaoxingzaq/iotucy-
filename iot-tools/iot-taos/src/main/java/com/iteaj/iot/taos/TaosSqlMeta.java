@@ -64,18 +64,6 @@ public class TaosSqlMeta extends SqlAnnotationMeta {
     }
 
     /**
-     * 自定义元数据, 不支持用自动创建数据表
-     * @param dataTableName 数据表表名 支持使用SpEL表达式
-     * @param fieldMetas
-     */
-    public TaosSqlMeta(String dataTableName, List<FieldMeta> fieldMetas) {
-        super(dataTableName, fieldMetas);
-        this.using = false;
-        this.dataTableName = dataTableName;
-        this.handleSqlStatement();
-    }
-
-    /**
      * 自定义元数据 自动创建数据表
      * @param stableName 超级表表名
      * @param dataTableName 支持使用SpEL表达式
@@ -178,7 +166,7 @@ public class TaosSqlMeta extends SqlAnnotationMeta {
         this.paramSql = "("+this.getFieldMetas().stream().map(item -> "?").collect(Collectors.joining(","))+")";
         this.insertSql = "(" + this.getFieldMetas().stream().map(item -> item.getName()).collect(Collectors.joining(","))+")";
 
-        if(this.sTable.using()) {
+        if(this.isUsing()) {
             if(!StringUtils.hasText(this.sTableName)) {
                 throw new TaosException("使用超级表自动创建数据表时超级表的表名必填");
             }

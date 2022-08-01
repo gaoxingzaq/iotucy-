@@ -10,10 +10,16 @@ import com.iteaj.iot.redis.producer.RedisProducer;
 import com.iteaj.iot.server.ServerProtocolHandle;
 import com.iteaj.iot.taos.TaosHandle;
 import com.iteaj.iot.taos.TaosSqlManager;
+import com.iteaj.iot.taos.TaosSqlMeta;
 import com.iteaj.iot.test.IotTestProperties;
+import com.iteaj.iot.test.TestConst;
 import com.iteaj.iot.test.taos.TaosBreakerDataTable;
 import com.iteaj.iot.test.taos.TaosBreakerUsingStable;
+import com.iteaj.iot.tools.db.DefaultFieldMeta;
+import com.iteaj.iot.tools.db.FieldMeta;
 import com.iteaj.iot.tools.db.rdbms.RdbmsHandle;
+import com.iteaj.iot.tools.db.rdbms.RdbmsMeta;
+import com.iteaj.iot.tools.db.rdbms.RdbmsSqlManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
@@ -22,10 +28,8 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.stereotype.Component;
 
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.sql.Types;
+import java.util.*;
 import java.util.concurrent.Executor;
 
 @Component
@@ -38,8 +42,12 @@ public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol
     @Autowired
     private ThreadPoolTaskScheduler taskScheduler;
     @Autowired(required = false)
+    private RdbmsSqlManager rdbmsSqlManager;
+    @Autowired(required = false)
     private TaosSqlManager taosSqlManager;
 
+    private RdbmsMeta rdbmsMeta;
+    private TaosSqlMeta taosSqlMeta;
     private MqttGatewayConnectProperties gatewayConnectProperties;
     private Logger logger = LoggerFactory.getLogger(getClass());
 
@@ -76,11 +84,7 @@ public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol
             entity.setPower1(protocol.getPower1());
             entity.setPower2(protocol.getPower2());
 
-            if(i == 8 && properties.isTaosStart()) {
-                // 手动插入
-                int value = taosSqlManager.insert("meters", entity);
-                return null;
-            } else if(i == 6 && properties.isTaosStart()) {
+            if(i == 6 || i == 8) {
                 // 使用map值的形式写入数据
                 Map<String, Object> valueMap = new HashMap<>();
                 valueMap.put("ts", new Date());
@@ -90,8 +94,24 @@ public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol
                 valueMap.put("sn", protocol.getEquipCode());
                 valueMap.put("power1", protocol.getPower1());
                 valueMap.put("power2", protocol.getPower2());
-                int value = taosSqlManager.insert("meters", valueMap);
-                return null;
+                int value = 0;
+
+                if(properties.isTaosStart()) {
+                    value = taosSqlManager.insert("meters", valueMap);
+                    if(value > 0) {
+                        logger.info(TestConst.LOGGER_DATA_COLLECT_DESC, "时序数据库(taos)", "MAP传参", "通过");
+                    }
+                }
+
+                value = 0;
+                if(properties.isRdbmsStart()) {
+                    value = rdbmsSqlManager.insert("t_collect_map", valueMap);
+                    if(value > 0) {
+                        logger.info(TestConst.LOGGER_DATA_COLLECT_DESC, "关系型数据库", "MAP传参", "通过");
+                    }
+                }
+
+                return value > 0 ? null : entity;
             } else {
                 return entity;
             }
@@ -105,10 +125,26 @@ public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol
             dataTable.setPower1(protocol.getPower1());
             dataTable.setPower2(protocol.getPower2());
 
-            if((i == 7 || i == 5) && properties.isTaosStart()) {
+            if((i == 7 || i == 5)) {
+                int value = 0;
+
                 // 手动插入
-                int value = taosSqlManager.insert(TaosBreakerDataTable.class, dataTable);
-                return null;
+                if(properties.isTaosStart()) {
+                    value = taosSqlManager.insert(TaosBreakerDataTable.class, dataTable);
+                    if(value > 0) {
+                        logger.info(TestConst.LOGGER_DATA_COLLECT_DESC, "时序数据库(taos)", "ENTITY传参", "通过");
+                    }
+                }
+
+                value = 0;
+                if(properties.isRdbmsStart()) {
+                    value = rdbmsSqlManager.insert(TaosBreakerDataTable.class, dataTable);
+                    if(value > 0) {
+                        logger.info(TestConst.LOGGER_DATA_COLLECT_DESC, "关系型数据库", "ENTITY传参", "通过");
+                    }
+                }
+
+                return value > 0 ? null : dataTable;
             } else {
                 return dataTable;
             }
@@ -140,6 +176,24 @@ public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol
         if(mqtt != null) {
             this.gatewayConnectProperties = new MqttGatewayConnectProperties(mqtt.getHost()
                     , mqtt.getPort(), "MqttGatewayTCI", "/breaker/gateway");
+        }
+
+        List<FieldMeta> fieldMetas = new ArrayList<>();
+        fieldMetas.add(new DefaultFieldMeta(Types.DOUBLE, "i"));
+        fieldMetas.add(new DefaultFieldMeta(Types.DECIMAL, "v"));
+        fieldMetas.add(new DefaultFieldMeta(Types.TIMESTAMP, "ts"));
+        fieldMetas.add(new DefaultFieldMeta(Types.FLOAT, "power1"));
+        fieldMetas.add(new DefaultFieldMeta(Types.FLOAT, "power2"));
+        fieldMetas.add(new DefaultFieldMeta(Types.DOUBLE, "py"));
+
+        if(rdbmsSqlManager != null) {
+            this.rdbmsMeta = new RdbmsMeta("t_collect_map", fieldMetas);
+            this.rdbmsSqlManager.register(this.rdbmsMeta);
+        }
+
+        if(taosSqlManager != null) {
+            this.taosSqlMeta = new TaosSqlMeta("meters", "'t_'+#root.sn", fieldMetas);
+            this.taosSqlManager.register(this.taosSqlMeta);
         }
     }
 }

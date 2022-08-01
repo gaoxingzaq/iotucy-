@@ -6,10 +6,10 @@ import com.iteaj.iot.tools.db.DBProtocolHandleProxyMatcher;
 
 public class RdbmsProtocolHandleProxyMatcher implements DBProtocolHandleProxyMatcher {
 
-    private final RdbmsManager rdbmsManager;
+    private final RdbmsSqlManager rdbmsSqlManager;
 
-    public RdbmsProtocolHandleProxyMatcher(RdbmsManager rdbmsManager) {
-        this.rdbmsManager = rdbmsManager;
+    public RdbmsProtocolHandleProxyMatcher(RdbmsSqlManager rdbmsSqlManager) {
+        this.rdbmsSqlManager = rdbmsSqlManager;
     }
 
 
@@ -20,7 +20,7 @@ public class RdbmsProtocolHandleProxyMatcher implements DBProtocolHandleProxyMat
 
     @Override
     public DBManager getDbManager() {
-        return rdbmsManager;
+        return rdbmsSqlManager;
     }
 
     @Override

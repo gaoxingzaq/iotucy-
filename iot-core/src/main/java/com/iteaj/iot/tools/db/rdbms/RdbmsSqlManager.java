@@ -2,6 +2,7 @@ package com.iteaj.iot.tools.db.rdbms;
 
 import com.iteaj.iot.tools.db.DBManager;
 import com.iteaj.iot.tools.db.DBMeta;
+import com.iteaj.iot.tools.db.RdbmsException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -10,16 +11,15 @@ import org.springframework.jdbc.core.SqlParameterValue;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
-public class RdbmsManager implements DBManager<RdbmsHandle> {
+public class RdbmsSqlManager implements DBManager<RdbmsHandle> {
 
     private JdbcTemplate rdbmsTemplate;
     private Map<String, DBMeta> tableNameAndMetaMap = new HashMap<>();
     private Map<Class<?>, DBMeta> entityClassAndMetaMap = new HashMap<>();
     protected Logger logger = LoggerFactory.getLogger(getClass());
 
-    public RdbmsManager(JdbcTemplate rdbmsTemplate) {
+    public RdbmsSqlManager(JdbcTemplate rdbmsTemplate) {
         this.rdbmsTemplate = rdbmsTemplate;
     }
 
@@ -35,9 +35,8 @@ public class RdbmsManager implements DBManager<RdbmsHandle> {
                 dbMeta = entityClassAndMetaMap.get(entityClass);
                 if(dbMeta == null) {
                     dbMeta = new RdbmsMeta(entityClass);
-                    this.register(dbMeta.getTableName(), dbMeta);
+                    entityClassAndMetaMap.put(entityClass, dbMeta);
                 }
-
             }
         }
 
@@ -50,15 +49,20 @@ public class RdbmsManager implements DBManager<RdbmsHandle> {
     }
 
     @Override
-    public RdbmsMeta register(String tableName, DBMeta meta) {
-        return (RdbmsMeta) tableNameAndMetaMap.put(tableName, meta);
+    public RdbmsMeta register(DBMeta meta) {
+        if(meta instanceof RdbmsMeta) {
+            return (RdbmsMeta) tableNameAndMetaMap.put(meta.getTableName(), meta);
+        }
+
+        throw new RdbmsException("只支持["+RdbmsMeta.class.getSimpleName()+"]类型对象");
     }
 
     @Override
-    public RdbmsMeta registerIfAbsent(String tableName, DBMeta meta) {
-        if(!tableNameAndMetaMap.containsKey(tableName)) {
-            tableNameAndMetaMap.put(tableName, meta);
+    public RdbmsMeta registerIfAbsent(DBMeta meta) {
+        if(!tableNameAndMetaMap.containsKey(meta.getTableName())) {
+            return this.register(meta);
         }
+
         return null;
     }
 
@@ -67,17 +71,23 @@ public class RdbmsManager implements DBManager<RdbmsHandle> {
         RdbmsMeta dbMeta = this.getDBMeta(tableName);
         List<SqlParameterValue> values = dbMeta.getParams(entity);
 
-        return rdbmsTemplate.update(dbMeta.getStatement(), values.toArray());
+        return this.execUpdate(rdbmsTemplate, dbMeta, values);
     }
 
     @Override
     public int insert(String tableName, Map<String, Object> value) {
-        return 0;
+        RdbmsMeta dbMeta = this.getDBMeta(tableName);
+        List<SqlParameterValue> values = dbMeta.getParams(value);
+
+        return this.execUpdate(rdbmsTemplate, dbMeta, values);
     }
 
     @Override
     public int insert(Class entityClazz, Object entity) {
-        return 0;
+        RdbmsMeta dbMeta = this.getDBMeta(entityClazz);
+        List<SqlParameterValue> values = dbMeta.getParams(entity);
+
+        return this.execUpdate(rdbmsTemplate, dbMeta, values);
     }
 
     @Override
@@ -97,10 +107,10 @@ public class RdbmsManager implements DBManager<RdbmsHandle> {
         this.execUpdate(handle.rdbmsJdbcTemplate(entity), dbMeta, values);
     }
 
-    protected void execUpdate(JdbcTemplate jdbcTemplate, RdbmsMeta meta, List<SqlParameterValue> values) {
+    protected int execUpdate(JdbcTemplate jdbcTemplate, RdbmsMeta meta, List<SqlParameterValue> values) {
         long start = System.currentTimeMillis();
         try {
-            jdbcTemplate.update(meta.getStatement(), values.toArray());
+            return jdbcTemplate.update(meta.getStatement(), values.toArray());
         } finally {
             if(logger.isTraceEnabled()) {
                 StringBuilder sb = new StringBuilder();

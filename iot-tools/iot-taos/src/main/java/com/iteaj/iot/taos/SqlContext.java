@@ -79,12 +79,10 @@ public class SqlContext {
         StringBuilder sb = new StringBuilder(Insert).append(tableName).append(" ");
 
         List<SqlParameterValue> parameterValues = new ArrayList<>();
-        if(this.getMeta().getsTable().using()) { // 数据表不存在自动创建
+        if(this.getMeta().isUsing()) { // 数据表不存在自动创建
             if(!CollectionUtils.isEmpty(this.getMeta().getTags())) { // 使用tags创建
                 sb.append(meta.getTagInsertSql()).append(" tags ").append(meta.getTagParamSql());
                 parameterValues.addAll(meta.getTagParams(tableName));
-            } else {
-                sb.append(meta.getTagInsertSql());
             }
         }
 
@@ -152,7 +150,7 @@ public class SqlContext {
                 sb.append(value.getValue()).append(", ");
             }
 
-            logger.trace("TAOS适配 数据入库{}\r\n\t    Sql：{} \r\n\t params：{}"
+            logger.trace("TAOS适配 数据入库({}ms)\r\n\t    Sql：{} \r\n\t params：{}"
                     , System.currentTimeMillis() - start, execContext.getSql().toString()
                     , sb.substring(0, sb.length() - 2), cause);
         }

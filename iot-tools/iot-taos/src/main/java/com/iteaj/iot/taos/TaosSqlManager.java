@@ -16,7 +16,7 @@ public interface TaosSqlManager<P extends ProtocolHandleProxy> extends DBManager
     TaosSqlMeta getDBMeta(String tableName);
 
     /**
-     * 批量数据入库
+     * 批量数据入库, 针对同一超级表下的数据表
      * @see STable
      * @param entityClazz 必须使用注解{@link STable}
      * @param entities
@@ -25,7 +25,7 @@ public interface TaosSqlManager<P extends ProtocolHandleProxy> extends DBManager
     int batchInsert(Class entityClazz, List<Object> entities);
 
     /**
-     * 批量数据入库
+     * 批量数据入库, 针对同一超级表下的数据表
      * @see STable
      * @param entityClazz 必须使用注解{@link STable}
      * @param entities
@@ -51,6 +51,7 @@ public interface TaosSqlManager<P extends ProtocolHandleProxy> extends DBManager
     int insert(Class entityClazz, Object entity);
 
     /**
+     * 批量数据入库, 针对同一超级表下的数据表
      * @param tableName 超级表表名
      * @param entities {@link Object} or {@link IotMapEntity}
      * @return

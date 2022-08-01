@@ -27,19 +27,17 @@ public interface DBManager<P extends ProtocolHandleProxy> {
 
     /**
      * 注册数据存储元对象 如果tableName已经存在则覆盖
-     * @param tableName
      * @param meta
      * @return
      */
-    DBMeta register(String tableName, DBMeta meta);
+    DBMeta register(DBMeta meta);
 
     /**
      * 注册数据存储元对象 如果tableName已经存在不覆盖
-     * @param tableName
      * @param meta
      * @return
      */
-    DBMeta registerIfAbsent(String tableName, DBMeta meta);
+    DBMeta registerIfAbsent(DBMeta meta);
 
     /**
      * 单条数据入库
