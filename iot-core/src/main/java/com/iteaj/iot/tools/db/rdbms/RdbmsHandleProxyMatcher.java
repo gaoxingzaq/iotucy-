@@ -4,14 +4,13 @@ import com.iteaj.iot.handle.proxy.ProtocolHandleProxy;
 import com.iteaj.iot.tools.db.DBManager;
 import com.iteaj.iot.tools.db.DBProtocolHandleProxyMatcher;
 
-public class RdbmsProtocolHandleProxyMatcher implements DBProtocolHandleProxyMatcher {
+public class RdbmsHandleProxyMatcher implements DBProtocolHandleProxyMatcher {
 
     private final RdbmsSqlManager rdbmsSqlManager;
 
-    public RdbmsProtocolHandleProxyMatcher(RdbmsSqlManager rdbmsSqlManager) {
+    public RdbmsHandleProxyMatcher(RdbmsSqlManager rdbmsSqlManager) {
         this.rdbmsSqlManager = rdbmsSqlManager;
     }
-
 
     @Override
     public boolean matcher(Object target) {
