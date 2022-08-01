@@ -58,7 +58,7 @@ public class BreakerDataHandle implements IotTestHandle {
         if(properties.isTaosStart()) {
             IotTestProperties.BreakerConnectConfig config = (IotTestProperties.BreakerConnectConfig) component.getConfig();
             usingStables.add(new TaosBreakerUsingStable(config.getDeviceSn()));
-            taosSqlManager.batchInsert(TaosBreakerUsingStable.class, usingStables, 300);
+            taosSqlManager.batchInsert(TaosBreakerUsingStable.class, usingStables, 100);
         }
 
         try {

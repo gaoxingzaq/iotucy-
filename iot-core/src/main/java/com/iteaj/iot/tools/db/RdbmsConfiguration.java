@@ -5,6 +5,7 @@ import com.iteaj.iot.tools.db.rdbms.RdbmsSqlManager;
 import com.iteaj.iot.tools.db.rdbms.RdbmsHandleProxyMatcher;
 import org.springframework.beans.factory.BeanCreationException;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.jdbc.core.JdbcTemplate;
 
@@ -24,6 +25,7 @@ public class RdbmsConfiguration {
     }
 
     @Bean
+    @ConditionalOnMissingBean(name = {"rdbmsDataSource"})
     public DataSource rdbmsDataSource(IotJdbcProperties properties) {
         if(properties.getDatasource() == null) {
             throw new BeanCreationException("未配置数据源[iot.jdbc.datasource.xx]");
@@ -37,6 +39,7 @@ public class RdbmsConfiguration {
      * @return
      */
     @Bean
+    @ConditionalOnMissingBean(RdbmsSqlManager.class)
     public RdbmsSqlManager rdbmsManager(JdbcTemplate rdbmsJdbcTemplate) {
         return new RdbmsSqlManager(rdbmsJdbcTemplate);
     }

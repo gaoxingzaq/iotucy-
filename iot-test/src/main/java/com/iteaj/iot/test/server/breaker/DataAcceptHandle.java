@@ -128,9 +128,9 @@ public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol
             if((i == 7 || i == 5)) {
                 int value = 0;
 
-                // 手动插入
+                // 手动批量插入
                 if(properties.isTaosStart()) {
-                    value = taosSqlManager.insert(TaosBreakerDataTable.class, dataTable);
+                    value = taosSqlManager.batchInsert(TaosBreakerDataTable.class, Arrays.asList(dataTable, dataTable));
                     if(value > 0) {
                         logger.info(TestConst.LOGGER_DATA_COLLECT_DESC, "时序数据库(taos)", "ENTITY传参", "通过");
                     }
@@ -138,7 +138,7 @@ public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol
 
                 value = 0;
                 if(properties.isRdbmsStart()) {
-                    value = rdbmsSqlManager.insert(TaosBreakerDataTable.class, dataTable);
+                    value = rdbmsSqlManager.batchInsert(TaosBreakerDataTable.class, Arrays.asList(dataTable, dataTable));
                     if(value > 0) {
                         logger.info(TestConst.LOGGER_DATA_COLLECT_DESC, "关系型数据库", "ENTITY传参", "通过");
                     }

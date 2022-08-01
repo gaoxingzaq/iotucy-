@@ -107,7 +107,7 @@ public class TaosSqlMeta extends SqlAnnotationMeta {
     protected void resolveEntityTypeToMetas(Class<?> entityClass) { }
 
     @Override
-    protected String resolveInsertSql() { return null; }
+    protected void resolveInsertSql() { }
 
     protected TaosSqlMeta build(BeanFactory factory) {
         this.sTable = getEntityClass().getAnnotation(STable.class);
@@ -129,8 +129,8 @@ public class TaosSqlMeta extends SqlAnnotationMeta {
 
             IotTableId fieldId = item.getAnnotation(IotTableId.class);
             if(fieldId != null) {
-                if(!Date.class.isAssignableFrom(item.getType())) {
-                    throw new TaosException("Id注解字段["+item.getName()+"]必须是时间类型");
+                if(!Date.class.isAssignableFrom(item.getType()) && Long.class != item.getType() && long.class != item.getType()) {
+                    throw new TaosException("Id注解字段["+item.getName()+"]必须是类型[Date or Long]");
                 }
 
                 this.getFieldMetas().add(0, new IotTableIdMeta(fieldId, item));

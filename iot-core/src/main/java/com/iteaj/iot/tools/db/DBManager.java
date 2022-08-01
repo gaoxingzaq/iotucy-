@@ -78,7 +78,7 @@ public interface DBManager<P extends ProtocolHandleProxy> {
      * 批量数据入库
      * @see IotTable
      * @param entityClazz 必须使用注解{@link IotTable}
-     * @param entities
+     * @param entities 支持Map参数
      * @return
      */
     int batchInsert(Class entityClazz, List<Object> entities);

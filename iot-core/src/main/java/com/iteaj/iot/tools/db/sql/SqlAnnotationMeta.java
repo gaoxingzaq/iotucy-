@@ -15,6 +15,7 @@ import java.util.List;
 public abstract class SqlAnnotationMeta implements SqlMeta {
 
     private String insertSql;
+    private String paramsSql;
     private String tableName;
     private Class<?> entityClass;
     private List<FieldMeta> fieldMetas;
@@ -23,13 +24,13 @@ public abstract class SqlAnnotationMeta implements SqlMeta {
         this.entityClass = entityClass;
         this.fieldMetas = new ArrayList<>();
         this.resolveEntityTypeToMetas(entityClass);
-        this.insertSql = this.resolveInsertSql();
+        this.resolveInsertSql();
     }
 
     public SqlAnnotationMeta(String tableName, List<FieldMeta> fieldMetas) {
         this.tableName = tableName;
         this.fieldMetas = fieldMetas;
-        this.insertSql = this.resolveInsertSql();
+        this.resolveInsertSql();
     }
 
     protected void resolveEntityTypeToMetas(Class<?> entityClass) {
@@ -60,7 +61,7 @@ public abstract class SqlAnnotationMeta implements SqlMeta {
         }
     }
 
-    protected String resolveInsertSql() {
+    protected void resolveInsertSql() {
         StringBuilder sb = new StringBuilder("insert into ")
                 .append(this.getTableName()).append('(');
 
@@ -69,12 +70,17 @@ public abstract class SqlAnnotationMeta implements SqlMeta {
         });
 
         // 删除最后一个逗号
-        sb.deleteCharAt(sb.length() - 1).append(") values (");
+        sb.deleteCharAt(sb.length() - 1).append(") values ");
+        this.insertSql = sb.toString();
+
+        // 清空
+        sb.delete(0, sb.length()).append('(');
+
         this.fieldMetas.forEach(meta -> {
             sb.append('?').append(',');
         });
 
-        return sb.deleteCharAt(sb.length() - 1).append(')').toString();
+        this.paramsSql = sb.deleteCharAt(sb.length() - 1).append(')').toString();
     }
 
     @Override
@@ -89,12 +95,21 @@ public abstract class SqlAnnotationMeta implements SqlMeta {
 
     @Override
     public String getStatement() {
-        return insertSql;
+        return insertSql + paramsSql;
     }
 
     @Override
     public String getStatement(int size) {
-        return null;
+        if(size == 1) {
+            return this.getStatement();
+        } else {
+            StringBuilder sb = new StringBuilder(insertSql);
+            for(int i=0; i<size; i++) {
+                sb.append(paramsSql).append(',');
+            }
+
+            return sb.deleteCharAt(sb.length() - 1).toString();
+        }
     }
 
     @Override

@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.SqlParameterValue;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -71,7 +72,7 @@ public class RdbmsSqlManager implements DBManager<RdbmsHandle> {
         RdbmsMeta dbMeta = this.getDBMeta(tableName);
         List<SqlParameterValue> values = dbMeta.getParams(entity);
 
-        return this.execUpdate(rdbmsTemplate, dbMeta, values);
+        return this.execUpdate(rdbmsTemplate, dbMeta,1, values);
     }
 
     @Override
@@ -79,7 +80,7 @@ public class RdbmsSqlManager implements DBManager<RdbmsHandle> {
         RdbmsMeta dbMeta = this.getDBMeta(tableName);
         List<SqlParameterValue> values = dbMeta.getParams(value);
 
-        return this.execUpdate(rdbmsTemplate, dbMeta, values);
+        return this.execUpdate(rdbmsTemplate, dbMeta, 1, values);
     }
 
     @Override
@@ -87,30 +88,43 @@ public class RdbmsSqlManager implements DBManager<RdbmsHandle> {
         RdbmsMeta dbMeta = this.getDBMeta(entityClazz);
         List<SqlParameterValue> values = dbMeta.getParams(entity);
 
-        return this.execUpdate(rdbmsTemplate, dbMeta, values);
+        return this.execUpdate(rdbmsTemplate, dbMeta, 1, values);
     }
 
     @Override
     public int batchInsert(String tableName, List<Object> entities) {
-        return 0;
+        RdbmsMeta dbMeta = this.getDBMeta(tableName);
+        List<SqlParameterValue> values = new ArrayList<>();
+        for (Object entity : entities) {
+            values.addAll(dbMeta.getParams(entity));
+        }
+
+        return execUpdate(rdbmsTemplate, dbMeta, entities.size(), values);
     }
 
     @Override
     public int batchInsert(Class entityClazz, List<Object> entities) {
-        return 0;
+        RdbmsMeta dbMeta = this.getDBMeta(entityClazz);
+        List<SqlParameterValue> values = new ArrayList<>();
+        for (Object entity : entities) {
+            values.addAll(dbMeta.getParams(entity));
+        }
+
+        return execUpdate(rdbmsTemplate, dbMeta, entities.size(), values);
     }
 
     @Override
     public void execute(Object entity, RdbmsHandle handle) {
         RdbmsMeta dbMeta = this.getDBMeta(entity.getClass());
         List<SqlParameterValue> values = dbMeta.getParams(entity);
-        this.execUpdate(handle.rdbmsJdbcTemplate(entity), dbMeta, values);
+        this.execUpdate(handle.rdbmsJdbcTemplate(entity), dbMeta, 1, values);
     }
 
-    protected int execUpdate(JdbcTemplate jdbcTemplate, RdbmsMeta meta, List<SqlParameterValue> values) {
+    protected int execUpdate(JdbcTemplate jdbcTemplate, RdbmsMeta meta, int size, List<SqlParameterValue> values) {
         long start = System.currentTimeMillis();
+        String sqlStatement = size == 1 ? meta.getStatement() : meta.getStatement(size);
         try {
-            return jdbcTemplate.update(meta.getStatement(), values.toArray());
+            return jdbcTemplate.update(sqlStatement, values.toArray());
         } finally {
             if(logger.isTraceEnabled()) {
                 StringBuilder sb = new StringBuilder();
@@ -118,9 +132,8 @@ public class RdbmsSqlManager implements DBManager<RdbmsHandle> {
                     sb.append(value.getValue()).append(", ");
                 }
 
-                logger.trace("Rdbms适配 数据入库({}ms)\r\n\t    Sql：{} \r\n\t params：{}"
-                        , System.currentTimeMillis() - start, meta.getStatement()
-                        , sb.substring(0, sb.length() - 2));
+                logger.trace("Rdbms适配 数据入库({}ms) - 条数：{}\r\n\t    Sql：{} \r\n\t params：{}"
+                        , System.currentTimeMillis() - start, size, sqlStatement, sb.substring(0, sb.length() - 2));
             }
         }
 
