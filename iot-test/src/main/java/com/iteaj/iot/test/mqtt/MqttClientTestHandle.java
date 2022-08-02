@@ -70,7 +70,7 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
 
         System.out.println("---------------------------------------------------- 开始mqtt测试 ----------------------------------------------------------");
 
-        willClient.disconnect(true); // 断线重连测试
+        willClient.disconnect(true); // 断线移除测试
         retainWillClient.disconnect(false); // 断线重连测试
 
         // 测试最多发送一次报文

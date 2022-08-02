@@ -151,7 +151,7 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
 
     /**
      * 断开连接
-     * @param remove true.直接移除客户端  false. 将会重连
+     * @param remove true.直接断开并移除客户端  false. 直接断开
      */
     public ChannelFuture disconnect(boolean remove) {
         return this.channel.disconnect().addListener(future -> {
@@ -173,8 +173,6 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
     protected void disconnectSuccessCall(boolean remove) {
         if(remove) { // 移除
             getClientComponent().removeClient(getConfig());
-        } else { // 重连
-            reconnection();
         }
     }
 
