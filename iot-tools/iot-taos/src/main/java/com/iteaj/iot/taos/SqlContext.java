@@ -112,7 +112,7 @@ public class SqlContext {
     }
 
     public int update(Object entity, JdbcTemplate jdbcTemplate) {
-        return this.doUpdate(this.getExecContext(entity), jdbcTemplate);
+        return this.doUpdate(this.getExecContext(entity), jdbcTemplate, 1);
     }
 
     public int update(List<Object> entities, JdbcTemplate jdbcTemplate) {
@@ -126,32 +126,32 @@ public class SqlContext {
             entitySqls.add(new EntitySql(value, entity, params));
         });
 
-        return this.doUpdate(this.getExecContext(entitySqls), jdbcTemplate);
+        return this.doUpdate(this.getExecContext(entitySqls), jdbcTemplate, entities.size());
     }
 
-    protected int doUpdate(SqlExecContext context, JdbcTemplate jdbcTemplate) throws TaosException {
+    protected int doUpdate(SqlExecContext context, JdbcTemplate jdbcTemplate, int size) throws TaosException {
         int i;
         long start = System.currentTimeMillis();
         try {
             i = jdbcTemplate.update(context.getSql().toString(), context.getValues());
-            writeLogger(context, null, start);
+            writeLogger(context, null, start, size);
         } catch (DataAccessException e) {
-            this.writeLogger(context, e, start);
+            this.writeLogger(context, e, start, size);
             throw new TaosException(e);
         }
 
         return i;
     }
 
-    private void writeLogger(SqlExecContext execContext, Throwable cause, long start) {
+    private void writeLogger(SqlExecContext execContext, Throwable cause, long start, int size) {
         if (logger.isTraceEnabled()) {
             StringBuilder sb = new StringBuilder();
             for (SqlParameterValue value : execContext.getValues()) {
                 sb.append(value.getValue()).append(", ");
             }
 
-            logger.trace("TAOS适配 数据入库({}ms)\r\n\t    Sql：{} \r\n\t params：{}"
-                    , System.currentTimeMillis() - start, execContext.getSql().toString()
+            logger.trace("TAOS适配 数据入库({}ms) - 条数：{}\r\n\t    Sql：{} \r\n\t params：{}"
+                    , System.currentTimeMillis() - start, size, execContext.getSql().toString()
                     , sb.substring(0, sb.length() - 2), cause);
         }
     }

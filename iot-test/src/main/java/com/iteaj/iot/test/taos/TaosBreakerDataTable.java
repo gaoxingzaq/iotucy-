@@ -77,11 +77,11 @@ public class TaosBreakerDataTable {
         this.power2 = power2;
     }
 
-    public double getPy() {
+    public Double getPy() {
         return py;
     }
 
-    public void setPy(double py) {
+    public void setPy(Double py) {
         this.py = py;
     }
 }
