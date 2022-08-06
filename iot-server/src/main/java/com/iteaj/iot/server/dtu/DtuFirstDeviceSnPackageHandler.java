@@ -54,7 +54,7 @@ public class DtuFirstDeviceSnPackageHandler extends ChannelInboundHandlerAdapter
                             super.channelRead(ctx, serverMessage.readBuild());
 
                             if(!buf.isReadable()) {
-                                buf.release(); // 没有剩余的报文可读取 释放已经读取的报文
+                                buf.release(); break;// 没有剩余的报文可读取 释放已经读取的报文
                             }
                         }
                     } else {
@@ -87,6 +87,7 @@ public class DtuFirstDeviceSnPackageHandler extends ChannelInboundHandlerAdapter
             ((DtuMessage) dtuMessage).setEquipCode(deviceSn);
 
             // 设置DTU报文头
+            ((DtuMessage) dtuMessage).setProtocolType(DtuCommonProtocolType.DEVICE_SN);
             dtuMessage.setHead(((DtuMessage) dtuMessage).buildFirstHead());
 
             // 交由下一个handler
