@@ -29,7 +29,11 @@ public class DtuFirstDeviceSnPackageHandler extends ChannelInboundHandlerAdapter
             while (buf.isReadable()) { // 如果没有读完需等下一包的到来从而继续读取, 不做循环处理
                 Attribute attr = ctx.channel().attr(CoreConst.EQUIP_CODE);
                 if (attr.get() == null) { // 设备编号不存在说明是DTU第一次上报设备编号
-                    buildDeviceSnMessage(ctx, buf);
+                    try {
+                        buildDeviceSnMessage(ctx, buf);
+                    } finally {
+                        buf.release(); // 释放读取的报文
+                    }
                 } else {
                     byte[] message = new byte[buf.readableBytes()];
 
@@ -50,17 +54,17 @@ public class DtuFirstDeviceSnPackageHandler extends ChannelInboundHandlerAdapter
                         if(protocolType == DtuCommonProtocolType.PASSED) {
                             super.channelRead(ctx, msg); // 此处的报文释放交由对应的解码器
                         } else { // 解码成功 交由下一个业务处理器处理
+                            if(!buf.isReadable()) { // 先校验是否释放报文
+                                buf.release();// 没有剩余的报文可读取 释放已经读取的报文
+                            }
+
+                            //  交由下一个业务处理器处理
                             serverMessage.setChannelId(ctx.channel().id().asShortText());
                             super.channelRead(ctx, serverMessage.readBuild());
-
-                            if(!buf.isReadable()) {
-                                buf.release(); break;// 没有剩余的报文可读取 释放已经读取的报文
-                            }
                         }
                     } else {
                         return; // 等待下一个报文的到来
                     }
-
                 }
             }
         } else {
@@ -75,26 +79,22 @@ public class DtuFirstDeviceSnPackageHandler extends ChannelInboundHandlerAdapter
      * @throws Exception
      */
     private void buildDeviceSnMessage(ChannelHandlerContext ctx, ByteBuf buf) throws Exception {
-        try {
-            byte[] message = new byte[buf.readableBytes()];
-            buf.readBytes(message);
-            String deviceSn = messageDecoder.resolveEquipCode(message);
+        byte[] message = new byte[buf.readableBytes()];
+        buf.readBytes(message);
+        String deviceSn = messageDecoder.resolveEquipCode(message);
 
-            // 由于第一包是字符串类型的设备编号 不执行读构建{@link SocketMessage#readBuild()}
-            ServerMessage dtuMessage = messageDecoder.createMessage(message);
+        // 由于第一包是字符串类型的设备编号 不执行读构建{@link SocketMessage#readBuild()}
+        ServerMessage dtuMessage = messageDecoder.createMessage(message);
 
-            // 设置设备编号
-            ((DtuMessage) dtuMessage).setEquipCode(deviceSn);
+        // 设置设备编号
+        ((DtuMessage) dtuMessage).setEquipCode(deviceSn);
 
-            // 设置DTU报文头
-            ((DtuMessage) dtuMessage).setProtocolType(DtuCommonProtocolType.DEVICE_SN);
-            dtuMessage.setHead(((DtuMessage) dtuMessage).buildFirstHead());
+        // 设置DTU报文头
+        ((DtuMessage) dtuMessage).setProtocolType(DtuCommonProtocolType.DEVICE_SN);
+        dtuMessage.readBuild();
 
-            // 交由下一个handler
-            super.channelRead(ctx, dtuMessage);
-        } finally {
-            buf.release(); // 释放已经读取的二进制数据
-        }
+        // 交由下一个handler
+        super.channelRead(ctx, dtuMessage);
     }
 
 }

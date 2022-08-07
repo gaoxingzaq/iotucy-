@@ -7,6 +7,7 @@ public enum DtuCommonProtocolType implements ProtocolType {
     AT("AT指令"),
     DTU("DTU私有协议"),
     PASSED("放行"),
+    COMMON("通用DTU协议"),
     HEARTBEAT("DTU心跳"),
     DEVICE_SN("DTU注册编号")
     ;

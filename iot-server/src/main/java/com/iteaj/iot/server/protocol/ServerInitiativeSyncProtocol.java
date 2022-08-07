@@ -49,6 +49,11 @@ public abstract class ServerInitiativeSyncProtocol<M extends ServerMessage> exte
             // 请求报文处理
             requestMessageHandle(component, channel);
 
+            // 同步请求必须存储协议否则会出现不能释放锁问题
+            if(!isRelation()) {
+                throw new IllegalStateException("没办法释放同步锁");
+            }
+
             /**
              * 同一连接使用同步的方式调用
              */
