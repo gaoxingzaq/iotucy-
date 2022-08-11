@@ -269,7 +269,6 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
      *  请求指定的远程主机, 对应的连接需要先创建
      * @see com.iteaj.iot.client.component.SocketClientComponent#createNewClientAndConnect(ClientConnectProperties)
      * @param server 远程主机配置
-     * @return 同步请求时返回当前对象 否则不返回
      */
     public void request(ClientConnectProperties server) {
         if(server == null) {
@@ -284,7 +283,6 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
      *  请求指定的远程主机, 如果主机不存在则会先创建{@link #getIotClient()}
      * @param server 远程主机
      * @param handle 自定义处理器
-     * @return
      */
     public <T extends ClientInitiativeProtocol> void request(ClientConnectProperties server, FreeProtocolHandle<T> handle) {
         if(server == null) {

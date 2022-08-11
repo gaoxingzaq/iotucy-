@@ -51,13 +51,13 @@ public class ModbusTcpForDtuClientTestComponent extends ModbusTcpClientComponent
                 // 测试心跳(心跳包 == 设备编号)
                 AtomicInteger count = new AtomicInteger();
                 ScheduledFuture<?> scheduledFuture = future.channel().eventLoop().scheduleWithFixedDelay(() -> {
-                    if(count.get() <= 5) {
+//                    if(count.get() <= 5) {
                         count.getAndIncrement();
                         getChannel().writeAndFlush(Unpooled.wrappedBuffer(deviceSn.getBytes(StandardCharsets.UTF_8)));
-                    } else {
-                        future.channel().attr(AttributeKey.<ScheduledFuture>
-                                valueOf("IOT:Tcp:ScheduledFuture")).get().cancel(false);
-                    }
+//                    } else {
+//                        future.channel().attr(AttributeKey.<ScheduledFuture>
+//                                valueOf("IOT:Tcp:ScheduledFuture")).get().cancel(false);
+//                    }
                 }, 3, 30, TimeUnit.SECONDS);
 
                 future.channel().attr(AttributeKey.valueOf("IOT:Tcp:ScheduledFuture")).set(scheduledFuture);
