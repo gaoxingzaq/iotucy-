@@ -28,7 +28,7 @@ public class DefaultWebSocketServerProtocol extends ClientInitiativeProtocol<Def
 
     public String readText() {
         byte[] message = requestMessage().getMessage();
-        return new String(message, Charset.defaultCharset());
+        return new String(message, StandardCharsets.UTF_8);
     }
 
     public byte[] readBinary() {
