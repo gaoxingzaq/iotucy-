@@ -26,10 +26,10 @@ public class DtuHeartbeatProtocol extends HeartbeatProtocol {
 
     @Override
     protected void doBuildRequestMessage(ServerMessage requestMessage) {
-        if(logger.isTraceEnabled()) {
+        if(DtuConsts.logger.isDebugEnabled()) {
             Message.MessageHead head = requestMessage.getHead();
-            logger.trace("Dtu心跳({}) Dtu编号：{} - messageId：{} - 协议：{}", getServerComponent().getName()
-                    , head.getEquipCode(), head.getMessageId(), head.getType());
+            DtuConsts.logger.debug("Dtu设备 心跳包 设备编号：{} - 协议类型：{} - 报文: {}"
+                    , head.getEquipCode(), protocolType(), requestMessage);
         }
     }
 

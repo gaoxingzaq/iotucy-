@@ -13,16 +13,16 @@ import io.netty.channel.ChannelHandlerContext;
 public class CommonDtuServerComponent extends DtuDecoderServerComponent<CommonDtuServerMessage> {
 
     public CommonDtuServerComponent(ConnectProperties connectProperties) {
-        super(connectProperties);
+        this(connectProperties, new CommonDtuMessageAware());
     }
 
-    public CommonDtuServerComponent(ConnectProperties connectProperties, DtuMessageAware<CommonDtuServerMessage> dtuMessageAwareDelegation) {
-        super(connectProperties, dtuMessageAwareDelegation);
+    public CommonDtuServerComponent(ConnectProperties connectProperties, DtuMessageAware<CommonDtuServerMessage> dtuMessageAware) {
+        super(connectProperties, dtuMessageAware);
     }
 
     @Override
     public String getDesc() {
-        return "支持大部分DTU+任意协议的设备组件";
+        return "支持DTU+任意设备协议";
     }
 
     @Override

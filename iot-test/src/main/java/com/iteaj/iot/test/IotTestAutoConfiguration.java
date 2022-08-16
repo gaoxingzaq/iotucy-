@@ -12,6 +12,7 @@ import com.iteaj.iot.plc.siemens.SiemensS7Component;
 import com.iteaj.iot.redis.IotRedisConfiguration;
 import com.iteaj.iot.server.ServerBootstrapInitializing;
 import com.iteaj.iot.server.dtu.DtuMessageType;
+import com.iteaj.iot.server.dtu.impl.CommonDtuServerComponent;
 import com.iteaj.iot.taos.IotTaosAutoConfiguration;
 import com.iteaj.iot.test.client.breaker.BreakerClientComponent;
 import com.iteaj.iot.test.client.breaker.BreakerDataHandle;
@@ -268,5 +269,11 @@ public class IotTestAutoConfiguration {
     @ConditionalOnExpression("${iot.test.start-listener:false}")
     public AsyncServerTestListener asyncServerTestListener() {
         return new AsyncServerTestListener();
+    }
+
+    @Bean
+    @ConditionalOnExpression("${iot.test.dtu-start:false} and ${iot.test.server:false}")
+    public CommonDtuServerComponent commonDtuServerComponent() {
+        return new CommonDtuServerComponent(properties.getDtu());
     }
 }

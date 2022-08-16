@@ -5,5 +5,5 @@ import org.slf4j.LoggerFactory;
 
 public interface DtuConsts {
 
-    Logger logger = LoggerFactory.getLogger("IOT:DTU");
+    Logger logger = LoggerFactory.getLogger("IOT_DTU");
 }

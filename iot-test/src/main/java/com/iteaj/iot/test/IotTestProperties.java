@@ -43,6 +43,11 @@ public class IotTestProperties {
     private boolean redisStart;
 
     /**
+     * dtu通用协议测试
+     */
+    private boolean dtuStart;
+
+    /**
      * 开启Dtu的At测试
      */
     private boolean dtuAtStart;
@@ -111,6 +116,11 @@ public class IotTestProperties {
      * websocket测试配置
      */
     private TestWebsocketConnectConfig websocket;
+
+    /**
+     * dtu通用协议配置
+     */
+    private ConnectProperties dtu;
 
     /**
      * 服务端主机地址
@@ -495,5 +505,21 @@ public class IotTestProperties {
 
     public void setRdbmsStart(boolean rdbmsStart) {
         this.rdbmsStart = rdbmsStart;
+    }
+
+    public ConnectProperties getDtu() {
+        return dtu;
+    }
+
+    public void setDtu(ConnectProperties dtu) {
+        this.dtu = dtu;
+    }
+
+    public boolean isDtuStart() {
+        return dtuStart;
+    }
+
+    public void setDtuStart(boolean dtuStart) {
+        this.dtuStart = dtuStart;
     }
 }

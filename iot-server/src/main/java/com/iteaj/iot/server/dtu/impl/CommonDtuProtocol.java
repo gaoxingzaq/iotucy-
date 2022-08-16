@@ -23,6 +23,7 @@ public class CommonDtuProtocol extends ServerInitiativeSyncProtocol<CommonDtuSer
     @Override
     protected CommonDtuServerMessage doBuildRequestMessage() throws IOException {
         DefaultMessageHead messageHead = new DefaultMessageHead(this.deviceSn, this.deviceSn, protocolType());
+        messageHead.setMessage(this.getMessage());
         return new CommonDtuServerMessage(messageHead);
     }
 

@@ -23,8 +23,8 @@ public class DtuPrivateProtocol extends ClientInitiativeProtocol<ServerMessage> 
     @Override
     protected void doBuildRequestMessage(ServerMessage requestMessage) {
         if(DtuConsts.logger.isDebugEnabled()) {
-            DtuConsts.logger.debug("DTU设备 {} - 设备编号: {} - 协议类型: {} - 报文: {}"
-                    , requestMessage.getHead().getEquipCode(), protocolType().getDesc(), protocolType(), requestMessage);
+            DtuConsts.logger.debug("DTU设备 私有协议 - 设备编号: {} - 协议类型: {} - 报文: {}"
+                    , requestMessage.getHead().getEquipCode(), protocolType(), requestMessage);
         }
     }
 
