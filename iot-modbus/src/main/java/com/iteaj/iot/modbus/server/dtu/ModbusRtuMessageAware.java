@@ -81,13 +81,4 @@ public class ModbusRtuMessageAware<M extends ModbusRtuForDtuMessage> extends Def
         }
     }
 
-    /**
-     * 如果长度不够校验是否时dtu报文
-     * @param message
-     * @return
-     */
-    protected boolean isDtu(byte[] message) {
-        return false;
-    }
-
 }
