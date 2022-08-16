@@ -133,16 +133,23 @@ public class DefaultDtuMessageAware<M extends ServerMessage> implements DtuMessa
         }
 
         // 如果是At指令的响应
-        byte[] atMsg; M customizeMessage;
-        if((atMsg = readAtMsg(equipCode, message, msg)) != null) { // 需要自定义读取多少长度报文
-            M atMessage = createMessage(atMsg);
-            if(atMessage instanceof DtuMessage) {
-                ((DtuMessage) atMessage).setEquipCode(equipCode);
-                ((DtuMessage) atMessage).setProtocolType(DtuCommonProtocolType.AT);
-            }
+        byte[] msgBytes; M customizeMessage;
+        if((msgBytes = readAtMsg(equipCode, message, msg)) != null) { // 需要自定义读取多少长度报文
+            M atMessage = createMessage(msgBytes);
+            ((DtuMessage) atMessage).setEquipCode(equipCode);
+            ((DtuMessage) atMessage).setProtocolType(DtuCommonProtocolType.AT);
 
             return atMessage;
-            // 自定义协议处理, 默认读取所有报文
+
+        // 如果是dtu私有报文
+        } else if((msgBytes = readDtuMsg(equipCode, message, msg)) != null) {
+            M dtuMessage = createMessage(msgBytes);
+            ((DtuMessage) dtuMessage).setEquipCode(equipCode);
+            ((DtuMessage) dtuMessage).setProtocolType(DtuCommonProtocolType.DTU);
+
+            return dtuMessage;
+
+        // 自定义协议处理, 默认读取所有报文
         } else if((customizeMessage = customizeType(equipCode, message, msg)) != null) {
             if(((DtuMessage) customizeMessage).getEquipCode() == null) {
                 ((DtuMessage) customizeMessage).setEquipCode(equipCode);
@@ -158,14 +165,15 @@ public class DefaultDtuMessageAware<M extends ServerMessage> implements DtuMessa
         return getDecoder().createMessage(message);
     }
 
+    protected M createMessage(int length, ByteBuf msg) {
+        byte[] message = new byte[length]; // 读取所有可读的报文
+        msg.readBytes(message);
+        return createMessage(message);
+    }
+
     protected M createMessage(DtuCommonProtocolType type, ByteBuf msg) {
         byte[] message = new byte[msg.readableBytes()]; // 读取所有可读的报文
-        // modbus的报文有modbus handle处理 这边不读取
-        if(type != DtuCommonProtocolType.PASSED) {
-            msg.readBytes(message);
-            return (M) ((DtuMessage) createMessage(message)).setProtocolType(type);
-        }
-
+        msg.readBytes(message);
         return (M) ((DtuMessage) createMessage(message)).setProtocolType(type);
     }
 
@@ -179,14 +187,27 @@ public class DefaultDtuMessageAware<M extends ServerMessage> implements DtuMessa
     }
 
     /**
+     * 是否是dtu私有报文
+     * @param equipCode
+     * @param message
+     * @param msg
+     * @return
+     */
+    protected byte[] readDtuMsg(String equipCode, byte[] message, ByteBuf msg) {
+        return null;
+    }
+
+    /**
      * 自定义类型
      * @param equipCode 设备编号
      * @param message  未读数据的备份
      * @param msg 需要读取的报文
-     * @return 返回null 表示等待下一个报文 返回{@link DtuCommonProtocolType#PASSED}表示交由下一个解码器解码
+     * @return 返回null 表示等待下一个报文
      */
     protected M customizeType(String equipCode, byte[] message, ByteBuf msg) {
-        return createMessage(DtuCommonProtocolType.PASSED, msg);
+        message = new byte[msg.readableBytes()];
+        msg.readBytes(message);
+        return createMessage(message);
     }
 
     public DtuMessageDecoder<M> getDecoder() {

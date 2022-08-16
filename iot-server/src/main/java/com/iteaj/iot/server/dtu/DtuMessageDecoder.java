@@ -11,7 +11,8 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelPipeline;
 
 /**
- * DTU设备报文解码
+ * DTU设备报文解码 <hr>
+ *     第一包必须是dtu的注册包
  * @param <M>
  */
 public interface DtuMessageDecoder<M extends ServerMessage> extends SocketMessageDecoder<ByteBuf>
@@ -55,14 +56,30 @@ public interface DtuMessageDecoder<M extends ServerMessage> extends SocketMessag
         }
     }
 
-    @Override
-    Class<M> getMessageClass();
+    /**
+     * 构建Dtu设备的第一个报文(上报设备编号)
+     * @param ctx
+     * @param buf
+     * @throws Exception
+     */
+    default M buildDeviceSnMessage(ChannelHandlerContext ctx, ByteBuf buf) {
+        byte[] message = new byte[buf.readableBytes()];
+        buf.readBytes(message);
+        String deviceSn = this.resolveEquipCode(message);
+
+        // 由于第一包是字符串类型的设备编号 不执行读构建{@link SocketMessage#readBuild()}
+        ServerMessage dtuMessage = this.createMessage(message);
+
+        // 设置设备编号
+        ((DtuMessage) dtuMessage).setEquipCode(deviceSn);
+
+        // 设置DTU报文头
+        ((DtuMessage) dtuMessage).setProtocolType(DtuCommonProtocolType.DEVICE_SN);
+        return (M) dtuMessage;
+    }
 
     @Override
-    default void doInitChannel(ChannelPipeline p) {
-        IotSocketServer.super.doInitChannel(p);
-        p.addBefore(CoreConst.SERVER_DECODER_HANDLER, "DtuFirstDeviceSnPackageHandler", new DtuFirstDeviceSnPackageHandler(this));
-    }
+    Class<M> getMessageClass();
 
     @Override
     default M doTcpDecode(ChannelHandlerContext ctx, ByteBuf in) {

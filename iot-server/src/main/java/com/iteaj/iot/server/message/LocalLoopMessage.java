@@ -64,13 +64,19 @@ public class LocalLoopMessage extends ServerMessage {
         }
 
         @Override
-        public void setEquipCode(String equipCode) {
-            this.equipCode = equipCode;
+        public LocalLoopHead setEquipCode(String equipCode) {
+            this.equipCode = equipCode; return this;
         }
 
         @Override
         public String getMessageId() {
             return this.messageId;
+        }
+
+        @Override
+        public LocalLoopHead setMessageId(String messageId) {
+            this.messageId = messageId;
+            return this;
         }
 
         @Override

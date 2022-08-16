@@ -11,11 +11,9 @@ import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
 import com.iteaj.iot.modbus.server.rtu.ModbusRtuBody;
 import com.iteaj.iot.modbus.server.rtu.ModbusRtuHeader;
 import com.iteaj.iot.modbus.server.rtu.ModbusRtuMessageBuilder;
-import com.iteaj.iot.server.SocketServerComponent;
 import com.iteaj.iot.server.dtu.DtuCommonProtocol;
 import com.iteaj.iot.server.protocol.ServerInitiativeSyncProtocol;
 import com.iteaj.iot.utils.ByteUtil;
-import io.netty.channel.Channel;
 import org.springframework.util.ObjectUtils;
 
 import java.io.IOException;
@@ -50,12 +48,6 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeSyncProtocol<
         this.type = code;
         this.start = start;
         this.setRequestMessage(message);
-    }
-
-    @Override
-    protected void requestMessageHandle(SocketServerComponent component, Channel channel) {
-        super.requestMessageHandle(component, channel);
-        requestMessage().getHead().setMessageId(channel.id().asShortText());
     }
 
     @Override

@@ -48,13 +48,20 @@ public interface Message {
          * 设置设备编号
          * @param equipCode
          */
-        void setEquipCode(String equipCode);
+        MessageHead setEquipCode(String equipCode);
 
         /**
          * 报文的唯一编号
          * @return
          */
         String getMessageId();
+
+        /**
+         * 设置报文id
+         * @param messageId
+         * @return
+         */
+        MessageHead setMessageId(String messageId);
 
         /**
          * 获取交易类型

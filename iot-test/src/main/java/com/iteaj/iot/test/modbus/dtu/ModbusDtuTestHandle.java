@@ -10,7 +10,9 @@ import com.iteaj.iot.modbus.server.dtu.ModbusRtuForDtuCommonProtocol;
 import com.iteaj.iot.modbus.server.dtu.ModbusRtuForDtuServerComponent;
 import com.iteaj.iot.modbus.server.dtu.ModbusTcpForDtuCommonProtocol;
 import com.iteaj.iot.modbus.server.dtu.ModbusTcpForDtuServerComponent;
+import com.iteaj.iot.modbus.server.rtu.ModbusRtuBody;
 import com.iteaj.iot.modbus.server.rtu.ModbusRtuHeader;
+import com.iteaj.iot.modbus.server.tcp.ModbusTcpBody;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
 import com.iteaj.iot.server.ServerProtocolHandle;
 import com.iteaj.iot.server.TcpServerComponent;
@@ -170,6 +172,12 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
                     logger.error(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
                             , "Write06(arg) -> Read03", head.getEquipCode(), head.getMessageId(), "失败");
                 }
+            });
+
+            ModbusRtuForDtuCommonProtocol.buildWrite10(equipCode, 1, 860, (short)5, 2, 1.8f, 3.5, 300000l, "你好").request();
+            ModbusRtuForDtuCommonProtocol.buildRead03(equipCode, 1, 860, 16).request(protocol -> {
+                ModbusRtuForDtuCommonProtocol commonProtocol = (ModbusRtuForDtuCommonProtocol) protocol;
+                modbusWrite10BatchTest(commonProtocol, protocol.getExecStatus(), 860, rtuForDtuComponent);
                 return null;
             });
 
@@ -190,15 +198,46 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
                 return null;
             });
 
-            ModbusRtuForDtuCommonProtocol.buildWrite10(equipCode, 1, 860, (short)5, 2, 1.8f, 3.5, 300000l, "你好").request();
-            ModbusRtuForDtuCommonProtocol.buildRead03(equipCode, 1, 860, 16).request(protocol -> {
+            // 读取错误地址测试
+            ModbusRtuForDtuCommonProtocol.buildRead03(equipCode, 1, 65535, 1).request(protocol -> {
                 ModbusRtuForDtuCommonProtocol commonProtocol = (ModbusRtuForDtuCommonProtocol) protocol;
-                modbusWrite10BatchTest(commonProtocol, protocol.getExecStatus(), 860, rtuForDtuComponent);
-                return null;
+                ModbusRtuHeader head = commonProtocol.requestMessage().getHead();
+                if (protocol.getExecStatus() == ExecStatus.success) {
+                    ModbusRtuBody body = commonProtocol.responseMessage().getBody();
+                    if(body.isSuccess()) {
+                        logger.error(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
+                                , "Read03(异常码)", head.getEquipCode(), head.getMessageId(), "失败");
+                    } else {
+                        logger.info(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
+                                , "Read03("+body.getErrCode().getDesc()+")", head.getEquipCode(), head.getMessageId(), "通过");
+                    }
+                } else {
+                    logger.error(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
+                            , "Read03("+protocol.getExecStatus().desc+")", head.getEquipCode(), head.getMessageId(), "失败");
+                }
+            });
+
+            // 读取数据长度(拆包)测试
+            ModbusRtuForDtuCommonProtocol.buildRead03(equipCode, 1, 0, 123).request(protocol -> {
+                ModbusRtuForDtuCommonProtocol commonProtocol = (ModbusRtuForDtuCommonProtocol) protocol;
+                ModbusRtuHeader head = commonProtocol.requestMessage().getHead();
+                if (protocol.getExecStatus() == ExecStatus.success) {
+                    ModbusRtuBody body = commonProtocol.responseMessage().getBody();
+                    if(body.isSuccess()) {
+                        logger.info(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
+                                , "Read03(拆包测试)", head.getEquipCode(), head.getMessageId(), "通过");
+                    } else {
+                        logger.error(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
+                                , "Read03(拆包测试)", head.getEquipCode(), head.getMessageId(), "失败("+body.getErrCode().getDesc()+")");
+                    }
+                } else {
+                    logger.error(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
+                            , "Read03(拆包测试)", head.getEquipCode(), head.getMessageId(), "失败");
+                }
             });
 
             long l = System.currentTimeMillis() - start;
-            System.out.println("    总耗时：" + l + "(ms)   平均耗时：" + l / 12.0 + "(ms)");
+            System.out.println("    总耗时：" + l + "(ms)   平均耗时：" + l / 14.0 + "(ms)");
             TimeUnit.SECONDS.sleep(1);
         }
 
@@ -316,8 +355,46 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
                 return null;
             });
 
+            // 异常码测试
+            ModbusTcpForDtuCommonProtocol.buildRead03(equipCode, 1, 65535, 1).request(protocol -> {
+                ModbusTcpForDtuCommonProtocol commonProtocol = (ModbusTcpForDtuCommonProtocol) protocol;
+                ModbusTcpHeader head = commonProtocol.requestMessage().getHead();
+                if (protocol.getExecStatus() == ExecStatus.success) {
+                    ModbusTcpBody body = commonProtocol.responseMessage().getBody();
+                    if(body.isSuccess()) {
+                        logger.error(TestConst.LOGGER_MODBUS_DESC, component.getName()
+                                , "Read03(异常码)", head.getEquipCode(), head.getMessageId(), "失败");
+                    } else {
+                        logger.info(TestConst.LOGGER_MODBUS_DESC, component.getName()
+                                , "Read03("+body.getErrCode().getDesc()+")", head.getEquipCode(), head.getMessageId(), "通过");
+                    }
+                } else {
+                    logger.error(TestConst.LOGGER_MODBUS_DESC, component.getName()
+                            , "Read03("+protocol.getExecStatus().desc+")", head.getEquipCode(), head.getMessageId(), "失败");
+                }
+            });
+
+            // 读取数据长度(拆包)测试
+            ModbusTcpForDtuCommonProtocol.buildRead03(equipCode, 1, 0, 125).request(protocol -> {
+                ModbusTcpForDtuCommonProtocol commonProtocol = (ModbusTcpForDtuCommonProtocol) protocol;
+                ModbusTcpHeader head = commonProtocol.requestMessage().getHead();
+                if (protocol.getExecStatus() == ExecStatus.success) {
+                    ModbusTcpBody body = commonProtocol.responseMessage().getBody();
+                    if(body.isSuccess()) {
+                        logger.info(TestConst.LOGGER_MODBUS_DESC, component.getName()
+                                , "Read03(拆包测试)", head.getEquipCode(), head.getMessageId(), "通过");
+                    } else {
+                        logger.error(TestConst.LOGGER_MODBUS_DESC, component.getName()
+                                , "Read03(拆包测试)", head.getEquipCode(), head.getMessageId(), "失败("+body.getErrCode().getDesc()+")");
+                    }
+                } else {
+                    logger.error(TestConst.LOGGER_MODBUS_DESC, component.getName()
+                            , "Read03(拆包测试)", head.getEquipCode(), head.getMessageId(), "失败");
+                }
+            });
+
             long l = System.currentTimeMillis() - start;
-            System.out.println("    总耗时：" + l + "(ms)   平均耗时：" + l / 12.0 + "(ms)");
+            System.out.println("    总耗时：" + l + "(ms)   平均耗时：" + l / 14.0 + "(ms)");
             TimeUnit.SECONDS.sleep(1);
         }
 

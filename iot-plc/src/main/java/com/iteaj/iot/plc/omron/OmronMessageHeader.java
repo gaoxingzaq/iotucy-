@@ -83,7 +83,7 @@ public class OmronMessageHeader extends DefaultMessageHead {
      * @param messageId
      */
     @Override
-    public void setMessageId(String messageId) {
-        super.setMessageId(messageId);
+    public OmronMessageHeader setMessageId(String messageId) {
+        return (OmronMessageHeader) super.setMessageId(messageId);
     }
 }

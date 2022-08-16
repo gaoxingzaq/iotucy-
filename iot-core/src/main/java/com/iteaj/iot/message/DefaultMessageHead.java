@@ -72,11 +72,11 @@ public class DefaultMessageHead implements Message.MessageHead {
         this.type = type;
     }
 
-    public void setEquipCode(String equipCode) {
-        this.equipCode = equipCode;
+    public DefaultMessageHead setEquipCode(String equipCode) {
+        this.equipCode = equipCode; return this;
     }
 
-    public void setMessageId(String messageId) {
-        this.messageId = messageId;
+    public DefaultMessageHead setMessageId(String messageId) {
+        this.messageId = messageId; return this;
     }
 }

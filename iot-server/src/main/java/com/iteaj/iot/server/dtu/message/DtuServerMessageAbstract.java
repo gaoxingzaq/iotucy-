@@ -38,11 +38,6 @@ public abstract class DtuServerMessageAbstract extends ServerMessage implements 
     protected abstract MessageHead doBuild(byte[] message, String equipCode);
 
     @Override
-    public MessageHead buildFirstHead() {
-        return new DefaultMessageHead(getEquipCode(), getEquipCode(), getProtocolType());
-    }
-
-    @Override
     public String getEquipCode() {
         return this.equipCode;
     }

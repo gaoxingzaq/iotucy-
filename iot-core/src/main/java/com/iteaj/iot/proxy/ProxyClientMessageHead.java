@@ -75,12 +75,12 @@ public class ProxyClientMessageHead implements Message.MessageHead {
         this.message = message;
     }
 
-    public void setEquipCode(String equipCode) {
-        this.equipCode = equipCode;
+    public ProxyClientMessageHead setEquipCode(String equipCode) {
+        this.equipCode = equipCode; return this;
     }
 
-    public void setMessageId(String messageId) {
-        this.messageId = messageId;
+    public ProxyClientMessageHead setMessageId(String messageId) {
+        this.messageId = messageId; return this;
     }
 
     public void setType(ProxyClientType type) {

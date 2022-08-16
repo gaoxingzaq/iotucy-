@@ -7,7 +7,6 @@ import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.SocketServerComponent;
 import io.netty.channel.Channel;
-import io.netty.channel.ChannelFuture;
 
 import java.util.concurrent.TimeUnit;
 
@@ -51,7 +50,7 @@ public abstract class ServerInitiativeSyncProtocol<M extends ServerMessage> exte
 
             // 同步请求必须存储协议否则会出现不能释放锁问题
             if(!isRelation()) {
-                throw new IllegalStateException("没办法释放同步锁");
+                throw new IllegalStateException("请求将没办法释放同步锁");
             }
 
             /**
@@ -86,7 +85,7 @@ public abstract class ServerInitiativeSyncProtocol<M extends ServerMessage> exte
             if(e instanceof ProtocolException) {
                 throw e;
             } else {
-                throw new ProtocolException("请求失败：" + e.getMessage(), e);
+                throw new ProtocolException(e.getMessage(), e);
             }
         }
     }
@@ -97,7 +96,10 @@ public abstract class ServerInitiativeSyncProtocol<M extends ServerMessage> exte
      * @param channel
      */
     protected void requestMessageHandle(SocketServerComponent component, Channel channel) {
-        requestMessage().setChannelId(channel.id().asShortText());
+        super.requestMessageHandle(component, channel);
+        if(this.requestMessage().getHead().getMessageId() == null) {
+            this.requestMessage().getHead().setMessageId(channel.id().asShortText());
+        }
     }
 
     @Override

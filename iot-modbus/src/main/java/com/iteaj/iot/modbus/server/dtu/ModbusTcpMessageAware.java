@@ -17,10 +17,6 @@ public class ModbusTcpMessageAware<M extends ModbusTcpForDtuMessage> extends Def
         super(messageType);
     }
 
-    public ModbusTcpMessageAware(DtuMessageDecoder decoder) {
-        super(decoder);
-    }
-
     @Override
     protected M customizeType(String equipCode, byte[] message, ByteBuf msg) {
         // modbus tcp 协议报文长度不能小于8
@@ -36,9 +32,6 @@ public class ModbusTcpMessageAware<M extends ModbusTcpForDtuMessage> extends Def
             try {
                 ModbusCode.INSTANCE((byte) code);
                 ModbusErrCode.valueOf(message[8]);
-
-                // 交由下个modbus协议处理器处理
-                return createMessage(DtuCommonProtocolType.PASSED, msg);
             } catch (IllegalStateException e) {
                 return createMessage(DtuCommonProtocolType.DTU, msg);
             }
@@ -48,32 +41,20 @@ public class ModbusTcpMessageAware<M extends ModbusTcpForDtuMessage> extends Def
         if(code >= 0x01 && code <= 0x10) {
             try {
                 ModbusCode.INSTANCE((byte) code);
-
-                short length = ByteUtil.bytesToShortOfReverse(message, 4);
-                if(message.length < length + 6) {
-                    if(isDtu(message)) {
-                        return createMessage(DtuCommonProtocolType.DTU, msg);
-                    } else {
-                        return null;
-                    }
-                }
-
-                // 交由下个modbus协议解码器解析modbus报文
-                return createMessage(DtuCommonProtocolType.PASSED, msg);
             } catch (IllegalStateException e) { // 不是modbus协议的功能码
                 return createMessage(DtuCommonProtocolType.DTU, msg);
             }
         } else { // 不存在功能码说明不是modbus协议
             return createMessage(DtuCommonProtocolType.DTU, msg);
         }
+
+        short length = ByteUtil.bytesToShortOfReverse(message, 4);
+        if(message.length < length + 6) {
+            return null; // 等待下一个报文
+        }
+
+        // 交由下个modbus协议处理器处理
+        return createMessage(length + 6, msg);
     }
 
-    /**
-     * 如果长度不够校验是否时dtu报文
-     * @param message
-     * @return 默认 false(说明是modbus的拆包等待下一包的到来)
-     */
-    protected boolean isDtu(byte[] message) {
-        return false;
-    }
 }

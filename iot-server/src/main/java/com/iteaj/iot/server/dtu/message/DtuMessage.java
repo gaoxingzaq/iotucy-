@@ -13,10 +13,4 @@ public interface DtuMessage extends Message {
 
     DtuMessage setProtocolType(ProtocolType type);
 
-    /**
-     * 构建Dtu设备的第一包设备编号报文头
-     * @return
-     */
-    MessageHead buildFirstHead();
-
 }

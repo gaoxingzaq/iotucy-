@@ -5,9 +5,8 @@ import com.iteaj.iot.Protocol;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpMessageBuilder;
-import com.iteaj.iot.server.dtu.DtuMessageAware;
+import com.iteaj.iot.server.dtu.DtuDecoderServerComponent;
 import com.iteaj.iot.server.dtu.DtuMessageType;
-import com.iteaj.iot.server.dtu.LengthFieldBasedFrameForDtuDecoderServerComponent;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 
@@ -19,7 +18,7 @@ import java.util.Optional;
  *     其次dtu连接的设备必须是使用标准的Modbus Tcp协议
  * @param <M>
  */
-public class ModbusTcpForDtuServerComponent<M extends ModbusTcpForDtuMessage> extends LengthFieldBasedFrameForDtuDecoderServerComponent<M> {
+public class ModbusTcpForDtuServerComponent<M extends ModbusTcpForDtuMessage> extends DtuDecoderServerComponent<M> {
 
     public ModbusTcpForDtuServerComponent(ConnectProperties connectProperties) {
         this(connectProperties, new ModbusTcpMessageAware<>());
@@ -30,16 +29,7 @@ public class ModbusTcpForDtuServerComponent<M extends ModbusTcpForDtuMessage> ex
     }
 
     public ModbusTcpForDtuServerComponent(ConnectProperties connectProperties, ModbusTcpMessageAware<M> dtuMessageAware) {
-        this(connectProperties, 1024, dtuMessageAware);
-    }
-
-    public ModbusTcpForDtuServerComponent(ConnectProperties connectProperties, int maxFrameLength, DtuMessageType messageType) {
-        this(connectProperties, maxFrameLength, new ModbusTcpMessageAware<>(messageType));
-    }
-
-    public ModbusTcpForDtuServerComponent(ConnectProperties connectProperties, int maxFrameLength, ModbusTcpMessageAware<M> dtuMessageAware) {
-        super(connectProperties, maxFrameLength, 4, 2, 0, 0, true);
-        this.setDtuMessageAware(dtuMessageAware);
+        super(connectProperties, dtuMessageAware);
     }
 
     @Override

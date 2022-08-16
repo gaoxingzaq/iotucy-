@@ -1,10 +1,13 @@
 package com.iteaj.iot.server.dtu;
 
+import com.iteaj.iot.CoreConst;
 import com.iteaj.iot.codec.adapter.LengthFieldBasedFrameMessageDecoderAdapter;
 import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.server.IotSocketServer;
 import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.component.LengthFieldBasedFrameDecoderServerComponent;
 import io.netty.channel.ChannelInboundHandlerAdapter;
+import io.netty.channel.ChannelPipeline;
 
 import java.nio.ByteOrder;
 
@@ -39,6 +42,12 @@ public abstract class LengthFieldBasedFrameForDtuDecoderServerComponent<M extend
     public ChannelInboundHandlerAdapter getMessageDecoder() {
         return new LengthFieldBasedFrameMessageDecoderAdapter(getByteOrder(), getMaxFrameLength(), getLengthFieldOffset()
                 , getLengthFieldLength(), getLengthAdjustment(), getInitialBytesToStrip(), isFailFast());
+    }
+
+    @Override
+    public void doInitChannel(ChannelPipeline p) {
+        super.doInitChannel(p);
+        p.addBefore(CoreConst.SERVER_DECODER_HANDLER, "DtuFirstDeviceSnPackageHandler", new DtuFirstDeviceSnPackageHandler(this));
     }
 
     public DtuMessageAware<M> getDtuMessageAwareDelegation() {

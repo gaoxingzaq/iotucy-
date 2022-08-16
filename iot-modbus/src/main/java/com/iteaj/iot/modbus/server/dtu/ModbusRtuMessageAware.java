@@ -4,7 +4,6 @@ import com.iteaj.iot.modbus.consts.ModbusCode;
 import com.iteaj.iot.modbus.consts.ModbusErrCode;
 import com.iteaj.iot.server.dtu.DefaultDtuMessageAware;
 import com.iteaj.iot.server.dtu.DtuCommonProtocolType;
-import com.iteaj.iot.server.dtu.DtuMessageDecoder;
 import com.iteaj.iot.server.dtu.DtuMessageType;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
@@ -15,10 +14,6 @@ public class ModbusRtuMessageAware<M extends ModbusRtuForDtuMessage> extends Def
 
     public ModbusRtuMessageAware(DtuMessageType messageType) {
         super(messageType);
-    }
-
-    public ModbusRtuMessageAware(DtuMessageDecoder decoder) {
-        super(decoder);
     }
 
     /**
@@ -44,7 +39,13 @@ public class ModbusRtuMessageAware<M extends ModbusRtuForDtuMessage> extends Def
             try {
                 ModbusCode.INSTANCE((byte) code);
                 ModbusErrCode.valueOf(message[2]);
-                return createMessage(DtuCommonProtocolType.PASSED, msg);
+
+                if(message.length < 5) {
+                    return null; // 等待下一个报文
+                }
+
+                // 读取5个字节的modbus异常报文
+                return createMessage(5, msg);
             } catch (IllegalStateException e) {
                 return createMessage(DtuCommonProtocolType.DTU, msg);
             }
@@ -57,25 +58,21 @@ public class ModbusRtuMessageAware<M extends ModbusRtuForDtuMessage> extends Def
                 // todo 以下的长度判断：如果对于一个标准的modbus报文拆分成两包则会出现校验成DTU包的问题
                 // 所以在读取报文时读取的寄存器数量尽量少 不要太多导致一个报文拆成两个
                 if(code <= 0x04) { // 读报文校验
-                    byte length = message[2];
+                    int length = message[2] & 0xFF;
                     if(message.length < length + 5) {
-                        if(isDtu(message)) {
-                            return createMessage(DtuCommonProtocolType.DTU, msg);
-                        } else {
-                            return null;
-                        }
+                        return null;
+                    } else {
+                        // 读取rtu报文
+                        return createMessage(length + 5, msg);
                     }
                 } else { // 写报文校验
                     if(message.length < 8) {
-                        if(isDtu(message)) {
-                            return createMessage(DtuCommonProtocolType.DTU, msg);
-                        } else {
-                            return null;
-                        }
+                        return null;
+                    } else {
+                        // 读取rtu报文
+                        return createMessage(8, msg);
                     }
                 }
-
-                return createMessage(DtuCommonProtocolType.PASSED, msg);
             } catch (IllegalStateException e) { // 不是modbus协议的功能码
                 return createMessage(DtuCommonProtocolType.DTU, msg);
             }
