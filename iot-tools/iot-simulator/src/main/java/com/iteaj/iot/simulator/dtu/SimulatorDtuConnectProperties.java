@@ -8,14 +8,14 @@ import com.iteaj.iot.simulator.SimulatorConnectProperties;
 public class SimulatorDtuConnectProperties extends SimulatorConnectProperties {
 
     /**
-     * 是否发送心跳包
-     */
-    private boolean heartbeat;
-
-    /**
      * 心跳间隔
      */
     private int interval;
+
+    /**
+     * 是否发送心跳包
+     */
+    private boolean heartbeat;
 
     /**
      * 心跳包
@@ -26,4 +26,27 @@ public class SimulatorDtuConnectProperties extends SimulatorConnectProperties {
         super(remoteHost, remotePort, connectKey);
     }
 
+    public boolean isHeartbeat() {
+        return heartbeat;
+    }
+
+    public void setHeartbeat(boolean heartbeat) {
+        this.heartbeat = heartbeat;
+    }
+
+    public int getInterval() {
+        return interval;
+    }
+
+    public void setInterval(int interval) {
+        this.interval = interval;
+    }
+
+    public String getHeartbeatMsg() {
+        return heartbeatMsg;
+    }
+
+    public void setHeartbeatMsg(String heartbeatMsg) {
+        this.heartbeatMsg = heartbeatMsg;
+    }
 }

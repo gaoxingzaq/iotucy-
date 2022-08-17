@@ -6,7 +6,7 @@ import com.iteaj.iot.consts.MessageFormat;
 /**
  * 模拟器连接配置
  */
-public class SimulatorConnectProperties extends ClientConnectProperties {
+public abstract class SimulatorConnectProperties extends ClientConnectProperties {
 
     private MessageFormat format;
 

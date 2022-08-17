@@ -49,6 +49,7 @@
         <module>iot-plc</module>
         <module>iot-tools</module>
         <module>iot-modbus</module>
+        <module>iot-serial</module>
     </modules>
 
     <properties>
@@ -56,6 +57,7 @@
         <taos.version>2.0.37</taos.version>
         <hutool.version>5.7.18</hutool.version>
         <fastjson.version>1.2.78</fastjson.version>
+        <jSerialComm.version>2.9.2</jSerialComm.version>
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
