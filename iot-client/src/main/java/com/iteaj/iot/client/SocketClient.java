@@ -259,10 +259,16 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
                 // 尝试重连, 并且等待
                 return connect((arg) -> {
                     ChannelFuture future = (ChannelFuture) arg;
-                    if(future.isSuccess() && logger.isDebugEnabled()) {
-                        logger.debug("客户端({}) 写报文重连成功 - 远程主机 {}:{} - 客户端标识：{}"
-                                , getClientComponent().getName(), this.getHost(), this.getPort(), getConfig().connectKey());
+                    if(future.isSuccess()) {
+                        if(logger.isDebugEnabled()) {
+                            logger.debug("客户端({}) 写报文重连成功 - 远程主机 {}:{} - 客户端标识：{}"
+                                    , getClientComponent().getName(), this.getHost(), this.getPort(), getConfig().connectKey());
+                        }
+                    } else {
+                        logger.error("客户端({}) 写报文重连失败 - 远程主机 {}:{} - 客户端标识：{}"
+                                , getClientComponent().getName(), this.getHost(), this.getPort(), getConfig().connectKey(), future.cause());
                     }
+                    // todo 回调函数和监听函数合并异常问题
                 }, 3000).addListener((future) -> {
                     final ChannelFuture channelFuture = (ChannelFuture) future;
                     // 重连成功后写出报文

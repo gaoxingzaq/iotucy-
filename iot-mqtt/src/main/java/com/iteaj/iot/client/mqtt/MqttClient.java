@@ -24,6 +24,8 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
+import static com.iteaj.iot.CoreConst.CLIENT_DECODER_HANDLER;
+
 /**
  * 基于mqtt协议的客户端
  * @see MqttConnectProperties#getWriterIdleTime() 作为keepAlive字段 单位毫秒
@@ -77,7 +79,7 @@ public class MqttClient extends TcpSocketClient implements
                     , getConfig().getWriterIdleTime(), getConfig().getAllIdleTime(), TimeUnit.MILLISECONDS));
         }
 
-        channel.pipeline().addLast("MqttMessageToClientMessageHandler", this);
+        channel.pipeline().addAfter(CLIENT_DECODER_HANDLER, "MqttMessageToClientMessageHandler", this);
     }
 
     /**
