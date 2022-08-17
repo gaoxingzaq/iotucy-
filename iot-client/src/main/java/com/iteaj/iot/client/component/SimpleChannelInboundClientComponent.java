@@ -11,6 +11,8 @@ import io.netty.channel.ChannelHandlerContext;
 
 public abstract class SimpleChannelInboundClientComponent<M extends ClientMessage> extends TcpClientComponent<M>{
 
+    public SimpleChannelInboundClientComponent() { }
+
     public SimpleChannelInboundClientComponent(ClientConnectProperties config) {
         super(config);
     }
