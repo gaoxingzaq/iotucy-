@@ -4,6 +4,7 @@ import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.message.DefaultMessageHead;
 import com.iteaj.iot.server.dtu.DtuCommonProtocolType;
+import com.iteaj.iot.server.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.server.protocol.ServerInitiativeSyncProtocol;
 
 import java.io.IOException;
@@ -63,6 +64,16 @@ public class CommonDtuProtocol extends ServerInitiativeSyncProtocol<CommonDtuSer
         } else {
             return null;
         }
+    }
+
+    @Override
+    public CommonDtuProtocol sync(long timeout) {
+        return super.sync(timeout);
+    }
+
+    @Override
+    public CommonDtuProtocol timeout(long timeout) {
+        return (CommonDtuProtocol) super.timeout(timeout);
     }
 
     @Override
