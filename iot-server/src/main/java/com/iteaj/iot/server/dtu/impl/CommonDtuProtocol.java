@@ -1,11 +1,13 @@
 package com.iteaj.iot.server.dtu.impl;
 
 import com.iteaj.iot.ProtocolType;
+import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.message.DefaultMessageHead;
 import com.iteaj.iot.server.dtu.DtuCommonProtocolType;
 import com.iteaj.iot.server.protocol.ServerInitiativeSyncProtocol;
 
 import java.io.IOException;
+import java.util.concurrent.CountDownLatch;
 
 /**
  * 使用同步请求协议
@@ -15,9 +17,51 @@ public class CommonDtuProtocol extends ServerInitiativeSyncProtocol<CommonDtuSer
     private String deviceSn;
     private byte[] message;
 
-    public CommonDtuProtocol(String deviceSn, byte[] message) {
-        this.message = message;
+    public CommonDtuProtocol(String deviceSn) {
         this.deviceSn = deviceSn;
+    }
+
+    /**
+     * 读设备数据
+     * @param cmd 读指令
+     */
+    public byte[] read(byte[] cmd) {
+        this.message = cmd;
+        this.request();
+        if(getExecStatus() == ExecStatus.success) {
+            return this.responseMessage().getMessage();
+        } else {
+            return null;
+        }
+    }
+
+    /**
+     * 写指令到设备, 设备无需响应
+     * @see #setDownLatch(CountDownLatch)
+     * @see #isRelation()
+     * @param cmd
+     * @return 报文写出状态
+     */
+    public ExecStatus write(byte[] cmd) {
+        this.message = cmd;
+        this.setDownLatch(null);
+        this.request();
+        return this.getExecStatus();
+    }
+
+    /**
+     * 写指令到设备, 并且等待设备响应
+     * @param cmd
+     * @return
+     */
+    public byte[] writeOfWait(byte[] cmd) {
+        this.message = cmd;
+        this.request();
+        if(getExecStatus() == ExecStatus.success) {
+            return this.responseMessage().getMessage();
+        } else {
+            return null;
+        }
     }
 
     @Override
@@ -28,8 +72,15 @@ public class CommonDtuProtocol extends ServerInitiativeSyncProtocol<CommonDtuSer
     }
 
     @Override
-    protected void doBuildResponseMessage(CommonDtuServerMessage message) {
+    protected void doBuildResponseMessage(CommonDtuServerMessage message) { }
 
+    @Override
+    public boolean isRelation() {
+        if(this.isSyncRequest()) {
+            return super.isRelation();
+        } else {
+            return false;
+        }
     }
 
     @Override

@@ -11,8 +11,8 @@ import io.netty.channel.Channel;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 服务端同步协议
- * 用于同一连接只能采用同步请求的方式的协议
+ * 服务端同步协议<hr>
+ *     同一连接同一时刻只能发送一个报文
  * @param <M>
  */
 public abstract class ServerInitiativeSyncProtocol<M extends ServerMessage> extends ServerInitiativeProtocol<M>{
@@ -48,13 +48,24 @@ public abstract class ServerInitiativeSyncProtocol<M extends ServerMessage> exte
             // 请求报文处理
             requestMessageHandle(component, channel);
 
-            // 同步请求必须存储协议否则会出现不能释放锁问题
-            if(!isRelation()) {
-                throw new IllegalStateException("请求将没办法释放同步锁");
+            /**
+             * 设备的同步请求必须存储协议否则会出现不能释放锁问题
+             * 1. 如果是同步请求那么他们必须关联
+             * 2. 如果不使用同步那么必须不能关联
+             */
+            if(isSyncRequest()) {
+                if(!isRelation()) {
+                    throw new IllegalStateException("同步执行必须关联协议(将导致锁不能释放)");
+                }
+            } else {
+                if(isRelation()) {
+                    throw new IllegalStateException("非同步执行不允许使用关联协议");
+                }
             }
 
             /**
-             * 同一连接使用同步的方式调用
+             * 同一连接不能在同一时间执行多次请求
+             * 注意：这里和设备之间不能使用异步, 否则同一连接的同步锁将会在业务逻辑上失效
              */
             synchronized (channel) {
                 //向客户端写出协议
@@ -65,18 +76,19 @@ public abstract class ServerInitiativeSyncProtocol<M extends ServerMessage> exte
                 }
 
                 /**
-                 * 同步请求阻塞线程等待
+                 * 设备和程序之间的同步请求
                  * @see #getTimeout() 等待超时
                  */
                 if(isSyncRequest()) {
+                    // 阻塞线程等待
                     boolean await = getDownLatch().await(getTimeout(), TimeUnit.MILLISECONDS);
                     if(!await) {
                         this.execTimeoutHandle(component);
                     }
-
-                    // 执行业务
-                    exec(getProtocolHandle());
                 }
+
+                // 执行业务
+                exec(getProtocolHandle());
             }
 
         } catch (InterruptedException e) {
