@@ -23,5 +23,11 @@
             <artifactId>jSerialComm</artifactId>
             <version>${jSerialComm.version}</version>
         </dependency>
+
+        <dependency>
+            <groupId>com.iteaj</groupId>
+            <artifactId>iot-core</artifactId>
+            <version>${project.version}</version>
+        </dependency>
     </dependencies>
 </project>
