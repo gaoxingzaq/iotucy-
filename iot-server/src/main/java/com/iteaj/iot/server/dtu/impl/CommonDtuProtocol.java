@@ -36,13 +36,14 @@ public class CommonDtuProtocol extends ServerInitiativeSyncProtocol<CommonDtuSer
     }
 
     /**
-     * 写指令到设备, 设备无需响应
+     * 异步写指令到设备<hr>
+     *     用于设备对写指令不响应的情况
      * @see #setDownLatch(CountDownLatch)
      * @see #isRelation()
      * @param cmd
      * @return 报文写出状态
      */
-    public ExecStatus write(byte[] cmd) {
+    public ExecStatus writeOfAsync(byte[] cmd) {
         this.message = cmd;
         this.setDownLatch(null);
         this.request();
@@ -54,7 +55,7 @@ public class CommonDtuProtocol extends ServerInitiativeSyncProtocol<CommonDtuSer
      * @param cmd
      * @return
      */
-    public byte[] writeOfWait(byte[] cmd) {
+    public byte[] write(byte[] cmd) {
         this.message = cmd;
         this.request();
         if(getExecStatus() == ExecStatus.success) {
