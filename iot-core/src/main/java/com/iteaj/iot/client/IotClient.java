@@ -1,7 +1,5 @@
 package com.iteaj.iot.client;
 
-import io.netty.channel.ChannelFuture;
-
 import java.util.function.Consumer;
 
 public interface IotClient<T> {

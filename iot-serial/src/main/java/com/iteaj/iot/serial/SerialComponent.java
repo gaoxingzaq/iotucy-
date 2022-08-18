@@ -1,5 +1,7 @@
 package com.iteaj.iot.serial;
 
+import com.fazecast.jSerialComm.SerialPort;
+import com.iteaj.iot.ConcurrentStorageManager;
 import com.iteaj.iot.IotProtocolFactory;
 import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.ClientConnectProperties;
@@ -8,17 +10,29 @@ import com.iteaj.iot.codec.filter.CombinedFilter;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
-public class SerialComponent implements ClientComponent<SerialMessage> {
+public class SerialComponent extends ConcurrentStorageManager<String, IotClient> implements ClientComponent<SerialMessage> {
+
+    private static final String NAME = "串口组件";
+    private static final String DESC = "支持windows、mac、linux等串口通讯";
+
+    private SerialConnectProperties connectProperties;
+
+    public SerialComponent() { }
+
+    public SerialComponent(SerialConnectProperties connectProperties) {
+        this.connectProperties = connectProperties;
+    }
 
     @Override
     public String getName() {
-        return null;
+        return NAME;
     }
 
     @Override
     public String getDesc() {
-        return null;
+        return DESC;
     }
 
     @Override
@@ -42,8 +56,8 @@ public class SerialComponent implements ClientComponent<SerialMessage> {
     }
 
     @Override
-    public IotClient getClient() {
-        return null;
+    public SerialClient getClient() {
+        return (SerialClient) this.getClient(getConfig());
     }
 
     @Override
@@ -51,24 +65,34 @@ public class SerialComponent implements ClientComponent<SerialMessage> {
 
     }
 
-    @Override
-    public void addClient(Object clientKey, IotClient value) {
+    /**
+     * 返回所有可用的端口
+     * @return
+     */
+    public SerialPort[] available() {
+        return SerialPort.getCommPorts();
+    }
 
+    @Override
+    public synchronized void addClient(Object clientKey, IotClient value) {
+        if(!this.isExists(clientKey.toString())) {
+            this.add(clientKey.toString(), value);
+        }
     }
 
     @Override
     public IotClient getClient(Object clientKey) {
-        return null;
+        return this.get(clientKey.toString());
     }
 
     @Override
     public IotClient removeClient(Object clientKey) {
-        return null;
+        return this.remove(clientKey.toString());
     }
 
     @Override
     public List<IotClient> clients() {
-        return null;
+        return this.getMapper().values().stream().collect(Collectors.toList());
     }
 
     @Override
@@ -78,7 +102,7 @@ public class SerialComponent implements ClientComponent<SerialMessage> {
 
     @Override
     public IotClient createNewClient(ClientConnectProperties config) {
-        return null;
+        return new SerialClient(this, (SerialConnectProperties) config);
     }
 
     @Override
