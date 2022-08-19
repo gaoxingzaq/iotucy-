@@ -66,6 +66,18 @@
         </dependency>
 
         <dependency>
+            <groupId>com.iteaj</groupId>
+            <artifactId>iot-serial</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.iteaj</groupId>
+            <artifactId>iot-simulator</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
             <groupId>cn.hutool</groupId>
             <artifactId>hutool-json</artifactId>
             <version>${hutool.version}</version>

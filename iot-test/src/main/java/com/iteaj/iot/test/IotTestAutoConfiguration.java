@@ -10,6 +10,7 @@ import com.iteaj.iot.modbus.server.dtu.ModbusTcpForDtuServerComponent;
 import com.iteaj.iot.plc.omron.OmronComponent;
 import com.iteaj.iot.plc.siemens.SiemensS7Component;
 import com.iteaj.iot.redis.IotRedisConfiguration;
+import com.iteaj.iot.serial.SerialComponent;
 import com.iteaj.iot.server.ServerBootstrapInitializing;
 import com.iteaj.iot.server.dtu.DtuMessageType;
 import com.iteaj.iot.server.dtu.impl.CommonDtuServerComponent;
@@ -275,5 +276,11 @@ public class IotTestAutoConfiguration {
     @ConditionalOnExpression("${iot.test.dtu-start:false} and ${iot.test.server:false}")
     public CommonDtuServerComponent commonDtuServerComponent() {
         return new CommonDtuServerComponent(properties.getDtu());
+    }
+
+    @Bean
+    @ConditionalOnExpression("${iot.test.serial-start:false}")
+    public SerialComponent serialComponent() {
+        return new SerialComponent();
     }
 }

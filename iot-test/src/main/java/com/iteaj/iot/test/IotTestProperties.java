@@ -58,6 +58,11 @@ public class IotTestProperties {
     private boolean startListener;
 
     /**
+     * 启用串口测试
+     */
+    private boolean serialStart;
+
+    /**
      * 基于换行符解码组件测试
      */
     private TestConnectConfig line;
@@ -521,5 +526,13 @@ public class IotTestProperties {
 
     public void setDtuStart(boolean dtuStart) {
         this.dtuStart = dtuStart;
+    }
+
+    public boolean isSerialStart() {
+        return serialStart;
+    }
+
+    public void setSerialStart(boolean serialStart) {
+        this.serialStart = serialStart;
     }
 }

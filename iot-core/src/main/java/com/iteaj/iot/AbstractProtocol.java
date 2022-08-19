@@ -62,6 +62,10 @@ public abstract class AbstractProtocol<M extends SocketMessage> implements Proto
 
     @Override
     public String desc() {
+        if(protocolType() instanceof ProtocolType) {
+            return ((ProtocolType) protocolType()).getDesc();
+        }
+
         return "";
     }
 

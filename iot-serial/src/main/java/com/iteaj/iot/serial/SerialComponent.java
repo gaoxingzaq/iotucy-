@@ -7,6 +7,8 @@ import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.IotClient;
 import com.iteaj.iot.codec.filter.CombinedFilter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Optional;
@@ -18,6 +20,7 @@ public class SerialComponent extends ConcurrentStorageManager<String, IotClient>
     private static final String DESC = "支持windows、mac、linux等串口通讯";
 
     private SerialConnectProperties connectProperties;
+    private Logger logger = LoggerFactory.getLogger(getClass());
 
     public SerialComponent() { }
 
@@ -42,7 +45,9 @@ public class SerialComponent extends ConcurrentStorageManager<String, IotClient>
 
     @Override
     public void init(Object... args) {
-
+        if(this.getConfig() != null) {
+            this.createNewClient(this.getConfig()).init(args);
+        }
     }
 
     @Override
@@ -51,18 +56,25 @@ public class SerialComponent extends ConcurrentStorageManager<String, IotClient>
     }
 
     @Override
-    public ClientConnectProperties getConfig() {
-        return null;
+    public SerialConnectProperties getConfig() {
+        return this.connectProperties;
     }
 
     @Override
     public SerialClient getClient() {
-        return (SerialClient) this.getClient(getConfig());
+        if(this.getConfig() != null) {
+            return (SerialClient) this.getClient(getConfig());
+        } else {
+            return null;
+        }
     }
 
     @Override
     public void connect() {
-
+        SerialClient client = this.getClient();
+        if(client != null) {
+            client.connect(null, 0);
+        }
     }
 
     /**
@@ -102,11 +114,28 @@ public class SerialComponent extends ConcurrentStorageManager<String, IotClient>
 
     @Override
     public IotClient createNewClient(ClientConnectProperties config) {
-        return new SerialClient(this, (SerialConnectProperties) config);
+        IotClient client = this.getClient(config);
+        if(client == null) {
+            this.addClient(config, client = new SerialClient(this, (SerialConnectProperties) config));
+        }
+
+        return client;
     }
 
     @Override
     public Optional<CombinedFilter> getFilter() {
         return Optional.empty();
+    }
+
+    @Override
+    public void finished() {
+        ClientComponent.super.finished();
+        if(logger.isInfoEnabled()) {
+            if(this.getConfig()== null) {
+                logger.info("启用串口组件成功 - 简介: {}", getDesc());
+            } else {
+                logger.info("启用串口组件成功 - 默认串口: {} - 简介: {}", this.getConfig(), getDesc());
+            }
+        }
     }
 }
