@@ -1,11 +1,7 @@
 package com.iteaj.iot.client.mqtt.gateway;
 
 import com.iteaj.iot.Protocol;
-import com.iteaj.iot.ProtocolHandle;
 import com.iteaj.iot.handle.proxy.ProtocolHandleProxy;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
-
-import java.util.concurrent.Executor;
 
 /**
  * <h>mqtt处理器</h>

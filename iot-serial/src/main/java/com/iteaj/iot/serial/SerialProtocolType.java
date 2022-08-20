@@ -3,7 +3,7 @@ package com.iteaj.iot.serial;
 import com.iteaj.iot.ProtocolType;
 
 public enum SerialProtocolType implements ProtocolType {
-    ;
+    Event("串口事件");
 
     private String desc;
 

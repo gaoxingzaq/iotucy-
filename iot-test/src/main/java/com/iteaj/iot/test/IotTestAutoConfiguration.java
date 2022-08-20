@@ -281,6 +281,6 @@ public class IotTestAutoConfiguration {
     @Bean
     @ConditionalOnExpression("${iot.test.serial-start:false}")
     public SerialComponent serialComponent() {
-        return new SerialComponent();
+        return SerialComponent.instance();
     }
 }

@@ -9,6 +9,7 @@ import com.iteaj.iot.client.IotClient;
 import com.iteaj.iot.codec.filter.CombinedFilter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 import java.util.Optional;
@@ -19,13 +20,31 @@ public class SerialComponent extends ConcurrentStorageManager<String, IotClient>
     private static final String NAME = "串口组件";
     private static final String DESC = "支持windows、mac、linux等串口通讯";
 
+    private static SerialComponent serialComponent;
     private SerialConnectProperties connectProperties;
+    private SerialEventProtocolHandle protocolHandle;
     private Logger logger = LoggerFactory.getLogger(getClass());
 
-    public SerialComponent() { }
+    protected SerialComponent() { }
 
-    public SerialComponent(SerialConnectProperties connectProperties) {
+    protected SerialComponent(SerialConnectProperties connectProperties) {
         this.connectProperties = connectProperties;
+    }
+
+    public static SerialComponent instance() {
+        if(serialComponent == null) {
+            serialComponent = new SerialComponent();
+        }
+
+        return serialComponent;
+    }
+
+    public static SerialComponent instance(SerialConnectProperties connectProperties) {
+        if(serialComponent == null) {
+            serialComponent = new SerialComponent(connectProperties);
+        }
+
+        return serialComponent;
     }
 
     @Override
@@ -63,7 +82,7 @@ public class SerialComponent extends ConcurrentStorageManager<String, IotClient>
     @Override
     public SerialClient getClient() {
         if(this.getConfig() != null) {
-            return (SerialClient) this.getClient(getConfig());
+            return this.getClient(getConfig());
         } else {
             return null;
         }
@@ -93,13 +112,13 @@ public class SerialComponent extends ConcurrentStorageManager<String, IotClient>
     }
 
     @Override
-    public IotClient getClient(Object clientKey) {
-        return this.get(clientKey.toString());
+    public SerialClient getClient(Object clientKey) {
+        return (SerialClient) this.get(clientKey.toString());
     }
 
     @Override
-    public IotClient removeClient(Object clientKey) {
-        return this.remove(clientKey.toString());
+    public SerialClient removeClient(Object clientKey) {
+        return (SerialClient) this.remove(clientKey.toString());
     }
 
     @Override
@@ -113,18 +132,27 @@ public class SerialComponent extends ConcurrentStorageManager<String, IotClient>
     }
 
     @Override
-    public IotClient createNewClient(ClientConnectProperties config) {
+    public SerialClient createNewClient(ClientConnectProperties config) {
         IotClient client = this.getClient(config);
         if(client == null) {
-            this.addClient(config, client = new SerialClient(this, (SerialConnectProperties) config));
+            client = new SerialClient(this, (SerialConnectProperties) config);
         }
 
-        return client;
+        return (SerialClient) client;
     }
 
     @Override
     public Optional<CombinedFilter> getFilter() {
         return Optional.empty();
+    }
+
+    public SerialEventProtocolHandle getProtocolHandle() {
+        return protocolHandle;
+    }
+
+    @Autowired(required = false)
+    public SerialComponent setProtocolHandle(SerialEventProtocolHandle protocolHandle) {
+        this.protocolHandle = protocolHandle; return this;
     }
 
     @Override
