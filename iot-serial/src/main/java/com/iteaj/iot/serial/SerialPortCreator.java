@@ -8,9 +8,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 串口管理器
+ * 串口创建器
  */
-public class SerialPortBuilder {
+public class SerialPortCreator {
 
     /**
      * 获取已经打开的串口
@@ -44,7 +44,7 @@ public class SerialPortBuilder {
      * @param com
      * @return
      */
-    public static SerialPort opened(String com) {
+    public static SerialClient opened(String com) {
         SerialClient serialClient = getIotClient(new SerialConnectProperties(com));
         if(serialClient == null) {
             throw new SerialProtocolException("串口不存在["+com+"]");
@@ -52,7 +52,7 @@ public class SerialPortBuilder {
             serialClient.open();
         }
 
-        return serialClient.getSerialPort();
+        return serialClient;
     }
 
     /**
@@ -74,7 +74,7 @@ public class SerialPortBuilder {
      * @param properties
      * @return
      */
-    public static synchronized SerialPort open(SerialConnectProperties properties) {
+    public static synchronized SerialClient open(SerialConnectProperties properties) {
         SerialClient serialClient = getIotClient(properties);
         if(serialClient == null) {
             serialClient = SerialComponent.instance().createNewClient(properties);
@@ -88,37 +88,31 @@ public class SerialPortBuilder {
             throw new SerialProtocolException("串口已经创存在["+properties+"]");
         }
 
-        return serialClient.getSerialPort();
+        return serialClient;
     }
 
     /**
      * 异步打开串口
      * @param connectProperties 串口配置
-     * @param packetSize 完整包长度  0 则只要有数据就读取
+     * @param packetSize 完整包长度  如果是0则只要有数据就读取
      * @return
      */
-    public static void openByAsync(SerialConnectProperties connectProperties, int packetSize) {
-        open(connectProperties).addDataListener(new SerialPortPacketProtocolListener(packetSize, connectProperties, getProtocolHandle()));
+    public static SerialClient openByAsync(SerialConnectProperties connectProperties, int packetSize) {
+        SerialClient serialClient = open(connectProperties);
+        serialClient.addDataListener(new SerialPortPacketProtocolListener(packetSize, connectProperties, getProtocolHandle()));
+        return serialClient;
     }
 
     /**
      * 异步打开串口
      * @param connectProperties 串口配置
-     * @param packetSize 完整包长度  0 则只要有数据就读取
+     * @param packetSize 完整包长度  如果是0则只要有数据就读取
      * @return
      */
-    public static void openByAsync(SerialConnectProperties connectProperties, int packetSize, SerialEventProtocolHandle handle) {
-        open(connectProperties).addDataListener(new SerialPortPacketProtocolListener(packetSize, connectProperties, handle));
-    }
-
-    /**
-     * 异步打开串口
-     * @param connectProperties 串口配置
-     * @param delimiter 完整报文之间的分隔符
-     * @return
-     */
-    public static void openByAsync(SerialConnectProperties connectProperties, byte[] delimiter) {
-        open(connectProperties).addDataListener(new SerialPortDelimiterListener(delimiter, connectProperties, getProtocolHandle()));
+    public static SerialClient openByAsync(SerialConnectProperties connectProperties, int packetSize, SerialEventProtocolHandle handle) {
+        SerialClient serialClient = open(connectProperties);
+        serialClient.addDataListener(new SerialPortPacketProtocolListener(packetSize, connectProperties, handle));
+        return serialClient;
     }
 
     /**
@@ -127,8 +121,22 @@ public class SerialPortBuilder {
      * @param delimiter 完整报文之间的分隔符
      * @return
      */
-    public static void openByAsync(SerialConnectProperties connectProperties, byte[] delimiter, SerialEventProtocolHandle handle) {
-        open(connectProperties).addDataListener(new SerialPortDelimiterListener(delimiter, connectProperties, handle));
+    public static SerialClient openByAsync(SerialConnectProperties connectProperties, byte[] delimiter) {
+        SerialClient serialClient = open(connectProperties);
+        serialClient.addDataListener(new SerialPortDelimiterListener(delimiter, connectProperties, getProtocolHandle()));
+        return serialClient;
+    }
+
+    /**
+     * 异步打开串口
+     * @param connectProperties 串口配置
+     * @param delimiter 完整报文之间的分隔符
+     * @return
+     */
+    public static SerialClient openByAsync(SerialConnectProperties connectProperties, byte[] delimiter, SerialEventProtocolHandle handle) {
+        SerialClient serialClient = open(connectProperties);
+        serialClient.addDataListener(new SerialPortDelimiterListener(delimiter, connectProperties, handle));
+        return serialClient;
     }
 
     protected static SerialEventProtocolHandle getProtocolHandle() {

@@ -4,7 +4,6 @@ import com.fazecast.jSerialComm.SerialPort;
 import com.fazecast.jSerialComm.SerialPortEvent;
 import com.fazecast.jSerialComm.SerialPortPacketListener;
 import com.iteaj.iot.ProtocolHandle;
-import com.iteaj.iot.utils.ByteUtil;
 
 public class SerialPortPacketProtocolListener implements SerialPortPacketListener {
 

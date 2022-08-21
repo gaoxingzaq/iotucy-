@@ -15,12 +15,12 @@ public class SerialEventProtocol extends AbstractProtocol<SerialMessage> {
 
     @Override
     public AbstractProtocol buildRequestMessage() {
-        return null;
+        throw new UnsupportedOperationException("不支持的操作");
     }
 
     @Override
     public AbstractProtocol buildResponseMessage() {
-        return null;
+        throw new UnsupportedOperationException("不支持的操作");
     }
 
     @Override

@@ -24,7 +24,7 @@ public class SerialPortDelimiterListener implements SerialPortMessageListener {
 
     @Override
     public boolean delimiterIndicatesEndOfMessage() {
-        return false;
+        return true;
     }
 
     @Override
