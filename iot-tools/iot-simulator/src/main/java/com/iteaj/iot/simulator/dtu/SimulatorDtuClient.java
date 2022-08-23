@@ -60,7 +60,7 @@ public class SimulatorDtuClient extends TcpSocketClient {
                 channel.pipeline().addLast(new IdleStateHandler(getConfig().getReaderIdleTime()
                         , getConfig().getWriterIdleTime(), getConfig().getAllIdleTime(), TimeUnit.SECONDS));
             } else {
-                logger.error("模拟器({}) 发送心跳包失败 - 间隔: {} - 心跳包: {}", getClientComponent().getName()
+                logger.error("模拟器(DTU) 发送心跳包失败 - 间隔: {} - 心跳包: {}"
                         , getConfig().getInterval(), getConfig().getHeartbeatMsg());
             }
         }
@@ -74,7 +74,7 @@ public class SimulatorDtuClient extends TcpSocketClient {
             if(!StringUtil.isNullOrEmpty(getConfig().getDeviceSn())) {
                 this.writeAndFlush(Unpooled.wrappedBuffer(getBytes(getConfig().getDeviceSn())));
             } else {
-                logger.error("模拟器({}) 发送注册包失败 - 报文: {}"
+                logger.error("模拟器(DTU) 发送注册包失败 - 报文: {}"
                         , getClientComponent().getName(), getConfig().getDeviceSn());
             }
         }
@@ -89,7 +89,7 @@ public class SimulatorDtuClient extends TcpSocketClient {
         } else if(format == MessageFormat.Utf8) {
             return msg.getBytes(StandardCharsets.UTF_8);
         } else {
-            logger.error("模拟器({}) 不支持的报文格式 - 格式: {} - 报文: {}"
+            logger.error("模拟器(DTU) 不支持的报文格式 - 格式: {} - 报文: {}"
                     , getClientComponent().getName(), getConfig().getFormat(), msg);
             return Message.EMPTY;
         }
