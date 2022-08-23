@@ -24,7 +24,10 @@ public class SerialPortPacketProtocolListener implements SerialPortPacketListene
 
     @Override
     public int getListeningEvents() {
-        return SerialPort.LISTENING_EVENT_DATA_RECEIVED | SerialPort.LISTENING_EVENT_DATA_AVAILABLE;
+        return SerialPort.LISTENING_EVENT_DATA_RECEIVED
+                | SerialPort.LISTENING_EVENT_DATA_WRITTEN
+                | SerialPort.LISTENING_EVENT_DATA_AVAILABLE
+                | SerialPort.LISTENING_EVENT_PORT_DISCONNECTED;
     }
 
     @Override

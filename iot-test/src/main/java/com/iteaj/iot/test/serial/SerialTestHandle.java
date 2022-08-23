@@ -36,6 +36,9 @@ public class SerialTestHandle implements IotTestHandle {
             System.out.println("异步读取报文(分隔符)： - " + new String(receivedData));
         }));
         com1.write("delimiter \\r\r".getBytes(StandardCharsets.UTF_8));
+
+        com1.disconnect(true);
+        com2.disconnect(true);
     }
 
     @Override

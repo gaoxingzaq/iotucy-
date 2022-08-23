@@ -12,22 +12,38 @@ public interface SerialEventProtocolHandle extends ProtocolHandle<SerialEventPro
 
     @Override
     default Object handle(SerialEventProtocol protocol) {
-        int eventType = protocol.getEvent().getEventType();
-        switch (eventType) {
-            case SerialPort.LISTENING_EVENT_DATA_RECEIVED:
-                readEvent(protocol.getEvent().getReceivedData(), protocol); break;
-            case SerialPort.LISTENING_EVENT_DATA_WRITTEN:
-                writeEvent(protocol); break;
-            case SerialPort.LISTENING_EVENT_TIMED_OUT:
-                timeoutEvent(protocol); break;
-            case SerialPort.LISTENING_EVENT_BREAK_INTERRUPT:
-                breakInterruptEvent(protocol); break;
-            case SerialPort.LISTENING_EVENT_DSR:
-                dataSetReadyEvent(protocol); break;
-            default: otherEvent(eventType, protocol); break;
+        if(protocol.getEvent() != null) {
+            int eventType = protocol.getEvent().getEventType();
+            switch (eventType) {
+                case SerialPort.LISTENING_EVENT_DATA_RECEIVED:
+                    readEvent(protocol.getEvent().getReceivedData(), protocol); break;
+                case SerialPort.LISTENING_EVENT_DATA_WRITTEN:
+                    writeEvent(protocol); break;
+                case SerialPort.LISTENING_EVENT_TIMED_OUT:
+                    timeoutEvent(protocol); break;
+                case SerialPort.LISTENING_EVENT_BREAK_INTERRUPT
+                        | SerialPort.LISTENING_EVENT_FRAMING_ERROR
+                        | SerialPort.LISTENING_EVENT_PARITY_ERROR
+                        | SerialPort.LISTENING_EVENT_FIRMWARE_OVERRUN_ERROR
+                        | SerialPort.LISTENING_EVENT_SOFTWARE_OVERRUN_ERROR:
+                    errorEvent(protocol); break;
+                case SerialPort.LISTENING_EVENT_DSR:
+                    dataSetReadyEvent(protocol); break;
+                case SerialPort.LISTENING_EVENT_PORT_DISCONNECTED:
+                    disconnectedEvent(protocol); break;
+                default: otherEvent(eventType, protocol); break;
+            }
+        } else {
+            errorEvent(protocol);
         }
         return null;
     }
+
+    /**
+     * 失去连接
+     * @param protocol
+     */
+    default void disconnectedEvent(SerialEventProtocol protocol) { }
 
     /**
      * 其他事件处理
@@ -65,7 +81,7 @@ public interface SerialEventProtocolHandle extends ProtocolHandle<SerialEventPro
      * 中断事件
      * @param protocol
      */
-    default void breakInterruptEvent(SerialEventProtocol protocol) { }
+    default void errorEvent(SerialEventProtocol protocol) { }
 
     class LoggerSerialProtocolHandle implements SerialEventProtocolHandle {
 
@@ -79,6 +95,11 @@ public interface SerialEventProtocolHandle extends ProtocolHandle<SerialEventPro
         @Override
         public void writeEvent(SerialEventProtocol protocol) {
             this.printLogger(protocol, "写事件");
+        }
+
+        @Override
+        public void disconnectedEvent(SerialEventProtocol protocol) {
+            this.printLogger(protocol, "断开事件");
         }
 
         @Override
@@ -97,8 +118,8 @@ public interface SerialEventProtocolHandle extends ProtocolHandle<SerialEventPro
         }
 
         @Override
-        public void breakInterruptEvent(SerialEventProtocol protocol) {
-            this.printLogger(protocol, "中断事件");
+        public void errorEvent(SerialEventProtocol protocol) {
+            this.printLogger(protocol, "异常事件");
         }
 
         /**
