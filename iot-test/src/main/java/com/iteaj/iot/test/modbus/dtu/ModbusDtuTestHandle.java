@@ -17,7 +17,7 @@ import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
 import com.iteaj.iot.server.ServerProtocolHandle;
 import com.iteaj.iot.server.TcpServerComponent;
 import com.iteaj.iot.server.dtu.DtuCommonProtocolType;
-import com.iteaj.iot.server.dtu.DtuDeviceSnProtocol;
+import com.iteaj.iot.server.dtu.protocol.DtuDeviceSnProtocol;
 import com.iteaj.iot.test.IotTestHandle;
 import com.iteaj.iot.test.IotTestProperties;
 import com.iteaj.iot.test.TestConst;

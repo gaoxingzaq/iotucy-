@@ -67,10 +67,7 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
             AbstractProtocol protocol = serverComponent.protocolFactory().getProtocol(msg);
             // 心跳协议不做任何处理, 只做日志记录
             if(protocol instanceof HeartbeatProtocol) {
-                ((HeartbeatProtocol) protocol).setServerComponent(serverComponent).buildRequestMessage();
-
-                // 执行心跳业务, 如果有指定
-                ((BusinessAction) protocol).exec(businessFactory);
+                ((HeartbeatProtocol) protocol).setServerComponent(serverComponent).exec(businessFactory);
                 return;
             }
 

@@ -32,40 +32,41 @@ public class SimulatorDtuConnectProperties extends SimulatorConnectProperties {
      */
     private String deviceSn;
 
-    public SimulatorDtuConnectProperties(String remoteHost, Integer remotePort, String connectKey) {
-        super(remoteHost, remotePort, connectKey);
+    public SimulatorDtuConnectProperties(String remoteHost, Integer remotePort, String deviceSn) {
+        super(remoteHost, remotePort, deviceSn);
+        this.deviceSn = deviceSn;
     }
 
     public boolean isHeartbeat() {
         return heartbeat;
     }
 
-    public void setHeartbeat(boolean heartbeat) {
-        this.heartbeat = heartbeat;
+    public SimulatorDtuConnectProperties setHeartbeat(boolean heartbeat) {
+        this.heartbeat = heartbeat; return this;
     }
 
     public int getInterval() {
         return interval;
     }
 
-    public void setInterval(int interval) {
-        this.interval = interval;
+    public SimulatorDtuConnectProperties setInterval(int interval) {
+        this.interval = interval; return this;
     }
 
     public String getHeartbeatMsg() {
         return heartbeatMsg;
     }
 
-    public void setHeartbeatMsg(String heartbeatMsg) {
-        this.heartbeatMsg = heartbeatMsg;
+    public SimulatorDtuConnectProperties setHeartbeatMsg(String heartbeatMsg) {
+        this.heartbeatMsg = heartbeatMsg; return this;
     }
 
     public boolean isRegister() {
         return register;
     }
 
-    public void setRegister(boolean register) {
-        this.register = register;
+    public SimulatorDtuConnectProperties setRegister(boolean register) {
+        this.register = register; return this;
     }
 
     public String getDeviceSn() {

@@ -14,6 +14,7 @@ import com.iteaj.iot.serial.SerialComponent;
 import com.iteaj.iot.server.ServerBootstrapInitializing;
 import com.iteaj.iot.server.dtu.DtuMessageType;
 import com.iteaj.iot.server.dtu.impl.CommonDtuServerComponent;
+import com.iteaj.iot.simulator.SimulatorClientComponent;
 import com.iteaj.iot.taos.IotTaosAutoConfiguration;
 import com.iteaj.iot.test.client.breaker.BreakerClientComponent;
 import com.iteaj.iot.test.client.breaker.BreakerDataHandle;
@@ -276,6 +277,12 @@ public class IotTestAutoConfiguration {
     @ConditionalOnExpression("${iot.test.dtu-start:false} and ${iot.test.server:false}")
     public CommonDtuServerComponent commonDtuServerComponent() {
         return new CommonDtuServerComponent(properties.getDtu());
+    }
+
+    @Bean
+    @ConditionalOnExpression("${iot.test.dtu-start:false} and ${iot.test.server:false}")
+    public SimulatorClientComponent simulatorClientComponent() {
+        return new SimulatorClientComponent();
     }
 
     @Bean

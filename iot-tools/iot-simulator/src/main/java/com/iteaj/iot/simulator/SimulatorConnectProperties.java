@@ -12,13 +12,14 @@ public abstract class SimulatorConnectProperties extends ClientConnectProperties
 
     public SimulatorConnectProperties(String remoteHost, Integer remotePort, String connectKey) {
         super(remoteHost, remotePort, connectKey);
+        this.format = MessageFormat.Ascii;
     }
 
     public MessageFormat getFormat() {
         return format;
     }
 
-    public void setFormat(MessageFormat format) {
-        this.format = format;
+    public SimulatorConnectProperties setFormat(MessageFormat format) {
+        this.format = format; return this;
     }
 }

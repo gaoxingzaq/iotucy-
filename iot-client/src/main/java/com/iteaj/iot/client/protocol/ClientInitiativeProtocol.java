@@ -225,11 +225,15 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
         }
     }
 
+    public <T extends ClientInitiativeProtocol> void request(ClientProtocolCallHandle handle) {
+        this.request((FreeProtocolHandle) handle);
+    }
+
     /**
      * 平台主动发起请求
      * @param handle 需要处理的业务
      */
-    public <T extends ClientInitiativeProtocol> void request(FreeProtocolHandle<T> handle) throws ProtocolException{
+    public <T extends ClientInitiativeProtocol> void request(FreeProtocolHandle<T> handle) throws ProtocolException {
         this.freeProtocolHandle = handle;
         if(this.getFreeProtocolHandle() == null) {
             throw new ClientProtocolException("[handle]不能为Null");

@@ -58,7 +58,8 @@ public class MqttClient extends TcpSocketClient implements
 
     @Override
     protected ChannelInboundHandler createProtocolDecoder() {
-        return new MqttDecoder();
+        // https://gitee.com/iteaj/iot/issues/I5NLVV
+        return new MqttDecoder(getConfig().getMaxBytesInMessage());
     }
 
     @Override
@@ -265,33 +266,37 @@ public class MqttClient extends TcpSocketClient implements
 
     @Override
     public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
-        MqttMessage message = (MqttMessage) msg;
-        MqttMessageType type = message.fixedHeader().messageType();
+        if(msg instanceof MqttMessage) {
+            MqttMessage message = (MqttMessage) msg;
+            MqttMessageType type = message.fixedHeader().messageType();
 
-        switch (type) {
-            // 连接确认
-            case CONNACK: connAck((MqttConnAckMessage) msg, ctx); break;
+            switch (type) {
+                // 连接确认
+                case CONNACK: connAck(message, ctx); break;
 
-            // 服务端 发布
-            case PUBLISH: publish((MqttPublishMessage) msg, ctx); break;
+                // 服务端 发布
+                case PUBLISH: publish(message, ctx); break;
 
-            // 客户端发布确认(QoS1)
-            case PUBACK: pubAck((MqttPubAckMessage) msg, ctx); break;
+                // 客户端发布确认(QoS1)
+                case PUBACK: pubAck(message, ctx); break;
 
-            // 客户端发布 第一次确认(QoS2)
-            case PUBREC: pubRec(message, ctx); break;
-            // 服务端发布 发布第二次确认(QoS2)
-            case PUBREL: pubRel(message, ctx); break;
-            // 客户端发布 发布第三次确认(QoS2)
-            case PUBCOMP: pubComp(message, ctx); break;
+                // 客户端发布 第一次确认(QoS2)
+                case PUBREC: pubRec(message, ctx); break;
+                // 服务端发布 发布第二次确认(QoS2)
+                case PUBREL: pubRel(message, ctx); break;
+                // 客户端发布 发布第三次确认(QoS2)
+                case PUBCOMP: pubComp(message, ctx); break;
 
-            // 订阅确认
-            case SUBACK: subAck((MqttSubAckMessage) msg, ctx); break;
-            // 取消订阅确认
-            case UNSUBACK: unSubAck((MqttUnsubAckMessage) msg, ctx); break;
+                // 订阅确认
+                case SUBACK: subAck(message, ctx); break;
+                // 取消订阅确认
+                case UNSUBACK: unSubAck((MqttUnsubAckMessage) msg, ctx); break;
 
-            // ping 响应
-            case PINGRESP: pingResp(message, ctx); break;
+                // ping 响应
+                case PINGRESP: pingResp(message, ctx); break;
+            }
+        } else {
+            ctx.fireChannelRead(msg);
         }
     }
 
@@ -351,134 +356,152 @@ public class MqttClient extends TcpSocketClient implements
         return this.stageConnect(consumer == null ? a -> {} : consumer, timeout);
     }
 
-    /**
-     * 服务端的连接确认报文 确认之后我们将发起向服务端订阅的报文
-     * @param msg
-     * @param ctx
-     */
-    protected void connAck(MqttConnAckMessage msg, ChannelHandlerContext ctx) {
-        MqttConnectReturnCode mqttConnectReturnCode = msg.variableHeader().connectReturnCode();
-        // 连接成功, 发送订阅报文
-        if(mqttConnectReturnCode == MqttConnectReturnCode.CONNECTION_ACCEPTED) {
-            this.setSuccess(); // 标记已经成功
-            MqttConnectProperties client = (MqttConnectProperties)ctx.channel().attr(CoreConst.CLIENT_KEY).get();
-            List<MqttTopicSubscription> list = this.getClientComponent().doSubscribe(client);// 交由实现者新增订阅
-            if(!CollectionUtils.isEmpty(list)) {
-                int messageId = messageIdManager.nextId();
-                MqttMessageBuilders.SubscribeBuilder subscribe = MqttMessageBuilders.subscribe();
-                subscribe.messageId(messageId);
-
-                list.forEach(item -> subscribe.addSubscription(item.qualityOfService(), item.topicName()));
-                this.doWriteAndFlush(MqttMessageType.SUBSCRIBE, ctx.channel(), subscribe.build(), messageId);
-            }
-
-            // 发布客户端上线事件
-            IotClientBootstrap.publishApplicationEvent(new ClientStatusEvent(this, ClientStatus.online, getClientComponent()));
+    protected void decoderResultCall(MqttMessage message
+            , Consumer<DecoderResult> success, Consumer<DecoderResult> fail) {
+        DecoderResult result = message.decoderResult();
+        if(result.isSuccess()) {
+            success.accept(result);
         } else {
-            this.setFailure(new MqttClientException("CONN_ACK失败：" + mqttConnectReturnCode));
-            logger.warn("mqtt({}) {} - 状态: {}", getName(), MqttMessageType.CONNACK, mqttConnectReturnCode);
+            if(fail != null) {
+                fail.accept(result);
+            }
         }
     }
 
     /**
-     * 服务端发布报文, 收到服务端发布的报文后, 解析出报文 payload 并组装成MqttClientMessage
-     * @param msg
+     * 服务端的连接确认报文 确认之后我们将发起向服务端订阅的报文
+     * @param message
      * @param ctx
      */
-    protected void publish(MqttPublishMessage msg, ChannelHandlerContext ctx) throws Exception {
-        final MqttFixedHeader fixedHeader = msg.fixedHeader();
-        final int packetId = msg.variableHeader().packetId();
+    protected void connAck(MqttMessage message, ChannelHandlerContext ctx) {
+        this.decoderResultCall(message, result -> {
+            MqttConnAckMessage msg = (MqttConnAckMessage) message;
+            MqttConnectReturnCode mqttConnectReturnCode = msg.variableHeader().connectReturnCode();
+            // 连接成功, 发送订阅报文
+            if(mqttConnectReturnCode == MqttConnectReturnCode.CONNECTION_ACCEPTED) {
+                this.setSuccess(); // 标记已经成功
+                MqttConnectProperties client = (MqttConnectProperties)ctx.channel().attr(CoreConst.CLIENT_KEY).get();
+                List<MqttTopicSubscription> list = this.getClientComponent().doSubscribe(client);// 交由实现者新增订阅
+                if(!CollectionUtils.isEmpty(list)) {
+                    int messageId = messageIdManager.nextId();
+                    MqttMessageBuilders.SubscribeBuilder subscribe = MqttMessageBuilders.subscribe();
+                    subscribe.messageId(messageId);
 
-        ConnectProperties properties = ctx.channel().attr(CoreConst.CLIENT_KEY).get();
-        if(logger.isTraceEnabled()) {
-            logger.trace("mqtt({}) {}(SERVER {}) - PacketId：{} - 主机：{}"
-                    , getName(), MqttMessageType.PUBLISH, fixedHeader.qosLevel(), packetId, properties);
-        }
+                    list.forEach(item -> subscribe.addSubscription(item.qualityOfService(), item.topicName()));
+                    this.doWriteAndFlush(MqttMessageType.SUBSCRIBE, ctx.channel(), subscribe.build(), messageId);
+                }
 
-        /**
-         * 校验是否是服务端重复发送的报文
-         * 1. 如果packetId的报文存在说明客户端已经收到了一次, 不能重复接受
-         * 2. 直接返回确认报文
-         */
-        if(fixedHeader.qosLevel() != MqttQoS.AT_MOST_ONCE) {
-            final MessageMapper server = getMessageIdManager().getServer(packetId);
-            if(server != null) {
-                final MqttMessageIdVariableHeader variableHeader = MqttMessageIdVariableHeader.from(packetId);
-                MqttMessageType type = fixedHeader.qosLevel() == MqttQoS.AT_LEAST_ONCE
-                        ? MqttMessageType.PUBACK : MqttMessageType.PUBREC;
-                final MqttFixedHeader ackFixedHeader = new MqttFixedHeader(type
-                        , false, MqttQoS.AT_MOST_ONCE, false, 0);
-
-                getChannel().writeAndFlush(new MqttMessage(ackFixedHeader, variableHeader));
-                return;
+                // 发布客户端上线事件
+                IotClientBootstrap.publishApplicationEvent(new ClientStatusEvent(this, ClientStatus.online, getClientComponent()));
+            } else {
+                this.setFailure(new MqttClientException("CONN_ACK失败：" + mqttConnectReturnCode));
+                logger.warn("mqtt({}) {} - 状态: {}", getName(), MqttMessageType.CONNACK, mqttConnectReturnCode);
             }
-        } else {
-            /**
-             * @see MqttQoS#AT_MOST_ONCE 直接交给业务层处理
-             * @see com.iteaj.iot.client.handle.ClientServiceHandler
-             * @see MqttClientMessage#MqttClientMessage(MqttPublishMessage)
-             */
-            ctx.fireChannelRead(this.buildPublishMessage(ctx, msg));
-            return;
-        }
+        }, null);
+    }
 
-        try {
-            /**
-             * @see MqttClientMessage#MqttClientMessage(MqttPublishMessage)
-             */
-            final MqttClientMessage message = this.buildPublishMessage(ctx, msg);
+    /**
+     * 服务端发布报文, 收到服务端发布的报文后, 解析出报文 payload 并组装成MqttClientMessage
+     * @param mqttMessage
+     * @param ctx
+     */
+    protected void publish(MqttMessage mqttMessage, ChannelHandlerContext ctx) throws Exception {
+        this.decoderResultCall(mqttMessage, result -> {
+            MqttPublishMessage msg = (MqttPublishMessage) mqttMessage;
 
-            // 保存当前报文
-            final MessageMapper mapper = new MessageMapper((MqttConnectProperties) properties, message, packetId);
-            getMessageIdManager().addServer(packetId, mapper);
+            final MqttFixedHeader fixedHeader = msg.fixedHeader();
+            final int packetId = msg.variableHeader().packetId();
 
-            // 服务端发布的Qos = 1 客户端返回ACK确认
-            if(fixedHeader.qosLevel() == MqttQoS.AT_LEAST_ONCE) {
-                final MqttFixedHeader ackFixedHeader = new MqttFixedHeader(MqttMessageType.PUBACK
-                        , false, MqttQoS.AT_MOST_ONCE, false, 0);
+            ConnectProperties properties = ctx.channel().attr(CoreConst.CLIENT_KEY).get();
+            if(logger.isTraceEnabled()) {
+                logger.trace("mqtt({}) {}(SERVER {}) - PacketId：{} - 主机：{}"
+                        , getName(), MqttMessageType.PUBLISH, fixedHeader.qosLevel(), packetId, properties);
+            }
+            try {
+                /**
+                 * 校验是否是服务端重复发送的报文
+                 * 1. 如果packetId的报文存在说明客户端已经收到了一次, 不能重复接受
+                 * 2. 直接返回确认报文
+                 */
+                if(fixedHeader.qosLevel() != MqttQoS.AT_MOST_ONCE) {
+                    final MessageMapper server = getMessageIdManager().getServer(packetId);
+                    if(server != null) {
+                        final MqttMessageIdVariableHeader variableHeader = MqttMessageIdVariableHeader.from(packetId);
+                        MqttMessageType type = fixedHeader.qosLevel() == MqttQoS.AT_LEAST_ONCE
+                                ? MqttMessageType.PUBACK : MqttMessageType.PUBREC;
+                        final MqttFixedHeader ackFixedHeader = new MqttFixedHeader(type
+                                , false, MqttQoS.AT_MOST_ONCE, false, 0);
 
-                final MqttMessageIdVariableHeader variableHeader = MqttMessageIdVariableHeader.from(packetId);
-                ctx.channel().writeAndFlush(new MqttMessage(ackFixedHeader, variableHeader)).addListener(future -> {
-                    // 如果ACK确认报文发送成功则移除对应的报文
-                    if(future.isSuccess()) {
-                        getMessageIdManager().removeServer(packetId);
-                        if(logger.isTraceEnabled()) {
-                            logger.trace("mqtt({}) {}(CLIENT) - PacketId：{} - 远程主机：{}"
-                                    , getName(), MqttMessageType.PUBACK, packetId, remoteKey());
-                        }
-                    } else {
-                        logger.warn("mqtt({}) {}(CLIENT) - PacketId：{} - 远程主机：{}"
-                                , getName(), MqttMessageType.PUBACK, packetId, remoteKey(), future.cause());
+                        getChannel().writeAndFlush(new MqttMessage(ackFixedHeader, variableHeader));
+                        return;
                     }
-                });
-
-                ctx.fireChannelRead(message);
-
-                // 服务端发布的Qos = 2 客户端返回Rec确认
-            } else if(fixedHeader.qosLevel() == MqttQoS.EXACTLY_ONCE) {
-                final MqttFixedHeader recFixedHeader = new MqttFixedHeader(MqttMessageType.PUBREC
-                        , false, MqttQoS.AT_MOST_ONCE, false, 0);
-                final MqttMessageIdVariableHeader variableHeader = MqttMessageIdVariableHeader.from(packetId);
+                } else {
+                    /**
+                     * @see MqttQoS#AT_MOST_ONCE 直接交给业务层处理
+                     * @see com.iteaj.iot.client.handle.ClientServiceHandler
+                     * @see MqttClientMessage#MqttClientMessage(MqttPublishMessage)
+                     */
+                    ctx.fireChannelRead(this.buildPublishMessage(ctx, msg));
+                    return;
+                }
 
                 /**
-                 * REC确认之后等待服务端返回REL确认
-                 * @see #pubRel(MqttMessage, ChannelHandlerContext)
+                 * @see MqttClientMessage#MqttClientMessage(MqttPublishMessage)
                  */
-                ctx.channel().writeAndFlush(new MqttMessage(recFixedHeader, variableHeader)).addListener(future -> {
-                    if(future.isSuccess()) {
-                        if(logger.isTraceEnabled()) {
-                            logger.trace("mqtt({}) {}(CLIENT) - PacketId：{} - 远程主机：{}"
-                                    , getName(), MqttMessageType.PUBREC, packetId, remoteKey());
+                final MqttClientMessage message = this.buildPublishMessage(ctx, msg);
+
+                // 保存当前报文
+                final MessageMapper mapper = new MessageMapper((MqttConnectProperties) properties, message, packetId);
+                getMessageIdManager().addServer(packetId, mapper);
+
+                // 服务端发布的Qos = 1 客户端返回ACK确认
+                if(fixedHeader.qosLevel() == MqttQoS.AT_LEAST_ONCE) {
+                    final MqttFixedHeader ackFixedHeader = new MqttFixedHeader(MqttMessageType.PUBACK
+                            , false, MqttQoS.AT_MOST_ONCE, false, 0);
+
+                    final MqttMessageIdVariableHeader variableHeader = MqttMessageIdVariableHeader.from(packetId);
+                    ctx.channel().writeAndFlush(new MqttMessage(ackFixedHeader, variableHeader)).addListener(future -> {
+                        // 如果ACK确认报文发送成功则移除对应的报文
+                        if(future.isSuccess()) {
+                            getMessageIdManager().removeServer(packetId);
+                            if(logger.isTraceEnabled()) {
+                                logger.trace("mqtt({}) {}(CLIENT) - PacketId：{} - 远程主机：{}"
+                                        , getName(), MqttMessageType.PUBACK, packetId, remoteKey());
+                            }
+                        } else {
+                            logger.warn("mqtt({}) {}(CLIENT) - PacketId：{} - 远程主机：{}"
+                                    , getName(), MqttMessageType.PUBACK, packetId, remoteKey(), future.cause());
                         }
-                    } else {
-                        logger.warn("mqtt({}) {}(CLIENT) - PacketId：{} - 远程主机：{}"
-                                , getName(), MqttMessageType.PUBREC, packetId, remoteKey(), future.cause());
-                    }
-                });
+                    });
+
+                    ctx.fireChannelRead(message);
+
+                    // 服务端发布的Qos = 2 客户端返回Rec确认
+                } else if(fixedHeader.qosLevel() == MqttQoS.EXACTLY_ONCE) {
+                    final MqttFixedHeader recFixedHeader = new MqttFixedHeader(MqttMessageType.PUBREC
+                            , false, MqttQoS.AT_MOST_ONCE, false, 0);
+                    final MqttMessageIdVariableHeader variableHeader = MqttMessageIdVariableHeader.from(packetId);
+
+                    /**
+                     * REC确认之后等待服务端返回REL确认
+                     * @see #pubRel(MqttMessage, ChannelHandlerContext)
+                     */
+                    ctx.channel().writeAndFlush(new MqttMessage(recFixedHeader, variableHeader)).addListener(future -> {
+                        if(future.isSuccess()) {
+                            if(logger.isTraceEnabled()) {
+                                logger.trace("mqtt({}) {}(CLIENT) - PacketId：{} - 远程主机：{}"
+                                        , getName(), MqttMessageType.PUBREC, packetId, remoteKey());
+                            }
+                        } else {
+                            logger.warn("mqtt({}) {}(CLIENT) - PacketId：{} - 远程主机：{}"
+                                    , getName(), MqttMessageType.PUBREC, packetId, remoteKey(), future.cause());
+                        }
+                    });
+                }
+            } catch (Exception e) {
+                throw new MqttClientException("没有匹配的构造函数["+getClientComponent().getMessageClass().getSimpleName()+"(MqttMessage)]");
             }
-        } catch (NoSuchMethodException e) {
-            throw new NoSuchMethodException("没有匹配的构造函数["+getClientComponent().getMessageClass().getSimpleName()+"(MqttMessage)]");
-        }
+        }, null);
     }
 
     /**
@@ -501,15 +524,25 @@ public class MqttClient extends TcpSocketClient implements
     /**
      * 服务端给客户端发送的PUBLISH确认报文(QoS1)
      * @see io.netty.handler.codec.mqtt.MqttQoS#AT_LEAST_ONCE
-     * @param msg
+     * @param message
      * @param ctx
      */
-    protected void pubAck(MqttPubAckMessage msg, ChannelHandlerContext ctx) {
-        final int messageId = msg.variableHeader().messageId();
-        final MessageMapper remove = getMessageIdManager().remove(messageId);
-        if(remove != null) {
-            getClientComponent().getPublishListener().success(this, remove);
-        }
+    protected void pubAck(MqttMessage message, ChannelHandlerContext ctx) {
+        this.decoderResultCall(message, result -> {
+            MqttPubAckMessage msg = (MqttPubAckMessage) message;
+            final int messageId = msg.variableHeader().messageId();
+            final MessageMapper remove = getMessageIdManager().remove(messageId);
+            if(remove != null) {
+                getClientComponent().getPublishListener().success(this, remove);
+            }
+        }, result -> {
+            MqttMessageIdVariableHeader variableHeader = (MqttMessageIdVariableHeader) message.variableHeader();
+            final MessageMapper remove = getMessageIdManager().remove(variableHeader.messageId());
+            if(remove != null) {
+                getClientComponent().getPublishListener().remove(this, remove);
+            }
+        });
+
     }
 
     /**
@@ -609,46 +642,56 @@ public class MqttClient extends TcpSocketClient implements
      * SUBSCRIBE报文拥有固定报头、可变报头、有效载荷。
      * 当服务器收到客户端发送的一个SUBSCRIBE报文时，必须向客户端发送一个SUBACK报文响应，同时SUBACK报文必须和等待确认的SUBSCRIBE报文有相同的报文标识符。
      * 如果服务器收到一个SUBSCRIBE报文，报文的主题过滤器与一个现存订阅的主题过滤器相同，那么必须使用新的订阅彻底替换现存的订阅。新订阅的主题过滤器和之前订阅的相同，但是它的最大QoS值可以不同。与这个主题过滤器匹配的任何现存的保留消息必须被重发，但是发布流程不能中断。
-     * @param msg
+     * @param message
      * @param ctx
      */
-    protected void subAck(MqttSubAckMessage msg, ChannelHandlerContext ctx) {
-        int i = msg.variableHeader().messageId();
-        DecoderResult decoderResult = msg.decoderResult();
-        if(decoderResult.isSuccess()) {
+    protected void subAck(MqttMessage message, ChannelHandlerContext ctx) {
+        this.decoderResultCall(message, result -> {
             if(logger.isTraceEnabled()) {
-                ConnectProperties properties = ctx.channel().attr(CoreConst.CLIENT_KEY).get();
-                logger.trace("mqtt({}) {}(成功) - PacketId: {} - 远程主机：{}"
-                        , getName(), MqttMessageType.SUBACK, i, properties);
+                MqttSubAckMessage msg = (MqttSubAckMessage) message;
+
+                int i = msg.variableHeader().messageId();
+                logger.trace("mqtt({}) {}(成功) - PacketId: {} - 远程主机：{}", getName(), MqttMessageType.SUBACK, i, getConfig());
             }
-        } else {
-            ConnectProperties properties = ctx.channel().attr(CoreConst.CLIENT_KEY).get();
+        }, result -> {
+            final MqttMessageIdVariableHeader variableHeader = (MqttMessageIdVariableHeader) message.variableHeader();
             logger.warn("mqtt({}) {}(未完成) - PacketId: {} - 远程主机：{}"
-                    , getName(), MqttMessageType.SUBACK, i, properties, decoderResult.cause());
-        }
+                    , getName(), MqttMessageType.SUBACK, variableHeader.messageId(), getConfig(), result.cause());
+        });
     }
 
     /**
      *  取消订阅确认报文
-     * @param msg
+     * @param message
      * @param ctx
      */
-    protected void unSubAck(MqttUnsubAckMessage msg, ChannelHandlerContext ctx) {
-        DecoderResult result = msg.decoderResult();
-        final int i = msg.variableHeader().messageId();
-        MessageMapper mapper = this.getMessageIdManager().remove(Integer.valueOf(i));
-        if(mapper != null) {
-            if(result.isSuccess()) {
-                if(logger.isTraceEnabled()) {
-                    ConnectProperties properties = ctx.channel().attr(CoreConst.CLIENT_KEY).get();
-                    logger.trace("mqtt({}) {}(成功) - PacketId: {} - 远程主机：{} - msg：{}"
-                            , getName(), MqttMessageType.UNSUBACK, i, properties, msg);
-                }
-            } else {
-                logger.warn("mqtt({}) {}(未完成) - PacketId: {} - 远程主机：{} - msg：{}"
-                        , getName(), MqttMessageType.UNSUBACK, i, remoteKey(), msg, result.cause());
+    protected void unSubAck(MqttMessage message, ChannelHandlerContext ctx) {
+        this.decoderResultCall(message, result -> {
+            MqttUnsubAckMessage msg = (MqttUnsubAckMessage) message;
+            final int i = msg.variableHeader().messageId();
+
+            MessageMapper mapper = this.getMessageIdManager().remove(Integer.valueOf(i));
+            if(mapper != null) {
+                getClientComponent().getPublishListener().success(this, mapper);
             }
-        }
+
+            if(logger.isTraceEnabled()) {
+                ConnectProperties properties = ctx.channel().attr(CoreConst.CLIENT_KEY).get();
+                logger.trace("mqtt({}) {}(成功) - PacketId: {} - 远程主机：{} - msg：{}"
+                        , getName(), MqttMessageType.UNSUBACK, i, properties, message);
+            }
+        }, result -> {
+            final MqttMessageIdVariableHeader variableHeader = (MqttMessageIdVariableHeader) message.variableHeader();
+            int messageId = variableHeader.messageId();
+            MessageMapper mapper = this.getMessageIdManager().remove(Integer.valueOf(messageId));
+            if(mapper != null) {
+                getClientComponent().getPublishListener().remove(this, mapper);
+            }
+
+            logger.error("mqtt({}) {}(未完成) - PacketId: {} - 远程主机：{} - msg：{}"
+                    , getName(), MqttMessageType.UNSUBACK, messageId, remoteKey(), message, result.cause());
+
+        });
     }
 
     /**

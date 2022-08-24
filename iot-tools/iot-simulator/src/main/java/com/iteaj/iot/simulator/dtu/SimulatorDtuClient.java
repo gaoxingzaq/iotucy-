@@ -57,7 +57,7 @@ public class SimulatorDtuClient extends TcpSocketClient {
                 getConfig().setAllIdleTime(getConfig().getInterval());
 
                 // 增加连接是否闲置的监听
-                channel.pipeline().addLast(new IdleStateHandler(getConfig().getReaderIdleTime()
+                channel.pipeline().addFirst(new IdleStateHandler(getConfig().getReaderIdleTime()
                         , getConfig().getWriterIdleTime(), getConfig().getAllIdleTime(), TimeUnit.SECONDS));
             } else {
                 logger.error("模拟器(DTU) 发送心跳包失败 - 间隔: {} - 心跳包: {}"

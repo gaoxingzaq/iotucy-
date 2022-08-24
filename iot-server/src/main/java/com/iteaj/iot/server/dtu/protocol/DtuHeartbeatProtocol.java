@@ -1,8 +1,10 @@
-package com.iteaj.iot.server.dtu;
+package com.iteaj.iot.server.dtu.protocol;
 
 import com.iteaj.iot.Message;
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.server.ServerMessage;
+import com.iteaj.iot.server.dtu.DtuCommonProtocolType;
+import com.iteaj.iot.server.dtu.DtuProtocolException;
 import com.iteaj.iot.server.dtu.message.DtuMessage;
 import com.iteaj.iot.server.protocol.HeartbeatProtocol;
 import org.slf4j.Logger;
@@ -26,9 +28,9 @@ public class DtuHeartbeatProtocol extends HeartbeatProtocol {
 
     @Override
     protected void doBuildRequestMessage(ServerMessage requestMessage) {
-        if(DtuConsts.logger.isDebugEnabled()) {
+        if(logger.isDebugEnabled()) {
             Message.MessageHead head = requestMessage.getHead();
-            DtuConsts.logger.debug("Dtu设备 心跳包 设备编号：{} - 协议类型：{} - 报文: {}"
+            logger.debug("Dtu设备 心跳包 设备编号：{} - 协议类型：{} - 报文: {}"
                     , head.getEquipCode(), protocolType(), requestMessage);
         }
     }

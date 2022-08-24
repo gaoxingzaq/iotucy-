@@ -2,10 +2,12 @@ package com.iteaj.iot.server.dtu;
 
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.IotProtocolFactory;
-import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.message.DefaultMessageHead;
 import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.dtu.message.DtuMessage;
+import com.iteaj.iot.server.dtu.protocol.DtuDeviceSnProtocol;
+import com.iteaj.iot.server.dtu.protocol.DtuHeartbeatProtocol;
+import com.iteaj.iot.server.dtu.protocol.DtuPrivateProtocol;
 import com.iteaj.iot.utils.ByteUtil;
 import io.netty.buffer.ByteBuf;
 

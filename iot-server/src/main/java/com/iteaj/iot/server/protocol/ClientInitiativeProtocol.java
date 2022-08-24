@@ -86,8 +86,8 @@ public abstract class ClientInitiativeProtocol<M extends ServerMessage> extends 
         doBuildRequestMessage(this.requestMessage());
 
         Message.MessageHead messageHead = this.requestMessage().getHead();
-        if(logger.isDebugEnabled() && messageHead != null) {
-            logger.debug("客户端主动协议 构建请求报文 - 客户端编号: {} - 协议类型: {}" , getEquipCode(), protocolType());
+        if(logger.isTraceEnabled() && messageHead != null) {
+            logger.trace("客户端主动协议 构建请求报文 - 客户端编号: {} - 协议类型: {}" , getEquipCode(), protocolType());
         }
 
         return this;

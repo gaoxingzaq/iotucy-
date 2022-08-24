@@ -55,6 +55,13 @@ public class MqttConnectProperties extends ClientConnectProperties {
     private MqttVersion version = MqttVersion.MQTT_3_1_1;
 
     /**
+     * 报文的最大长度
+     * @see io.netty.handler.codec.mqtt.MqttDecoder#DEFAULT_MAX_BYTES_IN_MESSAGE
+     * issue https://gitee.com/iteaj/iot/issues/I5NLVV
+     */
+    private int maxBytesInMessage = 8092;
+
+    /**
      * 使用本地和默认端口已经默认客户端id创建
      */
     public MqttConnectProperties(String clientId) {
@@ -158,5 +165,13 @@ public class MqttConnectProperties extends ClientConnectProperties {
 
     public void setVersion(MqttVersion version) {
         this.version = version;
+    }
+
+    public int getMaxBytesInMessage() {
+        return maxBytesInMessage;
+    }
+
+    public void setMaxBytesInMessage(int maxBytesInMessage) {
+        this.maxBytesInMessage = maxBytesInMessage;
     }
 }
