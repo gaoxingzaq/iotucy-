@@ -1,15 +1,27 @@
 package com.iteaj.iot.client.handle;
 
-import com.iteaj.iot.*;
-import com.iteaj.iot.client.*;
+import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.BusinessAction;
+import com.iteaj.iot.IotProtocolFactory;
+import com.iteaj.iot.Protocol;
+import com.iteaj.iot.ProtocolException;
+import com.iteaj.iot.client.AbstractClientProtocol;
+import com.iteaj.iot.client.ClientComponent;
+import com.iteaj.iot.client.ClientMessage;
+import com.iteaj.iot.client.ClientProtocol;
+import com.iteaj.iot.client.IotClient;
+import com.iteaj.iot.client.IotClientBootstrap;
+import com.iteaj.iot.client.SocketClient;
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
-import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.codec.filter.CombinedFilter;
 import com.iteaj.iot.config.ConnectProperties;
-import com.iteaj.iot.event.*;
+import com.iteaj.iot.event.ClientStatus;
+import com.iteaj.iot.event.ClientStatusEvent;
+import com.iteaj.iot.event.ExceptionEvent;
+import com.iteaj.iot.event.ExceptionEventListener;
+import com.iteaj.iot.event.ProtocolExceptionEvent;
 import com.iteaj.iot.protocol.NoneDealProtocol;
-import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
 import org.slf4j.Logger;
@@ -30,7 +42,7 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
 
     public ClientServiceHandler(ClientComponent clientComponent) {
         this.clientComponent = clientComponent;
-        if(this.clientComponent == null) {
+        if (this.clientComponent == null) {
             throw new IllegalArgumentException("ClientProtocolHandle必填参数[ClientComponent]");
         }
     }
@@ -40,45 +52,47 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
         try {
             String componentName = clientComponent.getName();
             final IotProtocolFactory protocolFactory = clientComponent.protocolFactory();
-            if(protocolFactory == null) {
+            if (protocolFactory == null) {
                 String deviceSn = msg.getHead().getEquipCode();
                 logger.error("客户端协议处理({}) 协议工厂不存在 - 设备编号: {}", componentName, deviceSn);
                 return;
             }
 
             Protocol protocol = protocolFactory.getProtocol(msg);
-            if(protocol == null) {
+            if (protocol == null) {
                 String messageId = msg.getMessageId();
-                String deviceSn = msg.getHead() != null ? msg.getHead().getEquipCode(): null;
+                String deviceSn = msg.getHead() != null ? msg.getHead().getEquipCode() : null;
                 logger.warn("客户端协议处理({}) 获取不到协议 - 设备编号: {} - messageId: {}"
                         , componentName, deviceSn, messageId);
                 return;
             }
             // 声明此协议不需要处理
-            if(protocol instanceof NoneDealProtocol) {
+            if (protocol instanceof NoneDealProtocol) {
                 return;
             }
 
             // 服务端响应给客户端
-            if(protocol instanceof ClientInitiativeProtocol) {
+            if (protocol instanceof ClientInitiativeProtocol) {
                 ((ClientInitiativeProtocol) protocol).buildResponseMessage(msg);
 
                 // 服务端主动调用客户端
-            } else if(protocol instanceof ServerInitiativeProtocol) {
-                ((ServerInitiativeProtocol) protocol).buildRequestMessage();
+            } else if (protocol instanceof ServerInitiativeProtocol) {
+                ServerInitiativeProtocol serverInitiativeProtocol = (ServerInitiativeProtocol) protocol;
+                serverInitiativeProtocol.setClientKey(ctx.channel().attr(CLIENT_KEY).get());
+                serverInitiativeProtocol.buildRequestMessage();
             } else {
                 logger.error("客户端协议处理({}) 错误协议 协议类型: {} - 说明: [{}]必须是[{}]的子类", componentName
                         , protocol.protocolType(), protocol.getClass().getSimpleName(), AbstractClientProtocol.class.getSimpleName());
             }
 
             // 需要执行业务
-            if(protocol instanceof BusinessAction) {
+            if (protocol instanceof BusinessAction) {
                 // 执行业务, 阻塞太长的业务需要自行处理, 否则将影响并发量
                 final AbstractProtocol response = ((BusinessAction)
                         protocol).exec(IotClientBootstrap.businessFactory);
 
                 // 响应给服务端
-                if(response != null) {
+                if (response != null) {
                     ctx.channel().writeAndFlush(response);
                 }
             }
@@ -94,9 +108,9 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
                 , clientComponent.getName(), cause.getMessage(),
                 ExceptionEvent.class.getSimpleName(), ExceptionEventListener.class.getSimpleName(), cause);
 
-        if(cause instanceof ProtocolException) {
+        if (cause instanceof ProtocolException) {
             Object protocol = ((ProtocolException) cause).getProtocol();
-            if(protocol instanceof ClientProtocol) {
+            if (protocol instanceof ClientProtocol) {
                 IotClientBootstrap.publishApplicationEvent(new ProtocolExceptionEvent((Protocol) protocol, cause.getCause()));
                 return;
             }
@@ -108,7 +122,7 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
     @Override
     public void channelActive(ChannelHandlerContext ctx) throws Exception {
         Optional<CombinedFilter> filter = clientComponent.getFilter();
-        if(!filter.orElse(CombinedFilter.DEFAULT).isActivation(ctx.channel(), clientComponent)) {
+        if (!filter.orElse(CombinedFilter.DEFAULT).isActivation(ctx.channel(), clientComponent)) {
             ctx.channel().close();
         }
     }
@@ -123,7 +137,7 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
          * 此处必须判断客户端是否存在(因为有可能已经被移除)
          * @see SocketClient#disconnect() 如果是主动断开连接则将移除客户端
          */
-        if(client instanceof SocketClient) {
+        if (client instanceof SocketClient) {
             ((SocketClient) client).reconnection();
 
             // 发布掉线事件
