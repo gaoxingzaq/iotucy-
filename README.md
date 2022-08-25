@@ -22,6 +22,9 @@ iot-ucy是使用java语言且基于netty, spring boot, redis等开源项目开�
 - 支持作为mqtt网关，将从工业物联网采集的数据更加简单方便的发布到mqtt服务器
 - 支持常用的物联网协议比如：mqtt、plc、modbus、websocket
 - 支持通过dtu方式使用modbus协议操作plc
+- 支持串口通信(mac, windows, linux)
+- 支持模拟dtu设备
+- 支持通过dtu模拟器将串口的数据采集上云
 
 #### 模拟工具
 1. [QtSwissArmyKnife](https://gitee.com/qsaker/QtSwissArmyKnife) 支持udp、tcp、modbus、websocket、串口等调试
