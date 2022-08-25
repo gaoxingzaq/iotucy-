@@ -1,6 +1,7 @@
 package com.iteaj.iot.simulator;
 
 import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.CoreConst;
 import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.MultiClientManager;
@@ -8,8 +9,10 @@ import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.simulator.dtu.SimulatorDtuClient;
 import com.iteaj.iot.simulator.dtu.SimulatorDtuConnectProperties;
+import com.iteaj.iot.simulator.dtu.SimulatorDtuProtocol;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.socket.DatagramPacket;
 
 public class SimulatorClientComponent extends TcpClientComponent<SimulatorClientMessage> {
 
@@ -37,8 +40,16 @@ public class SimulatorClientComponent extends TcpClientComponent<SimulatorClient
     }
 
     @Override
-    public SocketMessage doTcpDecode(ChannelHandlerContext ctx, ByteBuf decode) {
-        return null;
+    public SimulatorClientMessage doTcpDecode(ChannelHandlerContext ctx, ByteBuf decode) {
+        SimulatorClientMessage socketMessage = (SimulatorClientMessage) super.doTcpDecode(ctx, decode);
+        ClientConnectProperties connectProperties = ctx.channel().attr(CoreConst.CLIENT_KEY).get();
+        socketMessage.setProperties((SimulatorConnectProperties) connectProperties);
+        return socketMessage;
+    }
+
+    @Override
+    public SocketMessage createMessage(byte[] message) {
+        return new SimulatorClientMessage(message);
     }
 
     @Override
@@ -53,6 +64,6 @@ public class SimulatorClientComponent extends TcpClientComponent<SimulatorClient
 
     @Override
     public AbstractProtocol getProtocol(SimulatorClientMessage message) {
-        return null;
+        return message.getProperties().getProtocol(message);
     }
 }

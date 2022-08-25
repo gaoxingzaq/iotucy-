@@ -1,5 +1,6 @@
 package com.iteaj.iot.simulator;
 
+import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
 
 /**
@@ -7,4 +8,13 @@ import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
  */
 public abstract class SimulatorProtocol extends ClientInitiativeProtocol<SimulatorClientMessage> {
 
+    @Override
+    public ClientConnectProperties getClientKey() {
+        ClientConnectProperties clientKey = super.getClientKey();
+        if(clientKey == null && requestMessage() != null) {
+            clientKey = requestMessage().getProperties();
+        }
+
+        return clientKey;
+    }
 }

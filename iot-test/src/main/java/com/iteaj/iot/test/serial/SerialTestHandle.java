@@ -17,9 +17,10 @@ public class SerialTestHandle implements IotTestHandle {
     @Override
     public void start() throws Exception {
         System.out.println("------------------------------------------------------ 开始串口测试 ---------------------------------------------");
-        SerialClient com1 = SerialPortCreator.open(new SerialConnectProperties("com1"));// 打开串口1
-        SerialClient com2 = SerialPortCreator.openByAsync(new SerialConnectProperties("com2"), 13, (receivedData, protocol) -> {
-            System.out.println("异步读取报文(固定长度)： - " + new String(receivedData));
+        String serialPort1 = "com3", serialPort2 = "com4";
+        SerialClient com1 = SerialPortCreator.open(new SerialConnectProperties(serialPort1));// 打开串口1
+        SerialClient com2 = SerialPortCreator.openByAsync(new SerialConnectProperties(serialPort2), 13, (receivedData, protocol) -> {
+            System.out.println("异步读取报文(固定长度13)： - " + new String(receivedData));
         });// 打开串口2
 
 
@@ -32,13 +33,14 @@ public class SerialTestHandle implements IotTestHandle {
         com1.writeOfSync("packetSize 13".getBytes(StandardCharsets.UTF_8), 3000);
         TimeUnit.SECONDS.sleep(1);
         com2.disconnect(true);
-        com2 = SerialPortCreator.openByAsync(new SerialConnectProperties("com2"), "\r".getBytes(), ((receivedData, protocol) -> {
-            System.out.println("异步读取报文(分隔符)： - " + new String(receivedData));
+        SerialPortCreator.openByAsync(new SerialConnectProperties(serialPort2), "\r".getBytes(), ((receivedData, protocol) -> {
+            System.out.println("异步读取报文(分隔符\\r)： - " + new String(receivedData));
         }));
         com1.write("delimiter \\r\r".getBytes(StandardCharsets.UTF_8));
 
         com1.disconnect(true);
         com2.disconnect(true);
+        TimeUnit.SECONDS.sleep(1);
     }
 
     @Override

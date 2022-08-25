@@ -31,7 +31,7 @@ public class DtuSimulatorTestHandle implements IotTestHandle {
 
 
 //        ClientComponent component = IotClientBootstrap.getClientComponent(SimulatorClientMessage.class);
-        new SimulatorDtuProtocol("test".getBytes(StandardCharsets.UTF_8), properties).sync(10000).request(protocol -> {
+        new SimulatorDtuProtocol("test".getBytes(StandardCharsets.UTF_8), properties).request(protocol -> {
             System.out.println();
         });
 

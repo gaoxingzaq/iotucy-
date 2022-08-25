@@ -9,18 +9,24 @@ public class SerialConnectProperties extends ClientConnectProperties {
     private boolean useRS485Mode;
     private int sendDeviceQueueSize;
     private int receiveDeviceQueueSize;
+
     private int
             baudRate = 9600, // 波特率
             dataBits = 8, // 数据位
-            stopBits = SerialPort.ONE_STOP_BIT, // 停止位
-            parity = SerialPort.NO_PARITY; // 校验位
+            parity = SerialPort.NO_PARITY, // 校验位
+            stopBits = SerialPort.ONE_STOP_BIT; // 停止位
 
     public SerialConnectProperties(String com) {
-        this(com, 0);
+        this(com, 9600);
     }
 
-    public SerialConnectProperties(String com, int safetySleepTime) {
+    public SerialConnectProperties(String com, int baudRate) {
+        this(com, baudRate, 0);
+    }
+
+    public SerialConnectProperties(String com, int baudRate, int safetySleepTime) {
         this(com, safetySleepTime, 4096, 4096);
+        this.baudRate = baudRate;
     }
 
     public SerialConnectProperties(String com, int safetySleepTime, int sendDeviceQueueSize, int receiveDeviceQueueSize) {
@@ -33,6 +39,20 @@ public class SerialConnectProperties extends ClientConnectProperties {
     @Override
     public String toString() {
         return this.connectKey();
+    }
+
+    /**
+     * 串口配置
+     * @param dataBits 数据位
+     * @param stopBits 停止位
+     * @param parity 校验位
+     * @return
+     */
+    public SerialConnectProperties config(int dataBits, int stopBits, int parity) {
+        this.parity = parity;
+        this.dataBits = dataBits;
+        this.stopBits = stopBits;
+        return this;
     }
 
     /**

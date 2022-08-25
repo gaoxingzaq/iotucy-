@@ -5,7 +5,14 @@ import com.iteaj.iot.simulator.SimulatorClientMessage;
 import com.iteaj.iot.simulator.SimulatorProtocol;
 import com.iteaj.iot.simulator.SimulatorProtocolType;
 
+/**
+ * 模拟dtu协议
+ */
 public class SimulatorDtuProtocol extends SimulatorProtocol {
+
+    protected SimulatorDtuProtocol(SimulatorClientMessage message) {
+        this.requestMessage = message;
+    }
 
     public SimulatorDtuProtocol(byte[] msg, SimulatorDtuConnectProperties properties) {
         DefaultMessageHead messageHead = new DefaultMessageHead(properties.getDeviceSn(), null, protocolType());
@@ -28,4 +35,5 @@ public class SimulatorDtuProtocol extends SimulatorProtocol {
     public SimulatorProtocolType protocolType() {
         return SimulatorProtocolType.DTU;
     }
+
 }

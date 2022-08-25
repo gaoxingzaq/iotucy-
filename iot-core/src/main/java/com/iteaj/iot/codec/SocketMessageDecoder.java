@@ -135,10 +135,9 @@ public interface SocketMessageDecoder<R extends ReferenceCounted> extends Decode
      * @return
      */
     default SocketMessage doTcpDecode(ChannelHandlerContext ctx, ByteBuf in) {
-        final int readableBytes = in.readableBytes();
-        if(readableBytes > 0) {
+        if(in.isReadable()) {
             try {
-                byte[] message = new byte[readableBytes];
+                byte[] message = new byte[in.readableBytes()];
                 in.readBytes(message);
                 return createMessage(message);
             } finally {

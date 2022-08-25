@@ -1,6 +1,8 @@
 package com.iteaj.iot.simulator.dtu;
 
+import com.iteaj.iot.simulator.SimulatorClientMessage;
 import com.iteaj.iot.simulator.SimulatorConnectProperties;
+import com.iteaj.iot.simulator.SimulatorProtocolType;
 
 /**
  * dtu连接配置信息
@@ -33,7 +35,7 @@ public class SimulatorDtuConnectProperties extends SimulatorConnectProperties {
     private String deviceSn;
 
     public SimulatorDtuConnectProperties(String remoteHost, Integer remotePort, String deviceSn) {
-        super(remoteHost, remotePort, deviceSn);
+        super(remoteHost, remotePort, SimulatorProtocolType.DTU, deviceSn);
         this.deviceSn = deviceSn;
     }
 
@@ -75,5 +77,10 @@ public class SimulatorDtuConnectProperties extends SimulatorConnectProperties {
 
     public void setDeviceSn(String deviceSn) {
         this.deviceSn = deviceSn;
+    }
+
+    @Override
+    public SimulatorDtuProtocol getProtocol(SimulatorClientMessage message) {
+        return new SimulatorDtuProtocol(message);
     }
 }

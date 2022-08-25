@@ -65,8 +65,6 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
 
                 // 服务端主动调用客户端
             } else if(protocol instanceof ServerInitiativeProtocol) {
-                ClientConnectProperties connectProperties = ctx.channel().attr(CLIENT_KEY).get();
-                ((ServerInitiativeProtocol) protocol).setClientKey(connectProperties);
                 ((ServerInitiativeProtocol) protocol).buildRequestMessage();
             } else {
                 logger.error("客户端协议处理({}) 错误协议 协议类型: {} - 说明: [{}]必须是[{}]的子类", componentName
