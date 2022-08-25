@@ -1,5 +1,8 @@
 package com.iteaj.iot.simulator.dtu;
 
+import com.iteaj.iot.ProtocolHandle;
+import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
+import com.iteaj.iot.client.protocol.ClientProtocolCallHandle;
 import com.iteaj.iot.simulator.SimulatorClientMessage;
 import com.iteaj.iot.simulator.SimulatorConnectProperties;
 import com.iteaj.iot.simulator.SimulatorProtocolType;
@@ -34,9 +37,19 @@ public class SimulatorDtuConnectProperties extends SimulatorConnectProperties {
      */
     private String deviceSn;
 
+    /**
+     * 协议处理器
+     */
+    private ProtocolHandle<SimulatorDtuProtocol> protocolHandle;
+
     public SimulatorDtuConnectProperties(String remoteHost, Integer remotePort, String deviceSn) {
+        this(remoteHost, remotePort, deviceSn, null);
+    }
+
+    public SimulatorDtuConnectProperties(String remoteHost, Integer remotePort, String deviceSn, ProtocolHandle<SimulatorDtuProtocol> handle) {
         super(remoteHost, remotePort, SimulatorProtocolType.DTU, deviceSn);
         this.deviceSn = deviceSn;
+        this.protocolHandle = handle;
     }
 
     public boolean isHeartbeat() {
@@ -77,6 +90,14 @@ public class SimulatorDtuConnectProperties extends SimulatorConnectProperties {
 
     public void setDeviceSn(String deviceSn) {
         this.deviceSn = deviceSn;
+    }
+
+    public ProtocolHandle getProtocolHandle() {
+        return protocolHandle;
+    }
+
+    public SimulatorDtuConnectProperties setProtocolHandle(ProtocolHandle<SimulatorDtuProtocol> protocolHandle) {
+        this.protocolHandle = protocolHandle; return this;
     }
 
     @Override

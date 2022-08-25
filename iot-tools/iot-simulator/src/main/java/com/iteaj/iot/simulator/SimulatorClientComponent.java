@@ -9,10 +9,8 @@ import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.simulator.dtu.SimulatorDtuClient;
 import com.iteaj.iot.simulator.dtu.SimulatorDtuConnectProperties;
-import com.iteaj.iot.simulator.dtu.SimulatorDtuProtocol;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
-import io.netty.channel.socket.DatagramPacket;
 
 public class SimulatorClientComponent extends TcpClientComponent<SimulatorClientMessage> {
 
