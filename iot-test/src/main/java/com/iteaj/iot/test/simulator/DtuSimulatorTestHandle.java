@@ -26,7 +26,7 @@ public class DtuSimulatorTestHandle implements IotTestHandle {
         ConnectProperties dtu = testProperties.getDtu();
 
         SimulatorDtuConnectProperties properties = new SimulatorDtuConnectProperties(testProperties.getServerHost(), dtu.getPort(), "test1")
-            .setInterval(30).setHeartbeatMsg("test1").setHeartbeat(true).setRegister(true).setProtocolHandle(protocol -> {
+            .setInterval(30).setHeartbeatMsg("test1").setHeartbeat(true).setProtocolHandle(protocol -> {
                 byte[] message = protocol.responseMessage().getMessage();
                 String msgStr = new String(message);
 

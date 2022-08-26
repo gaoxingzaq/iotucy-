@@ -1,8 +1,6 @@
 package com.iteaj.iot.simulator.dtu;
 
 import com.iteaj.iot.ProtocolHandle;
-import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
-import com.iteaj.iot.client.protocol.ClientProtocolCallHandle;
 import com.iteaj.iot.simulator.SimulatorClientMessage;
 import com.iteaj.iot.simulator.SimulatorConnectProperties;
 import com.iteaj.iot.simulator.SimulatorProtocolType;
@@ -42,12 +40,22 @@ public class SimulatorDtuConnectProperties extends SimulatorConnectProperties {
      */
     private ProtocolHandle<SimulatorDtuProtocol> protocolHandle;
 
+    /**
+     * 默认不指定任何业务处理器
+     */
     public SimulatorDtuConnectProperties(String remoteHost, Integer remotePort, String deviceSn) {
         this(remoteHost, remotePort, deviceSn, null);
     }
 
+    /**
+     * @param remoteHost
+     * @param remotePort
+     * @param deviceSn 当前dtu的设备编号, 也是注册包
+     * @param handle 此客户端的业务处理器
+     */
     public SimulatorDtuConnectProperties(String remoteHost, Integer remotePort, String deviceSn, ProtocolHandle<SimulatorDtuProtocol> handle) {
         super(remoteHost, remotePort, SimulatorProtocolType.DTU, deviceSn);
+        this.register = true;
         this.deviceSn = deviceSn;
         this.protocolHandle = handle;
     }
