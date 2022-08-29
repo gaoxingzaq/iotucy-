@@ -24,6 +24,16 @@ public abstract class PlcClientProtocol<M extends PlcClientMessage> extends Clie
     private int wordLength;
 
     /**
+     * 指令执行状态
+     */
+    private boolean success;
+
+    /**
+     * 错误消息
+     */
+    private String errMsg;
+
+    /**
      * 写地址信息
      */
     private WriteAddress writeAddress;
@@ -37,8 +47,7 @@ public abstract class PlcClientProtocol<M extends PlcClientMessage> extends Clie
      * 使用默认的客户端
      */
     public PlcClientProtocol(int wordLength) {
-        this.wordLength = wordLength;
-        this.timeout(2000); // 默认超时时间2秒
+        this(null, wordLength);
     }
 
     /**
@@ -389,5 +398,26 @@ public abstract class PlcClientProtocol<M extends PlcClientMessage> extends Clie
 
     public int getWordLength() {
         return wordLength;
+    }
+
+    public boolean isSuccess() {
+        return success;
+    }
+
+    public void setSuccess(boolean success) {
+        this.success = success;
+    }
+
+    public String getErrMsg() {
+        return errMsg;
+    }
+
+    public void setErrMsg(String errMsg) {
+        this.errMsg = errMsg;
+    }
+
+    protected void setCmdStatus(boolean success, String errMsg) {
+        this.errMsg = errMsg;
+        this.success = success;
     }
 }

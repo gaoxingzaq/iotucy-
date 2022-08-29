@@ -62,11 +62,17 @@ public class OmronTcpProtocol extends PlcClientProtocol<OmronMessage> {
         OmronMessage requestMessage = requestMessage();
         byte[] message = responseMessage.getMessage();
 
-        // 读
-        if(requestMessage.getMessage()[27] == 0x01) {
-            this.data = OmronUtils.responseValidAnalysis(message, true);
-        } else { // 写
-            OmronUtils.responseValidAnalysis(message, false);
+        try {
+            // 读
+            if(requestMessage.getMessage()[27] == 0x01) {
+                this.data = OmronUtils.responseValidAnalysis(message, true);
+                this.setCmdStatus(true, "读取成功");
+            } else { // 写
+                OmronUtils.responseValidAnalysis(message, false);
+                this.setCmdStatus(true, "写入成功");
+            }
+        } catch (PlcException e) {
+            this.setCmdStatus(false, e.getMessage());
         }
     }
 

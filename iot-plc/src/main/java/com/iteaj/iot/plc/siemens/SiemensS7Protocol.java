@@ -63,12 +63,23 @@ public class SiemensS7Protocol extends PlcClientProtocol<SiemensS7Message> {
     @Override
     public void doBuildResponseMessage(SiemensS7Message responseMessage) {
         byte[] message = responseMessage.getMessage();
-
         byte rwId = message[19];
-        if(rwId == 4) { // 读取指令响应
-            this.data = ByteUtil.subBytes(message, 25);
-        } else { // 写入指令响应
-
+        if(rwId == 4) { // 读功能的响应
+            if((message[21] & 0xFF) == 0xFF) {
+                this.setCmdStatus(true, "读取成功");
+                this.data = ByteUtil.subBytes(message, 25);
+            } else { // 读取错误
+                this.setCmdStatus(false, "读取失败");
+            }
+        } else if(rwId == 5) { // 写指令的响应
+            // 写入失败
+            if((message[message.length - 1] & 0xFF) != 0xFF) {
+                this.setCmdStatus(false, "写入失败");
+            } else {
+                this.setCmdStatus(true, "写入成功");
+            }
+        } else {
+            throw new PlcException("错误的功能码");
         }
     }
 
