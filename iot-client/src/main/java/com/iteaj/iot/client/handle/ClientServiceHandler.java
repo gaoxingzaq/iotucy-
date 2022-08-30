@@ -10,6 +10,7 @@ import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.protocol.NoneDealProtocol;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
+import io.netty.util.Attribute;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -120,11 +121,15 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
         IotClient client = clientComponent.getClient(config);
 
         /**
-         * 此处必须判断客户端是否存在(因为有可能已经被移除)
-         * @see SocketClient#disconnect() 如果是主动断开连接则将移除客户端
+         * 1. 此处必须判断客户端是否存在(因为有可能已经被移除)
+         * 2. 判断是否是因为调用接口disconnect导致的断开连接 如果是则不进行重连
          */
         if (client instanceof SocketClient) {
-            ((SocketClient) client).reconnection();
+            Attribute<Boolean> attr = ctx.channel().attr(CoreConst.CLIENT_CLOSED_DISCONNECT);
+            // 如果是调用了disconnect接口导致的断线则不进行重连
+            if(attr.get() == null) {
+                ((SocketClient) client).reconnection();
+            }
 
             // 发布掉线事件
             IotClientBootstrap.publishApplicationEvent(new ClientStatusEvent(client, ClientStatus.offline, clientComponent));

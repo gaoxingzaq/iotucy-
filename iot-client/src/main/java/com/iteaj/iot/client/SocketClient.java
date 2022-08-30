@@ -1,5 +1,6 @@
 package com.iteaj.iot.client;
 
+import com.iteaj.iot.CoreConst;
 import com.iteaj.iot.IotThreadManager;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.client.codec.ClientProtocolEncoder;
@@ -154,6 +155,7 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
      * @param remove true.直接断开并移除客户端  false. 直接断开
      */
     public ChannelFuture disconnect(boolean remove) {
+        this.channel.attr(CLIENT_CLOSED_DISCONNECT).set(true);
         return this.channel.disconnect().addListener(future -> {
             if(future.isSuccess()) {
                 disconnectSuccessCall(remove); // 移除客户端处理
@@ -161,6 +163,8 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
                     logger.debug("客户端({}) 关闭客户端(成功) - 远程地址：{}", getName(), getConfig());
                 }
             } else {
+                // 断开失败
+                this.channel.attr(CLIENT_CLOSED_DISCONNECT).set(null);
                 logger.error("客户端({}) 关闭客户端(失败) - 远程地址：{}", getName(), getConfig(), future.cause());
             }
         });

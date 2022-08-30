@@ -77,4 +77,9 @@ public interface CoreConst {
      * 客户端连接时间
      */
     AttributeKey<Long> CLIENT_ONLINE_TIME = AttributeKey.newInstance("IOT:CLIENT:ONLINE:TIME");
+
+    /**
+     * 标识客户端是通过调用disconnect方法断开的连接
+     */
+    AttributeKey<Boolean> CLIENT_CLOSED_DISCONNECT = AttributeKey.newInstance("IOT:CLIENT:CLOSE:DISCONNECT");
 }
