@@ -116,7 +116,7 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
         if(channel == null) {
             return true;
         } else {
-            return channel.isActive();
+            return !channel.isActive();
         }
     }
 
