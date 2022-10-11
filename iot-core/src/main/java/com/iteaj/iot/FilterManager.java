@@ -35,7 +35,7 @@ public class FilterManager implements InitializingBean {
         Assert.notNull(component, "未指定过滤器的泛型参数<C>");
 
         if(classFilterMap.containsKey(component)) {
-            throw new IllegalStateException("同意组件不允许注册多个过滤器");
+            throw new IllegalStateException("同一组件不允许注册多个过滤器");
         }
 
         classFilterMap.put(component, filter);
