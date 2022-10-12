@@ -182,7 +182,7 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeSyncProtocol<
     }
 
     /**
-     * 构建Modbus写多个寄存器报文
+     * 构建Modbus写多个线圈报文
      * @param equipCode 要操作的设备的设备编号
      * @param device 从机的设备地址 (1-255)
      * @param start 从哪个寄存器开始写

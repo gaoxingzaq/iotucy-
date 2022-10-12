@@ -83,7 +83,7 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
     public void start() throws Exception {
         short write06 = TestPlcUtils.randomShorts(1)[0];
         int write10 = Integer.MAX_VALUE;
-        byte[] write0f = new byte[] {(byte) 0xFF};
+        byte[] write0f = new byte[] {(byte) 210}; // 1 1 0 1 0 0 1 0
         ModbusCoilStatus write05 = ModbusCoilStatus.ON;
 
         if(this.modbusRtuDeviceSn != null) {
