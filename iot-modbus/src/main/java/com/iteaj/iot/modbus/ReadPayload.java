@@ -67,7 +67,7 @@ public class ReadPayload extends Payload{
 
     private void validatorStartAddress(int start) {
         if(start < this.start) {
-            throw new IllegalArgumentException("读取的寄存器地址不能小于["+this.start+"]");
+            throw new IndexOutOfBoundsException("读取的寄存器地址不能小于["+this.start+"]");
         }
     }
 }
