@@ -18,6 +18,10 @@ import java.util.concurrent.TimeoutException;
  */
 public abstract class ClientInitiativeSyncProtocol<C extends ClientMessage> extends ClientInitiativeProtocol<C>{
 
+    public ClientInitiativeSyncProtocol() {
+        this.sync(3000); // 默认同步时间
+    }
+
     /**
      * 平台主动向外发起请求
      */
@@ -30,9 +34,14 @@ public abstract class ClientInitiativeSyncProtocol<C extends ClientMessage> exte
              * 获取对应的客户端 {@link #getClientKey()}
              */
             SocketClient client = getIotClient();
+
+            // 检查是否会出现死锁
+            syncDeadValidate(client);
+
+            // 请求报文处理
+            requestMessageHandle(client);
+
             synchronized (client) {
-                // 检查是否会出现死锁
-                syncDeadValidate(client);
 
                 // 发起请求, 写出请求报文
                 ChannelFuture request = client.writeAndFlush(this);
@@ -77,6 +86,16 @@ public abstract class ClientInitiativeSyncProtocol<C extends ClientMessage> exte
             }
         } catch (TimeoutException e) {
             throw new ClientProtocolException("请求失败 - 超时", e);
+        }
+    }
+
+    @Override
+    protected void requestMessageHandle(SocketClient client) {
+        super.requestMessageHandle(client);
+
+        if(this.requestMessage().getHead().getMessageId() == null) {
+            this.requestMessage().getHead()
+                    .setMessageId(requestMessage().getChannelId());
         }
     }
 }

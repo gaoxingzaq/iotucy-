@@ -2,19 +2,20 @@ package com.iteaj.iot.client;
 
 import com.iteaj.iot.client.component.UdpClientComponent;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
-import com.iteaj.iot.client.codec.DatagramPacketToMessageDecoder;
 import com.iteaj.iot.client.udp.UdpClientConnectProperties;
 import com.iteaj.iot.client.udp.UdpClientMessage;
+import com.iteaj.iot.codec.adapter.DatagramPacketDecoderAdapter;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
-import io.netty.channel.*;
+import io.netty.channel.Channel;
+import io.netty.channel.ChannelFuture;
+import io.netty.channel.ChannelInboundHandler;
+import io.netty.channel.ChannelOption;
 import io.netty.channel.socket.DatagramPacket;
 import io.netty.channel.socket.nio.NioDatagramChannel;
 
-import java.util.function.Consumer;
-
-public abstract class UdpSocketClient extends SocketClient {
+public class UdpSocketClient extends SocketClient {
 
     public UdpSocketClient(UdpClientComponent clientComponent, UdpClientConnectProperties config) {
         super(clientComponent, config);
@@ -31,15 +32,9 @@ public abstract class UdpSocketClient extends SocketClient {
     }
 
     @Override
-    public ChannelFuture doConnect(Consumer<ChannelFuture> consumer, long timeout) {
-        return getBootstrap().bind(0).addListener(future -> {
-            connectLogger((ChannelFuture) future);
-            consumer.accept((ChannelFuture) future);
-        });
+    protected ChannelInboundHandler createProtocolDecoder() {
+        return new DatagramPacketDecoderAdapter();
     }
-
-    @Override
-    protected abstract DatagramPacketToMessageDecoder createProtocolDecoder();
 
     /**
      * 写出的报文必须是 UdpRequestProtocol 协议类型

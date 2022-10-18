@@ -98,15 +98,15 @@ public class MqttClient extends TcpSocketClient implements
                 .willQoS(getConfig().getWillQos())
                 .clientId(getConfig().getClientId())
                 .username(getConfig().getUsername())
-                .password(getConfig().getPassword())
                 .willTopic(getConfig().getWillTopic())
                 .willRetain(getConfig().isWillRetain())
-                .willMessage(getConfig().getWillMessage())
                 .protocolVersion(getConfig().getVersion())
                 .cleanSession(getConfig().isCleanSession())
                 .hasUser(getConfig().getUsername() != null)
                 .keepAlive(Long.valueOf(seconds).intValue())
+                .password(getConfig().getPasswordByCharset())
                 .hasPassword(getConfig().getPassword() != null)
+                .willMessage(getConfig().getWillMessageByCharset())
                 .build();
 
         this.getChannel().writeAndFlush(connectMessage).addListener(future1 -> {

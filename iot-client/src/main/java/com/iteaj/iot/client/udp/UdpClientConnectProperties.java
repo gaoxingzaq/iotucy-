@@ -20,7 +20,7 @@ public class UdpClientConnectProperties extends ClientConnectProperties {
      */
     public UdpClientConnectProperties(String recipientHost, Integer recipientPort) {
         super(recipientHost, recipientPort);
-        this.recipient = InetSocketAddress.createUnresolved(recipientHost, recipientPort);
+        this.recipient = new InetSocketAddress(recipientHost, recipientPort);
     }
 
     /**
@@ -31,13 +31,13 @@ public class UdpClientConnectProperties extends ClientConnectProperties {
      */
     public UdpClientConnectProperties(String recipientHost, Integer recipientPort, String senderHost, Integer senderPort) {
         super(recipientHost, recipientPort, senderHost, senderPort);
-        this.sender = InetSocketAddress.createUnresolved(senderHost, senderPort);
-        this.recipient = InetSocketAddress.createUnresolved(recipientHost, recipientPort);
+        this.sender = new InetSocketAddress(senderHost, senderPort);
+        this.recipient = new InetSocketAddress(recipientHost, recipientPort);
     }
 
     public InetSocketAddress getSender() {
-        if(this.sender == null) {
-            this.sender = InetSocketAddress.createUnresolved(this.getLocalHost(), this.getLocalPort());
+        if(this.sender == null && this.getLocalHost() != null && this.getLocalPort() != null) {
+            this.sender = new InetSocketAddress(this.getLocalHost(), this.getLocalPort());
         }
 
         return sender;
@@ -49,7 +49,7 @@ public class UdpClientConnectProperties extends ClientConnectProperties {
 
     public InetSocketAddress getRecipient() {
         if(this.recipient == null) {
-            this.recipient = InetSocketAddress.createUnresolved(this.getHost(), this.getPort());
+            this.recipient = new InetSocketAddress(this.getHost(), this.getPort());
         }
 
         return recipient;

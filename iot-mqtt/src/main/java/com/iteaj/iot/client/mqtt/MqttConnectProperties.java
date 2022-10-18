@@ -5,6 +5,9 @@ import io.netty.handler.codec.mqtt.MqttQoS;
 import io.netty.handler.codec.mqtt.MqttVersion;
 import org.springframework.util.StringUtils;
 
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+
 /**
  * mqtt客户端连接配置
  */
@@ -60,6 +63,13 @@ public class MqttConnectProperties extends ClientConnectProperties {
      * issue https://gitee.com/iteaj/iot/issues/I5NLVV
      */
     private int maxBytesInMessage = 8092;
+
+    /**
+     * 一下两个字段使用的编码
+     * @see #willMessage
+     * @see #password
+     */
+    private Charset charset = StandardCharsets.UTF_8;
 
     /**
      * 使用本地和默认端口已经默认客户端id创建
@@ -119,6 +129,14 @@ public class MqttConnectProperties extends ClientConnectProperties {
         this.password = password;
     }
 
+    public byte[] getPasswordByCharset() {
+        if(getPassword() != null) {
+            return getPassword().getBytes(charset);
+        } else {
+            return null;
+        }
+    }
+
     public String getWillTopic() {
         return willTopic;
     }
@@ -129,6 +147,14 @@ public class MqttConnectProperties extends ClientConnectProperties {
 
     public String getWillMessage() {
         return willMessage;
+    }
+
+    public byte[] getWillMessageByCharset() {
+        if(getWillMessage() != null) {
+            return getWillMessage().getBytes(charset);
+        } else {
+            return null;
+        }
     }
 
     public void setWillMessage(String willMessage) {
@@ -165,6 +191,14 @@ public class MqttConnectProperties extends ClientConnectProperties {
 
     public void setVersion(MqttVersion version) {
         this.version = version;
+    }
+
+    public Charset getCharset() {
+        return charset;
+    }
+
+    public void setCharset(Charset charset) {
+        this.charset = charset;
     }
 
     public int getMaxBytesInMessage() {

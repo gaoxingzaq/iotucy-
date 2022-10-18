@@ -4,8 +4,10 @@ import com.iteaj.iot.CoreConst;
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.dtu.message.DtuMessage;
+import com.iteaj.iot.server.dtu.message.DtuPassMessage;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.handler.codec.ByteToMessageDecoder;
 import io.netty.util.Attribute;
 
@@ -16,19 +18,20 @@ import java.util.List;
  *     1. 此handler要求dtu上报的第一包必须是设备编号
  *     2. 后面的报文如果内容和设备编号一致则作为心跳报文
  */
-public class DtuFirstDeviceSnPackageHandler extends ByteToMessageDecoder {
+public class DtuFirstDeviceSnPackageHandler extends SimpleChannelInboundHandler<ByteBuf> {
 
     private DtuMessageDecoder messageDecoder;
 
     public DtuFirstDeviceSnPackageHandler(DtuMessageDecoder messageDecoder) {
+        super(false);
         this.messageDecoder = messageDecoder;
     }
 
     @Override
-    protected void decode(ChannelHandlerContext ctx, ByteBuf buf, List<Object> out) throws Exception {
+    protected void channelRead0(ChannelHandlerContext ctx, ByteBuf buf) throws Exception {
         Attribute attr = ctx.channel().attr(CoreConst.EQUIP_CODE);
         if (attr.get() == null) { // 设备编号不存在说明是DTU第一次上报设备编号
-            buildDeviceSnMessage(ctx, buf, out);
+            buildDeviceSnMessage(ctx, buf);
         } else {
             byte[] message = new byte[buf.readableBytes()];
 
@@ -39,9 +42,14 @@ public class DtuFirstDeviceSnPackageHandler extends ByteToMessageDecoder {
             ServerMessage serverMessage = messageDecoder.decodeBefore((String) attr.get(), message, buf);
 
             if (serverMessage != null) {
-                //  交由下一个业务处理器处理
-                serverMessage.setChannelId(ctx.channel().id().asShortText());
-                out.add(serverMessage.readBuild());
+                // 交由下一个解码器处理
+                if(serverMessage instanceof DtuPassMessage) {
+                    ctx.fireChannelRead(buf);
+                } else {
+                    //  交由下一个业务处理器处理
+                    serverMessage.setChannelId(ctx.channel().id().asShortText());
+                    ctx.fireChannelRead(serverMessage.readBuild());
+                }
             } else {
                 return; // 等待下一个报文的到来
             }
@@ -52,12 +60,11 @@ public class DtuFirstDeviceSnPackageHandler extends ByteToMessageDecoder {
      * 构建Dtu设备的第一个报文(上报设备编号)
      * @param ctx
      * @param buf
-     * @param out
      * @throws Exception
      */
-    private void buildDeviceSnMessage(ChannelHandlerContext ctx, ByteBuf buf, List<Object> out) throws Exception {
+    private void buildDeviceSnMessage(ChannelHandlerContext ctx, ByteBuf buf) throws Exception {
         byte[] message = new byte[buf.readableBytes()];
-        buf.readBytes(message);
+        buf.readBytes(message).release(); // 读完直接释放
         String deviceSn = messageDecoder.resolveEquipCode(message);
 
         // 由于第一包是字符串类型的设备编号 不执行读构建{@link SocketMessage#readBuild()}
@@ -68,7 +75,7 @@ public class DtuFirstDeviceSnPackageHandler extends ByteToMessageDecoder {
 
         // 设置DTU报文头
         ((DtuMessage) dtuMessage).setProtocolType(DtuCommonProtocolType.DEVICE_SN);
-        out.add(dtuMessage.readBuild());
+        ctx.fireChannelRead(dtuMessage.readBuild());
     }
 
 }

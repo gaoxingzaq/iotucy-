@@ -119,6 +119,8 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
              */
             SocketClient client = getIotClient();
 
+            this.requestMessageHandle(client);
+
             /**
              * 写报文
              */
@@ -163,6 +165,12 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
             }
         } catch (TimeoutException e) {
             throw new ClientProtocolException("请求失败 - 超时", e);
+        }
+    }
+
+    protected void requestMessageHandle(SocketClient client) {
+        if(client.getChannel() != null) {
+            requestMessage().setChannelId(client.getChannel().id().asShortText());
         }
     }
 

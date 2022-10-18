@@ -6,6 +6,8 @@ import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.IotSocketServer;
 import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.component.LengthFieldBasedFrameDecoderServerComponent;
+import com.iteaj.iot.server.dtu.message.DtuPassMessage;
+import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.channel.ChannelPipeline;
 
@@ -20,22 +22,26 @@ import java.nio.ByteOrder;
  */
 public abstract class LengthFieldBasedFrameForDtuDecoderServerComponent<M extends ServerMessage> extends LengthFieldBasedFrameDecoderServerComponent<M> implements DtuMessageDecoder<M> {
 
-    private DtuMessageAware<M> dtuMessageAware = new DefaultDtuMessageAware<>(this);
+    private DtuMessageAware<M> dtuMessageAware;
 
     public LengthFieldBasedFrameForDtuDecoderServerComponent(ConnectProperties connectProperties, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength) {
         super(connectProperties, maxFrameLength, lengthFieldOffset, lengthFieldLength);
+        this.setDtuMessageAware(new DtuPassMessageAware<>());
     }
 
     public LengthFieldBasedFrameForDtuDecoderServerComponent(ConnectProperties connectProperties, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength, int lengthAdjustment, int initialBytesToStrip) {
         super(connectProperties, maxFrameLength, lengthFieldOffset, lengthFieldLength, lengthAdjustment, initialBytesToStrip);
+        this.setDtuMessageAware(new DtuPassMessageAware<>());
     }
 
     public LengthFieldBasedFrameForDtuDecoderServerComponent(ConnectProperties connectProperties, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength, int lengthAdjustment, int initialBytesToStrip, boolean failFast) {
         super(connectProperties, maxFrameLength, lengthFieldOffset, lengthFieldLength, lengthAdjustment, initialBytesToStrip, failFast);
+        this.setDtuMessageAware(new DtuPassMessageAware<>());
     }
 
     public LengthFieldBasedFrameForDtuDecoderServerComponent(ConnectProperties connectProperties, ByteOrder byteOrder, int maxFrameLength, int lengthFieldOffset, int lengthFieldLength, int lengthAdjustment, int initialBytesToStrip, boolean failFast) {
         super(connectProperties, byteOrder, maxFrameLength, lengthFieldOffset, lengthFieldLength, lengthAdjustment, initialBytesToStrip, failFast);
+        this.setDtuMessageAware(new DtuPassMessageAware<>());
     }
 
     @Override
@@ -54,6 +60,10 @@ public abstract class LengthFieldBasedFrameForDtuDecoderServerComponent<M extend
         return this.dtuMessageAware;
     }
 
+    /**
+     * @see DtuPassMessageAware
+     * @param dtuMessageAware
+     */
     public void setDtuMessageAware(DtuMessageAware<M> dtuMessageAware) {
         this.dtuMessageAware = dtuMessageAware;
         if(this.dtuMessageAware instanceof DefaultDtuMessageAware) {
