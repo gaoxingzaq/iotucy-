@@ -31,7 +31,7 @@ public class TableFieldMapper {
             } else if(Time.class == type) {
                 return Types.TIME;
             } else {
-                return Types.DATE;
+                return Types.TIMESTAMP;
             }
         } else if(Boolean.class == type) {
             return Types.BOOLEAN;
