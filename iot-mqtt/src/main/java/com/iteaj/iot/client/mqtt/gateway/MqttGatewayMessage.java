@@ -11,19 +11,19 @@ public class MqttGatewayMessage extends MqttClientMessage {
         super(message);
     }
 
-    public MqttGatewayMessage(MqttMessageHead head, String topic) {
+    public MqttGatewayMessage(MqttGatewayHead head, String topic) {
         super(head, topic);
     }
 
-    public MqttGatewayMessage(MqttMessageHead head, MqttQoS qos, String topic) {
+    public MqttGatewayMessage(MqttGatewayHead head, MqttQoS qos, String topic) {
         super(head, qos, topic);
     }
 
-    public MqttGatewayMessage(MqttMessageHead head, MessageBody body, String topic) {
+    public MqttGatewayMessage(MqttGatewayHead head, MessageBody body, String topic) {
         super(head, body, topic);
     }
 
-    public MqttGatewayMessage(MqttMessageHead head, MessageBody body, MqttQoS qos, String topic) {
+    public MqttGatewayMessage(MqttGatewayHead head, MessageBody body, MqttQoS qos, String topic) {
         super(head, body, qos, topic);
     }
 

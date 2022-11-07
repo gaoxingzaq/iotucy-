@@ -13,7 +13,7 @@ public class MqttGatewayHead extends MqttMessageHead {
     }
 
     public MqttGatewayHead(String equipCode) {
-        this(equipCode, UniqueIdGen.messageId(prefix), MqttGatewayProtocolType.Mqtt_Gateway);
+        this(equipCode, null, MqttGatewayProtocolType.Mqtt_Gateway);
     }
 
     public MqttGatewayHead(String equipCode, String messageId, ProtocolType type) {

@@ -29,4 +29,13 @@ public class MqttGatewayProtocol extends ClientInitiativeProtocol<MqttGatewayMes
     public ProtocolType protocolType() {
         return MqttGatewayProtocolType.Mqtt_Gateway;
     }
+
+    /**
+     * 无需等待mqtt服务器响应
+     * @return
+     */
+    @Override
+    public boolean isRelation() {
+        return false;
+    }
 }

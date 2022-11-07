@@ -36,7 +36,7 @@ public class MqttGatewayProxyMatcher implements ProtocolHandleProxyMatcher {
                 }
                 final MqttQoS qoS = properties.getQoS();
                 final String topic = properties.getTopic();
-                final MqttMessageHead mqttMessageHead = getOriTarget().getMqttGatewayHead(value);
+                final MqttGatewayHead mqttMessageHead = getOriTarget().getMqttGatewayHead(value);
                 final MqttGatewayMessage gatewayMessage = new MqttGatewayMessage(mqttMessageHead, qoS, topic);
 
                 /**
