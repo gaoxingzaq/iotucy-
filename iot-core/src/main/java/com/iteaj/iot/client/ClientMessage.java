@@ -5,6 +5,8 @@ import com.iteaj.iot.utils.ByteUtil;
 
 public abstract class ClientMessage extends UnParseBodyMessage {
 
+    private ClientConnectProperties properties;
+
     public ClientMessage(byte[] message) {
         super(message);
     }
@@ -30,4 +32,11 @@ public abstract class ClientMessage extends UnParseBodyMessage {
         return head != null ? head.getMessageId() : null;
     }
 
+    public ClientConnectProperties getProperties() {
+        return properties;
+    }
+
+    public ClientMessage setProperties(ClientConnectProperties properties) {
+        this.properties = properties; return this;
+    }
 }

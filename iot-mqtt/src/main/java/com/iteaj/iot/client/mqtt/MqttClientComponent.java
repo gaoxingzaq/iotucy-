@@ -122,7 +122,7 @@ public abstract class MqttClientComponent<M extends MqttClientMessage> extends T
     /**
      * 订阅主题
      * @param topic 主题
-     * @param qoS 表示服务端向自己转发消息时可以使用的最大 QoS
+     * @param qoS 表示服务端向客户端发布消息时可以使用的最大 QoS
      * @param remote 如果为空则使用{@link #getConfig()}默认地址
      * @return
      */
@@ -132,19 +132,19 @@ public abstract class MqttClientComponent<M extends MqttClientMessage> extends T
         }
 
         ConnectProperties clientKey = getConfig();
-        if(remote != null) {
+        if(remote != null && remote.length > 0) {
             clientKey = remote[0];
         }
 
         MqttClient client = getClient(clientKey);
         if(client != null) {
-            final MqttMessageBuilders.SubscribeBuilder subscription = MqttMessageBuilders.subscribe()
-                    .messageId(client.getMessageIdManager().nextId()).addSubscription(qoS, topic);
-            return client.getChannel().writeAndFlush(subscription);
+            // https://gitee.com/iteaj/iot/issues/I5P9ZX
+            MqttSubscribeMessage subscribeMessage = MqttMessageBuilders.subscribe()
+                    .messageId(client.getMessageIdManager().nextId()).addSubscription(qoS, topic).build();
+            return client.writeAndFlush(subscribeMessage);
         } else {
-            throw new IllegalStateException("获取不到客户端["+clientKey+"]");
+            throw new MqttClientException("获取不到客户端["+clientKey+"]");
         }
-
     }
 
     /**
@@ -159,16 +159,19 @@ public abstract class MqttClientComponent<M extends MqttClientMessage> extends T
         }
 
         ConnectProperties clientKey = getConfig();
-        if(remote != null) {
+        if(remote != null && remote.length > 0) {
             clientKey = remote[0];
         }
 
         MqttClient client = getClient(clientKey);
         if(client != null) {
-            MqttUnsubscribeMessage unsubscribeMessage = MqttMessageBuilders.unsubscribe().addTopicFilter(topic).build();
-            return client.getChannel().writeAndFlush(unsubscribeMessage);
+            int messageId = client.getMessageIdManager().nextId();
+            return client.writeAndFlush(MqttMessageBuilders.unsubscribe()
+                    .messageId(messageId)
+                    .addTopicFilter(topic)
+                    .build());
         } else {
-            throw new IllegalStateException("获取不到客户端["+clientKey+"]");
+            throw new MqttClientException("获取不到客户端["+clientKey+"]");
         }
     }
 

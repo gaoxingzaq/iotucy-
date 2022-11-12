@@ -24,14 +24,14 @@ public class IotMqttAutoConfiguration {
     }
 
     @Bean
-    @ConditionalOnBean(MqttSubscribeListener.class)
+    @ConditionalOnBean(DefaultMqttComponent.class)
     @ConditionalOnMissingBean(DefaultMqttSubscribeHandle.class)
     public DefaultMqttSubscribeHandle defaultMqttSubscribeHandle(MqttSubscribeListenerManager listenerManager) {
         return new DefaultMqttSubscribeHandle(listenerManager);
     }
 
     @Bean
-    @ConditionalOnBean(MqttSubscribeListener.class)
+    @ConditionalOnBean(DefaultMqttComponent.class)
     @ConditionalOnMissingBean(MqttSubscribeListenerManager.class)
     public MqttSubscribeListenerManager mqttSubscribeListenerManager(List<MqttSubscribeListener> listeners) {
         return new MqttSubscribeListenerManager(listeners);

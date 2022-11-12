@@ -1,15 +1,9 @@
 package com.iteaj.iot.client.mqtt.impl;
 
 import com.iteaj.iot.AbstractProtocol;
-import com.iteaj.iot.SocketMessage;
-import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.client.MultiClientManager;
-import com.iteaj.iot.client.mqtt.MessagePublishListener;
-import com.iteaj.iot.client.mqtt.MqttClientComponent;
-import com.iteaj.iot.client.mqtt.MqttClientException;
-import com.iteaj.iot.client.mqtt.MqttConnectProperties;
-import io.netty.handler.codec.mqtt.MqttPublishMessage;
+import com.iteaj.iot.client.mqtt.*;
 import io.netty.handler.codec.mqtt.MqttTopicSubscription;
 
 import java.util.ArrayList;
@@ -26,15 +20,15 @@ public class DefaultMqttComponent extends MqttClientComponent<DefaultMqttMessage
 
     public DefaultMqttComponent() { }
 
-    public DefaultMqttComponent(MqttConnectProperties config) {
+    public DefaultMqttComponent(DefaultMqttConnectProperties config) {
         super(config);
     }
 
-    public DefaultMqttComponent(MqttConnectProperties config, MultiClientManager clientManager) {
+    public DefaultMqttComponent(DefaultMqttConnectProperties config, MultiClientManager clientManager) {
         super(config, clientManager);
     }
 
-    public DefaultMqttComponent(ClientConnectProperties config, MultiClientManager clientManager, MessagePublishListener publishListener) {
+    public DefaultMqttComponent(DefaultMqttConnectProperties config, MultiClientManager clientManager, MessagePublishListener publishListener) {
         super(config, clientManager, publishListener);
     }
 
@@ -70,6 +64,30 @@ public class DefaultMqttComponent extends MqttClientComponent<DefaultMqttMessage
         });
 
         return subscriptions;
+    }
+
+    /**
+     * 为客户端绑定一个监听, 用于监听此客户端得所有topic
+     * @param clientId 要绑定得客户端
+     * @param listener 监听器
+     */
+    public MqttListener bindListener(String clientId, MqttListener listener) {
+        MqttClient client = this.getClient(clientId);
+        if(client == null) {
+            throw new MqttClientException("未找到客户端[clientId="+clientId+"]");
+        }
+
+        MqttConnectProperties config = client.getConfig();
+        if(config instanceof DefaultMqttConnectProperties) {
+            if(((DefaultMqttConnectProperties) config).getListener() != null) {
+                return ((DefaultMqttConnectProperties) config).getListener();
+            } else {
+                ((DefaultMqttConnectProperties) config).setListener(listener);
+                return listener;
+            }
+        } else {
+            throw new MqttClientException("");
+        }
     }
 
     @Override

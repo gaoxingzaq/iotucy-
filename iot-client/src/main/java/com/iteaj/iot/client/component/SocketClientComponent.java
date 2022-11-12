@@ -6,6 +6,7 @@ import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.codec.SocketMessageDecoder;
 import com.iteaj.iot.codec.filter.CombinedFilter;
 import io.netty.channel.ChannelFuture;
+import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.EventLoopGroup;
 import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.util.ReferenceCounted;
@@ -58,6 +59,17 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
         if(this.clientManager.getClientComponent() == null) {
             this.clientManager.setClientComponent(this);
         }
+    }
+
+    @Override
+    public SocketMessage proxy(ChannelHandlerContext ctx, R in) throws Exception {
+        ClientMessage socketMessage = (ClientMessage) SocketMessageDecoder.super.proxy(ctx, in);
+        // 设置此客户端的配置信息
+        if(socketMessage != null) {
+            socketMessage.setProperties(ctx.channel().attr(CoreConst.CLIENT_KEY).get());
+        }
+
+        return socketMessage;
     }
 
     @Override
@@ -211,6 +223,11 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
      * @param config
      */
     public SocketClient createNewClientAndConnect(ClientConnectProperties config) {
+        // 客户端已经存在, 不允许重复创建
+        if(getClient(config) != null) {
+            throw new IllegalStateException("客户端已经存在["+config.connectKey()+"]");
+        }
+
         SocketClient newClient = createNewClient(config);
         EventLoopGroup workerGroup = threadManager.getWorkerGroup();
         newClient.init((NioEventLoopGroup) workerGroup);

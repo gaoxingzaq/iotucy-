@@ -4,11 +4,17 @@ import com.iteaj.iot.Message;
 import com.iteaj.iot.client.ClientProtocolHandle;
 import com.iteaj.iot.client.mqtt.MqttClient;
 import com.iteaj.iot.client.mqtt.MqttConnectProperties;
+import com.iteaj.iot.client.mqtt.impl.DefaultMqttComponent;
+import com.iteaj.iot.client.mqtt.impl.DefaultMqttConnectProperties;
+import com.iteaj.iot.client.mqtt.impl.DefaultMqttSubscribeProtocol;
+import com.iteaj.iot.client.mqtt.impl.MqttListener;
 import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.test.IotTestHandle;
 import com.iteaj.iot.test.IotTestProperties;
 import com.iteaj.iot.test.TestConst;
+import io.netty.channel.ChannelFuture;
 import io.netty.handler.codec.mqtt.MqttQoS;
+import io.netty.handler.codec.mqtt.MqttTopicSubscription;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -18,6 +24,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -34,6 +41,8 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
     private ThreadPoolTaskScheduler scheduler;
     @Autowired
     private MqttClientTestComponent component;
+    @Autowired(required = false)
+    private DefaultMqttComponent defaultMqttComponent;
     private Logger logger = LoggerFactory.getLogger(getClass());
 
     public static final String TOPIC_RESPONSE = "iteaj/test/cus/response";
@@ -81,6 +90,21 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
 
         // 确保一定发送一次
         new MqttPublishTestProtocol(MqttQoS.EXACTLY_ONCE, EXACTLY_ONCE_TOPIC, willTopicConfig.getDeviceSn()).request(willTopicConfig);
+
+        // subscribe测试
+        if(defaultMqttComponent != null) {
+            defaultMqttComponent.createNewClientAndConnect(new DefaultMqttConnectProperties(config.getHost()
+                    , config.getPort(), "Iot:Client:Listener", Arrays.asList(new MqttTopicSubscription("#", MqttQoS.AT_LEAST_ONCE)), protocol -> {
+
+            }));
+
+            scheduler.schedule(() -> {
+                ChannelFuture channelFuture = defaultMqttComponent.subscribe("iot/sub/test", MqttQoS.AT_LEAST_ONCE).syncUninterruptibly();
+                if(channelFuture.isSuccess()) {
+                    defaultMqttComponent.unsubscribe("iot/sub/test").syncUninterruptibly();
+                }
+            }, Instant.now().plusSeconds(20));
+        }
 
         TimeUnit.SECONDS.sleep(3);
     }

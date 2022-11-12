@@ -1,5 +1,6 @@
 package com.iteaj.iot.client.mqtt.impl;
 
+import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.ClientProtocolHandle;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,7 +20,16 @@ public class DefaultMqttSubscribeHandle implements ClientProtocolHandle<DefaultM
     @Override
     public Object handle(DefaultMqttSubscribeProtocol protocol) {
         try {
-            // 匹配对应的监听器
+            // 先校验客户端是否绑定监听器
+            ClientConnectProperties properties = protocol.requestMessage().getProperties();
+            if(properties instanceof DefaultMqttConnectProperties) {
+                MqttListener listener = ((DefaultMqttConnectProperties) properties).getListener();
+                if(listener != null) {
+                    listener.onSubscribe(protocol); return null;
+                }
+            }
+
+            // 匹配全局监听器
             List<MqttSubscribeListener> listeners = listenerManager.matcher(protocol.getTopic());
             if(!CollectionUtils.isEmpty(listeners)) {
                 listeners.forEach(listener -> listener.onSubscribe(protocol)); // 执行所有已经匹配的监听

@@ -1,14 +1,42 @@
 package com.iteaj.iot.client.mqtt.impl;
 
 import com.iteaj.iot.client.mqtt.MqttConnectProperties;
+import io.netty.handler.codec.mqtt.MqttTopicSubscription;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+
+import java.util.List;
 
 @ConfigurationProperties(prefix = "iot.mqtt.default")
 public class DefaultMqttConnectProperties extends MqttConnectProperties {
 
-    private final static String DEFAULT_CLIENT = "IOT:DEFAULT:CLIENT:ID";
+    private MqttListener listener;
+    private List<MqttTopicSubscription> topics;
+    public final static String DEFAULT_CLIENT = "IOT:DEFAULT:CLIENT:ID";
 
     public DefaultMqttConnectProperties() {
         super(DEFAULT_CLIENT);
+    }
+
+    public DefaultMqttConnectProperties(String clientId, List<MqttTopicSubscription> topics, MqttListener listener) {
+        super(clientId);
+        this.listener = listener;
+    }
+
+    public DefaultMqttConnectProperties(String remoteHost, String clientId, List<MqttTopicSubscription> topics, MqttListener listener) {
+        super(remoteHost, clientId);
+        this.listener = listener;
+    }
+
+    public DefaultMqttConnectProperties(String remoteHost, Integer remotePort, String clientId, List<MqttTopicSubscription> topics, MqttListener listener) {
+        super(remoteHost, remotePort, clientId);
+        this.listener = listener;
+    }
+
+    public MqttListener getListener() {
+        return listener;
+    }
+
+    public void setListener(MqttListener listener) {
+        this.listener = listener;
     }
 }

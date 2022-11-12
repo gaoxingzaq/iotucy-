@@ -412,7 +412,7 @@ public class MqttClient extends TcpSocketClient implements
             final MqttFixedHeader fixedHeader = msg.fixedHeader();
             final int packetId = msg.variableHeader().packetId();
 
-            ConnectProperties properties = ctx.channel().attr(CoreConst.CLIENT_KEY).get();
+            ConnectProperties properties = getConfig();
             if(logger.isTraceEnabled()) {
                 logger.trace("mqtt({}) {}(SERVER {}) - PacketId：{} - 主机：{}"
                         , getName(), MqttMessageType.PUBLISH, fixedHeader.qosLevel(), packetId, properties);
@@ -670,23 +670,13 @@ public class MqttClient extends TcpSocketClient implements
             MqttUnsubAckMessage msg = (MqttUnsubAckMessage) message;
             final int i = msg.variableHeader().messageId();
 
-            MessageMapper mapper = this.getMessageIdManager().remove(Integer.valueOf(i));
-            if(mapper != null) {
-                getClientComponent().getPublishListener().success(this, mapper);
-            }
-
             if(logger.isTraceEnabled()) {
-                ConnectProperties properties = ctx.channel().attr(CoreConst.CLIENT_KEY).get();
                 logger.trace("mqtt({}) {}(成功) - PacketId: {} - 远程主机：{} - msg：{}"
-                        , getName(), MqttMessageType.UNSUBACK, i, properties, message);
+                        , getName(), MqttMessageType.UNSUBACK, i, getConfig(), message);
             }
         }, result -> {
             final MqttMessageIdVariableHeader variableHeader = (MqttMessageIdVariableHeader) message.variableHeader();
             int messageId = variableHeader.messageId();
-            MessageMapper mapper = this.getMessageIdManager().remove(Integer.valueOf(messageId));
-            if(mapper != null) {
-                getClientComponent().getPublishListener().remove(this, mapper);
-            }
 
             logger.error("mqtt({}) {}(未完成) - PacketId: {} - 远程主机：{} - msg：{}"
                     , getName(), MqttMessageType.UNSUBACK, messageId, remoteKey(), message, result.cause());

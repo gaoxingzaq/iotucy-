@@ -6,7 +6,7 @@ import io.netty.handler.codec.mqtt.MqttTopicSubscription;
  * mqtt订阅监听器
  * @see DefaultMqttComponent Spring容器里面包含监听器对象则默认启用此组件
  */
-public interface MqttSubscribeListener {
+public interface MqttSubscribeListener extends MqttListener {
 
     /**
      * 要订阅的topic
@@ -15,8 +15,4 @@ public interface MqttSubscribeListener {
      */
     MqttTopicSubscription topic();
 
-    /**
-     * 订阅监听
-     */
-    void onSubscribe(DefaultMqttSubscribeProtocol protocol);
 }
