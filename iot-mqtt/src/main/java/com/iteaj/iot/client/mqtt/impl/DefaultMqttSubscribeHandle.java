@@ -21,16 +21,13 @@ public class DefaultMqttSubscribeHandle implements ClientProtocolHandle<DefaultM
     public Object handle(DefaultMqttSubscribeProtocol protocol) {
         try {
             // 先校验客户端是否绑定监听器
-            ClientConnectProperties properties = protocol.requestMessage().getProperties();
-            if(properties instanceof DefaultMqttConnectProperties) {
-                MqttListener listener = ((DefaultMqttConnectProperties) properties).getListener();
-                if(listener != null) {
-                    listener.onSubscribe(protocol); return null;
-                }
+            DefaultMqttConnectProperties properties = protocol.requestMessage().getProperties();
+            if(properties.getListener() != null) {
+                properties.getListener().onSubscribe(protocol); return null;
             }
 
             // 匹配全局监听器
-            List<MqttSubscribeListener> listeners = listenerManager.matcher(protocol.getTopic());
+            List<MqttSubscribeListener> listeners = listenerManager.matcher(protocol.getTopic(), properties);
             if(!CollectionUtils.isEmpty(listeners)) {
                 listeners.forEach(listener -> listener.onSubscribe(protocol)); // 执行所有已经匹配的监听
             } else {

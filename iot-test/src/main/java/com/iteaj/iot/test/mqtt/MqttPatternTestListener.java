@@ -2,6 +2,7 @@ package com.iteaj.iot.test.mqtt;
 
 import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.IotClientBootstrap;
+import com.iteaj.iot.client.mqtt.impl.DefaultMqttConnectProperties;
 import com.iteaj.iot.client.mqtt.impl.DefaultMqttMessage;
 import com.iteaj.iot.client.mqtt.impl.DefaultMqttSubscribeProtocol;
 import com.iteaj.iot.client.mqtt.impl.MqttSubscribeListener;
@@ -24,7 +25,7 @@ public class MqttPatternTestListener implements MqttSubscribeListener {
     private Logger logger = LoggerFactory.getLogger(getClass());
 
     @Override
-    public MqttTopicSubscription topic() {
+    public MqttTopicSubscription topic(DefaultMqttConnectProperties client) {
         this.pattern = "iteaj/test/iot/+/#";
         return new MqttTopicSubscription(this.pattern, MqttQoS.AT_MOST_ONCE);
     }

@@ -1,5 +1,6 @@
 package com.iteaj.iot.client.mqtt.impl;
 
+import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.mqtt.message.MqttClientMessage;
 import com.iteaj.iot.client.mqtt.message.MqttMessageHead;
 import io.netty.handler.codec.mqtt.MqttQoS;
@@ -31,4 +32,8 @@ public class DefaultMqttMessage extends MqttClientMessage {
         return new MqttMessageHead(getChannelId(), null, DefaultMqttProtocolType.Subscribe);
     }
 
+    @Override
+    public DefaultMqttConnectProperties getProperties() {
+        return (DefaultMqttConnectProperties) super.getProperties();
+    }
 }

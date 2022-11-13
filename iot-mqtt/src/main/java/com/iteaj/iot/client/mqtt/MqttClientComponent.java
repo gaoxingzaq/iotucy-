@@ -17,6 +17,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.util.StringUtils;
 
 import java.lang.reflect.Constructor;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -67,7 +68,16 @@ public abstract class MqttClientComponent<M extends MqttClientMessage> extends T
 
     @Override
     public MqttClient createNewClient(ClientConnectProperties config) {
-        return new MqttClient(this, config);
+        if(!(config instanceof MqttConnectProperties)) {
+            throw new MqttClientException("mqtt配置只支持类型["+MqttConnectProperties.class.getSimpleName()+"]");
+        }
+
+        return new MqttClient(this, (MqttConnectProperties) config);
+    }
+
+    @Override
+    public MqttConnectProperties getConfig() {
+        return (MqttConnectProperties) super.getConfig();
     }
 
     @Override
@@ -123,47 +133,56 @@ public abstract class MqttClientComponent<M extends MqttClientMessage> extends T
      * 订阅主题
      * @param topic 主题
      * @param qoS 表示服务端向客户端发布消息时可以使用的最大 QoS
-     * @param remote 如果为空则使用{@link #getConfig()}默认地址
      * @return
      */
-    public ChannelFuture subscribe(String topic, MqttQoS qoS, MqttConnectProperties... remote) {
+    public ChannelFuture subscribe(String topic, MqttQoS qoS) {
+        return this.subscribe(topic, qoS, getConfig().getClientId());
+    }
+
+    /**
+     * 订阅主题
+     * @param topic 主题
+     * @param qoS 表示服务端向客户端发布消息时可以使用的最大 QoS
+     * @param clientId
+     * @return
+     */
+    public ChannelFuture subscribe(String topic, MqttQoS qoS, String clientId) {
         if(!StringUtils.hasText(topic)) {
             throw new IllegalArgumentException("[topic]必填");
         }
 
-        ConnectProperties clientKey = getConfig();
-        if(remote != null && remote.length > 0) {
-            clientKey = remote[0];
-        }
-
-        MqttClient client = getClient(clientKey);
+        MqttClient client = getClient(clientId);
         if(client != null) {
             // https://gitee.com/iteaj/iot/issues/I5P9ZX
             MqttSubscribeMessage subscribeMessage = MqttMessageBuilders.subscribe()
                     .messageId(client.getMessageIdManager().nextId()).addSubscription(qoS, topic).build();
             return client.writeAndFlush(subscribeMessage);
         } else {
-            throw new MqttClientException("获取不到客户端["+clientKey+"]");
+            throw new MqttClientException("获取不到客户端["+clientId+"]");
         }
+    }
+
+    /**
+     * 取消订阅指定主题(使用默认的客户端)
+     * @param topic 主题
+     * @return
+     */
+    public ChannelFuture unsubscribe(String topic) {
+        return this.unsubscribe(topic, getConfig().getClientId());
     }
 
     /**
      * 取消订阅指定主题
      * @param topic 主题
-     * @param remote 如果为空则使用{@link #getConfig()}默认地址
+     * @param clientId 客户端id
      * @return
      */
-    public ChannelFuture unsubscribe(String topic, MqttConnectProperties... remote) {
+    public ChannelFuture unsubscribe(String topic, String clientId) {
         if(!StringUtils.hasText(topic)) {
             throw new IllegalArgumentException("[topic]必填");
         }
 
-        ConnectProperties clientKey = getConfig();
-        if(remote != null && remote.length > 0) {
-            clientKey = remote[0];
-        }
-
-        MqttClient client = getClient(clientKey);
+        MqttClient client = getClient(clientId);
         if(client != null) {
             int messageId = client.getMessageIdManager().nextId();
             return client.writeAndFlush(MqttMessageBuilders.unsubscribe()
@@ -171,7 +190,7 @@ public abstract class MqttClientComponent<M extends MqttClientMessage> extends T
                     .addTopicFilter(topic)
                     .build());
         } else {
-            throw new MqttClientException("获取不到客户端["+clientKey+"]");
+            throw new MqttClientException("获取不到客户端["+clientId+"]");
         }
     }
 

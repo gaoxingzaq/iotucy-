@@ -4,10 +4,7 @@ import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.IotClientBootstrap;
-import com.iteaj.iot.client.mqtt.impl.DefaultMqttMessage;
-import com.iteaj.iot.client.mqtt.impl.DefaultMqttPublishProtocol;
-import com.iteaj.iot.client.mqtt.impl.DefaultMqttSubscribeProtocol;
-import com.iteaj.iot.client.mqtt.impl.MqttSubscribeListener;
+import com.iteaj.iot.client.mqtt.impl.*;
 import com.iteaj.iot.client.mqtt.message.MqttMessageHead;
 import com.iteaj.iot.test.TestConst;
 import com.iteaj.iot.test.TestProtocolType;
@@ -29,7 +26,7 @@ public class MqttSubscribeTestListener implements MqttSubscribeListener {
     private MqttTopicSubscription subscription = new MqttTopicSubscription("iteaj/test/iot/+/+", MqttQoS.AT_MOST_ONCE);
 
     @Override
-    public MqttTopicSubscription topic() {
+    public MqttTopicSubscription topic(DefaultMqttConnectProperties client) {
         return subscription;
     }
 

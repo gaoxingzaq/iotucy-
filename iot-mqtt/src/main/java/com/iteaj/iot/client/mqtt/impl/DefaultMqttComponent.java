@@ -5,6 +5,7 @@ import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.client.MultiClientManager;
 import com.iteaj.iot.client.mqtt.*;
 import io.netty.handler.codec.mqtt.MqttTopicSubscription;
+import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -50,16 +51,18 @@ public class DefaultMqttComponent extends MqttClientComponent<DefaultMqttMessage
 
     @Override
     protected List<MqttTopicSubscription> doSubscribe(MqttConnectProperties client) {
+        // 客户端订阅
+        if(!CollectionUtils.isEmpty(((DefaultMqttConnectProperties) client).getTopics())) {
+            return ((DefaultMqttConnectProperties) client).getTopics();
+        }
+
         List<MqttTopicSubscription> subscriptions = new ArrayList<>();
         IotClientBootstrap.applicationContext.getAutowireCapableBeanFactory()
                 .getBeanProvider(MqttSubscribeListenerManager.class).ifAvailable((manager) -> {
-            manager.getListeners().forEach(item -> {
-                MqttTopicSubscription topic = item.topic();
-                if(topic == null) {
-                    throw new MqttClientException("mqtt监听器["+item.getClass().getSimpleName()+"]没有返回topic[null]");
-                }
-
-                subscriptions.add(topic);
+            manager.getListeners().stream()
+                    .map(item -> item.topic((DefaultMqttConnectProperties) client))
+                    .filter(item -> item != null).forEach(item -> {
+                subscriptions.add(item);
             });
         });
 

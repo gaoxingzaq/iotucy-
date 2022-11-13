@@ -1,5 +1,7 @@
 package com.iteaj.iot.client.mqtt.impl;
 
+import io.netty.handler.codec.mqtt.MqttTopicSubscription;
+
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -13,10 +15,16 @@ public class MqttSubscribeListenerManager {
         this.listeners = listeners;
     }
 
-    public List<MqttSubscribeListener> matcher(String topic) {
+    public List<MqttSubscribeListener> matcher(String topic, DefaultMqttConnectProperties client) {
         String[] topicSplit = topic.split("/");
         return listeners.stream().filter(listener -> {
-            String topicName = listener.topic().topicName();
+            MqttTopicSubscription subscription = listener.topic(client);
+            if(subscription == null) {
+                return false;
+            }
+
+            String topicName = subscription.topicName();
+            // 监听所有topic
             if(topicName.equals(PatternOFShape) || topicName.equals("/#")) {
                 return true;
             }

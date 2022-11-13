@@ -4,6 +4,7 @@ import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.IotClientBootstrap;
+import com.iteaj.iot.client.mqtt.impl.DefaultMqttConnectProperties;
 import com.iteaj.iot.client.mqtt.impl.DefaultMqttMessage;
 import com.iteaj.iot.client.mqtt.impl.DefaultMqttSubscribeProtocol;
 import com.iteaj.iot.client.mqtt.impl.MqttSubscribeListener;
@@ -24,7 +25,7 @@ public class MqttWillTopicTestListener implements MqttSubscribeListener {
     private Logger logger = LoggerFactory.getLogger(getClass());
 
     @Override
-    public MqttTopicSubscription topic() {
+    public MqttTopicSubscription topic(DefaultMqttConnectProperties client) {
         return new MqttTopicSubscription("iteaj/willTopic/iot/#", MqttQoS.EXACTLY_ONCE);
     }
 

@@ -24,7 +24,11 @@ public class IotTestStartListener implements ApplicationListener<ApplicationRead
                 }
             });
         });
-
+        try {
+            TimeUnit.SECONDS.sleep(1);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
         this.thread.start();
     }
 

@@ -46,12 +46,12 @@ public class MqttClient extends TcpSocketClient implements
         this(clientComponent, clientComponent.getConfig());
     }
 
-    public MqttClient(MqttClientComponent clientComponent, ClientConnectProperties config) {
+    public MqttClient(MqttClientComponent clientComponent, MqttConnectProperties config) {
         super(clientComponent, config);
         this.messageIdManager = new SimpleMessageIdManager(this, clientComponent);
     }
 
-    public MqttClient(MqttClientComponent clientComponent, ClientConnectProperties config, MessageIdManager messageIdManager) {
+    public MqttClient(MqttClientComponent clientComponent, MqttConnectProperties config, MessageIdManager messageIdManager) {
         super(clientComponent, config);
         this.messageIdManager = messageIdManager;
     }
