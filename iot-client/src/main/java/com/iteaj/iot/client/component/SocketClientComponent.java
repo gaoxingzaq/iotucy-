@@ -223,11 +223,6 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
      * @param config
      */
     public SocketClient createNewClientAndConnect(ClientConnectProperties config) {
-        // 客户端已经存在, 不允许重复创建
-        if(getClient(config) != null) {
-            throw new IllegalStateException("客户端已经存在["+config.connectKey()+"]");
-        }
-
         SocketClient newClient = createNewClient(config);
         EventLoopGroup workerGroup = threadManager.getWorkerGroup();
         newClient.init((NioEventLoopGroup) workerGroup);

@@ -67,13 +67,19 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
                 if(value.equals("iteaj/subscription/create")) {
                     logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, defaultMqttComponent.getName()
                             , "createNewClientAndConnect(DefaultMqttConnectProperties)", properties.getClientId(), "通过" );
-                    defaultMqttComponent.unsubscribe("iteaj/subscription/create/#", "Iot:Client:Listener");
-                    new DefaultMqttPublishProtocol("iteaj/unsubscription/create".getBytes(StandardCharsets.UTF_8), "iteaj/subscription/create/68").request();
+                    defaultMqttComponent.unsubscribe("iteaj/subscription/create/#", "Iot:Client:Listener").addListener(future -> {
+                        if(future.isSuccess()) {
+                            new DefaultMqttPublishProtocol("iteaj/unsubscription/create".getBytes(StandardCharsets.UTF_8), "iteaj/subscription/create/68").request();
+                        }
+                    });
                 } else if(value.equals("iteaj/subscription/newAdd")) {
                     logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, defaultMqttComponent.getName()
                             , "subscribe", properties.getClientId(), "通过" );
-                    defaultMqttComponent.unsubscribe("iteaj/subscription/newAdd/#", "Iot:Client:Listener");
-                    new DefaultMqttPublishProtocol("iteaj/unsubscription/newAdd".getBytes(StandardCharsets.UTF_8), "iteaj/subscription/newAdd/68").request();
+                    defaultMqttComponent.unsubscribe("iteaj/subscription/newAdd/#", "Iot:Client:Listener").addListener(future -> {
+                        if(future.isSuccess()) {
+                            new DefaultMqttPublishProtocol("iteaj/unsubscription/newAdd".getBytes(StandardCharsets.UTF_8), "iteaj/subscription/newAdd/68").request();
+                        }
+                    });
                 } else {
                     logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, defaultMqttComponent.getName()
                             , "unsubscribe("+value+")", properties.getClientId(), "失败" );
