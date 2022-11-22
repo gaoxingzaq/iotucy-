@@ -6,7 +6,10 @@ iot-ucy是使用java语言且基于netty, spring boot, redis等开源项目开�
 - [项目演示网址(支持DTU和PLC调试)](http://iot.iteaj.com/#/login)
 - [演示项目后端代码(springboot)](https://gitee.com/iteaj/iboot)
 - [演示项目前端代码(vue3+antdv3+vite2)](https://gitee.com/iteaj/ivzone)
-
+#### 商务合作(qq: 97235681)
+1. 设备协议对接(只提供设备的协议接口, 按协议数量报价)[底价800，然后按协议接口数量报价，每个协议100~300]
+2. 设备javasdk开发(3000+)
+3. 完整系统定制(根据需求报价)
 #### 主要特性
 - 支持服务端启动监听多个端口, 统一所有协议可使用的api接口
 - 包含一套代理客户端通信协议，支持调用：客户端 -> 服务端 -> 设备 -> 服务端 -> 客户端
