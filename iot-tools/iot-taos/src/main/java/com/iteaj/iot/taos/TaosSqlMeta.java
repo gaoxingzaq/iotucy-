@@ -111,7 +111,9 @@ public class TaosSqlMeta extends SqlAnnotationMeta {
 
     protected TaosSqlMeta build(BeanFactory factory) {
         this.sTable = getEntityClass().getAnnotation(STable.class);
-        if(this.sTable == null) return null;
+        if(this.sTable == null) {
+            throw new TaosException("实体类[" + this.getEntityClass().getSimpleName() + "]未找到注解[STable]");
+        }
 
         this.using = this.sTable.using();
         this.sTableName = this.sTable.value();
