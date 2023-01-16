@@ -65,7 +65,7 @@ public class MqttConnectProperties extends ClientConnectProperties {
     private int maxBytesInMessage = 8092;
 
     /**
-     * 一下两个字段使用的编码
+     * 以下两个字段使用的编码
      * @see #willMessage
      * @see #password
      */
@@ -92,17 +92,18 @@ public class MqttConnectProperties extends ClientConnectProperties {
      * @param clientId
      */
     public MqttConnectProperties(String remoteHost, Integer remotePort, String clientId) {
-        super(remoteHost, remotePort, clientId);
-        this.clientId = clientId;
-        if(!StringUtils.hasText(this.clientId)) {
-            throw new MqttClientException("clientId不能为空");
-        }
+        this(remoteHost, remotePort, null, null, clientId);
     }
 
     public MqttConnectProperties(String remoteHost, Integer remotePort
             , String localHost, Integer localPort, String clientId) {
-        super(remoteHost, remotePort, localHost, localPort);
+        super(remoteHost, remotePort, localHost, localPort, clientId);
         this.clientId = clientId;
+        // allIdleTime作为keepAlive 默认10分钟检测一次
+        this.setAllIdleTime(10 * 60 * 1000);
+        if(!StringUtils.hasText(this.clientId)) {
+            throw new MqttClientException("clientId不能为空");
+        }
     }
 
     public String getClientId() {

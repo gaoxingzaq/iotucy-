@@ -28,7 +28,7 @@ import static com.iteaj.iot.CoreConst.CLIENT_DECODER_HANDLER;
 
 /**
  * 基于mqtt协议的客户端
- * @see MqttConnectProperties#getWriterIdleTime() 作为keepAlive字段 单位毫秒
+ * @see MqttConnectProperties#getAllIdleTime() 作为keepAlive字段 单位毫秒
  * 详情资料{@code https://blog.csdn.net/weixin_40973138/article/details/90036953}
  * @see MqttEncoder
  * @see MqttDecoder
@@ -91,7 +91,7 @@ public class MqttClient extends TcpSocketClient implements
     protected void successCallback(ChannelFuture future) {
         boolean willFlag = getConfig().getWillMessage() != null && getConfig().getWillTopic() != null;
         // 写超时作为保活时间
-        long seconds = TimeUnit.MILLISECONDS.toSeconds(getConfig().getWriterIdleTime());
+        long seconds = TimeUnit.MILLISECONDS.toSeconds(getConfig().getAllIdleTime());
 
         MqttConnectMessage connectMessage = MqttMessageBuilders.connect()
                 .willFlag(willFlag)

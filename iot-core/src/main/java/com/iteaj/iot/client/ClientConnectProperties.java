@@ -55,10 +55,14 @@ public class ClientConnectProperties extends ConnectProperties {
     }
 
     public ClientConnectProperties(String remoteHost, Integer remotePort, String localHost, Integer localPort) {
+        this(remoteHost, remotePort, localHost, localPort, remoteHost + ":" + remotePort);
+    }
+
+    public ClientConnectProperties(String remoteHost, Integer remotePort, String localHost, Integer localPort, String connectKey) {
         super(remoteHost, remotePort);
         this.localHost = localHost;
         this.localPort = localPort;
-        this.connectKey = remoteHost + ":" + remotePort;
+        this.connectKey = connectKey;
     }
 
     public ClientConnectProperties(Integer remotePort, long allIdleTime, long readerIdleTime, long writerIdleTime) {
