@@ -2,10 +2,8 @@ package com.iteaj.iot;
 
 import com.iteaj.iot.codec.filter.CombinedFilter;
 import com.iteaj.iot.tools.db.IotJdbcProperties;
-import com.iteaj.iot.tools.db.RdbmsConfiguration;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfigureBefore;
-import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.autoconfigure.task.TaskSchedulingAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.task.TaskSchedulerBuilder;
@@ -23,7 +21,6 @@ import java.util.List;
  * @since 1.0
  */
 @PropertySource("classpath:IOTCore.properties")
-@ImportAutoConfiguration(RdbmsConfiguration.class)
 @EnableConfigurationProperties({IotCoreProperties.class, IotJdbcProperties.class})
 @AutoConfigureBefore(TaskSchedulingAutoConfiguration.class)
 public class IotCoreConfiguration {
@@ -66,6 +63,15 @@ public class IotCoreConfiguration {
 
         iotThreadManager.setSchedulerExecutor(builder.build());
         return iotThreadManager.getSchedulerExecutor();
+    }
+
+    /**
+     * https://gitee.com/iteaj/iot/issues/I5K0S3
+     * @return
+     */
+    @Bean
+    public IotFrameworkReadyListener frameworkReadyListener() {
+        return new IotFrameworkReadyListener();
     }
 
 }

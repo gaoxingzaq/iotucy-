@@ -1,5 +1,6 @@
-package com.iteaj.iot;
+package com.iteaj.iot.server;
 
+import com.iteaj.iot.*;
 import com.iteaj.iot.business.BusinessFactory;
 import com.iteaj.iot.client.ClientHandleFactory;
 import com.iteaj.iot.client.ClientProxyServerComponent;
@@ -7,7 +8,6 @@ import com.iteaj.iot.client.ClientProxyServerHandle;
 import com.iteaj.iot.client.handle.ClientHandleBeanPostProcessor;
 import com.iteaj.iot.codec.adapter.SocketMessageDecoderDelegation;
 import com.iteaj.iot.config.ConnectProperties;
-import com.iteaj.iot.server.*;
 import com.iteaj.iot.server.codec.DeviceProtocolEncoder;
 import com.iteaj.iot.server.codec.UdpServerProtocolEncoder;
 import com.iteaj.iot.server.endpoints.ServerHealthWebsocketEndpoint;

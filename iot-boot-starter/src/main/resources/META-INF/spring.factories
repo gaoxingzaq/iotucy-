@@ -1,0 +1,14 @@
+# application listener
+org.springframework.context.ApplicationListener=\
+com.iteaj.iot.SpringStartingListener
+
+# Auto Configure
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+com.iteaj.iot.IotCoreConfiguration,\
+com.iteaj.iot.boot.autoconfigure.ClientAutoConfiguration,\
+com.iteaj.iot.boot.autoconfigure.ServerAutoConfiguration,\
+com.iteaj.iot.boot.autoconfigure.IotMqttAutoConfiguration,\
+com.iteaj.iot.boot.autoconfigure.IotTaosAutoConfiguration,\
+com.iteaj.iot.boot.autoconfigure.IotRedisAutoConfiguration,\
+com.iteaj.iot.boot.autoconfigure.IotRdbmsAutoConfiguration
+

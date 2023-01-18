@@ -1,6 +1,6 @@
 package com.iteaj.iot.server.websocket.impl;
 
-import com.iteaj.iot.IotServeBootstrap;
+import com.iteaj.iot.server.IotServeBootstrap;
 import com.iteaj.iot.Message;
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.message.DefaultMessageBody;

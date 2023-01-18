@@ -16,7 +16,7 @@ public class FilterManager implements InitializingBean {
     private static FilterManager manager;
     private Map<Class<? extends FrameworkComponent>, CombinedFilter> classFilterMap = new HashMap<>(16);
 
-    protected FilterManager(List<CombinedFilter> filters) {
+    public FilterManager(List<CombinedFilter> filters) {
         this.filters = filters;
         manager = this;
     }

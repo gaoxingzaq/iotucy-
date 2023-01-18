@@ -90,8 +90,6 @@ public class MqttClient extends TcpSocketClient implements
     @Override
     protected void successCallback(ChannelFuture future) {
         boolean willFlag = getConfig().getWillMessage() != null && getConfig().getWillTopic() != null;
-        // 写超时作为保活时间
-        long seconds = TimeUnit.MILLISECONDS.toSeconds(getConfig().getAllIdleTime());
 
         MqttConnectMessage connectMessage = MqttMessageBuilders.connect()
                 .willFlag(willFlag)
@@ -99,13 +97,11 @@ public class MqttClient extends TcpSocketClient implements
                 .clientId(getConfig().getClientId())
                 .username(getConfig().getUsername())
                 .willTopic(getConfig().getWillTopic())
+                .keepAlive(getConfig().getKeepAlive())
                 .willRetain(getConfig().isWillRetain())
                 .protocolVersion(getConfig().getVersion())
                 .cleanSession(getConfig().isCleanSession())
-                .hasUser(getConfig().getUsername() != null)
-                .keepAlive(Long.valueOf(seconds).intValue())
                 .password(getConfig().getPasswordByCharset())
-                .hasPassword(getConfig().getPassword() != null)
                 .willMessage(getConfig().getWillMessageByCharset())
                 .build();
 

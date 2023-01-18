@@ -2,7 +2,7 @@ package com.iteaj.iot.server.handle;
 
 import com.iteaj.iot.CoreConst;
 import com.iteaj.iot.DeviceManager;
-import com.iteaj.iot.IotServeBootstrap;
+import com.iteaj.iot.server.IotServeBootstrap;
 import com.iteaj.iot.Message;
 import com.iteaj.iot.codec.filter.CombinedFilter;
 import com.iteaj.iot.codec.filter.RegisterParams;

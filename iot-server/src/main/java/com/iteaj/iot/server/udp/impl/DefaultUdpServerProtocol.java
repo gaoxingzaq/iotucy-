@@ -1,6 +1,6 @@
 package com.iteaj.iot.server.udp.impl;
 
-import com.iteaj.iot.IotServeBootstrap;
+import com.iteaj.iot.server.IotServeBootstrap;
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.server.SocketServerComponent;
 import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;

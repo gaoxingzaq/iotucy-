@@ -1,12 +1,11 @@
 package com.iteaj.iot.test.server.fixed;
 
-import com.iteaj.iot.IotServeBootstrap;
+import com.iteaj.iot.server.IotServeBootstrap;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.redis.handle.RedisListHandle;
 import com.iteaj.iot.server.ServerProtocolHandle;
 import com.iteaj.iot.server.SocketServerComponent;
-import com.iteaj.iot.server.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.test.ClientSnGen;
 import com.iteaj.iot.test.IotTestHandle;
 import com.iteaj.iot.test.TestConst;

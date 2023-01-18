@@ -27,6 +27,12 @@ public class MqttConnectProperties extends ClientConnectProperties {
      * @see org.springframework.lang.Nullable
      */
     private String password;
+
+    /**
+     * 多长时间校验一次连接(秒)
+     */
+    private int keepAlive;
+
     /**
      * 遗嘱主题
      * 客户端断开后 将发送此主题
@@ -99,8 +105,8 @@ public class MqttConnectProperties extends ClientConnectProperties {
             , String localHost, Integer localPort, String clientId) {
         super(remoteHost, remotePort, localHost, localPort, clientId);
         this.clientId = clientId;
-        // allIdleTime作为keepAlive 默认10分钟检测一次
-        this.setAllIdleTime(10 * 60 * 1000);
+        // keepAlive 默认10分钟检测一次
+        this.keepAlive = 10 * 60 * 1000;
         if(!StringUtils.hasText(this.clientId)) {
             throw new MqttClientException("clientId不能为空");
         }
@@ -208,5 +214,13 @@ public class MqttConnectProperties extends ClientConnectProperties {
 
     public void setMaxBytesInMessage(int maxBytesInMessage) {
         this.maxBytesInMessage = maxBytesInMessage;
+    }
+
+    public int getKeepAlive() {
+        return keepAlive;
+    }
+
+    public void setKeepAlive(int keepAlive) {
+        this.keepAlive = keepAlive;
     }
 }

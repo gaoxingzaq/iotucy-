@@ -23,9 +23,14 @@ public class IotCoreProperties {
     private LogLevel level = DEBUG;
 
     /**
-     * netty 工作组线程数量
+     * 工作组线程数量(等于0将由cpu的核数 * 2)
      */
-    private short workerThreadNum = 3;
+    private short workerThreadNum = 0;
+
+    /**
+     * boss线程数量
+     */
+    private short bossThreadNum = 1;
 
     /**
      * Iot框架核心线程数
@@ -125,5 +130,13 @@ public class IotCoreProperties {
 
     public void setTask(IotTaskExecutionProperties task) {
         this.task = task;
+    }
+
+    public short getBossThreadNum() {
+        return bossThreadNum;
+    }
+
+    public void setBossThreadNum(short bossThreadNum) {
+        this.bossThreadNum = bossThreadNum;
     }
 }

@@ -1,6 +1,5 @@
 package com.iteaj.iot.server;
 
-import com.iteaj.iot.IotServeBootstrap;
 import com.iteaj.iot.config.ConnectProperties;
 import io.netty.bootstrap.AbstractBootstrap;
 import io.netty.channel.ChannelFuture;

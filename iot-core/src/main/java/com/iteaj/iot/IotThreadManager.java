@@ -12,7 +12,6 @@ import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
-import org.springframework.core.env.Environment;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 /**
@@ -26,8 +25,6 @@ public class IotThreadManager implements InitializingBean, DisposableBean, Appli
     private EventExecutor deviceManageEventExecutor;
     private ThreadPoolTaskScheduler schedulerExecutor;
     private static IotThreadManager threadManager = new IotThreadManager();
-    private final static String IOT_SERVER_BOOTSTRAP = "com.iteaj.iot.IotServeBootstrap";
-//    private final static String IOT_CLIENT_BOOTSTRAP = "com.iteaj.iot.client.IotClientBootstrap";
 
     protected IotThreadManager() { }
 
@@ -37,24 +34,24 @@ public class IotThreadManager implements InitializingBean, DisposableBean, Appli
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        Environment environment = this.applicationContext.getEnvironment();
-        int bossThreadNum, workerThreadNum = 0;
+        IotCoreProperties properties = this.applicationContext.getBean(IotCoreProperties.class);
 
-        // 如果启用服务端
-        if(this.applicationContext.containsBeanDefinition(IOT_SERVER_BOOTSTRAP)) {
-            bossThreadNum = Integer.valueOf(environment.getProperty("iot.server.boss-thread-num", "1"));
-
+        // 启用服务端
+        if(properties.getBossThreadNum() > 0) {
             // IST = Iot Selector Thread
-            bossGroup = new NioEventLoopGroup(bossThreadNum, new DefaultThreadFactory("IST"));
+            bossGroup = new NioEventLoopGroup(properties.getBossThreadNum(), new DefaultThreadFactory("IST"));
         }
 
-        workerThreadNum = Integer.valueOf(environment.getProperty("iot.core.worker-thread-num", "0"));
+        int workerThreadNum = properties.getWorkerThreadNum();
         if(workerThreadNum == 0) { // 服务端工作线程组
             workerThreadNum = Math.max(1, SystemPropertyUtil.getInt(
                     "io.netty.eventLoopThreads", NettyRuntime.availableProcessors() * 2));
         }
-        // IWT = Iot Worker Thread
-        workerGroup = new NioEventLoopGroup(workerThreadNum, new DefaultThreadFactory("IWT"));
+
+        if(workerThreadNum > 0) {
+            // IWT = Iot Worker Thread
+            workerGroup = new NioEventLoopGroup(workerThreadNum, new DefaultThreadFactory("IWT"));
+        }
 
         // IDM = Iot Device Manager
         this.deviceManageEventExecutor = new DefaultEventExecutor(workerGroup, new DefaultThreadFactory("IDM"));

@@ -1,6 +1,6 @@
 package com.iteaj.iot.server.protocol;
 
-import com.iteaj.iot.IotServeBootstrap;
+import com.iteaj.iot.server.IotServeBootstrap;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.consts.ExecStatus;
