@@ -5,22 +5,24 @@ import com.iteaj.iot.business.BusinessFactory;
 import com.iteaj.iot.client.http.HttpManager;
 import com.iteaj.iot.client.http.okhttp.OkHttpManager;
 import com.iteaj.iot.client.proxy.ProxyClientComponent;
+import com.iteaj.iot.client.websocket.WebSocketClientListener;
 import com.iteaj.iot.client.websocket.impl.DefaultWebSocketClientComponent;
 import com.iteaj.iot.client.websocket.impl.DefaultWebSocketClientProtocolHandle;
 import com.iteaj.iot.client.websocket.impl.DefaultWebSocketListenerManager;
-import com.iteaj.iot.client.websocket.WebSocketClientListener;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
-import org.springframework.boot.context.event.ApplicationStartedEvent;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 import org.springframework.context.ApplicationEvent;
-import org.springframework.context.ApplicationListener;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.annotation.Order;
 
@@ -30,7 +32,7 @@ import java.util.stream.Collectors;
 @Order(88168)
 @AutoConfigureAfter(IotCoreConfiguration.class)
 @EnableConfigurationProperties(ClientProperties.class)
-public class IotClientBootstrap implements InitializingBean, ApplicationListener<ApplicationStartedEvent>, ApplicationContextAware {
+public class IotClientBootstrap implements InitializingBean, ApplicationContextAware, ApplicationRunner {
 
     public static BusinessFactory businessFactory;
     public static ApplicationContext applicationContext;
@@ -41,13 +43,15 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
     public static DeviceManager deviceManager;
     protected IotThreadManager threadManager;
 
+    private Logger logger = LoggerFactory.getLogger(IotClientBootstrap.class);
+
     public IotClientBootstrap(IotThreadManager threadManager, ClientProperties properties) {
         this.properties = properties;
         this.threadManager = threadManager;
     }
 
     @Override
-    public void onApplicationEvent(ApplicationStartedEvent contextRefreshedEvent) {
+    public void run(ApplicationArguments args) throws Exception {
         /**
          * 只有在将客户端和服务端在同一个应用上下文的时候才会有设备管理
          */
@@ -60,6 +64,8 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
 
         // 连接完成回调
         clientComponentFactory.getComponents().forEach(item -> item.finished());
+
+        logger.info("IOT客户端应用启动成功 启用组件数：{}", clientComponentFactory.getComponents().size());
     }
 
     @Override
@@ -89,9 +95,9 @@ public class IotClientBootstrap implements InitializingBean, ApplicationListener
     public static <T> T getBean(Class<T> requiredClass) {
         return applicationContext.getBean(requiredClass);
     }
-
 //    @Bean("httpManager")
 //    @ConditionalOnMissingBean(HttpManager.class)
+
     public HttpManager httpManager() {
         return new OkHttpManager();
     }

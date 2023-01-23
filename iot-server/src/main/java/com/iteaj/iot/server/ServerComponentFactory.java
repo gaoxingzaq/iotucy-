@@ -86,4 +86,8 @@ public class ServerComponentFactory implements InitializingBean, BeanFactoryAwar
     public void setBeanFactory(BeanFactory beanFactory) throws BeansException {
         this.beanFactory = beanFactory;
     }
+
+    public int size() {
+        return this.tcpserverComponents.size() + this.udpServerComponents.size();
+    }
 }

@@ -38,6 +38,8 @@ import org.springframework.beans.factory.BeanFactoryAware;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
@@ -60,7 +62,7 @@ import java.util.stream.Collectors;
 import static com.iteaj.iot.CoreConst.*;
 
 /**
- * Create Date By 2017-09-06
+ * Create Date By 2021-09-06
  *  <h4>设备网络通信程序启动入口</h4>
  * @author teaj
  * @since 1.7
@@ -68,8 +70,7 @@ import static com.iteaj.iot.CoreConst.*;
 @Order(88158)
 @AutoConfigureAfter(IotCoreConfiguration.class)
 @EnableConfigurationProperties({IotServerProperties.class, DefaultUdpConnectProperties.class})
-public class IotServeBootstrap implements InitializingBean
-        , BeanFactoryAware, ApplicationListener<ApplicationStartedEvent> {
+public class IotServeBootstrap implements InitializingBean, BeanFactoryAware, ApplicationRunner {
 
     private final IotCoreProperties coreProperties;
     public static BeanFactory BEAN_FACTORY; //spring bean factory
@@ -89,13 +90,14 @@ public class IotServeBootstrap implements InitializingBean
 
     private static Logger logger = LoggerFactory.getLogger(IotServeBootstrap.class);
 
-    public IotServeBootstrap(IotCoreProperties coreProperties) {
+    public IotServeBootstrap(ApplicationContext applicationContext, IotThreadManager threadManager, IotCoreProperties coreProperties) {
+        this.threadManager = threadManager;
         this.coreProperties = coreProperties;
+        IotServeBootstrap.applicationContext = applicationContext;
     }
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        threadManager = BEAN_FACTORY.getBean(IotThreadManager.class);
         protocolHandler = BEAN_FACTORY.getBean(ProtocolBusinessHandler.class);
         protocolEncoder = BEAN_FACTORY.getBean(DeviceProtocolEncoder.class);
         COMPONENT_FACTORY = BEAN_FACTORY.getBean(ServerComponentFactory.class);
@@ -105,9 +107,7 @@ public class IotServeBootstrap implements InitializingBean
     }
 
     @Override
-    public void onApplicationEvent(ApplicationStartedEvent event) {
-        IotServeBootstrap.applicationContext = event.getApplicationContext();
-
+    public void run(ApplicationArguments args) throws Exception {
         try {
             IotServeBootstrap.BUSINESS_FACTORY = IotServeBootstrap.applicationContext.getBean(ServerProtocolHandleFactory.class);
             if(null == BUSINESS_FACTORY) {
@@ -115,6 +115,8 @@ public class IotServeBootstrap implements InitializingBean
             }
 
             doBind(applicationContext);
+
+            logger.info("IOT服务端应用启动成功 启用组件数：{}", COMPONENT_FACTORY.size());
         } catch (Exception exception) {
 
             // 异常关闭应用上下文
