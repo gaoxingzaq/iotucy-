@@ -91,26 +91,21 @@ public class IotServeBootstrap implements InitializingBean, BeanFactoryAware, Ap
     public IotServeBootstrap(ApplicationContext applicationContext, IotThreadManager threadManager, IotCoreProperties coreProperties) {
         this.threadManager = threadManager;
         this.coreProperties = coreProperties;
-        IotServeBootstrap.applicationContext = applicationContext;
+        this.applicationContext = applicationContext;
     }
 
     @Override
-    public void afterPropertiesSet() throws Exception {
-        protocolHandler = BEAN_FACTORY.getBean(ProtocolBusinessHandler.class);
-        protocolEncoder = BEAN_FACTORY.getBean(DeviceProtocolEncoder.class);
-        COMPONENT_FACTORY = BEAN_FACTORY.getBean(ServerComponentFactory.class);
-
-        //初始化Netty服务
-        initNettyServer();
-    }
+    public void afterPropertiesSet() throws Exception { }
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
         try {
-            IotServeBootstrap.BUSINESS_FACTORY = IotServeBootstrap.applicationContext.getBean(ServerProtocolHandleFactory.class);
             if(null == BUSINESS_FACTORY) {
                 throw new IllegalArgumentException("找不到业务工厂：" + ServerProtocolHandleFactory.class.getName());
             }
+
+            //初始化Netty服务
+            initNettyServer();
 
             doBind(applicationContext);
 
@@ -274,13 +269,13 @@ public class IotServeBootstrap implements InitializingBean, BeanFactoryAware, Ap
 
     @Bean
     public ServerProtocolHandleFactory deviceRequestBusinessFactory() {
-        return new ServerProtocolHandleFactory();
+        return BUSINESS_FACTORY = new ServerProtocolHandleFactory();
     }
 
     @Bean
     public ProtocolBusinessHandler businessHandler(ServerComponentFactory componentFactory
             , ServerProtocolHandleFactory handleFactory) {
-        return new ProtocolBusinessHandler(componentFactory, handleFactory);
+        return this.protocolHandler = new ProtocolBusinessHandler(componentFactory, handleFactory);
     }
 
     /**
@@ -289,7 +284,7 @@ public class IotServeBootstrap implements InitializingBean, BeanFactoryAware, Ap
      */
     @Bean
     public ServerComponentFactory serverComponentFactory() {
-        return new ServerComponentFactory();
+        return COMPONENT_FACTORY = new ServerComponentFactory();
     }
 
     /**
@@ -302,7 +297,7 @@ public class IotServeBootstrap implements InitializingBean, BeanFactoryAware, Ap
      */
     @Bean
     public DeviceProtocolEncoder deviceProtocolEncoder(ServerComponentFactory componentFactory) {
-        return new DeviceProtocolEncoder(componentFactory);
+        return this.protocolEncoder = new DeviceProtocolEncoder(componentFactory);
     }
 
     /**
@@ -356,14 +351,15 @@ public class IotServeBootstrap implements InitializingBean, BeanFactoryAware, Ap
      */
     @Bean("serverTimeoutProtocolManager")
     @ConditionalOnMissingBean(name = "serverTimeoutProtocolManager")
-    public ServerTimeoutProtocolManager serverTimeoutProtocolManager(ServerComponentFactory componentFactory) {
+    public ServerTimeoutProtocolManager serverTimeoutProtocolManager(ServerProtocolHandleFactory handleFactory
+            , ServerComponentFactory componentFactory, IotThreadManager threadManager) {
         List<ProtocolTimeoutStorage> storages = componentFactory.getTcpserverComponents()
                 .stream()
                 .filter(item->item.protocolTimeoutStorage() != null)
                 .map(item -> item.protocolTimeoutStorage())
                 .collect(Collectors.toList());
 
-        return new ServerTimeoutProtocolManager(storages);
+        return new ServerTimeoutProtocolManager(handleFactory, threadManager, storages);
     }
 
     @Bean
@@ -388,5 +384,6 @@ public class IotServeBootstrap implements InitializingBean, BeanFactoryAware, Ap
     public void setBeanFactory(BeanFactory beanFactory) throws BeansException {
         IotServeBootstrap.BEAN_FACTORY = beanFactory;
     }
+
 
 }

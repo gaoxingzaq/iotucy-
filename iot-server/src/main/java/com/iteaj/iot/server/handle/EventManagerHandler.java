@@ -30,8 +30,8 @@ import java.util.Optional;
 @ChannelHandler.Sharable
 public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBodyMessage> {
 
-    private static EventManagerHandler managerHandler;
     private ServerComponentFactory componentFactory;
+    private static EventManagerHandler managerHandler;
     private Logger logger = LoggerFactory.getLogger(getClass());
 
     public static EventManagerHandler getInstance(ServerComponentFactory componentFactory) {
@@ -86,7 +86,8 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
                                 , component.getName(), desc, equipCode, target);
                     }
                 } else {
-                    logger.warn("客户端超时下线({}) {} - 客户端编号: {} - 客户端地址: {} - 状态: 下线失败", component.getName(), desc, equipCode, target, future.cause());
+                    logger.warn("客户端超时下线({}) {} - 客户端编号: {} - 客户端地址: {} - 状态: 下线失败"
+                            , component.getName(), desc, equipCode, target, future.cause());
                 }
             });
         }

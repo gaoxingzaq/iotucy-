@@ -1,9 +1,9 @@
 package com.iteaj.iot.server;
 
 import com.iteaj.iot.*;
+import com.iteaj.iot.business.BusinessFactory;
 import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.server.protocol.ServerInitiativeProtocol;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 import java.util.concurrent.Executor;
@@ -17,15 +17,21 @@ import java.util.concurrent.Executor;
  */
 public class ServerTimeoutProtocolManager extends AbstractProtocolTimeoutManager {
 
-    @Autowired
+    private BusinessFactory businessFactory;
     private IotThreadManager iotThreadManager;
 
-    public ServerTimeoutProtocolManager(List<ProtocolTimeoutStorage> timeoutStorages) {
+    public ServerTimeoutProtocolManager(BusinessFactory businessFactory
+            , IotThreadManager threadManager, List<ProtocolTimeoutStorage> timeoutStorages) {
         super(timeoutStorages);
+        this.iotThreadManager = threadManager;
+        this.businessFactory = businessFactory;
     }
 
-    public ServerTimeoutProtocolManager(List<ProtocolTimeoutStorage> timeoutStorages, Executor executor) {
+    public ServerTimeoutProtocolManager(BusinessFactory businessFactory, IotThreadManager threadManager
+            , List<ProtocolTimeoutStorage> timeoutStorages, Executor executor) {
         super(timeoutStorages, executor);
+        this.iotThreadManager = threadManager;
+        this.businessFactory = businessFactory;
     }
 
     protected String protocolRemoveHandle(Protocol protocol) {
@@ -42,7 +48,7 @@ public class ServerTimeoutProtocolManager extends AbstractProtocolTimeoutManager
                    // 异步请求使用工作线程执行业务
                    iotThreadManager.getWorkerGroup().next().execute(() -> {
                        // 执行业务
-                       ((ServerInitiativeProtocol<?>) protocol).exec(IotServeBootstrap.BUSINESS_FACTORY);
+                       ((ServerInitiativeProtocol<?>) protocol).exec(this.businessFactory);
                    });
                }
            }
