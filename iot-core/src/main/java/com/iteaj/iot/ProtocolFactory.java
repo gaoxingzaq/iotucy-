@@ -1,12 +1,9 @@
 package com.iteaj.iot;
 
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 /**
  * <p>协议工厂</p>
- * Create Date By 2017-09-18
+ * Create Date By 2020-09-18
  * @author iteaj
  * @since 1.7
  */
@@ -14,7 +11,6 @@ public abstract class ProtocolFactory<T extends SocketMessage> implements IotPro
 
     /*报文管理器*/
     private ProtocolTimeoutStorage delegation;
-    private Logger logger = LoggerFactory.getLogger(getClass());
 
     public ProtocolFactory() { }
 
@@ -41,11 +37,7 @@ public abstract class ProtocolFactory<T extends SocketMessage> implements IotPro
     public AbstractProtocol remove(String key) {
         if(key == null) return null;
 
-        if(isExists(key)) { // 存在
-            return (AbstractProtocol) delegation.remove(key);
-        }
-
-        return null;
+        return (AbstractProtocol) delegation.remove(key);
     }
 
     @Override
