@@ -106,7 +106,7 @@ public class MqttConnectProperties extends ClientConnectProperties {
         super(remoteHost, remotePort, localHost, localPort, clientId);
         this.clientId = clientId;
         // keepAlive 默认10分钟检测一次
-        this.keepAlive = 10 * 60 * 1000;
+        this.keepAlive = 10 * 60;
         if(!StringUtils.hasText(this.clientId)) {
             throw new MqttClientException("clientId不能为空");
         }
