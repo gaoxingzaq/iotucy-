@@ -28,14 +28,7 @@ import javax.sql.DataSource;
 @Configuration
 @EnableScheduling
 @EnableConfigurationProperties(IotTaosProperties.class)
-public class IotTaosAutoConfiguration implements BeanFactoryAware {
-
-    public static BeanFactory beanFactory;
-
-    @Override
-    public void setBeanFactory(BeanFactory beanFactory) throws BeansException {
-        IotTaosAutoConfiguration.beanFactory = beanFactory;
-    }
+public class IotTaosAutoConfiguration {
 
     @Bean("taosJdbcTemplate")
     @ConditionalOnMissingBean(name = "taosJdbcTemplate")
