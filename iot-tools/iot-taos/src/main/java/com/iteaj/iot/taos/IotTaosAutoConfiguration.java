@@ -1,18 +1,13 @@
 package com.iteaj.iot.taos;
 
 import com.iteaj.iot.taos.proxy.TaosHandleProxyMatcher;
-import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.BeanCreationException;
 import org.springframework.beans.factory.BeanFactory;
-import org.springframework.beans.factory.BeanFactoryAware;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -25,7 +20,6 @@ import javax.sql.DataSource;
  * @author iteaj
  * @since 1.0
  */
-@Configuration
 @EnableScheduling
 @EnableConfigurationProperties(IotTaosProperties.class)
 public class IotTaosAutoConfiguration {
