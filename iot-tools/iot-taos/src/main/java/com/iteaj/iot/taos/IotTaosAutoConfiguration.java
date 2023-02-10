@@ -34,7 +34,11 @@ public class IotTaosAutoConfiguration {
     @ConditionalOnMissingBean(name = "taosDataSource")
     public DataSource taosDataSource(IotTaosProperties properties) {
         if(properties.getDatasource() == null) {
-            throw new BeanCreationException("未指定数据源类型[iot.taos.datasource.xx]");
+            throw new BeanCreationException("未配置数据源[iot.taos.datasource.xx]");
+        }
+
+        if(properties.getDatasource().getType() == null) {
+            throw new BeanCreationException("未指定数据源类型[iot.taos.datasource.type]");
         }
 
         return properties.getDatasource().build();
