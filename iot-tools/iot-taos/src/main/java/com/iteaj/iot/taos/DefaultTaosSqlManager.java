@@ -1,13 +1,11 @@
 package com.iteaj.iot.taos;
 
 import com.iteaj.iot.tools.db.DBMeta;
-import com.iteaj.iot.tools.db.rdbms.RdbmsMeta;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.BeanFactoryAware;
-import org.springframework.beans.factory.InitializingBean;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.util.CollectionUtils;
 
@@ -15,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class DefaultTaosSqlManager implements TaosSqlManager<TaosHandle>, BeanFactoryAware, InitializingBean {
+public class DefaultTaosSqlManager implements TaosSqlManager<TaosHandle>, BeanFactoryAware {
 
     private BeanFactory beanFactory;
 
@@ -24,6 +22,11 @@ public class DefaultTaosSqlManager implements TaosSqlManager<TaosHandle>, BeanFa
     private Logger logger = LoggerFactory.getLogger(getClass());
     private Map<Class<?>, SqlContext> sqlContextMap = new ConcurrentHashMap<>(16);
     private Map<String, SqlContext> tableNameAndSqlContextMap = new ConcurrentHashMap<>(16);
+
+    public DefaultTaosSqlManager(BeanFactory beanFactory, JdbcTemplate taosJdbcTemplate) {
+        this.beanFactory = beanFactory;
+        this.taosJdbcTemplate = taosJdbcTemplate;
+    }
 
     public TaosSqlMeta getDBMeta(Class<?> entityClass) {
         SqlContext sqlContext = sqlContextMap.get(entityClass);
@@ -156,8 +159,4 @@ public class DefaultTaosSqlManager implements TaosSqlManager<TaosHandle>, BeanFa
         this.beanFactory = beanFactory;
     }
 
-    @Override
-    public void afterPropertiesSet() throws Exception {
-        this.taosJdbcTemplate = beanFactory.getBean("taosJdbcTemplate", JdbcTemplate.class);
-    }
 }
