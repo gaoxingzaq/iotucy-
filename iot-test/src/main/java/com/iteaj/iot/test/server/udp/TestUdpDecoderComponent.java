@@ -1,7 +1,9 @@
 package com.iteaj.iot.test.server.udp;
 
 import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.server.component.DatagramPacketDecoderServerComponent;
+import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.test.IotTestProperties;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
@@ -33,6 +35,11 @@ public class TestUdpDecoderComponent extends DatagramPacketDecoderServerComponen
     @Override
     public String getName() {
         return "UDP";
+    }
+
+    @Override
+    protected ClientInitiativeProtocol<UdpTestMessage> instanceProtocol(UdpTestMessage message, ProtocolType type) {
+        return null;
     }
 
     @Override

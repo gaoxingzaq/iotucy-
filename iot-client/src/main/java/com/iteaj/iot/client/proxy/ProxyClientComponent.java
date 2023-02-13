@@ -1,11 +1,11 @@
 package com.iteaj.iot.client.proxy;
 
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.ClientProperties;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.component.TcpClientComponent;
-import com.iteaj.iot.AbstractProtocol;
-import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.proxy.ProxyClientMessage;
 import com.iteaj.iot.utils.UniqueIdGen;
 
@@ -46,9 +46,7 @@ public class ProxyClientComponent extends TcpClientComponent<ProxyClientMessage>
     }
 
     @Override
-    public AbstractProtocol getProtocol(ProxyClientMessage message) {
-        String messageId = message.getMessageId();
-
-        return remove(messageId);
+    protected ServerInitiativeProtocol instanceProtocol(ProxyClientMessage message, ProtocolType type) {
+        return null;
     }
 }

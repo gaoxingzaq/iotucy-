@@ -18,14 +18,6 @@ import org.springframework.util.StringUtils;
 public interface IotSocketServer {
 
     /**
-     * 监听的端口
-     * @see #config()
-     * @return
-     */
-    @Deprecated
-    int port();
-
-    /**
      * 服务端配置
      * @see ConnectProperties#getPort()
      * @see ConnectProperties#getHost()
@@ -49,16 +41,17 @@ public interface IotSocketServer {
         bind.addListener(future -> {
             SocketServerComponent serverComponent = IotServeBootstrap.getServerComponent(config().getPort());
 
+            Integer port = this.config().getPort();
             String host = this.config().getHost() == null ? "0.0.0.0" : this.config().getHost();
             if(future.isSuccess()) {
-                LOGGER.info("监听端口成功({}) 主机：{}:{} - 简介：{}", serverComponent.getName(), host, this.port(), serverComponent.getDesc());
+                LOGGER.info("监听端口成功({}) 主机：{}:{} - 简介：{}", serverComponent.getName(), host, port, serverComponent.getDesc());
             } else {
-                LOGGER.error("监听端口失败({}) 主机: {}:{} - 简介：{} - 异常信息: {}", serverComponent.getName(), host, this.port()
+                LOGGER.error("监听端口失败({}) 主机: {}:{} - 简介：{} - 异常信息: {}", serverComponent.getName(), host, port
                         , serverComponent.getDesc(), future.cause().getMessage(), future.cause());
 
                 Throwable cause = future.cause();
                 if(context instanceof ConfigurableApplicationContext) {
-                    LOGGER.warn("开启端口失败: {}, 将关闭Spring Application", this.port(), cause);
+                    LOGGER.warn("开启端口失败: {}, 将关闭Spring Application", port, cause);
                     if(((ConfigurableApplicationContext) context).isActive()) {
                         ((ConfigurableApplicationContext) context).close();
                         LOGGER.warn("关闭Spring Application: {} - 状态: 关闭完成", context.getApplicationName());

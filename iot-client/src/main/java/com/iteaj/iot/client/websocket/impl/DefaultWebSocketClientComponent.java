@@ -1,9 +1,11 @@
 package com.iteaj.iot.client.websocket.impl;
 
 import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.client.*;
 import com.iteaj.iot.client.codec.WebSocketClient;
+import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.client.websocket.WebSocketClientComponentAbstract;
 import com.iteaj.iot.client.websocket.WebSocketClientConnectProperties;
 import com.iteaj.iot.client.websocket.WebSocketClientListener;
@@ -49,6 +51,11 @@ public class DefaultWebSocketClientComponent extends WebSocketClientComponentAbs
     @Override
     public AbstractProtocol getProtocol(DefaultWebSocketClientMessage message) {
         return new DefaultWebSocketClientProtocol(message);
+    }
+
+    @Override
+    protected ServerInitiativeProtocol instanceProtocol(DefaultWebSocketClientMessage message, ProtocolType type) {
+        return null;
     }
 
     @Override

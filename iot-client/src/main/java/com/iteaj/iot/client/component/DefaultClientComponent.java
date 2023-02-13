@@ -1,9 +1,11 @@
 package com.iteaj.iot.client.component;
 
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.client.*;
 import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.IotProtocolFactory;
+import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.config.ConnectProperties;
 
 /**
@@ -95,6 +97,16 @@ public class DefaultClientComponent extends SocketClientComponent {
     }
 
     @Override
+    public AbstractProtocol getProtocol(SocketMessage message) {
+        throw new UnsupportedOperationException("不支持此方法");
+    }
+
+    @Override
+    protected ServerInitiativeProtocol instanceProtocol(ClientMessage message, ProtocolType type) {
+        throw new UnsupportedOperationException("不支持此方法");
+    }
+
+    @Override
     public Class<? extends ClientMessage> getMessageClass() {
         return this.messageClass;
     }
@@ -107,11 +119,6 @@ public class DefaultClientComponent extends SocketClientComponent {
     public SocketClientComponent setDesc(String desc) {
         this.desc = desc;
         return this;
-    }
-
-    @Override
-    public AbstractProtocol getProtocol(SocketMessage message) {
-        throw new UnsupportedOperationException("不支持此方法");
     }
 
 }

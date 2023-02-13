@@ -1,5 +1,6 @@
 package com.iteaj.iot.server.dtu;
 
+import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.CoreConst;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.ServerMessage;
@@ -25,6 +26,11 @@ public abstract class DtuDecoderServerComponent<M extends ServerMessage> extends
     public DtuDecoderServerComponent(ConnectProperties connectProperties, DtuMessageAware<M> dtuMessageAwareDelegation) {
         super(connectProperties);
         this.setDtuMessageAwareDelegation(dtuMessageAwareDelegation);
+    }
+
+    @Override
+    public AbstractProtocol getProtocol(M message) {
+        return DtuMessageDecoder.super.getProtocol(message);
     }
 
     /**

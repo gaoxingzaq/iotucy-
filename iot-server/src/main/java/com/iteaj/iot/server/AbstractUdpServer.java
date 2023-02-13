@@ -2,23 +2,13 @@ package com.iteaj.iot.server;
 
 import com.iteaj.iot.config.ConnectProperties;
 import io.netty.channel.ChannelInboundHandlerAdapter;
-import io.netty.channel.ChannelPipeline;
 
 public abstract class AbstractUdpServer implements IotSocketServer {
 
     private ConnectProperties config;
 
-    public AbstractUdpServer(int port) {
-        this.config = new ConnectProperties(port);
-    }
-
     public AbstractUdpServer(ConnectProperties config) {
         this.config = config;
-    }
-
-    @Override
-    public int port() {
-        return this.config.getPort();
     }
 
     @Override

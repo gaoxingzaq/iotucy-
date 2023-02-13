@@ -13,4 +13,9 @@ public class ProtocolFactoryDelegation<M extends SocketMessage> extends Protocol
     public AbstractProtocol getProtocol(M message) {
         return iotProtocolFactory.getProtocol(message);
     }
+
+    @Override
+    protected AbstractProtocol<M> instanceProtocol(M message, ProtocolType type) {
+        return null;
+    }
 }

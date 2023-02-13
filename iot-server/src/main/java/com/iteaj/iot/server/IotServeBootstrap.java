@@ -155,16 +155,15 @@ public class IotServeBootstrap implements InitializingBean, BeanFactoryAware, Ap
     protected void doSocketChannelInitializer(SocketChannel ch, ChannelPipeline p, int port) {
         SocketServerComponent serverComponent = COMPONENT_FACTORY.getByPort(port);
         if(serverComponent instanceof TcpServerComponent) {
-            IotSocketServer iotSocketServer = serverComponent.deviceServer();
-            if(iotSocketServer instanceof BeanFactoryAware) {
-                ((BeanFactoryAware) iotSocketServer).setBeanFactory(BEAN_FACTORY);
+            if(serverComponent instanceof BeanFactoryAware) {
+                ((BeanFactoryAware) serverComponent).setBeanFactory(BEAN_FACTORY);
             }
 
             // 设置编码器
             p.addFirst(SERVER_ENCODER_HANDLER, protocolEncoder);
 
             // 设置解码器
-            final ChannelInboundHandlerAdapter decoder = iotSocketServer.getMessageDecoder();
+            final ChannelInboundHandlerAdapter decoder = serverComponent.getMessageDecoder();
             if(decoder == null) {
                 throw new ProtocolException("未指定设备报文解码器：" + serverComponent.getName());
             }
@@ -178,7 +177,7 @@ public class IotServeBootstrap implements InitializingBean, BeanFactoryAware, Ap
             p.addFirst(SERVER_DECODER_HANDLER, decoder);
 
             // 有一个值设定, 就启用
-            final ConnectProperties config = iotSocketServer.config();
+            final ConnectProperties config = serverComponent.config();
             if(config.getReaderIdleTime() > 0 || config.getAllIdleTime() > 0
                     || config.getWriterIdleTime() > 0) {
                 p.addLast(IDLE_STATE_EVENT_HANDLER, new IdleStateHandler(config.getReaderIdleTime()
@@ -205,10 +204,10 @@ public class IotServeBootstrap implements InitializingBean, BeanFactoryAware, Ap
 
     protected void doBind(final ApplicationContext context){
         // 监听TCP端口
-        COMPONENT_FACTORY.getTcpserverComponents().forEach(item -> item.deviceServer().doBind(tcpBootstrap, context));
+        COMPONENT_FACTORY.getTcpserverComponents().forEach(item -> item.doBind(tcpBootstrap, context));
 
         // 监听UDP端口
-        COMPONENT_FACTORY.getUdpServerComponents().forEach(item -> item.deviceServer().doBind(getUdpBootstrap(item), context));
+        COMPONENT_FACTORY.getUdpServerComponents().forEach(item -> item.doBind(getUdpBootstrap(item), context));
     }
 
     private AbstractBootstrap getUdpBootstrap(UdpServerComponent serverComponent) {
@@ -217,13 +216,11 @@ public class IotServeBootstrap implements InitializingBean, BeanFactoryAware, Ap
         return handler.handler(new ChannelInitializer<NioDatagramChannel>() {
             @Override
             protected void initChannel(NioDatagramChannel ch) throws Exception {
-                IotSocketServer iotSocketServer = serverComponent.deviceServer();
-
                 // 设置编码器
                 ch.pipeline().addFirst(SERVER_ENCODER_HANDLER, udpProtocolEncoder);
 
                 // 新增解码器到处理链第一个位置
-                final ChannelInboundHandlerAdapter decoder = iotSocketServer.getMessageDecoder();
+                final ChannelInboundHandlerAdapter decoder = serverComponent.getMessageDecoder();
                 if (decoder == null) {
                     throw new ProtocolException("未指定设备报文解码器：" + serverComponent.getName());
                 }

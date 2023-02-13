@@ -4,14 +4,13 @@ import com.iteaj.iot.*;
 import com.iteaj.iot.codec.SocketMessageDecoder;
 import com.iteaj.iot.codec.filter.CombinedFilter;
 import com.iteaj.iot.config.ConnectProperties;
-import com.iteaj.iot.server.component.TcpDecoderServerComponent;
 import com.iteaj.iot.server.manager.DevicePipelineManager;
+import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
+import io.netty.channel.ChannelPipeline;
 import io.netty.util.ReferenceCounted;
-import io.netty.util.concurrent.EventExecutor;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.BeanInitializationException;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.GenericTypeResolver;
@@ -22,8 +21,8 @@ import java.util.Optional;
 /**
  * 用来封装需要监听在TCP端口的设备的所需要的服务端组件
  */
-public abstract class SocketServerComponent<M extends ServerMessage, R extends ReferenceCounted>
-        implements FrameworkComponent, IotSocketServer, InitializingBean, SocketMessageDecoder<R> {
+public abstract class SocketServerComponent<M extends ServerMessage, R extends ReferenceCounted> extends ProtocolFactory<M>
+        implements FrameworkComponent, IotSocketServer, SocketMessageDecoder<R> {
 
     private long startTime;
     /**
@@ -34,14 +33,12 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
     private Constructor<M> constructor;
     private DeviceManager deviceManager;
     private IotThreadManager threadManager;
-    private IotSocketServer iotSocketServer;
-    private IotProtocolFactory protocolFactory;
     private ConnectProperties connectProperties;
-    private ProtocolTimeoutStorage protocolTimeoutManager;
 
     public SocketServerComponent(ConnectProperties connectProperties) {
         this.override = true;
         this.connectProperties = connectProperties;
+        this.setDelegation(protocolTimeoutStorage());
     }
 
     @Override
@@ -50,34 +47,13 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
         this.startTime = System.currentTimeMillis();
     }
 
-    /**
-     * 创建设备服务端
-     * @return
-     */
-    public final IotSocketServer deviceServer() {
-        if(this.iotSocketServer != null)
-            return this.iotSocketServer;
-
-        this.iotSocketServer = createDeviceServer();
-        if(this.iotSocketServer == null)
-            throw new IllegalStateException("未指定设备服务端对象: " + IotSocketServer.class.getName() + "在设备组件对象中: " + getClass().getSimpleName());
-
-        return iotSocketServer;
-    }
-
-    @Override
-    public int port() {
-        return this.connectProperties.getPort();
-    }
-
     @Override
     public ConnectProperties config() {
         return this.connectProperties;
     }
 
-    protected IotSocketServer createDeviceServer() {
-        return this;
-    }
+    @Override
+    protected abstract ClientInitiativeProtocol<M> instanceProtocol(M message, ProtocolType type);
 
     /**
      * 写出报文
@@ -133,27 +109,15 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
      * 创建协议工厂
      * @return
      */
-    public final IotProtocolFactory protocolFactory() {
-        if(this.protocolFactory != null) {
-            return this.protocolFactory;
-        }
-
-        this.protocolFactory = createProtocolFactory();
-        if(this.protocolFactory == null) {
-            throw new BeanInitializationException("组件["+getClass().getSimpleName()+"]未创建协议工厂实例["+ProtocolFactory.class.getSimpleName()+"]");
-        }
-
-        if(this.protocolFactory instanceof ProtocolFactory) {
-            ProtocolFactory protocolFactory = (ProtocolFactory) this.protocolFactory;
-            if (protocolFactory.getDelegation() == null) {
-                protocolFactory.setDelegation(protocolTimeoutStorage());
-            }
-        }
-
-        return this.protocolFactory;
+    public IotProtocolFactory protocolFactory() {
+        return this;
     }
 
-    protected abstract IotProtocolFactory createProtocolFactory();
+    @Override
+    public void init(Object... args) {
+        this.deviceManager = createDeviceManager();
+        this.doInitChannel((ChannelPipeline) args[0]);
+    }
 
     /**
      * 创建设备管理器
@@ -213,11 +177,11 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
     }
 
     public final ProtocolTimeoutStorage protocolTimeoutStorage() {
-        if(protocolTimeoutManager != null) {
-            return this.protocolTimeoutManager;
+        if(getDelegation() != null) {
+            return this.getDelegation();
         }
 
-        return this.protocolTimeoutManager = doCreateProtocolTimeoutStorage();
+        return doCreateProtocolTimeoutStorage();
     }
 
     /**
@@ -226,13 +190,6 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
      */
     protected ProtocolTimeoutStorage doCreateProtocolTimeoutStorage() {
         return new ProtocolTimeoutStorage(getName());
-    }
-
-    @Override
-    public void afterPropertiesSet() throws Exception {
-        deviceServer();
-        protocolFactory();
-        this.deviceManager = createDeviceManager();
     }
 
     @Autowired

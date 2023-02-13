@@ -1,9 +1,11 @@
 package com.iteaj.iot.test.client.mutual;
 
 import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.component.TcpClientComponent;
+import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandler;
@@ -51,5 +53,10 @@ public class MutualClientTestComponent extends TcpClientComponent<MutualClientMe
     @Override
     public AbstractProtocol getProtocol(MutualClientMessage message) {
         return new MutualClientTestProtocol(message);
+    }
+
+    @Override
+    protected ServerInitiativeProtocol instanceProtocol(MutualClientMessage message, ProtocolType type) {
+        return null;
     }
 }

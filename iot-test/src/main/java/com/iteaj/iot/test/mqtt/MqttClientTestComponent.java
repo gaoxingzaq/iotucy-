@@ -1,10 +1,12 @@
 package com.iteaj.iot.test.mqtt;
 
 import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.client.mqtt.MqttClientComponent;
 import com.iteaj.iot.client.mqtt.MqttConnectProperties;
 import com.iteaj.iot.client.mqtt.message.MqttMessageHead;
+import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.test.IotTestProperties;
 import com.iteaj.iot.test.TestMultiClientManager;
 import com.iteaj.iot.test.TestProtocolType;
@@ -68,5 +70,10 @@ public class MqttClientTestComponent extends MqttClientComponent<MqttClientTestM
         } else {
             return null;
         }
+    }
+
+    @Override
+    protected ServerInitiativeProtocol instanceProtocol(MqttClientTestMessage message, ProtocolType type) {
+        return null;
     }
 }

@@ -1,6 +1,7 @@
 package com.iteaj.iot.test.client.fixed;
 
 import com.iteaj.iot.CoreConst;
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.TcpSocketClient;
@@ -8,6 +9,7 @@ import com.iteaj.iot.client.codec.FixedLengthFrameClient;
 import com.iteaj.iot.client.component.FixedLengthFrameClientComponent;
 import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.test.ClientSnGen;
 import com.iteaj.iot.test.IotTestProperties;
@@ -54,6 +56,11 @@ public class FixedLengthClientComponent extends FixedLengthFrameClientComponent<
             return new FixedLengthServerRequestProtocol(message);
         }
 
+        return null;
+    }
+
+    @Override
+    protected ServerInitiativeProtocol instanceProtocol(FixedLengthClientMessage message, ProtocolType type) {
         return null;
     }
 }

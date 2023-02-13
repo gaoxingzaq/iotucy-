@@ -1,10 +1,10 @@
 package com.iteaj.iot.plc.siemens;
 
-import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.component.TcpClientComponent;
-import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.plc.PlcException;
 
 /**
@@ -42,8 +42,14 @@ public class SiemensS7Component extends TcpClientComponent<SiemensS7Message> {
         return getName();
     }
 
+    /**
+     * 西门子plc的协议都是客户端主动协议
+     * @param message
+     * @param type
+     * @return
+     */
     @Override
-    public AbstractProtocol getProtocol(SiemensS7Message message) {
-        return remove(message.getMessageId());
+    protected ServerInitiativeProtocol instanceProtocol(SiemensS7Message message, ProtocolType type) {
+        return null;
     }
 }

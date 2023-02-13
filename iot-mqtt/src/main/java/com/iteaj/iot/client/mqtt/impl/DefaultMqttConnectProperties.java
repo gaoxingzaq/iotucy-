@@ -17,16 +17,28 @@ public class DefaultMqttConnectProperties extends MqttConnectProperties {
         super(DEFAULT_CLIENT);
     }
 
+    public DefaultMqttConnectProperties(String clientId, MqttListener listener) {
+        this(clientId, (List<MqttTopicSubscription>) null, listener);
+    }
+
     public DefaultMqttConnectProperties(String clientId, List<MqttTopicSubscription> topics, MqttListener listener) {
         super(clientId);
         this.topics = topics;
         this.listener = listener;
     }
 
+    public DefaultMqttConnectProperties(String remoteHost, String clientId, MqttListener listener) {
+        this(remoteHost, clientId, null, listener);
+    }
+
     public DefaultMqttConnectProperties(String remoteHost, String clientId, List<MqttTopicSubscription> topics, MqttListener listener) {
         super(remoteHost, clientId);
         this.topics = topics;
         this.listener = listener;
+    }
+
+    public DefaultMqttConnectProperties(String remoteHost, Integer remotePort, String clientId, MqttListener listener) {
+        this(remoteHost, remotePort, clientId, null, listener);
     }
 
     public DefaultMqttConnectProperties(String remoteHost, Integer remotePort, String clientId, List<MqttTopicSubscription> topics, MqttListener listener) {

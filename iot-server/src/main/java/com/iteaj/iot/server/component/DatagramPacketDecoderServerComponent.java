@@ -66,23 +66,8 @@ public abstract class DatagramPacketDecoderServerComponent<M extends UdpServerMe
     }
 
     @Override
-    protected IotSocketServer createDeviceServer() {
-        return this;
-    }
-
-    @Override
-    protected IotProtocolFactory createProtocolFactory() {
-        return this.delegation;
-    }
-
-    @Override
-    public Protocol add(String key, Protocol protocol, long timeout) {
+    public AbstractProtocol add(String key, Protocol protocol, long timeout) {
         return this.delegation.add(key, protocol, timeout);
-    }
-
-    @Override
-    public void init(Object... args) {
-        this.doInitChannel((ChannelPipeline) args[0]);
     }
 
 }

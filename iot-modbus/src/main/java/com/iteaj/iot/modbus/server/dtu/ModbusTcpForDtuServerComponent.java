@@ -2,11 +2,13 @@ package com.iteaj.iot.modbus.server.dtu;
 
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.Protocol;
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpMessageBuilder;
 import com.iteaj.iot.server.dtu.DtuDecoderServerComponent;
 import com.iteaj.iot.server.dtu.DtuMessageType;
+import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 
@@ -45,6 +47,11 @@ public class ModbusTcpForDtuServerComponent<M extends ModbusTcpForDtuMessage> ex
     @Override
     public AbstractProtocol doGetProtocol(M message) {
         return remove(message.getHead().getMessageId());
+    }
+
+    @Override
+    protected ClientInitiativeProtocol<M> instanceProtocol(M message, ProtocolType type) {
+        return null;
     }
 
     @Override

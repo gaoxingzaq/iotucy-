@@ -1,11 +1,13 @@
 package com.iteaj.iot.client.mqtt.gateway;
 
 import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.MultiClientManager;
 import com.iteaj.iot.client.mqtt.MessagePublishListener;
 import com.iteaj.iot.client.mqtt.MqttClientComponent;
 import com.iteaj.iot.client.mqtt.MqttConnectProperties;
+import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import io.netty.handler.codec.mqtt.MqttPublishMessage;
 import io.netty.handler.codec.mqtt.MqttTopicSubscription;
 
@@ -52,12 +54,12 @@ public class MqttGatewayComponent extends MqttClientComponent<MqttGatewayMessage
     }
 
     @Override
-    public AbstractProtocol getProtocol(MqttGatewayMessage message) {
+    protected List<MqttTopicSubscription> doSubscribe(MqttConnectProperties client) {
         return null;
     }
 
     @Override
-    protected List<MqttTopicSubscription> doSubscribe(MqttConnectProperties client) {
+    protected ServerInitiativeProtocol instanceProtocol(MqttGatewayMessage message, ProtocolType type) {
         return null;
     }
 }

@@ -1,12 +1,10 @@
 package com.iteaj.iot.modbus.client.tcp;
 
-import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.SocketMessage;
-import com.iteaj.iot.client.ClientConnectProperties;
-import com.iteaj.iot.client.ClientProtocolException;
-import com.iteaj.iot.client.MultiClientManager;
-import com.iteaj.iot.client.TcpSocketClient;
+import com.iteaj.iot.client.*;
 import com.iteaj.iot.client.component.TcpClientComponent;
+import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 
@@ -55,9 +53,16 @@ public class ModbusTcpClientComponent<M extends ModbusTcpClientMessage> extends 
         return DESC;
     }
 
+    /**
+     * modbus tcp 客户端得所有协议都是客户端主动协议
+     * @see #getProtocol(ClientMessage)
+     * @param message
+     * @param type
+     * @return
+     */
     @Override
-    public AbstractProtocol getProtocol(M message) {
-        return remove(message.getHead().getMessageId());
+    protected ServerInitiativeProtocol instanceProtocol(M message, ProtocolType type) {
+        return null;
     }
 
 }

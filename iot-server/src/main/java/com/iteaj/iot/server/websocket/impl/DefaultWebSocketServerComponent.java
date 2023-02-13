@@ -1,7 +1,9 @@
 package com.iteaj.iot.server.websocket.impl;
 
 import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.server.websocket.WebSocketServerComponentAbstract;
 
 /**
@@ -31,6 +33,11 @@ public class DefaultWebSocketServerComponent extends WebSocketServerComponentAbs
     @Override
     public AbstractProtocol getProtocol(DefaultWebSocketServerMessage message) {
         return new DefaultWebSocketServerProtocol(message);
+    }
+
+    @Override
+    protected ClientInitiativeProtocol<DefaultWebSocketServerMessage> instanceProtocol(DefaultWebSocketServerMessage message, ProtocolType type) {
+        return null;
     }
 
     @Override

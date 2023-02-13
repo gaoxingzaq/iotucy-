@@ -1,8 +1,10 @@
 package com.iteaj.iot.test.client.line;
 
 import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.component.SingleTcpClientComponent;
+import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.codec.adapter.LineBasedFrameMessageDecoderAdapter;
 import com.iteaj.iot.test.TestProtocolType;
 import com.iteaj.iot.test.message.line.LineMessageHead;
@@ -29,6 +31,11 @@ public class LineClientComponent extends SingleTcpClientComponent<LineClientMess
         } else {
             return null;
         }
+    }
+
+    @Override
+    protected ServerInitiativeProtocol instanceProtocol(LineClientMessage message, ProtocolType type) {
+        return null;
     }
 
     @Override

@@ -1,8 +1,10 @@
 package com.iteaj.iot.server.udp.impl;
 
 import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.component.DatagramPacketDecoderServerComponent;
+import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
 
 public class DefaultUdpServerComponent extends DatagramPacketDecoderServerComponent<DefaultUdpServerMessage> {
 
@@ -18,6 +20,11 @@ public class DefaultUdpServerComponent extends DatagramPacketDecoderServerCompon
     @Override
     public AbstractProtocol getProtocol(DefaultUdpServerMessage message) {
         return new DefaultUdpServerProtocol(message);
+    }
+
+    @Override
+    protected ClientInitiativeProtocol<DefaultUdpServerMessage> instanceProtocol(DefaultUdpServerMessage message, ProtocolType type) {
+        return null;
     }
 
     @Override

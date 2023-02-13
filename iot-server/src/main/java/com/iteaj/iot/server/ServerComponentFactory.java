@@ -46,11 +46,6 @@ public class ServerComponentFactory implements InitializingBean, BeanFactoryAwar
         final ObjectProvider<SocketServerComponent> beanProvider = this.beanFactory.getBeanProvider(SocketServerComponent.class);
 
         beanProvider.stream().forEach(component -> {
-            IotSocketServer deviceServer = component.deviceServer();
-            if(null == deviceServer) {
-                throw new IllegalArgumentException("未指定设备服务对象: DeviceServerComponent.deviceServer()");
-            }
-
             if(component instanceof TcpServerComponent) {
                 tcpserverComponents.add((TcpServerComponent) component);
             }
@@ -59,7 +54,7 @@ public class ServerComponentFactory implements InitializingBean, BeanFactoryAwar
                 udpServerComponents.add((UdpServerComponent) component);
             }
 
-            int port = deviceServer.port();
+            int port = component.config().getPort();
             if(port <= 0 || port > 65535)
                 throw new BeanInitializationException("服务端组件: " + component.getName() + "使用错误的端口: " + port);
 
@@ -67,7 +62,7 @@ public class ServerComponentFactory implements InitializingBean, BeanFactoryAwar
             final SocketServerComponent serverComponent = componentMap.get(port);
             if(serverComponent != null) {
                 throw new BeanInitializationException(serverComponent.getName()
-                        + "和" + component.getName() + "使用同一个端口: " + deviceServer.port());
+                        + "和" + component.getName() + "使用同一个端口: " + component.config().getPort());
             }
 
             // 每种设备组件的报文类型不能为空, 且不能和其他的设备组件的报文相同

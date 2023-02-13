@@ -1,9 +1,11 @@
 package com.iteaj.iot.server.dtu.impl;
 
 import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.dtu.DtuMessageAware;
 import com.iteaj.iot.server.dtu.DtuDecoderServerComponent;
+import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 
@@ -33,5 +35,10 @@ public class CommonDtuServerComponent extends DtuDecoderServerComponent<CommonDt
     @Override
     public AbstractProtocol doGetProtocol(CommonDtuServerMessage message) {
         return remove(message.getHead().getMessageId());
+    }
+
+    @Override
+    protected ClientInitiativeProtocol<CommonDtuServerMessage> instanceProtocol(CommonDtuServerMessage message, ProtocolType type) {
+        return null;
     }
 }

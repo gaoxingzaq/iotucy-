@@ -2,11 +2,13 @@ package com.iteaj.iot.simulator;
 
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.CoreConst;
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.MultiClientManager;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.component.TcpClientComponent;
+import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.simulator.dtu.SimulatorDtuClient;
 import com.iteaj.iot.simulator.dtu.SimulatorDtuConnectProperties;
 import io.netty.buffer.ByteBuf;
@@ -64,4 +66,10 @@ public class SimulatorClientComponent extends TcpClientComponent<SimulatorClient
     public AbstractProtocol getProtocol(SimulatorClientMessage message) {
         return message.getProperties().getProtocol(message);
     }
+
+    @Override
+    protected ServerInitiativeProtocol instanceProtocol(SimulatorClientMessage message, ProtocolType type) {
+        return null;
+    }
+
 }

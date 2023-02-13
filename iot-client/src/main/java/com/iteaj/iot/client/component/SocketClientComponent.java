@@ -3,6 +3,7 @@ package com.iteaj.iot.client.component;
 import com.iteaj.iot.*;
 import com.iteaj.iot.client.*;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
+import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.codec.SocketMessageDecoder;
 import com.iteaj.iot.codec.filter.CombinedFilter;
 import io.netty.channel.ChannelFuture;
@@ -71,6 +72,9 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
 
         return socketMessage;
     }
+
+    @Override
+    protected abstract ServerInitiativeProtocol<M> instanceProtocol(M message, ProtocolType type);
 
     @Override
     public void init(Object ...args) {

@@ -1,8 +1,10 @@
 package com.iteaj.iot.test.server.breaker;
 
 import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.component.LengthFieldBasedFrameDecoderServerComponent;
+import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.test.BreakerProtocolType;
 
 import java.nio.ByteOrder;
@@ -27,6 +29,11 @@ public class BreakerServerComponent extends LengthFieldBasedFrameDecoderServerCo
             return new DataAcceptProtocol(message);
         }
 
+        return null;
+    }
+
+    @Override
+    protected ClientInitiativeProtocol<BreakerServerMessage> instanceProtocol(BreakerServerMessage message, ProtocolType type) {
         return null;
     }
 

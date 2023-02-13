@@ -1,11 +1,13 @@
 package com.iteaj.iot.client;
 
 import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.proxy.ProxyClientType;
 import com.iteaj.iot.proxy.ProxyServerMessage;
 import com.iteaj.iot.server.component.LengthFieldBasedFrameDecoderServerComponent;
+import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.server.protocol.HeartbeatProtocol;
 
 import java.nio.ByteOrder;
@@ -38,6 +40,11 @@ public class ClientProxyServerComponent extends LengthFieldBasedFrameDecoderServ
                 return new ClientProxyServerProtocol(message).setFailEx(e).setExecStatus(ExecStatus.fail);
             }
         }
+    }
+
+    @Override
+    protected ClientInitiativeProtocol<ProxyServerMessage> instanceProtocol(ProxyServerMessage message, ProtocolType type) {
+        return null;
     }
 
     @Override

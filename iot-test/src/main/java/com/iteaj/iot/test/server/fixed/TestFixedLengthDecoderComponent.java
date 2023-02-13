@@ -1,8 +1,10 @@
 package com.iteaj.iot.test.server.fixed;
 
 import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.component.FixedLengthFrameDecoderServerComponent;
+import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.server.protocol.HeartbeatProtocol;
 import com.iteaj.iot.test.TestProtocolType;
 
@@ -31,6 +33,11 @@ public class TestFixedLengthDecoderComponent extends FixedLengthFrameDecoderServ
             return remove(message.getHead().getMessageId());
         }
 
+    }
+
+    @Override
+    protected ClientInitiativeProtocol<FixedLengthServerMessage> instanceProtocol(FixedLengthServerMessage message, ProtocolType type) {
+        return null;
     }
 
     @Override

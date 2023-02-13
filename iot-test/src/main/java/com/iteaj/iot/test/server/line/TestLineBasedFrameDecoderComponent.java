@@ -1,8 +1,10 @@
 package com.iteaj.iot.test.server.line;
 
 import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.component.LineBasedFrameDecoderServerComponent;
+import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.server.protocol.HeartbeatProtocol;
 import com.iteaj.iot.test.TestProtocolType;
 import com.iteaj.iot.test.message.TMessageHead;
@@ -34,6 +36,11 @@ public class TestLineBasedFrameDecoderComponent extends LineBasedFrameDecoderSer
         } else {
             return new LineClientInitiativeProtocol(message);
         }
+    }
+
+    @Override
+    protected ClientInitiativeProtocol<LineMessage> instanceProtocol(LineMessage message, ProtocolType type) {
+        return null;
     }
 
     @Override

@@ -1,9 +1,10 @@
 package com.iteaj.iot.plc.omron;
 
-import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.component.TcpClientComponent;
+import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 
 /**
  * 欧姆龙PLC编解码组件
@@ -36,8 +37,14 @@ public class OmronComponent extends TcpClientComponent<OmronMessage> {
         return OmronMessage.class;
     }
 
+    /**
+     * 欧姆龙plc的协议都是客户端主动协议
+     * @param message
+     * @param type
+     * @return
+     */
     @Override
-    public AbstractProtocol getProtocol(OmronMessage message) {
-        return remove(message.getMessageId());
+    protected ServerInitiativeProtocol instanceProtocol(OmronMessage message, ProtocolType type) {
+        return null;
     }
 }

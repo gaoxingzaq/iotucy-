@@ -58,8 +58,9 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
         IotTestProperties.TestMqttConnectProperties config = properties.getMqtt();
 
         if(defaultMqttComponent != null) {
+            String subscriptionClientId = "Iot:Client:Listener";
             defaultMqttComponent.createNewClientAndConnect(new DefaultMqttConnectProperties(config.getHost()
-                    , config.getPort(), "Iot:Client:Listener", Arrays.asList(new MqttTopicSubscription("iteaj/subscription/create/#", MqttQoS.AT_LEAST_ONCE)), protocol -> {
+                    , config.getPort(), subscriptionClientId, protocol -> {
 
                 DefaultMqttConnectProperties properties = protocol.requestMessage().getProperties();
                 byte[] message = protocol.requestMessage().getMessage();
@@ -67,15 +68,15 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
                 if(value.equals("iteaj/subscription/create")) {
                     logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, defaultMqttComponent.getName()
                             , "createNewClientAndConnect(DefaultMqttConnectProperties)", properties.getClientId(), "通过" );
-                    defaultMqttComponent.unsubscribe("iteaj/subscription/create/#", "Iot:Client:Listener").addListener(future -> {
+                    defaultMqttComponent.unsubscribe("iteaj/subscription/create/#", subscriptionClientId).addListener(future -> {
                         if(future.isSuccess()) {
-                            new DefaultMqttPublishProtocol("iteaj/unsubscription/create".getBytes(StandardCharsets.UTF_8), "iteaj/subscription/create/68").request();
+//                            new DefaultMqttPublishProtocol("iteaj/unsubscription/create".getBytes(StandardCharsets.UTF_8), "iteaj/subscription/create/68").request();
                         }
                     });
                 } else if(value.equals("iteaj/subscription/newAdd")) {
                     logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, defaultMqttComponent.getName()
                             , "subscribe", properties.getClientId(), "通过" );
-                    defaultMqttComponent.unsubscribe("iteaj/subscription/newAdd/#", "Iot:Client:Listener").addListener(future -> {
+                    defaultMqttComponent.unsubscribe("iteaj/subscription/newAdd/#", subscriptionClientId).addListener(future -> {
                         if(future.isSuccess()) {
                             new DefaultMqttPublishProtocol("iteaj/unsubscription/newAdd".getBytes(StandardCharsets.UTF_8), "iteaj/subscription/newAdd/68").request();
                         }
@@ -89,7 +90,8 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
 
             scheduler.schedule(() -> {
                 // subscribe测试
-                defaultMqttComponent.subscribe("iteaj/subscription/newAdd/#", MqttQoS.AT_LEAST_ONCE, "Iot:Client:Listener");
+                defaultMqttComponent.subscribe("iteaj/subscription/create/#", MqttQoS.AT_LEAST_ONCE, subscriptionClientId);
+                defaultMqttComponent.subscribe("iteaj/subscription/newAdd/#", MqttQoS.AT_LEAST_ONCE, subscriptionClientId);
 
                 new DefaultMqttPublishProtocol("iteaj/subscription/create".getBytes(StandardCharsets.UTF_8), "iteaj/subscription/create/68").request();
                 new DefaultMqttPublishProtocol("iteaj/subscription/newAdd".getBytes(StandardCharsets.UTF_8), "iteaj/subscription/newAdd/68").request();

@@ -1,9 +1,11 @@
 package com.iteaj.iot.client.mqtt.impl;
 
 import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.client.MultiClientManager;
 import com.iteaj.iot.client.mqtt.*;
+import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import io.netty.handler.codec.mqtt.MqttTopicSubscription;
 import org.springframework.util.CollectionUtils;
 
@@ -50,6 +52,12 @@ public class DefaultMqttComponent extends MqttClientComponent<DefaultMqttMessage
     }
 
     @Override
+    protected ServerInitiativeProtocol instanceProtocol(DefaultMqttMessage message, ProtocolType type) {
+        throw new UnsupportedOperationException("已经覆写了[getProtocol]方法");
+    }
+
+
+    @Override
     protected List<MqttTopicSubscription> doSubscribe(MqttConnectProperties client) {
         // 客户端订阅
         if(!CollectionUtils.isEmpty(((DefaultMqttConnectProperties) client).getTopics())) {
@@ -89,7 +97,7 @@ public class DefaultMqttComponent extends MqttClientComponent<DefaultMqttMessage
                 return listener;
             }
         } else {
-            throw new MqttClientException("");
+            throw new MqttClientException("请使用配置对象["+DefaultMqttConnectProperties.class.getSimpleName()+"]");
         }
     }
 

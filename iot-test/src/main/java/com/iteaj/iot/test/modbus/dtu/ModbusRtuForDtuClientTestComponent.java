@@ -1,11 +1,13 @@
 package com.iteaj.iot.test.modbus.dtu;
 
 import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.codec.SimpleChannelInboundClient;
 import com.iteaj.iot.client.component.SimpleChannelInboundClientComponent;
+import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.server.dtu.protocol.DtuDeviceSnProtocol;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
@@ -85,5 +87,10 @@ public class ModbusRtuForDtuClientTestComponent extends SimpleChannelInboundClie
     @Override
     public AbstractProtocol getProtocol(ModbusRtuForDtuClientTestMessage message) {
         return new ModbusRtuForDtuClientTestProtocol(message);
+    }
+
+    @Override
+    protected ServerInitiativeProtocol instanceProtocol(ModbusRtuForDtuClientTestMessage message, ProtocolType type) {
+        return null;
     }
 }

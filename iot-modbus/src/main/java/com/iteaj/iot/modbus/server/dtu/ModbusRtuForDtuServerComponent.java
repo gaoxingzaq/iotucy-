@@ -1,9 +1,11 @@
 package com.iteaj.iot.modbus.server.dtu;
 
 import com.iteaj.iot.AbstractProtocol;
+import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.dtu.DtuMessageType;
 import com.iteaj.iot.server.dtu.DtuDecoderServerComponent;
+import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
 
 /**
  * 适用于：对于Dtu连网的且设备使用Modbus Rtu协议进行数据交互的情况
@@ -36,6 +38,11 @@ public class ModbusRtuForDtuServerComponent<M extends ModbusRtuForDtuMessage> ex
     @Override
     public AbstractProtocol doGetProtocol(ModbusRtuForDtuMessage message) {
         return remove(message.getHead().getMessageId());
+    }
+
+    @Override
+    protected ClientInitiativeProtocol<M> instanceProtocol(M message, ProtocolType type) {
+        return null;
     }
 
     @Override
