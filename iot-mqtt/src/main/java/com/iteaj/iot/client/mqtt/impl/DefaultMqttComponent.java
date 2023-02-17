@@ -59,22 +59,7 @@ public class DefaultMqttComponent extends MqttClientComponent<DefaultMqttMessage
 
     @Override
     protected List<MqttTopicSubscription> doSubscribe(MqttConnectProperties client) {
-        // 客户端订阅
-        if(!CollectionUtils.isEmpty(((DefaultMqttConnectProperties) client).getTopics())) {
-            return ((DefaultMqttConnectProperties) client).getTopics();
-        }
-
-        List<MqttTopicSubscription> subscriptions = new ArrayList<>();
-        IotClientBootstrap.applicationContext.getAutowireCapableBeanFactory()
-                .getBeanProvider(MqttSubscribeListenerManager.class).ifAvailable((manager) -> {
-            manager.getListeners().stream()
-                    .map(item -> item.topic((DefaultMqttConnectProperties) client))
-                    .filter(item -> item != null).forEach(item -> {
-                subscriptions.add(item);
-            });
-        });
-
-        return subscriptions;
+        return ((DefaultMqttConnectProperties) client).getTopics();
     }
 
     /**

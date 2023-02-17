@@ -1,6 +1,7 @@
 package com.iteaj.iot.client.mqtt;
 
 import com.iteaj.iot.client.ClientConnectProperties;
+import io.netty.handler.codec.mqtt.MqttConstant;
 import io.netty.handler.codec.mqtt.MqttQoS;
 import io.netty.handler.codec.mqtt.MqttVersion;
 import org.springframework.util.StringUtils;
@@ -65,10 +66,11 @@ public class MqttConnectProperties extends ClientConnectProperties {
 
     /**
      * 报文的最大长度
-     * @see io.netty.handler.codec.mqtt.MqttDecoder#DEFAULT_MAX_BYTES_IN_MESSAGE
+     * @see MqttConstant#DEFAULT_MAX_BYTES_IN_MESSAGE
+     * @see io.netty.handler.codec.mqtt.MqttDecoder#maxBytesInMessage
      * issue https://gitee.com/iteaj/iot/issues/I5NLVV
      */
-    private int maxBytesInMessage = 8092;
+    private int maxBytesInMessage = MqttConstant.DEFAULT_MAX_BYTES_IN_MESSAGE;
 
     /**
      * 以下两个字段使用的编码

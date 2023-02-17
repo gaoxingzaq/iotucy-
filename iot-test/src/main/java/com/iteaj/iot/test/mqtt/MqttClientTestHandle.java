@@ -68,30 +68,29 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
                 if(value.equals("iteaj/subscription/create")) {
                     logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, defaultMqttComponent.getName()
                             , "createNewClientAndConnect(DefaultMqttConnectProperties)", properties.getClientId(), "通过" );
-                    defaultMqttComponent.unsubscribe("iteaj/subscription/create/#", subscriptionClientId).addListener(future -> {
+                    defaultMqttComponent.unsubscribe(subscriptionClientId, "iteaj/subscription/create/#").addListener(future -> {
                         if(future.isSuccess()) {
-//                            new DefaultMqttPublishProtocol("iteaj/unsubscription/create".getBytes(StandardCharsets.UTF_8), "iteaj/subscription/create/68").request();
+                            new DefaultMqttPublishProtocol("iteaj/unsubscription/create".getBytes(StandardCharsets.UTF_8), "iteaj/subscription/create/68").request();
                         }
                     });
                 } else if(value.equals("iteaj/subscription/newAdd")) {
                     logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, defaultMqttComponent.getName()
                             , "subscribe", properties.getClientId(), "通过" );
-                    defaultMqttComponent.unsubscribe("iteaj/subscription/newAdd/#", subscriptionClientId).addListener(future -> {
+                    defaultMqttComponent.unsubscribe(subscriptionClientId, "iteaj/subscription/newAdd/#").addListener(future -> {
                         if(future.isSuccess()) {
                             new DefaultMqttPublishProtocol("iteaj/unsubscription/newAdd".getBytes(StandardCharsets.UTF_8), "iteaj/subscription/newAdd/68").request();
                         }
                     });
                 } else {
-                    logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, defaultMqttComponent.getName()
-                            , "unsubscribe("+value+")", properties.getClientId(), "失败" );
+                    logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, defaultMqttComponent.getName(), value, properties.getClientId(), "失败" );
                 }
                 // 取消订阅
             }));
 
             scheduler.schedule(() -> {
                 // subscribe测试
-                defaultMqttComponent.subscribe("iteaj/subscription/create/#", MqttQoS.AT_LEAST_ONCE, subscriptionClientId);
-                defaultMqttComponent.subscribe("iteaj/subscription/newAdd/#", MqttQoS.AT_LEAST_ONCE, subscriptionClientId);
+                defaultMqttComponent.subscribe(subscriptionClientId, "iteaj/subscription/create/#", MqttQoS.AT_LEAST_ONCE);
+                defaultMqttComponent.subscribe(subscriptionClientId, "iteaj/subscription/newAdd/#", MqttQoS.AT_LEAST_ONCE);
 
                 new DefaultMqttPublishProtocol("iteaj/subscription/create".getBytes(StandardCharsets.UTF_8), "iteaj/subscription/create/68").request();
                 new DefaultMqttPublishProtocol("iteaj/subscription/newAdd".getBytes(StandardCharsets.UTF_8), "iteaj/subscription/newAdd/68").request();
@@ -99,7 +98,7 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
         }
 
         IotTestProperties.TestMqttConnectProperties willTopicConfig = new IotTestProperties.TestMqttConnectProperties();
-        // 保留遗嘱的测试客户端
+        // 不保留遗嘱的测试客户端
         BeanUtils.copyProperties(config, willTopicConfig, "clientId", "deviceSn");
         willTopicConfig.setWillTopic("iteaj/willTopic/iot/"+willTopicConfig.getClientId());
         willTopicConfig.setWillRetain(false); // 不保留的遗嘱
@@ -108,7 +107,7 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
         MqttClient retainWillClient = component.createNewClientAndConnect(willTopicConfig);
 
         MqttConnectProperties willRetainTopicConfig = new IotTestProperties.TestMqttConnectProperties();
-        // 不保留遗嘱的测试客户端
+        // 保留遗嘱的测试客户端
         BeanUtils.copyProperties(config, willRetainTopicConfig, "clientId", "deviceSn");
         willRetainTopicConfig.setWillTopic("iteaj/willTopic/iot/"+willRetainTopicConfig.getClientId());
         willRetainTopicConfig.setWillRetain(true); // 保留的遗嘱

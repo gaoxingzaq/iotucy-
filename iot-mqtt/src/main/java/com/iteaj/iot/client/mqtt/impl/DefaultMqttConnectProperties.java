@@ -4,6 +4,7 @@ import com.iteaj.iot.client.mqtt.MqttConnectProperties;
 import io.netty.handler.codec.mqtt.MqttTopicSubscription;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @ConfigurationProperties(prefix = "iot.mqtt.default")
@@ -18,7 +19,7 @@ public class DefaultMqttConnectProperties extends MqttConnectProperties {
     }
 
     public DefaultMqttConnectProperties(String clientId, MqttListener listener) {
-        this(clientId, (List<MqttTopicSubscription>) null, listener);
+        this(clientId, new ArrayList<>(), listener);
     }
 
     public DefaultMqttConnectProperties(String clientId, List<MqttTopicSubscription> topics, MqttListener listener) {
@@ -28,7 +29,7 @@ public class DefaultMqttConnectProperties extends MqttConnectProperties {
     }
 
     public DefaultMqttConnectProperties(String remoteHost, String clientId, MqttListener listener) {
-        this(remoteHost, clientId, null, listener);
+        this(remoteHost, clientId, new ArrayList<>(), listener);
     }
 
     public DefaultMqttConnectProperties(String remoteHost, String clientId, List<MqttTopicSubscription> topics, MqttListener listener) {
@@ -38,7 +39,7 @@ public class DefaultMqttConnectProperties extends MqttConnectProperties {
     }
 
     public DefaultMqttConnectProperties(String remoteHost, Integer remotePort, String clientId, MqttListener listener) {
-        this(remoteHost, remotePort, clientId, null, listener);
+        this(remoteHost, remotePort, clientId, new ArrayList<>(), listener);
     }
 
     public DefaultMqttConnectProperties(String remoteHost, Integer remotePort, String clientId, List<MqttTopicSubscription> topics, MqttListener listener) {

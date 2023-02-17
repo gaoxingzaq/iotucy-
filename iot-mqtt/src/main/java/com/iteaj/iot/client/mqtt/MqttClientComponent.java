@@ -111,32 +111,35 @@ public abstract class MqttClientComponent<M extends MqttClientMessage> extends T
     }
 
     /**
-     * 发送ping请求
-     * @param remote 如果为空则使用{@link #getConfig()}默认地址
+     * 发送ping请求 默认客户端
      * @return
      */
-    public ChannelFuture ping(MqttConnectProperties... remote) {
-        ConnectProperties clientKey = getConfig();
-        if(remote != null) {
-            clientKey = remote[0];
-        }
+    public ChannelFuture ping() {
+        return ping(getConfig().connectKey());
+    }
 
-        MqttClient client = getClient(clientKey);
+    /**
+     * 发送ping请求
+     * @param clientId 如果为空则使用{@link #getConfig()}默认地址
+     * @return
+     */
+    public ChannelFuture ping(String clientId) {
+        MqttClient client = getClient(clientId);
         if(client != null) {
             return client.getChannel().writeAndFlush(MqttMessage.PINGREQ);
         } else {
-            throw new IllegalStateException("获取不到客户端["+clientKey+"]");
+            throw new IllegalStateException("获取不到客户端["+clientId+"]");
         }
     }
 
     /**
-     * 订阅主题
+     * 订阅主题  使用默认的客户端
      * @param topic 主题
      * @param qoS 表示服务端向客户端发布消息时可以使用的最大 QoS
      * @return
      */
     public ChannelFuture subscribe(String topic, MqttQoS qoS) {
-        return this.subscribe(topic, qoS, getConfig().getClientId());
+        return this.subscribe(getConfig().getClientId(), topic, qoS);
     }
 
     /**
@@ -146,7 +149,7 @@ public abstract class MqttClientComponent<M extends MqttClientMessage> extends T
      * @param clientId
      * @return
      */
-    public ChannelFuture subscribe(String topic, MqttQoS qoS, String clientId) {
+    public ChannelFuture subscribe(String clientId, String topic, MqttQoS qoS) {
         if(!StringUtils.hasText(topic)) {
             throw new IllegalArgumentException("[topic]必填");
         }
@@ -168,7 +171,7 @@ public abstract class MqttClientComponent<M extends MqttClientMessage> extends T
      * @return
      */
     public ChannelFuture unsubscribe(String topic) {
-        return this.unsubscribe(topic, getConfig().getClientId());
+        return this.unsubscribe(getConfig().getClientId(), topic);
     }
 
     /**
@@ -177,7 +180,7 @@ public abstract class MqttClientComponent<M extends MqttClientMessage> extends T
      * @param clientId 客户端id
      * @return
      */
-    public ChannelFuture unsubscribe(String topic, String clientId) {
+    public ChannelFuture unsubscribe(String clientId, String topic) {
         if(!StringUtils.hasText(topic)) {
             throw new IllegalArgumentException("[topic]必填");
         }
@@ -196,6 +199,7 @@ public abstract class MqttClientComponent<M extends MqttClientMessage> extends T
 
     /**
      * 新增报文订阅
+     * 连接成功后调用此方法
      * @see MqttQoS 服务端发布给客户端在该topic中最大的qos
      * @param client 当前Mqtt客户端要订阅的配置
      */
