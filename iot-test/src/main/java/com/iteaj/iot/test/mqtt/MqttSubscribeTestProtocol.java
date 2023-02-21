@@ -52,7 +52,6 @@ public class MqttSubscribeTestProtocol extends ServerInitiativeProtocol<MqttClie
     protected MqttClientTestMessage doBuildResponseMessage() {
 
         return null;
-
     }
 
     @Override

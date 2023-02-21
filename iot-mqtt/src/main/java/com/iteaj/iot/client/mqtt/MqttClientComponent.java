@@ -206,8 +206,8 @@ public abstract class MqttClientComponent<M extends MqttClientMessage> extends T
     protected abstract List<MqttTopicSubscription> doSubscribe(MqttConnectProperties client);
 
     @Override
-    public MqttClient getClient(Object clientKey) {
-        return (MqttClient) super.getClient(clientKey);
+    public MqttClient getClient(Object clientId) {
+        return (MqttClient) super.getClient(clientId);
     }
 
     /**
