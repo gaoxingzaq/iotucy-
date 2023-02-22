@@ -2,13 +2,13 @@ package com.iteaj.iot.boot.autoconfigure;
 
 import com.iteaj.iot.IotCoreProperties;
 import com.iteaj.iot.IotThreadManager;
+import com.iteaj.iot.boot.condition.ConditionalOnIotServer;
 import com.iteaj.iot.server.IotServeBootstrap;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Configuration;
 
+@ConditionalOnIotServer
 @Configuration(proxyBeanMethods = false)
-@ConditionalOnClass(name = "com.iteaj.iot.server.IotServeBootstrap")
 public class ServerAutoConfiguration {
 
     @Configuration
