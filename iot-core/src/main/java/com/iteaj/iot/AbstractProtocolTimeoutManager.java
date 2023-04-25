@@ -17,7 +17,7 @@ import java.util.concurrent.Executors;
  * 协议请求的超时管理, 主要功能用来做请求的同步和异步回调
  * 放入到此管理器的协议, 在请求返回的时候可以通过此管理获取原先的协议对象
  */
-public abstract class AbstractProtocolTimeoutManager implements InitializingBean, DisposableBean {
+public abstract class AbstractProtocolTimeoutManager implements LifeCycle {
 
     // 总共还有多少条数据未处理
     private long totalSize = 0;
@@ -35,7 +35,8 @@ public abstract class AbstractProtocolTimeoutManager implements InitializingBean
         this.timeoutStorages = timeoutStorages;
     }
 
-    public void afterPropertiesSet() {
+    @Override
+    public void start(Object config) {
         if(CollectionUtils.isEmpty(timeoutStorages)) {
             return;
         }
@@ -44,7 +45,7 @@ public abstract class AbstractProtocolTimeoutManager implements InitializingBean
     }
 
     @Override
-    public void destroy() throws Exception {
+    public void stop() {
         if(executor instanceof ExecutorService) {
             if(!((ExecutorService) executor).isShutdown()) {
                 ((ExecutorService) executor).shutdown();

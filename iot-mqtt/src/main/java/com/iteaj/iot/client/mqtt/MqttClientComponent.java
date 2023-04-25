@@ -86,7 +86,7 @@ public abstract class MqttClientComponent<M extends MqttClientMessage> extends T
         super.start(config);
 
         // 定时重发处理
-        resendMsgSchedule(((IotThreadManager) config).getWorkerGroup());
+        resendMsgSchedule(IotThreadManager.instance().getWorkerGroup());
     }
 
     protected void resendMsgSchedule(EventLoopGroup arg) {

@@ -76,13 +76,14 @@ public class IotServeBootstrap implements InitializingBean, BeanFactoryAware, Ap
     private ServerBootstrap tcpBootstrap;
     private IotThreadManager threadManager;
     public DeviceProtocolEncoder protocolEncoder;
-    private UdpServerProtocolEncoder udpProtocolEncoder;
     private ProtocolBusinessHandler protocolHandler;
+    private UdpServerProtocolEncoder udpProtocolEncoder;
 
 
     protected static ApplicationContext applicationContext;
     public static ServerComponentFactory COMPONENT_FACTORY;
     public static ServerProtocolHandleFactory BUSINESS_FACTORY;
+    private ServerTimeoutProtocolManager serverTimeoutProtocolManager;
     @Autowired
     private ServerBootstrapInitializing serverBootstrapInitializing;
 
@@ -104,12 +105,19 @@ public class IotServeBootstrap implements InitializingBean, BeanFactoryAware, Ap
                 throw new IllegalArgumentException("找不到业务工厂：" + ServerProtocolHandleFactory.class.getName());
             }
 
-            //初始化Netty服务
+            // 启动所有组件
+            ServerComponentFactory.getInstance().start(null);
+
+            // 启用超时管理器
+            this.serverTimeoutProtocolManager.start(null);
+
+            // 初始化Netty服务
             initNettyServer();
 
+            // 开启端口监听
             doBind(applicationContext);
 
-            logger.info("IOT服务端应用启动成功 启用组件数：{}", COMPONENT_FACTORY.size());
+            logger.info("IOT服务端应用启动成功 启用组件数：{}", ServerComponentFactory.getInstance().size());
         } catch (Exception exception) {
 
             // 异常关闭应用上下文
@@ -124,7 +132,8 @@ public class IotServeBootstrap implements InitializingBean, BeanFactoryAware, Ap
      */
     protected IotServeBootstrap initNettyServer() {
         // 初始化tcp服务
-        final List<TcpServerComponent> serverComponents = COMPONENT_FACTORY.getTcpserverComponents();
+        final List<TcpServerComponent> serverComponents =
+                ServerComponentFactory.getInstance().getTcpserverComponents();
 
         if(!CollectionUtils.isEmpty(serverComponents)) {
             initTcpServe();
@@ -137,6 +146,7 @@ public class IotServeBootstrap implements InitializingBean, BeanFactoryAware, Ap
     }
 
     protected void initTcpServe() {
+        IotThreadManager threadManager = IotThreadManager.instance();
         tcpBootstrap = new ServerBootstrap().group(threadManager.getBossGroup(), threadManager.getWorkerGroup())
                 .handler(new LoggingHandler(coreProperties.getLevel()));
         this.serverBootstrapInitializing.tcp(tcpBootstrap);
@@ -205,14 +215,18 @@ public class IotServeBootstrap implements InitializingBean, BeanFactoryAware, Ap
 
     protected void doBind(final ApplicationContext context){
         // 监听TCP端口
-        COMPONENT_FACTORY.getTcpserverComponents().forEach(item -> item.doBind(tcpBootstrap, context));
+        ServerComponentFactory.getInstance().getTcpserverComponents()
+                .forEach(item -> item.doBind(tcpBootstrap, context));
 
         // 监听UDP端口
-        COMPONENT_FACTORY.getUdpServerComponents().forEach(item -> item.doBind(getUdpBootstrap(item), context));
+        ServerComponentFactory.getInstance().getUdpServerComponents()
+                .forEach(item -> item.doBind(getUdpBootstrap(item), context));
     }
 
     private AbstractBootstrap getUdpBootstrap(UdpServerComponent serverComponent) {
-        Bootstrap handler = new Bootstrap().group(threadManager.getWorkerGroup()).channel(NioDatagramChannel.class);
+        Bootstrap handler = new Bootstrap()
+                .group(IotThreadManager.instance().getWorkerGroup())
+                .channel(NioDatagramChannel.class);
         this.serverBootstrapInitializing.udp(handler);
         return handler.handler(new ChannelInitializer<NioDatagramChannel>() {
             @Override
@@ -283,11 +297,7 @@ public class IotServeBootstrap implements InitializingBean, BeanFactoryAware, Ap
     @Bean
     public ServerComponentFactory serverComponentFactory(ObjectProvider<SocketServerComponent> provider) {
         COMPONENT_FACTORY = ServerComponentFactory.getInstance();
-        provider.forEach(item -> {
-            COMPONENT_FACTORY.register(item);
-        });
-
-        COMPONENT_FACTORY.start(null);
+        provider.forEach(item -> COMPONENT_FACTORY.register(item));
         return COMPONENT_FACTORY;
     }
 
@@ -356,14 +366,14 @@ public class IotServeBootstrap implements InitializingBean, BeanFactoryAware, Ap
     @Bean("serverTimeoutProtocolManager")
     @ConditionalOnMissingBean(name = "serverTimeoutProtocolManager")
     public ServerTimeoutProtocolManager serverTimeoutProtocolManager(ServerProtocolHandleFactory handleFactory
-            , ServerComponentFactory componentFactory, IotThreadManager threadManager) {
+            , ServerComponentFactory componentFactory) {
         List<ProtocolTimeoutStorage> storages = componentFactory.getTcpserverComponents()
                 .stream()
                 .filter(item->item.protocolTimeoutStorage() != null)
                 .map(item -> item.protocolTimeoutStorage())
                 .collect(Collectors.toList());
 
-        return new ServerTimeoutProtocolManager(handleFactory, threadManager, storages);
+        return this.serverTimeoutProtocolManager = new ServerTimeoutProtocolManager(handleFactory, storages);
     }
 
     @Bean

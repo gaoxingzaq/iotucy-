@@ -94,24 +94,19 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
             this.filter = DecoderFilter.DEFAULT;
         }
 
-        if(config instanceof IotThreadManager) {
-            if(getConfig() != null) {
-                this.getClient().init(((IotThreadManager) config).getWorkerGroup());
-
-                this.getClient().connect((future) -> {
-                    final ChannelFuture channelFuture = (ChannelFuture) future;
-                    channelFuture.addListener(future1 -> {
-                        if(future1.isSuccess()) {
-                            if (logger.isDebugEnabled()) {
-                                logger.debug("默认客户端({}) 连接服务器成功 - 远程主机 {}:{} - 客户端标识：{}"
-                                        , this.getName(), this.config.getHost(), this.config.getPort(), getConfig().connectKey());
-                            }
+        if(getConfig() != null) {
+            this.getClient().init(config);
+            this.getClient().connect((future) -> {
+                final ChannelFuture channelFuture = (ChannelFuture) future;
+                channelFuture.addListener(future1 -> {
+                    if(future1.isSuccess()) {
+                        if (logger.isDebugEnabled()) {
+                            logger.debug("默认客户端({}) 连接服务器成功 - 远程主机 {}:{} - 客户端标识：{}"
+                                    , this.getName(), this.config.getHost(), this.config.getPort(), getConfig().connectKey());
                         }
-                    });
-                }, 3000);
-            }
-        } else {
-            throw new IllegalArgumentException("参数config类型必须为["+IotThreadManager.class.getSimpleName()+"]");
+                    }
+                });
+            }, 3000);
         }
     }
 
@@ -237,8 +232,7 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
      */
     public SocketClient createNewClientAndConnect(ClientConnectProperties config) {
         SocketClient newClient = createNewClient(config);
-        EventLoopGroup workerGroup = IotThreadManager.instance().getWorkerGroup();
-        newClient.init(workerGroup);
+        newClient.init(null);
 
         // 创建连接
         newClient.connect((future) -> {

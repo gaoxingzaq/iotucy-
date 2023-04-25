@@ -42,7 +42,7 @@ public class IotClientBootstrap implements InitializingBean, ApplicationContextA
     public static HttpManager httpManager;
     public static ChannelManager deviceManager;
     protected IotThreadManager threadManager;
-
+    private ClientProtocolTimeoutManager clientProtocolTimeoutManager;
     private Logger logger = LoggerFactory.getLogger(IotClientBootstrap.class);
 
     public IotClientBootstrap(IotThreadManager threadManager, ClientProperties properties) {
@@ -59,11 +59,14 @@ public class IotClientBootstrap implements InitializingBean, ApplicationContextA
             IotClientBootstrap.deviceManager = applicationContext.getBean(ChannelManager.class);
         }
 
-        // 连接组件默认的客户端
-        clientComponentFactory.start(threadManager);
+        // 启动所有客户端组件
+        ClientComponentFactory.getInstance().start(null);
 
-        // 连接完成回调
-        clientComponentFactory.getComponents().forEach(item -> item.finished());
+        // 启动超时管理器
+        this.clientProtocolTimeoutManager.start(null);
+
+        // 所有组件启动完成
+        ClientComponentFactory.getInstance().forEach(item -> item.finished());
 
         logger.info("IOT客户端应用启动成功 启用组件数：{}", clientComponentFactory.getComponents().size());
     }
@@ -138,7 +141,7 @@ public class IotClientBootstrap implements InitializingBean, ApplicationContextA
                 .map(item -> ((ProtocolFactory<?>) item.protocolFactory()).getDelegation())
                 .collect(Collectors.toList());
 
-        return new ClientProtocolTimeoutManager(timeoutStorages);
+        return this.clientProtocolTimeoutManager = new ClientProtocolTimeoutManager(timeoutStorages);
     }
 
     @Bean
@@ -148,11 +151,9 @@ public class IotClientBootstrap implements InitializingBean, ApplicationContextA
     }
 
     @Bean
-    public ClientComponentFactory clientComponentFactory(IotThreadManager threadManager, ObjectProvider<ClientComponent> provider) {
+    public ClientComponentFactory clientComponentFactory(ObjectProvider<ClientComponent> provider) {
         clientComponentFactory = ClientComponentFactory.getInstance();
-        provider.forEach(item -> {
-            clientComponentFactory.register(item);
-        });
+        provider.forEach(item -> clientComponentFactory.register(item));
         return clientComponentFactory;
     }
 

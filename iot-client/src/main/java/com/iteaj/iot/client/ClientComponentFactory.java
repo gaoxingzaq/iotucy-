@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.CollectionUtils;
 
 import java.util.*;
+import java.util.function.Consumer;
 
 public class ClientComponentFactory implements LifeCycle {
 
@@ -26,6 +27,10 @@ public class ClientComponentFactory implements LifeCycle {
 
     public Collection<ClientComponent> getComponents() {
         return Collections.unmodifiableCollection(this.messageComponentMap.values());
+    }
+
+    public void forEach(Consumer<ClientComponent> action) {
+        messageComponentMap.values().forEach(action);
     }
 
     public ClientComponent getByClass(Class<? extends ClientMessage> messageClass) {

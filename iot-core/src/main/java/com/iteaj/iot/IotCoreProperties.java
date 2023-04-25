@@ -50,7 +50,7 @@ public class IotCoreProperties {
         private int coreSize = 3;
 
         /**
-         * Iot Executor Thread
+         * Iot Executor Task
          */
         private String threadNamePrefix = "IET-";
 

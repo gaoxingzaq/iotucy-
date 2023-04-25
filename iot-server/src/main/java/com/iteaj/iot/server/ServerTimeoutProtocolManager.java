@@ -18,19 +18,16 @@ import java.util.concurrent.Executor;
 public class ServerTimeoutProtocolManager extends AbstractProtocolTimeoutManager {
 
     private BusinessFactory businessFactory;
-    private IotThreadManager iotThreadManager;
 
     public ServerTimeoutProtocolManager(BusinessFactory businessFactory
-            , IotThreadManager threadManager, List<ProtocolTimeoutStorage> timeoutStorages) {
+            , List<ProtocolTimeoutStorage> timeoutStorages) {
         super(timeoutStorages);
-        this.iotThreadManager = threadManager;
         this.businessFactory = businessFactory;
     }
 
-    public ServerTimeoutProtocolManager(BusinessFactory businessFactory, IotThreadManager threadManager
+    public ServerTimeoutProtocolManager(BusinessFactory businessFactory
             , List<ProtocolTimeoutStorage> timeoutStorages, Executor executor) {
         super(timeoutStorages, executor);
-        this.iotThreadManager = threadManager;
         this.businessFactory = businessFactory;
     }
 
@@ -46,7 +43,7 @@ public class ServerTimeoutProtocolManager extends AbstractProtocolTimeoutManager
                    ((ServerInitiativeProtocol<?>) protocol).releaseLock();
                } else {
                    // 异步请求使用工作线程执行业务
-                   iotThreadManager.getWorkerGroup().next().execute(() -> {
+                   IotThreadManager.instance().getExecutorService().execute(() -> {
                        // 执行业务
                        ((ServerInitiativeProtocol<?>) protocol).exec(this.businessFactory);
                    });

@@ -17,9 +17,6 @@ import java.util.concurrent.Executor;
  */
 public class ClientProtocolTimeoutManager extends AbstractProtocolTimeoutManager {
 
-    @Autowired
-    private IotThreadManager threadManager;
-
     public ClientProtocolTimeoutManager(List<ProtocolTimeoutStorage> timeoutStorages) {
         super(timeoutStorages);
     }
@@ -50,8 +47,8 @@ public class ClientProtocolTimeoutManager extends AbstractProtocolTimeoutManager
                 if(((ClientInitiativeProtocol<?>) protocol).isSyncRequest()) {
                     ((ClientInitiativeProtocol<?>) protocol).releaseLock(); // 释放锁
                 } else {
-                    // 异步请求则将业务交由工作组线程处理
-                    threadManager.getWorkerGroup().next().execute(() -> {
+                    // 异步请求则将业务交由执行器线程处理
+                    IotThreadManager.instance().getExecutorService().execute(() -> {
                         // 执行业务
                         ((ClientInitiativeProtocol<?>) protocol).exec(IotClientBootstrap.businessFactory);
                     });
