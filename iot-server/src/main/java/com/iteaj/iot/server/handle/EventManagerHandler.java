@@ -77,41 +77,51 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
             SocketServerComponent component = componentFactory.getByClass(msg.getClass());
             ChannelManager deviceManager = component.getDeviceManager();
 
+            // 注册设备编号
             CombinedFilter filter = component.getFilter();
             Message.MessageHead messageHead = filter.register(msg.getHead()
                     , new RegisterParams(msg, ctx.channel(), component));
 
             equipCode = messageHead.getEquipCode();
             if(equipCode != null) {
-                // 注册设备编号到对应的Channel
-                Object ifAbsent = ctx.channel().attr(CoreConst.EQUIP_CODE).setIfAbsent(equipCode);
-                if(ifAbsent == null) { // 注册成功
-                    Channel channel = deviceManager.find(equipCode);
-                    // 出现同一个编号两个连接再用的情况
-                    if(channel != null && channel != ctx.channel()) {
-                        if(channel.isActive()) { // 上一个还未关闭连接
-                            if(component.isOverride()) { // 组件已设置了可以覆写上一个连接
-                                deviceManager.remove(channel); // 不管关闭成功与否都移除前一个连接
-                                channel.attr(CoreConst.CLIENT_OVERRIDE_CLOSED).set(Boolean.TRUE); // 标记此连接因重复而已经被关闭
-                                channel.close().syncUninterruptibly(); // 关闭前一个连接
-                            }
-                        } else {
-                            boolean remove = deviceManager.remove(equipCode);// 移除设备连接
-                            if(remove && logger.isDebugEnabled()) {
-                                logger.warn("客户端冲突({}) - 客户端编号: {} - 处理: 移除早期的一台", component.getName(), messageHead.getEquipCode());
+                ClientStatusEvent statusEvent = null;
+                synchronized (component) {
+                    // 注册设备编号到对应的Channel
+                    Object ifAbsent = ctx.channel().attr(CoreConst.EQUIP_CODE).setIfAbsent(equipCode);
+                    if(ifAbsent == null) { // 注册成功
+                        Channel channel = deviceManager.find(equipCode);
+                        // 出现同一个编号两个连接再用的情况
+                        if(channel != null && channel != ctx.channel()) {
+                            if(channel.isActive()) { // 上一个还未关闭连接
+                                if(component.isOverride()) { // 组件已设置了可以覆写上一个连接
+                                    channel.attr(CoreConst.CLIENT_OVERRIDE_CLOSED).set(Boolean.TRUE); // 标记此连接因重复而已经被关闭
+                                    channel.close(); // 关闭前一个连接
+                                }
+                            } else {
+                                boolean remove = deviceManager.remove(equipCode);// 移除设备连接
+                                if(remove && logger.isDebugEnabled()) {
+                                    logger.warn("客户端冲突({}) - 客户端编号: {} - 移除早期的一台", component.getName(), messageHead.getEquipCode());
+                                }
                             }
                         }
+
+                        deviceManager.add(equipCode, ctx.channel());
+                        statusEvent = new ClientStatusEvent(equipCode, ClientStatus.online, component);
+                        if(logger.isDebugEnabled()) {
+                            logger.debug("客户端上线({}) - 客户端编号: {} - 客户端地址: {}", component.getName(), equipCode, ctx.channel().remoteAddress());
+                        }
+                    } else {
+                        logger.warn("客户端注册失败({}) - 客户端编号: {} - 客户端地址: {}", component.getName(), equipCode, ctx.channel().remoteAddress());
                     }
+                }
 
-                    deviceManager.add(equipCode, ctx.channel());
-
-                    if(logger.isDebugEnabled()) {
-                        logger.debug("客户端上线({}) - 客户端编号: {} - 客户端地址: {}", component.getName(), equipCode, ctx.channel().remoteAddress());
+                if(statusEvent != null) {
+                    try {
+                        //触发设备上线事件
+                        IotServeBootstrap.publishApplicationEvent(new ClientStatusEvent(equipCode, ClientStatus.online, component));
+                    } catch (Exception e) {
+                        logger.error("事件发布失败({}) {}", component.getName(), e.getCause());
                     }
-
-                    //触发设备上线事件
-                    IotServeBootstrap.publishApplicationEvent(new ClientStatusEvent(equipCode, ClientStatus.online, component));
-
                 }
             } else {
                 logger.error("注册设备编号({}) 报文头未设置设备编号导致设备注册失败 - 客户端地址: {}", component.getName(), ctx.channel().remoteAddress()); return;
