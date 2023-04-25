@@ -2,8 +2,8 @@
 iot-ucy是使用java语言且基于netty, spring boot, redis等开源项目开发来的物联网网络中间件, 支持udp, tcp, 串口(com)通讯(window、linux、mac)等底层协议和http, mqtt, websocket(默认实现和自定义协议头实现), modbus(tcp,rtu),plc,dtu(支持心跳，设备注册功能以及AT协议和自定义协议支持),dtu for modbus tcp,dtu for modbus rtu组件适配 等上层协议. 主打工业物联网底层网络交互、设备管理、数据存储、大数据处理. (其中plc包括西门子S7系列，欧姆龙Fins，罗克韦尔CIP，三菱MC). 数据存储将使用taos数据库以及redis消息队列
 
 #### 如果您觉得的还可以点个star让更多开发者了解此项目
-- [iot框架使用教程](http://doc.iteaj.com/)
-- [项目演示网址(支持DTU和PLC调试)](http://iot.iteaj.com/#/login)
+- [iot框架使用教程](http://doc.iteaj.com:8068/)
+- [项目演示网址(支持DTU、PLC、MODBUS、串口等调试)](http://iot.iteaj.com:8068/#/login)
 - [演示项目后端代码(springboot)](https://gitee.com/iteaj/iboot)
 - [演示项目前端代码(vue3+antdv3+vite2)](https://gitee.com/iteaj/ivzone)
 #### 商务合作(qq: 97235681)
