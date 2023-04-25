@@ -63,6 +63,12 @@ public interface CoreConst {
      */
     AttributeKey<Boolean> CLIENT_OVERRIDE_CLOSED = AttributeKey.newInstance("IOT:CLIENT:OVERRIDE:CLOSED");
 
+
+    /**
+     * 标识客户端连接因为超时而被关闭
+     */
+    AttributeKey<Boolean> CLIENT_TIMEOUT_CLOSED = AttributeKey.newInstance("IOT:CLIENT:TIMEOUT:CLOSED");
+
     /**
      * Websocket关闭标识
      */

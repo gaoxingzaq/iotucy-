@@ -11,9 +11,4 @@ public interface CombinedFilter<C extends FrameworkComponent> extends ClientRegi
 
     CombinedFilter DEFAULT = new CombinedFilter(){};
 
-    @Override
-    default Class<C> component() {
-        return (Class<C>) GenericTypeResolver
-                .resolveTypeArguments(getClass(), CombinedFilter.class)[0];
-    }
 }

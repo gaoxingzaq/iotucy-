@@ -1,5 +1,6 @@
 package com.iteaj.iot.server;
 
+import com.iteaj.iot.codec.filter.CombinedFilter;
 import com.iteaj.iot.config.ConnectProperties;
 import io.netty.buffer.ByteBuf;
 
@@ -11,5 +12,9 @@ public abstract class TcpServerComponent<M extends ServerMessage> extends Socket
 
     public TcpServerComponent(ConnectProperties connectProperties) {
         super(connectProperties);
+    }
+
+    public TcpServerComponent(ConnectProperties connectProperties, CombinedFilter filter) {
+        super(connectProperties, filter);
     }
 }

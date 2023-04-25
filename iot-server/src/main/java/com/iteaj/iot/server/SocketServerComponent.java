@@ -3,16 +3,20 @@ package com.iteaj.iot.server;
 import com.iteaj.iot.*;
 import com.iteaj.iot.codec.SocketMessageDecoder;
 import com.iteaj.iot.codec.filter.CombinedFilter;
+import com.iteaj.iot.codec.filter.DecoderFilter;
+import com.iteaj.iot.codec.filter.Filter;
 import com.iteaj.iot.config.ConnectProperties;
-import com.iteaj.iot.server.manager.DevicePipelineManager;
+import com.iteaj.iot.server.manager.DefaultChannelManager;
 import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
+import io.netty.bootstrap.AbstractBootstrap;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelPipeline;
+import io.netty.channel.socket.ServerSocketChannel;
 import io.netty.util.ReferenceCounted;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.core.GenericTypeResolver;
 
 import java.lang.reflect.Constructor;
@@ -25,13 +29,16 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
         implements FrameworkComponent, IotSocketServer, SocketMessageDecoder<R> {
 
     private long startTime;
+    private CombinedFilter filter;
+
+    private Channel channel;
     /**
      * 如果设备编号重复 是否覆改掉上一台
      */
     private boolean override;
     private Class<M> messageClass;
     private Constructor<M> constructor;
-    private DeviceManager deviceManager;
+    private ChannelManager deviceManager;
     private IotThreadManager threadManager;
     private ConnectProperties connectProperties;
 
@@ -41,10 +48,32 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
         this.setDelegation(protocolTimeoutStorage());
     }
 
+    public SocketServerComponent(ConnectProperties connectProperties, CombinedFilter filter) {
+        this.override = true;
+        this.filter = filter;
+        this.connectProperties = connectProperties;
+        this.setDelegation(protocolTimeoutStorage());
+    }
+
+    @Override
+    public ChannelFuture doBind(AbstractBootstrap sb, ApplicationContext context) {
+        ChannelFuture future = IotSocketServer.super.doBind(sb, context);
+        this.channel = future.channel();
+        return future;
+    }
+
     @Override
     public void finished() {
         FrameworkComponent.super.finished();
+    }
+
+    @Override
+    public void start(Object config) {
         this.startTime = System.currentTimeMillis();
+        this.deviceManager = createDeviceManager();
+        if(this.filter == null) {
+            this.filter = CombinedFilter.DEFAULT;
+        }
     }
 
     @Override
@@ -78,12 +107,12 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
         return this.writeAndFlush(equipCode, protocol, null);
     }
 
-    public DeviceManager getDeviceManager() {
+    public ChannelManager getDeviceManager() {
         return this.deviceManager;
     }
 
     /**
-     * 连接通道是否已经关闭
+     * 客户端连接通道是否已经关闭
      * @param equipCode
      * @return
      */
@@ -102,7 +131,7 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
      * @return
      */
     public Optional<ChannelFuture> close(String equipCode) {
-        return Optional.ofNullable(DevicePipelineManager.close(equipCode, getMessageClass()));
+        return Optional.ofNullable(DefaultChannelManager.close(equipCode, getMessageClass()));
     }
 
     /**
@@ -113,18 +142,12 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
         return this;
     }
 
-    @Override
-    public void init(Object... args) {
-        this.deviceManager = createDeviceManager();
-        this.doInitChannel((ChannelPipeline) args[0]);
-    }
-
     /**
      * 创建设备管理器
      * @return
      */
-    protected DeviceManager createDeviceManager() {
-        return new DevicePipelineManager(getName(), threadManager.getDeviceManageEventExecutor());
+    protected ChannelManager createDeviceManager() {
+        return new DefaultChannelManager(getName(), threadManager.getDeviceManageEventExecutor());
     }
 
     @Override
@@ -134,12 +157,16 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
 
     @Override
     public boolean isDecoder(Channel channel, ReferenceCounted msg) {
-        return getFilter().orElse(CombinedFilter.DEFAULT).isDecoder(channel, msg);
+        return getFilter().isDecoder(channel, msg);
     }
 
     @Override
-    public Optional<CombinedFilter> getFilter() {
-        return FilterManager.getInstance().getFilter(getClass());
+    public CombinedFilter getFilter() {
+        return this.filter;
+    }
+
+    public void setFilter(CombinedFilter filter) {
+        this.filter = filter;
     }
 
     /**
@@ -212,5 +239,14 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
 
     public void setOverride(boolean override) {
         this.override = override;
+    }
+
+    protected Channel getChannel() {
+        return this.channel;
+    }
+
+    @Override
+    public void stop() {
+        this.getChannel().close().addListener(future -> ServerComponentFactory.getInstance().remove(getMessageClass()));
     }
 }

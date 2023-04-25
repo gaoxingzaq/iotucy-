@@ -5,39 +5,54 @@ import com.iteaj.iot.client.*;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.codec.SocketMessageDecoder;
-import com.iteaj.iot.codec.filter.CombinedFilter;
+import com.iteaj.iot.codec.filter.DecoderFilter;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.EventLoopGroup;
-import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.util.ReferenceCounted;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.InitializingBean;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.lang.reflect.Constructor;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * 基于socket的客户端组件 主要tcp, upd等
  * @param <M>
  */
 public abstract class SocketClientComponent<M extends ClientMessage, R extends ReferenceCounted> extends ProtocolFactory<M>
-        implements ClientComponent<M>, SocketMessageDecoder<R>, IotProtocolFactory<M>, InitializingBean {
+        implements ClientComponent<M>, SocketMessageDecoder<R>, IotProtocolFactory<M> {
 
     private long startTime;
+
+    private DecoderFilter filter;
+
     /**
      * 默认客户端
-     * @see #getConfig()
+     * @see #config
      */
     private IotClient iotClient;
+
+    /**
+     * 报文类型
+     */
     private Class<M> messageClass;
+
+    /**
+     * 报文类型构造函数
+     */
     private Constructor<M> constructor;
-    private IotThreadManager threadManager;
+
+    /**
+     * 默认客户端配置
+     * @see #iotClient
+     */
     private ClientConnectProperties config;
+
+    /**
+     * 多客户端管理器
+     */
     private MultiClientManager clientManager;
     protected Logger logger = LoggerFactory.getLogger(getClass());
 
@@ -56,10 +71,6 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
         this.config = config;
         this.clientManager = clientManager;
         this.setDelegation(createProtocolTimeoutStorage());
-
-        if(this.clientManager.getClientComponent() == null) {
-            this.clientManager.setClientComponent(this);
-        }
     }
 
     @Override
@@ -77,33 +88,36 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
     protected abstract ServerInitiativeProtocol<M> instanceProtocol(M message, ProtocolType type);
 
     @Override
-    public void init(Object ...args) {
-        if(getConfig() != null) {
-            this.getClient().init(args[0]);
+    public void start(Object config) {
+        this.startTime = System.currentTimeMillis();
+        if(this.filter == null) {
+            this.filter = DecoderFilter.DEFAULT;
+        }
+
+        if(config instanceof IotThreadManager) {
+            if(getConfig() != null) {
+                this.getClient().init(((IotThreadManager) config).getWorkerGroup());
+
+                this.getClient().connect((future) -> {
+                    final ChannelFuture channelFuture = (ChannelFuture) future;
+                    channelFuture.addListener(future1 -> {
+                        if(future1.isSuccess()) {
+                            if (logger.isDebugEnabled()) {
+                                logger.debug("默认客户端({}) 连接服务器成功 - 远程主机 {}:{} - 客户端标识：{}"
+                                        , this.getName(), this.config.getHost(), this.config.getPort(), getConfig().connectKey());
+                            }
+                        }
+                    });
+                }, 3000);
+            }
+        } else {
+            throw new IllegalArgumentException("参数config类型必须为["+IotThreadManager.class.getSimpleName()+"]");
         }
     }
 
     @Override
     public void finished() {
         ClientComponent.super.finished();
-        this.startTime = System.currentTimeMillis();
-    }
-
-    @Override
-    public void connect() {
-        if(this.getConfig() != null) {
-            this.getClient().connect((future) -> {
-                final ChannelFuture channelFuture = (ChannelFuture) future;
-                channelFuture.addListener(future1 -> {
-                    if(future1.isSuccess()) {
-                        if (logger.isDebugEnabled()) {
-                            logger.debug("默认客户端({}) 连接服务器成功 - 远程主机 {}:{} - 客户端标识：{}"
-                                    , this.getName(), this.config.getHost(), this.config.getPort(), getConfig().connectKey());
-                        }
-                    }
-                });
-            }, 3000);
-        }
     }
 
     @Override
@@ -179,11 +193,6 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
     }
 
     @Override
-    public void setClientComponent(ClientComponent component) {
-        this.clientManager.setClientComponent(component);
-    }
-
-    @Override
     public Class<M> getMessageClass() {
         if(this.messageClass == null) {
             // @since 2.3.0 只解析一次报文类
@@ -228,8 +237,9 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
      */
     public SocketClient createNewClientAndConnect(ClientConnectProperties config) {
         SocketClient newClient = createNewClient(config);
-        EventLoopGroup workerGroup = threadManager.getWorkerGroup();
-        newClient.init((NioEventLoopGroup) workerGroup);
+        EventLoopGroup workerGroup = IotThreadManager.instance().getWorkerGroup();
+        newClient.init(workerGroup);
+
         // 创建连接
         newClient.connect((future) -> {
             final ChannelFuture channelFuture = (ChannelFuture) future;
@@ -240,6 +250,7 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
                 }
             });
         }, 3000).syncUninterruptibly();
+
         return newClient;
     }
 
@@ -249,8 +260,8 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
     }
 
     @Override
-    public Optional<CombinedFilter> getFilter() {
-        return FilterManager.getInstance().getFilter(getClass());
+    public DecoderFilter getFilter() {
+        return this.filter;
     }
 
     @Override
@@ -273,12 +284,4 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
     public void setConfig(ClientConnectProperties config) {
         this.config = config;
     }
-
-    @Autowired
-    protected void setThreadManager(IotThreadManager threadManager) {
-        this.threadManager = threadManager;
-    }
-
-    @Override
-    public void afterPropertiesSet() throws Exception { }
 }

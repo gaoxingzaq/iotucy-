@@ -33,7 +33,11 @@ public abstract class WebSocketServerComponentAbstract<M extends WebSocketServer
     private WebSocketServerDecoder decoderAdapter = new WebSocketServerDecoder(this);
 
     public WebSocketServerComponentAbstract(ConnectProperties connectProperties) {
-        super(connectProperties);
+        this(connectProperties, WebSocketFilter.DEFAULT);
+    }
+
+    public WebSocketServerComponentAbstract(ConnectProperties connectProperties, WebSocketFilter filter) {
+        super(connectProperties, filter);
     }
 
     /**
@@ -159,17 +163,8 @@ public abstract class WebSocketServerComponentAbstract<M extends WebSocketServer
     }
 
     @Override
-    public Optional<CombinedFilter> getFilter() {
-        Optional<CombinedFilter> filter = super.getFilter();
-        if(filter.isPresent()) {
-            if(filter.get() instanceof WebSocketFilter) {
-                return filter;
-            }else {
-                throw new IllegalArgumentException("WebSocket只支持类型["+WebSocketFilter.class.getSimpleName()+"]");
-            }
-        }
-
-        return filter;
+    public WebSocketFilter getFilter() {
+        return (WebSocketFilter) super.getFilter();
     }
 
     public boolean isAllowExtensions() {

@@ -2,6 +2,7 @@ package com.iteaj.iot.client;
 
 import com.iteaj.iot.*;
 import com.iteaj.iot.codec.filter.CombinedFilter;
+import com.iteaj.iot.codec.filter.DecoderFilter;
 import org.springframework.core.GenericTypeResolver;
 
 import java.util.Optional;
@@ -19,11 +20,6 @@ public interface ClientComponent<M extends ClientMessage> extends FrameworkCompo
      * @return {IotClient or null}
      */
     IotClient getClient();
-
-    /**
-     * 连接服务器
-     */
-    void connect();
 
     /**
      * 获取指定的客户端
@@ -51,10 +47,10 @@ public interface ClientComponent<M extends ClientMessage> extends FrameworkCompo
     }
 
     @Override
-    Optional<CombinedFilter> getFilter();
-
-    @Override
-    default ClientComponent getClientComponent() {
-        return this;
-    }
+    DecoderFilter getFilter();
+//
+//    @Override
+//    default ClientComponent getClientComponent() {
+//        return this;
+//    }
 }

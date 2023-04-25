@@ -7,7 +7,15 @@ import com.iteaj.iot.FrameworkComponent;
  */
 public class ClientStatusEvent extends IotFrameworkEvent {
 
+    /**
+     * 在线状态
+     */
     private ClientStatus status;
+
+    /**
+     * 离线原因
+     */
+    private OfflineReason reason;
 
     /**
      * Create a new {@code ApplicationEvent}.
@@ -18,6 +26,7 @@ public class ClientStatusEvent extends IotFrameworkEvent {
     public ClientStatusEvent(Object source, ClientStatus status) {
         super(source);
         this.status = status;
+        this.reason = OfflineReason.close;
     }
 
     public ClientStatusEvent(Object source, ClientStatus status, FrameworkComponent component) {
@@ -31,5 +40,13 @@ public class ClientStatusEvent extends IotFrameworkEvent {
 
     public void setStatus(ClientStatus status) {
         this.status = status;
+    }
+
+    public OfflineReason getReason() {
+        return reason;
+    }
+
+    public void setReason(OfflineReason reason) {
+        this.reason = reason;
     }
 }

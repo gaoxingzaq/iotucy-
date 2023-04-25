@@ -1,13 +1,11 @@
 package com.iteaj.iot;
 
-import com.iteaj.iot.codec.filter.CombinedFilter;
-
-import java.util.Optional;
+import com.iteaj.iot.codec.filter.Filter;
 
 /**
  * 用来声明和设备对接时用来管理设备的设备组件
  */
-public interface FrameworkComponent {
+public interface FrameworkComponent extends LifeCycle {
     /**
      * 组件功能名称
      * @return
@@ -26,11 +24,11 @@ public interface FrameworkComponent {
      */
     long startTime();
 
-    /**
-     * 初始化组件
-     * @param args
-     */
-    void init(Object ...args);
+    @Override
+    void start(Object config);
+
+    @Override
+    default void stop() { }
 
     /**
      * 组件初始化完成
@@ -42,7 +40,7 @@ public interface FrameworkComponent {
      * 组件流程过滤器
      * @return
      */
-    Optional<CombinedFilter> getFilter();
+    Filter getFilter();
 
     /**
      * 设备相关协议的协议工厂

@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.function.Consumer;
 
-public class SerialClient implements IotClient<Object> {
+public class SerialClient implements IotClient {
 
     private SerialPort serialPort;
     private SerialPortDataListener listener;
@@ -29,11 +29,6 @@ public class SerialClient implements IotClient<Object> {
     @Override
     public int getPort() {
         throw new UnsupportedOperationException("不支持的操作");
-    }
-
-    @Override
-    public String getHost() {
-        return this.connectProperties.getHost();
     }
 
     @Override
@@ -150,6 +145,7 @@ public class SerialClient implements IotClient<Object> {
             ((Consumer<Boolean>) consumer).accept(openPort);
         } else {
             if(openPort) {
+                this.getClientComponent().addClient(this.connectProperties, this);
                 if(logger.isInfoEnabled()) {
                     logger.info("串口客户端 打开串口成功 - 串口：{}", this.connectProperties);
                 }
@@ -194,7 +190,7 @@ public class SerialClient implements IotClient<Object> {
     @Override
     public Boolean disconnect(boolean remove) {
         if(remove) {
-            this.getClientComponent().removeClient(this.getConnectProperties());
+            this.getClientComponent().removeClient(this.getConfig());
         }
 
         return this.serialPort.closePort();
@@ -209,7 +205,7 @@ public class SerialClient implements IotClient<Object> {
         return serialPort;
     }
 
-    public SerialConnectProperties getConnectProperties() {
+    public SerialConnectProperties getConfig() {
         return connectProperties;
     }
 

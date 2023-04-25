@@ -18,7 +18,6 @@ public abstract class SingleTcpClientComponent<M extends ClientMessage> extends 
 
     public SingleTcpClientComponent(ClientConnectProperties config) {
         super(config, clientManager);
-        this.setClientComponent(this);
         this.tcpSocketClient = new TcpSocketClient(this, config) {
             @Override
             protected ChannelInboundHandler createProtocolDecoder() {
@@ -72,14 +71,5 @@ public abstract class SingleTcpClientComponent<M extends ClientMessage> extends 
             throw new UnsupportedOperationException("不支持此操作");
         }
 
-        @Override
-        public ClientComponent getClientComponent() {
-            return null;
-        }
-
-        @Override
-        public void setClientComponent(ClientComponent component) {
-
-        }
     }
 }

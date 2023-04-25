@@ -31,6 +31,7 @@ import org.springframework.stereotype.Component;
 import java.sql.Types;
 import java.util.*;
 import java.util.concurrent.Executor;
+import java.util.concurrent.ScheduledExecutorService;
 
 @Component
 @ConditionalOnExpression("${iot.test.breaker.start:false} and ${iot.test.server:false}")
@@ -40,7 +41,7 @@ public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol
     @Autowired
     private IotTestProperties properties;
     @Autowired
-    private ThreadPoolTaskScheduler taskScheduler;
+    private ScheduledExecutorService taskScheduler;
     @Autowired(required = false)
     private RdbmsSqlManager rdbmsSqlManager;
     @Autowired(required = false)

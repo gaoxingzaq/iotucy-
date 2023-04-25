@@ -15,13 +15,15 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 public class LineClientHandle implements IotTestHandle, ClientProtocolHandle<LineClientRequestProtocol> {
 
     private Logger logger = LoggerFactory.getLogger(getClass());
 
     @Autowired
-    private ThreadPoolTaskScheduler scheduler;
+    private ScheduledExecutorService scheduler;
     @Autowired
     private LineClientComponent clientComponent;
 
@@ -49,7 +51,7 @@ public class LineClientHandle implements IotTestHandle, ClientProtocolHandle<Lin
         String deviceSn = "LTD:"+ UniqueIdGen.deviceSn();
         scheduler.scheduleAtFixedRate(() -> {
             new LineClientRequestProtocol(deviceSn).request();
-        }, Instant.now().plusSeconds(10), Duration.ofSeconds(5));
+        }, 10, 5, TimeUnit.SECONDS);
     }
 
     @Override

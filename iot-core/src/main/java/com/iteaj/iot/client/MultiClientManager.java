@@ -33,7 +33,7 @@ public interface MultiClientManager {
      */
     List<IotClient> clients();
 
-    ClientComponent getClientComponent();
-
-    void setClientComponent(ClientComponent component);
+//    ClientComponent getClientComponent();
+//
+//    void setClientComponent(ClientComponent component);
 }

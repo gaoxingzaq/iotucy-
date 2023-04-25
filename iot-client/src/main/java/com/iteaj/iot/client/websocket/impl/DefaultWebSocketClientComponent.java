@@ -78,8 +78,9 @@ public class DefaultWebSocketClientComponent extends WebSocketClientComponentAbs
     }
 
     @Override
-    public void connect() {
-        super.connect();
+    public void start(Object config) {
+        super.start(config);
+
         IotClientBootstrap.applicationContext.getAutowireCapableBeanFactory()
                 .getBeanProvider(DefaultWebSocketListenerManager.class).ifAvailable(manager -> {
             listenerManager = manager;

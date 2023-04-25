@@ -1,18 +1,14 @@
 package com.iteaj.iot;
 
-import com.iteaj.iot.codec.filter.CombinedFilter;
 import com.iteaj.iot.tools.db.IotJdbcProperties;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfigureBefore;
 import org.springframework.boot.autoconfigure.task.TaskSchedulingAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.boot.task.TaskSchedulerBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.context.annotation.PropertySource;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
-import java.util.List;
+import java.util.concurrent.ScheduledExecutorService;
 
 /**
  * create time: 2022/1/16
@@ -33,12 +29,9 @@ public class IotCoreConfiguration {
 
     @Bean
     public IotThreadManager iotThreadManager() {
-        return IotThreadManager.instance();
-    }
-
-    @Bean
-    public FilterManager filterManager(ObjectProvider<List<CombinedFilter>> filters) {
-        return new FilterManager(filters.getIfAvailable());
+        IotThreadManager instance = IotThreadManager.instance();
+        instance.start(coreProperties);
+        return instance;
     }
 
     /**
@@ -49,20 +42,8 @@ public class IotCoreConfiguration {
      */
     @Bean
     @Lazy
-    public ThreadPoolTaskScheduler iotTaskExecutor(IotThreadManager iotThreadManager) {
-        IotCoreProperties.IotTaskExecutionProperties properties = coreProperties.getTask();
-        if(properties == null) {
-            properties = new IotCoreProperties.IotTaskExecutionProperties();
-        }
-
-        TaskSchedulerBuilder builder = new TaskSchedulerBuilder();
-        builder = builder.poolSize(properties.getCoreSize());
-        builder = builder.awaitTermination(properties.isAwaitTermination());
-        builder = builder.awaitTerminationPeriod(properties.getAwaitTerminationPeriod());
-        builder = builder.threadNamePrefix(properties.getThreadNamePrefix()+properties.getCoreSize()+"-");
-
-        iotThreadManager.setSchedulerExecutor(builder.build());
-        return iotThreadManager.getSchedulerExecutor();
+    public ScheduledExecutorService iotScheduledService(IotThreadManager iotThreadManager) {
+        return iotThreadManager.getExecutorService();
     }
 
     /**

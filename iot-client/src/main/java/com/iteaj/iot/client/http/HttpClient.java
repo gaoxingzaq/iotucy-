@@ -1,6 +1,7 @@
 package com.iteaj.iot.client.http;
 
 import com.iteaj.iot.client.ClientComponent;
+import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.IotClient;
 
 import java.util.function.Consumer;
@@ -9,7 +10,7 @@ import java.util.function.Consumer;
  * http客户端
  * @see okhttp3.OkHttpClient
  */
-public class HttpClient implements IotClient<Object> {
+public class HttpClient implements IotClient {
 
     @Override
     public int getPort() {
@@ -18,6 +19,11 @@ public class HttpClient implements IotClient<Object> {
 
     @Override
     public String getHost() {
+        return null;
+    }
+
+    @Override
+    public ClientConnectProperties getConfig() {
         return null;
     }
 

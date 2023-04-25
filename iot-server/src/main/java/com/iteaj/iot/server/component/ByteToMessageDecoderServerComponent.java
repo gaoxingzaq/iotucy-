@@ -1,6 +1,7 @@
 package com.iteaj.iot.server.component;
 
 import com.iteaj.iot.codec.adapter.ByteToMessageDecoderAdapter;
+import com.iteaj.iot.codec.filter.CombinedFilter;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.TcpServerComponent;
 import com.iteaj.iot.server.ServerMessage;
@@ -19,6 +20,10 @@ public abstract class ByteToMessageDecoderServerComponent<M extends ServerMessag
 
     public ByteToMessageDecoderServerComponent(ConnectProperties connectProperties) {
         super(connectProperties);
+    }
+
+    public ByteToMessageDecoderServerComponent(ConnectProperties connectProperties, CombinedFilter filter) {
+        super(connectProperties, filter);
     }
 
     @Override

@@ -150,6 +150,7 @@ public class IotServeBootstrap implements InitializingBean, BeanFactoryAware, Ap
                         IotServeBootstrap.this.doSocketChannelInitializer(ch, p, port);
                     }
                 });
+
     }
 
     protected void doSocketChannelInitializer(SocketChannel ch, ChannelPipeline p, int port) {
@@ -196,7 +197,7 @@ public class IotServeBootstrap implements InitializingBean, BeanFactoryAware, Ap
             p.addLast(SERVER_SERVICE_HANDLER, protocolHandler);
 
             // 自定义处理器
-            serverComponent.init(p, ch);
+            serverComponent.doInitChannel(p);
         } else {
             logger.error("查无与端口: {}匹配的服务组件: {}, 所有与此端口连接的设备都无法处理", port, TcpServerComponent.class.getSimpleName());
         }
@@ -239,7 +240,7 @@ public class IotServeBootstrap implements InitializingBean, BeanFactoryAware, Ap
                 ch.pipeline().addLast(SERVER_SERVICE_HANDLER, new ProtocolBusinessHandler(COMPONENT_FACTORY, BUSINESS_FACTORY));
 
                 // 自定义处理器
-                serverComponent.init(ch.pipeline(), ch);
+                serverComponent.doInitChannel(ch.pipeline());
             }
         });
     }
@@ -280,8 +281,14 @@ public class IotServeBootstrap implements InitializingBean, BeanFactoryAware, Ap
      * @return
      */
     @Bean
-    public ServerComponentFactory serverComponentFactory() {
-        return COMPONENT_FACTORY = new ServerComponentFactory();
+    public ServerComponentFactory serverComponentFactory(ObjectProvider<SocketServerComponent> provider) {
+        COMPONENT_FACTORY = ServerComponentFactory.getInstance();
+        provider.forEach(item -> {
+            COMPONENT_FACTORY.register(item);
+        });
+
+        COMPONENT_FACTORY.start(null);
+        return COMPONENT_FACTORY;
     }
 
     /**

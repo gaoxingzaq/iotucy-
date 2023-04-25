@@ -9,18 +9,12 @@ import com.iteaj.iot.server.ServerMessage;
  */
 public class NoneDealProtocol extends AbstractProtocol<SocketMessage> {
 
-    private static NoneDealProtocol instance;
-
-    protected NoneDealProtocol(ServerMessage message) {
+    protected NoneDealProtocol(SocketMessage message) {
         this.requestMessage = message;
     }
 
-    public static NoneDealProtocol getInstance(ServerMessage message) {
-        if(instance != null) return instance;
-
-        instance = new NoneDealProtocol(message);
-
-        return instance;
+    public static NoneDealProtocol getInstance(SocketMessage message) {
+        return new NoneDealProtocol(message);
     }
 
 

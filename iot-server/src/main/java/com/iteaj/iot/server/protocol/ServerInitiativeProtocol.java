@@ -12,7 +12,7 @@ import com.iteaj.iot.server.IotServeBootstrap;
 import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.ServerSocketProtocol;
 import com.iteaj.iot.server.SocketServerComponent;
-import com.iteaj.iot.server.manager.DevicePipelineManager;
+import com.iteaj.iot.server.manager.DefaultChannelManager;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 
@@ -351,7 +351,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
             clientProxyServerProtocol.setResponseMessage(responseMessage);
 
             // 写出报文到客户端
-            Optional<ChannelFuture> optional = DevicePipelineManager.getInstance(ProxyServerMessage.class)
+            Optional<ChannelFuture> optional = DefaultChannelManager.getInstance(ProxyServerMessage.class)
                     .writeAndFlush(clientProxyServerProtocol.getEquipCode(), clientProxyServerProtocol);
             optional.orElseThrow(() -> new ProtocolException("应答代理客户端失败, 掉线或者不存在["+clientProxyServerProtocol.getEquipCode()+"]")).addListener(future -> {
                 String msg = future.isSuccess() ? "成功" : "失败";

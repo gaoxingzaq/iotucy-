@@ -38,16 +38,6 @@ public class TestMultiClientManager extends ConcurrentStorageManager<String, Iot
         return new ArrayList<>(values);
     }
 
-    @Override
-    public ClientComponent getClientComponent() {
-        return this.clientComponent;
-    }
-
-    @Override
-    public void setClientComponent(ClientComponent component) {
-        this.clientComponent = component;
-    }
-
     protected String getClientKey(Object clientKey) {
         if(clientKey instanceof ConnectProperties) {
             // 使用每个配置对象的hash作为唯一标识

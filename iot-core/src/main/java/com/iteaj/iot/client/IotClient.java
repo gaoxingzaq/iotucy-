@@ -2,13 +2,19 @@ package com.iteaj.iot.client;
 
 import java.util.function.Consumer;
 
-public interface IotClient<T> {
+public interface IotClient {
 
-    int getPort();
+    default int getPort() {
+        return this.getConfig().getPort();
+    }
 
-    String getHost();
+    default String getHost() {
+        return this.getConfig().getHost();
+    }
 
-    void init(T arg);
+    ClientConnectProperties getConfig();
+
+    void init(Object config);
 
     /**
      * 连接远程服务器

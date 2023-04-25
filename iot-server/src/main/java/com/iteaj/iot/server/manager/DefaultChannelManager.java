@@ -19,27 +19,27 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.stream.Collectors;
 
 /**
- * <p>通过设备编号获取以设备关联的链接信息{@link ChannelPipeline}</p>
- *  映射关系: key：为设备编号   value：{@link ChannelPipeline}
- * Create Date By 2017-09-12
+ * <p>通过客户端编号获取以客户端关联的链接信息{@link Channel}</p>
+ *  映射关系: key：为设备编号   value：{@link Channel}
+ * Create Date By 2020-09-12
  * @author iteaj
- * @since 1.7
+ * @since 1.8
  */
-public class DevicePipelineManager extends DefaultChannelGroup implements DeviceManager {
+public class DefaultChannelManager extends DefaultChannelGroup implements ChannelManager {
 
     /**
      * 存储客户端编号和对应的连接
      */
     private final EventExecutor executor;
+    private static Logger logger = LoggerFactory.getLogger(DefaultChannelManager.class);
     private final ConcurrentMap<String, Channel> clientChannels = PlatformDependent.newConcurrentHashMap();
-    private static Logger logger = LoggerFactory.getLogger(DevicePipelineManager.class);
 
-    public DevicePipelineManager(String name, EventExecutor executor) {
+    public DefaultChannelManager(String name, EventExecutor executor) {
         super(name, executor);
         this.executor = executor;
     }
 
-    public DevicePipelineManager(String name, EventExecutor executor, boolean stayClosed) {
+    public DefaultChannelManager(String name, EventExecutor executor, boolean stayClosed) {
         super(name, executor, stayClosed);
         this.executor = executor;
     }
@@ -48,7 +48,7 @@ public class DevicePipelineManager extends DefaultChannelGroup implements Device
      * 获取一个设备管理实例
      * @return
      */
-    public static DeviceManager getInstance(Class<? extends ServerMessage> clazz){
+    public static ChannelManager getInstance(Class<? extends ServerMessage> clazz){
         return IotServeBootstrap.getServerComponent(clazz).getDeviceManager();
     }
 
@@ -56,7 +56,7 @@ public class DevicePipelineManager extends DefaultChannelGroup implements Device
      * 返回所有組件的设备管理器
      * @return
      */
-    public static List<DeviceManager> getDeviceManagers() {
+    public static List<ChannelManager> getChannelManagers() {
         return IotServeBootstrap.COMPONENT_FACTORY.getTcpserverComponents()
                 .stream().map(item -> item.getDeviceManager()).collect(Collectors.toList());
     }

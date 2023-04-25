@@ -69,14 +69,14 @@ public class SimpleMultiClientManager extends ConcurrentStorageManager<String, I
         return new ArrayList<>(getMapper().values());
     }
 
-    @Override
-    public ClientComponent getClientComponent() {
-        return this.clientComponent;
-    }
-
-    @Override
-    public void setClientComponent(ClientComponent clientComponent) {
-        this.clientComponent = clientComponent;
-    }
+//    @Override
+//    public ClientComponent getClientComponent() {
+//        return this.clientComponent;
+//    }
+//
+//    @Override
+//    public void setClientComponent(ClientComponent clientComponent) {
+//        this.clientComponent = clientComponent;
+//    }
 
 }

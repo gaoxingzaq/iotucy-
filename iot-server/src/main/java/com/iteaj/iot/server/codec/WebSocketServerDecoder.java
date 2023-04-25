@@ -122,8 +122,8 @@ public class WebSocketServerDecoder extends SimpleChannelInboundHandler<Object> 
      */
     private void handleHttpRequest(ChannelHandlerContext ctx, HttpRequest req) {
         //要求Upgrade为websocket，过滤掉get/Post
-        Optional<WebSocketFilter> filter = this.component.getFilter();
-        if(!filter.orElse(WebSocketFilter.DEFAULT).handShaker(ctx.channel(), req)) {
+        WebSocketFilter filter = this.component.getFilter();
+        if(!filter.handShaker(ctx.channel(), req)) {
             logger.warn("报文解码({}) Http Upgrade失败 - uri：{} - Upgrade：{}", component.getName()
                     , req.uri(), req.headers().get("Upgrade"), req.decoderResult().cause());
             return;

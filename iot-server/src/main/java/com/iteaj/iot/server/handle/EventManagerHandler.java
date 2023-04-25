@@ -1,25 +1,27 @@
 package com.iteaj.iot.server.handle;
 
+import com.iteaj.iot.ChannelManager;
 import com.iteaj.iot.CoreConst;
-import com.iteaj.iot.DeviceManager;
-import com.iteaj.iot.server.IotServeBootstrap;
 import com.iteaj.iot.Message;
 import com.iteaj.iot.codec.filter.CombinedFilter;
 import com.iteaj.iot.codec.filter.RegisterParams;
 import com.iteaj.iot.event.ClientStatus;
 import com.iteaj.iot.event.ClientStatusEvent;
+import com.iteaj.iot.event.OfflineReason;
 import com.iteaj.iot.message.UnParseBodyMessage;
+import com.iteaj.iot.server.IotServeBootstrap;
 import com.iteaj.iot.server.ServerComponentFactory;
 import com.iteaj.iot.server.SocketServerComponent;
-import io.netty.channel.*;
-import io.netty.handler.timeout.IdleState;
+import io.netty.channel.Channel;
+import io.netty.channel.ChannelHandler;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.handler.timeout.IdleStateEvent;
 import io.netty.util.Attribute;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.net.InetSocketAddress;
-import java.util.Optional;
 
 /**
  * <p>事件管理处理器</p>
@@ -54,45 +56,12 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
     @Override
     public void userEventTriggered(ChannelHandlerContext ctx, Object evt) throws Exception {
         if(evt instanceof IdleStateEvent){ //心跳事件
-            IdleState state = ((IdleStateEvent) evt).state();
-            switch (state){
-                case READER_IDLE: timeoutHandle(ctx, "读超时");
-                    break;
-                case WRITER_IDLE: timeoutHandle(ctx, "写超时");
-                    break;
-                case ALL_IDLE: timeoutHandle(ctx, "读写超时");
-                    break;
-            }
-
-        }
-    }
-
-    /**
-     * 读写超时处理
-     * @param ctx
-     */
-    protected void timeoutHandle(final ChannelHandlerContext ctx, String desc){
-        if(ctx.channel().isActive()) {
-            ctx.channel().close().addListener((ChannelFutureListener) future -> {
-                String equipCode = (String) ctx.channel().attr(CoreConst.EQUIP_CODE).get();
-                InetSocketAddress address = (InetSocketAddress) ctx.channel().remoteAddress();
-                final String target = address.getHostString()+":"+address.getPort();
-
-                InetSocketAddress localAddress = (InetSocketAddress) ctx.channel().localAddress();
-                SocketServerComponent component = componentFactory.getByPort(localAddress.getPort());
-                if(future.isSuccess()){
-                    if(logger.isDebugEnabled()) {
-                        logger.debug("客户端超时下线({}) {} - 客户端编号: {} - 客户端地址: {} - 状态: 下线成功"
-                                , component.getName(), desc, equipCode, target);
-                    }
-                } else {
-                    logger.warn("客户端超时下线({}) {} - 客户端编号: {} - 客户端地址: {} - 状态: 下线失败"
-                            , component.getName(), desc, equipCode, target, future.cause());
-                }
-            });
+            ctx.channel().attr(CoreConst.CLIENT_TIMEOUT_CLOSED).set(Boolean.TRUE);
+            ctx.channel().close();
         }
 
-        return;
+        // 通道已经关闭, 不继续往下执行事件
+//        ctx.fireUserEventTriggered(evt);
     }
 
     @Override
@@ -106,9 +75,9 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
         String equipCode = (String) ctx.channel().attr(CoreConst.EQUIP_CODE).get();
         if(null == equipCode) { // 设备编号还没有注册则注册
             SocketServerComponent component = componentFactory.getByClass(msg.getClass());
-            DeviceManager deviceManager = component.getDeviceManager();
+            ChannelManager deviceManager = component.getDeviceManager();
 
-            CombinedFilter filter = (CombinedFilter) component.getFilter().orElse(CombinedFilter.DEFAULT);
+            CombinedFilter filter = component.getFilter();
             Message.MessageHead messageHead = filter.register(msg.getHead()
                     , new RegisterParams(msg, ctx.channel(), component));
 
@@ -123,7 +92,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
                         if(channel.isActive()) { // 上一个还未关闭连接
                             if(component.isOverride()) { // 组件已设置了可以覆写上一个连接
                                 deviceManager.remove(channel); // 不管关闭成功与否都移除前一个连接
-                                channel.attr(CoreConst.CLIENT_OVERRIDE_CLOSED).set(Boolean.valueOf(true)); // 标记此连接因重复而已经被关闭
+                                channel.attr(CoreConst.CLIENT_OVERRIDE_CLOSED).set(Boolean.TRUE); // 标记此连接因重复而已经被关闭
                                 channel.close().syncUninterruptibly(); // 关闭前一个连接
                             }
                         } else {
@@ -162,11 +131,11 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
         Channel channel = ctx.channel();
         InetSocketAddress localAddress = (InetSocketAddress) channel.localAddress();
         SocketServerComponent component = componentFactory.getByPort(localAddress.getPort());
-        Optional<CombinedFilter> componentFilter = (Optional<CombinedFilter>) component.getFilter();
-        if(!componentFilter.orElse(CombinedFilter.DEFAULT).isActivation(channel, component)) {
+        CombinedFilter componentFilter = component.getFilter();
+        if(!componentFilter.isActivation(channel, component)) {
             channel.close();
         } else {
-            DeviceManager deviceManager = component.getDeviceManager();
+            ChannelManager deviceManager = component.getDeviceManager();
             deviceManager.add(channel);
 
             // 设置客户端上线时间
@@ -192,16 +161,27 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
             if(equipCode != null && logger.isWarnEnabled()) {
                 //触发设备下线事件
                 InetSocketAddress remoteAddress = (InetSocketAddress) ctx.channel().remoteAddress();
-                // 设备不是因为连接重复从而导致的关闭
+                // 设备因为连接重复从而导致的关闭
                 Boolean aBoolean = ctx.channel().attr(CoreConst.CLIENT_OVERRIDE_CLOSED).get();
-                if(aBoolean == null) {
-                    IotServeBootstrap.publishApplicationEvent(new ClientStatusEvent(equipCode, ClientStatus.offline, serverComponent));
+                if(aBoolean == Boolean.TRUE) {
                     if(logger.isWarnEnabled()) {
-                        logger.warn("客户端断线({}) 连接关闭 - 客户端编号: {} - 客户端地址: {}", serverComponent.getName(), equipCode, remoteAddress);
+                        logger.warn("客户端断线({}) 客户端已存在 - 客户端编号: {} - 客户端地址: {}", serverComponent.getName(), equipCode, remoteAddress);
                     }
                 } else {
+                    // 设备因为读写超时导致的关闭
+                    Boolean isTimeout = ctx.channel().attr(CoreConst.CLIENT_TIMEOUT_CLOSED).get();
+                    ClientStatusEvent clientStatusEvent = new ClientStatusEvent(equipCode, ClientStatus.offline, serverComponent);
+                    if(isTimeout == Boolean.TRUE) {
+                        clientStatusEvent.setReason(OfflineReason.timeout);
+                    }
+
+                    IotServeBootstrap.publishApplicationEvent(clientStatusEvent);
                     if(logger.isWarnEnabled()) {
-                        logger.warn("客户端断线({}) 客户端重复导致被剔除下线 - 客户端编号: {} - 客户端地址: {}", serverComponent.getName(), equipCode, remoteAddress);
+                        if(isTimeout) {
+                            logger.warn("客户端断线({}) 读写超时 - 客户端编号: {} - 客户端地址: {}", serverComponent.getName(), equipCode, remoteAddress);
+                        } else {
+                            logger.warn("客户端断线({}) 连接关闭 - 客户端编号: {} - 客户端地址: {}", serverComponent.getName(), equipCode, remoteAddress);
+                        }
                     }
                 }
 

@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 import java.util.List;
+import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -27,7 +28,7 @@ public class FixedLengthClientRequestHandle implements ServerProtocolHandle<Fixe
 
     private String equipCode;
     @Autowired
-    private ThreadPoolTaskScheduler scheduler;
+    private ScheduledExecutorService scheduler;
     private Logger logger = LoggerFactory.getLogger(getClass());
 
     // 从redis消费数据

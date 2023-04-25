@@ -1,6 +1,7 @@
 package com.iteaj.iot.test.client.breaker;
 
 import cn.hutool.core.util.RandomUtil;
+import com.iteaj.iot.IotCoreProperties;
 import com.iteaj.iot.client.SocketClient;
 import com.iteaj.iot.taos.TaosSqlManager;
 import com.iteaj.iot.test.IotTestHandle;
@@ -14,6 +15,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -22,13 +24,16 @@ public class BreakerDataHandle implements IotTestHandle {
     @Autowired
     private IotTestProperties properties;
 
+    @Autowired
+    private IotCoreProperties coreProperties;
+
     private IotTestProperties.BreakerConnectConfig config;
 
     @Autowired
     private BreakerClientComponent component;
 
     @Autowired
-    private ThreadPoolTaskScheduler scheduler;
+    private ScheduledExecutorService scheduler;
 
     @Autowired
     private TaosSqlManager taosSqlManager;
@@ -67,7 +72,7 @@ public class BreakerDataHandle implements IotTestHandle {
             e.printStackTrace();
         }
 
-        int poolSize = scheduler.getScheduledThreadPoolExecutor().getCorePoolSize();
+        int poolSize = coreProperties.getTask().getCoreSize();
         if(num > poolSize) {
             int numThreadOfPeer = component.clients().size() / poolSize;
             for(int i=0; i < poolSize; i++) {
@@ -84,7 +89,7 @@ public class BreakerDataHandle implements IotTestHandle {
                 // 每随机定时任务周期
                 int delay = RandomUtil.randomInt(28, 88);
                 scheduler.scheduleWithFixedDelay(new PushTask(iotClients, config.getCountOfPeer())
-                        , Instant.now().plusSeconds(3), Duration.ofSeconds(delay));
+                        , 3, delay, TimeUnit.SECONDS);
             }
         } else {
             component.clients().stream()
@@ -92,7 +97,7 @@ public class BreakerDataHandle implements IotTestHandle {
 
                 // 每30秒发送一次数据
                 scheduler.scheduleWithFixedDelay(new PushTask(Arrays.asList(item), config.getCountOfPeer())
-                        , Instant.now().plusSeconds(3), Duration.ofSeconds(30));
+                        , 3, 30, TimeUnit.SECONDS);
             });
 
         }

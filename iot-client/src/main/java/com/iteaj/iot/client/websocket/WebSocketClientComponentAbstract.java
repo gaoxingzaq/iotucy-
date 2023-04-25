@@ -7,8 +7,6 @@ import com.iteaj.iot.websocket.WebSocketEncoder;
 import io.netty.handler.codec.http.websocketx.WebSocketClientHandshaker;
 import io.netty.handler.codec.http.websocketx.WebSocketClientHandshakerFactory;
 
-import java.net.URI;
-
 public abstract class WebSocketClientComponentAbstract<M extends WebSocketClientMessage> extends TcpClientComponent<M> implements WebSocketClientComponent<M>{
 
     private WebSocketEncoder webSocketEncoder = new WebSocketEncoder(this);
@@ -21,11 +19,6 @@ public abstract class WebSocketClientComponentAbstract<M extends WebSocketClient
 
     public WebSocketClientComponentAbstract(WebSocketClientConnectProperties config, MultiClientManager clientManager) {
         super(config, clientManager);
-    }
-
-    @Override
-    public void init(Object... args) {
-        super.init(args);
     }
 
     @Override

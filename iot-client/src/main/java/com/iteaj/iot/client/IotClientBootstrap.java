@@ -40,7 +40,7 @@ public class IotClientBootstrap implements InitializingBean, ApplicationContextA
 
     private ClientProperties properties;
     public static HttpManager httpManager;
-    public static DeviceManager deviceManager;
+    public static ChannelManager deviceManager;
     protected IotThreadManager threadManager;
 
     private Logger logger = LoggerFactory.getLogger(IotClientBootstrap.class);
@@ -56,11 +56,11 @@ public class IotClientBootstrap implements InitializingBean, ApplicationContextA
          * 只有在将客户端和服务端在同一个应用上下文的时候才会有设备管理
          */
         if(applicationContext.containsBean("deviceManager")) {
-            IotClientBootstrap.deviceManager = applicationContext.getBean(DeviceManager.class);
+            IotClientBootstrap.deviceManager = applicationContext.getBean(ChannelManager.class);
         }
 
         // 连接组件默认的客户端
-        clientComponentFactory.getComponents().forEach(item -> item.connect());
+        clientComponentFactory.start(threadManager);
 
         // 连接完成回调
         clientComponentFactory.getComponents().forEach(item -> item.finished());
@@ -148,8 +148,12 @@ public class IotClientBootstrap implements InitializingBean, ApplicationContextA
     }
 
     @Bean
-    public ClientComponentFactory clientComponentFactory(IotThreadManager threadManager, ObjectProvider<List<ClientComponent>> provider) {
-        return clientComponentFactory = new ClientComponentFactory(threadManager, provider.getIfAvailable());
+    public ClientComponentFactory clientComponentFactory(IotThreadManager threadManager, ObjectProvider<ClientComponent> provider) {
+        clientComponentFactory = ClientComponentFactory.getInstance();
+        provider.forEach(item -> {
+            clientComponentFactory.register(item);
+        });
+        return clientComponentFactory;
     }
 
     @Bean

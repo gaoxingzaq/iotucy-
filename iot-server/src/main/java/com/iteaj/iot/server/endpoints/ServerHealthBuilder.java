@@ -1,6 +1,6 @@
 package com.iteaj.iot.server.endpoints;
 
-import com.iteaj.iot.DeviceManager;
+import com.iteaj.iot.ChannelManager;
 import com.iteaj.iot.server.ServerComponentFactory;
 import com.sun.management.OperatingSystemMXBean;
 
@@ -42,7 +42,7 @@ public class ServerHealthBuilder {
     public static ServerHealthEntity.ComponentInfo buildComponentInfo(ServerComponentFactory factory) {
         List<ServerHealthEntity.Component> components = new ArrayList<>();
         factory.getTcpserverComponents().forEach(item -> {
-            DeviceManager deviceManager = item.getDeviceManager();
+            ChannelManager deviceManager = item.getDeviceManager();
             components.add(new ServerHealthEntity.Component(item.config().getPort(), item.getName()
                     , "tcp", item.startTime(), deviceManager.size(), deviceManager.useSize()));
         });

@@ -23,13 +23,14 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
+import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
 public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengthRequestProtocol>, IotTestHandle {
 
     @Autowired
-    private ThreadPoolTaskScheduler scheduler;
+    private ScheduledExecutorService scheduler;
     @Autowired
     private FixedLengthClientComponent component;
     private Logger logger = LoggerFactory.getLogger(getClass());

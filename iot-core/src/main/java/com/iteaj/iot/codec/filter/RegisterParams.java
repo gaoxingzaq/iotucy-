@@ -31,14 +31,6 @@ public class RegisterParams {
     }
 
     /**
-     * 关闭连接
-     * @return
-     */
-    public ChannelFuture close() {
-        return this.channel.close();
-    }
-
-    /**
      * 写出错误报文
      * @param errMsg
      * @return

@@ -1,6 +1,5 @@
 package com.iteaj.iot.client;
 
-import com.iteaj.iot.CoreConst;
 import com.iteaj.iot.IotThreadManager;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.client.codec.ClientProtocolEncoder;
@@ -12,7 +11,6 @@ import com.iteaj.iot.event.ClientStatus;
 import com.iteaj.iot.event.ClientStatusEvent;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.*;
-import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.util.concurrent.BlockingOperationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,10 +25,12 @@ import static com.iteaj.iot.CoreConst.*;
  * @see TcpSocketClient
  * @see UdpSocketClient
  */
-public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
+public abstract class SocketClient implements IotClient {
 
     private Channel channel;
+
     private Bootstrap bootstrap;
+
     /**
      * 重连时间
      */
@@ -58,42 +58,45 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
         }
     }
 
-    public void init(NioEventLoopGroup clientGroup) {
-        this.bootstrap = new Bootstrap().group(clientGroup)
-                .channel(channel()).handler(new ChannelInitializer<Channel>() {
-                    @Override
-                    protected void initChannel(Channel channel) throws Exception {
-                        // 关掉原有的链接
-                        if(SocketClient.this.channel != null) {
-                            SocketClient.this.channel.close();
-                        }
-
-                        SocketClient.this.channel = channel;
-                        ChannelPipeline pipeline = channel.pipeline();
-
-                        // 设置编解码器
-                        ChannelInboundHandler decoder = createProtocolDecoder();
-                        if(decoder instanceof SocketMessageDecoderDelegation) {
-                            if(((SocketMessageDecoderDelegation<?>) decoder).getDelegation() == null) {
-                                ((SocketMessageDecoderDelegation<?>) decoder).setDelegation(getClientComponent());
-                            }
-                        }
-
-                        // 设置当前客户端连接的服务器配置信息
-                        channel.attr(CLIENT_KEY).set(SocketClient.this.getConfig());
-
-                        // 设置iot客户端编解码器
-                        pipeline.addFirst(CLIENT_DECODER_HANDLER, decoder);
-                        pipeline.addFirst(CLIENT_ENCODER_HANDLER, createProtocolEncoder());
-
-                        // 业务处理器新增到最后
-                        pipeline.addLast(CLIENT_SERVICE_HANDLER, new ClientServiceHandler(getClientComponent()));
-
-                        // 自定义处理器
-                        SocketClient.this.doInitChannel(channel);
-
+    @Override
+    public void init(Object config) {
+        this.bootstrap = new Bootstrap()
+            .group(IotThreadManager.instance().getWorkerGroup())
+            .channel(channel())
+            .handler(new ChannelInitializer<Channel>() {
+                @Override
+                protected void initChannel(Channel channel) throws Exception {
+                    // 关掉原有的链接
+                    if(SocketClient.this.channel != null) {
+                        SocketClient.this.channel.close();
                     }
-                });
+
+                    SocketClient.this.channel = channel;
+                    ChannelPipeline pipeline = channel.pipeline();
+
+                    // 设置编解码器
+                    ChannelInboundHandler decoder = createProtocolDecoder();
+                    if(decoder instanceof SocketMessageDecoderDelegation) {
+                        if(((SocketMessageDecoderDelegation<?>) decoder).getDelegation() == null) {
+                            ((SocketMessageDecoderDelegation<?>) decoder).setDelegation(getClientComponent());
+                        }
+                    }
+
+                    // 设置当前客户端连接的服务器配置信息
+                    channel.attr(CLIENT_KEY).set(SocketClient.this.getConfig());
+
+                    // 设置iot客户端编解码器
+                    pipeline.addFirst(CLIENT_DECODER_HANDLER, decoder);
+                    pipeline.addFirst(CLIENT_ENCODER_HANDLER, createProtocolEncoder());
+
+                    // 业务处理器新增到最后
+                    pipeline.addLast(CLIENT_SERVICE_HANDLER, new ClientServiceHandler(getClientComponent()));
+
+                    // 自定义处理器
+                    SocketClient.this.doInitChannel(channel);
+
+                }
+        });
 
         this.doInitOptions(this.bootstrap);
     }
@@ -192,16 +195,6 @@ public abstract class SocketClient implements IotClient<NioEventLoopGroup> {
      */
     public ClientConnectProperties getConfig() {
         return this.config;
-    }
-
-    @Override
-    public int getPort() {
-        return getConfig().getPort();
-    }
-
-    @Override
-    public String getHost() {
-        return getConfig().getHost();
     }
 
     protected void connectLogger(ChannelFuture future) {

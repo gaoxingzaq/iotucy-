@@ -6,7 +6,7 @@ package com.iteaj.iot;
  * @author iteaj
  * @since 1.7
  */
-public class ProtocolException extends RuntimeException{
+public class ProtocolException extends FrameworkException {
 
     private Object protocol;
 

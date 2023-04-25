@@ -1,23 +1,19 @@
 package com.iteaj.iot.client.mqtt;
 
+import com.iteaj.iot.IotThreadManager;
 import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.MultiClientManager;
-import com.iteaj.iot.client.SocketClient;
 import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.client.mqtt.message.MqttClientMessage;
-import com.iteaj.iot.config.ConnectProperties;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelHandlerContext;
-import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.EventLoopGroup;
 import io.netty.handler.codec.mqtt.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.BeanUtils;
 import org.springframework.util.StringUtils;
 
-import java.lang.reflect.Constructor;
-import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -86,14 +82,14 @@ public abstract class MqttClientComponent<M extends MqttClientMessage> extends T
     }
 
     @Override
-    public void init(Object... args) {
-        super.init(args);
+    public void start(Object config) {
+        super.start(config);
 
         // 定时重发处理
-        resendMsgSchedule((NioEventLoopGroup) args[0]);
+        resendMsgSchedule(((IotThreadManager) config).getWorkerGroup());
     }
 
-    protected void resendMsgSchedule(NioEventLoopGroup arg) {
+    protected void resendMsgSchedule(EventLoopGroup arg) {
         // 十秒处理一次
         arg.scheduleAtFixedRate(() -> {
             try {

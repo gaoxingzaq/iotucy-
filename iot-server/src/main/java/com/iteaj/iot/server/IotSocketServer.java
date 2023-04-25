@@ -1,5 +1,6 @@
 package com.iteaj.iot.server;
 
+import com.iteaj.iot.LifeCycle;
 import com.iteaj.iot.config.ConnectProperties;
 import io.netty.bootstrap.AbstractBootstrap;
 import io.netty.channel.ChannelFuture;
@@ -15,7 +16,7 @@ import org.springframework.util.StringUtils;
 /**
  * 服务端套接字
  */
-public interface IotSocketServer {
+public interface IotSocketServer extends LifeCycle {
 
     /**
      * 服务端配置
@@ -26,10 +27,16 @@ public interface IotSocketServer {
     ConnectProperties config();
 
     /**
+     * 关闭socket服务
+     */
+    @Override
+    void stop();
+
+    /**
      * 开启监听端口并且绑定
      * @param sb
      */
-    default void doBind(AbstractBootstrap sb, ApplicationContext context) {
+    default ChannelFuture doBind(AbstractBootstrap sb, ApplicationContext context) {
         ChannelFuture bind;
         if(StringUtils.hasText(config().getHost())) {
             bind = sb.bind(config().getHost(), config().getPort());
@@ -38,7 +45,7 @@ public interface IotSocketServer {
         }
 
         // 绑定此设备要开启的端口
-        bind.addListener(future -> {
+        return bind.addListener(future -> {
             SocketServerComponent serverComponent = IotServeBootstrap.getServerComponent(config().getPort());
 
             Integer port = this.config().getPort();

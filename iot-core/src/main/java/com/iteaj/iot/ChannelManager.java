@@ -13,7 +13,7 @@ import java.util.Optional;
  * @author iteaj
  * @since 1.7
  */
-public interface DeviceManager extends ChannelGroup {
+public interface ChannelManager extends ChannelGroup {
 
     /**
      * 新增对应的设备

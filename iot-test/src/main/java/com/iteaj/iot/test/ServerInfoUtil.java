@@ -1,7 +1,6 @@
 package com.iteaj.iot.test;
 
-import com.iteaj.iot.DeviceManager;
-import com.iteaj.iot.server.manager.DevicePipelineManager;
+import com.iteaj.iot.server.manager.DefaultChannelManager;
 import com.iteaj.iot.utils.UniqueIdGen;
 import com.sun.management.OperatingSystemMXBean;
 
@@ -28,8 +27,8 @@ public class ServerInfoUtil {
                 .setVersion(system.getVersion())
                 .setProcessCpuLoad(system.getSystemCpuLoad())
                 .setProcessCpuTime(system.getProcessCpuTime())
-                .setTcpLinkCount(DevicePipelineManager.getTcpLink())
-                .setTcpUseLinkCount(DevicePipelineManager.getUseTcpLink())
+                .setTcpLinkCount(DefaultChannelManager.getTcpLink())
+                .setTcpUseLinkCount(DefaultChannelManager.getUseTcpLink())
                 .setFreePhysicalMemorySize(system.getFreePhysicalMemorySize())
                 .setTotalPhysicalMemorySize(system.getTotalPhysicalMemorySize());
     }

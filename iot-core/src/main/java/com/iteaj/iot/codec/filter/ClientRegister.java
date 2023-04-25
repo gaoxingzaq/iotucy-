@@ -13,17 +13,6 @@ import io.netty.util.AttributeKey;
 public interface ClientRegister<C extends FrameworkComponent> extends Filter<C> {
 
     /**
-     * 此连接是否可激活
-     * @see ChannelInboundHandler#channelActive(ChannelHandlerContext)
-     * @param channel
-     * @param component
-     * @return true：允许客户端连接  false：直接关闭连接
-     */
-    default boolean isActivation(Channel channel, C component) {
-        return true;
-    }
-
-    /**
      * 客户端编号注册, 一个链接只注册一次
      * 主要用于将连接和客户端编号进行绑定
      * @see Channel#attr(AttributeKey) {@link com.iteaj.iot.CoreConst#EQUIP_CODE} 如果没有此属性将注册

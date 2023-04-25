@@ -59,8 +59,8 @@ public class IotRedisConfiguration {
     @Bean
     @ConditionalOnProperty(prefix = "iot.redis", value = "consumer", havingValue = "true")
     public RedisConsumerOperaManager redisConsumerOperaManager(List<RedisConsumerOpera> operas
-            , Executor iotTaskExecutor, RedisProperties redisProperties) {
-        return new RedisConsumerOperaManager(operas, iotTaskExecutor, redisProperties);
+            , Executor iotScheduledService, RedisProperties redisProperties) {
+        return new RedisConsumerOperaManager(operas, iotScheduledService, redisProperties);
     }
 
     @Bean

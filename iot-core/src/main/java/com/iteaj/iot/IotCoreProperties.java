@@ -40,7 +40,7 @@ public class IotCoreProperties {
     /**
      * 线程任务执行器配置
      */
-    private IotTaskExecutionProperties task;
+    private IotTaskExecutionProperties task = new IotTaskExecutionProperties();
 
     public static class IotTaskExecutionProperties {
 

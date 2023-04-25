@@ -7,6 +7,7 @@ import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.IotClient;
 import com.iteaj.iot.codec.filter.CombinedFilter;
+import com.iteaj.iot.codec.filter.DecoderFilter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -63,9 +64,11 @@ public class SerialComponent extends ConcurrentStorageManager<String, IotClient>
     }
 
     @Override
-    public void init(Object... args) {
+    public void start(Object config) {
         if(this.getConfig() != null) {
-            this.createNewClient(this.getConfig()).init(args);
+            SerialClient newClient = this.createNewClient(this.getConfig());
+            newClient.init(null);
+            newClient.connect(null, 0);
         }
     }
 
@@ -85,14 +88,6 @@ public class SerialComponent extends ConcurrentStorageManager<String, IotClient>
             return this.getClient(getConfig());
         } else {
             return null;
-        }
-    }
-
-    @Override
-    public void connect() {
-        SerialClient client = this.getClient();
-        if(client != null) {
-            client.connect(null, 0);
         }
     }
 
@@ -127,11 +122,6 @@ public class SerialComponent extends ConcurrentStorageManager<String, IotClient>
     }
 
     @Override
-    public void setClientComponent(ClientComponent component) {
-
-    }
-
-    @Override
     public SerialClient createNewClient(ClientConnectProperties config) {
         IotClient client = this.getClient(config);
         if(client == null) {
@@ -142,8 +132,8 @@ public class SerialComponent extends ConcurrentStorageManager<String, IotClient>
     }
 
     @Override
-    public Optional<CombinedFilter> getFilter() {
-        return Optional.empty();
+    public DecoderFilter getFilter() {
+        return null;
     }
 
     public SerialEventProtocolHandle getProtocolHandle() {
