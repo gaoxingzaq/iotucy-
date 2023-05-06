@@ -3,7 +3,7 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <parent>
-        <version>2.6.0</version>
+        <version>3.0.0</version>
         <artifactId>iot</artifactId>
         <groupId>com.iteaj</groupId>
     </parent>
@@ -17,14 +17,9 @@
 
     <dependencies>
         <dependency>
-            <groupId>org.springframework</groupId>
-            <artifactId>spring-context-support</artifactId>
-        </dependency>
-
-        <dependency>
-            <scope>provided</scope>
-            <artifactId>spring-jdbc</artifactId>
-            <groupId>org.springframework</groupId>
+            <groupId>cn.hutool</groupId>
+            <artifactId>hutool-db</artifactId>
+            <version>${hutool.version}</version>
         </dependency>
     </dependencies>
 

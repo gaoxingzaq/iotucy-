@@ -1,6 +1,5 @@
 package com.iteaj.iot.client.http;
 
-import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.FreeProtocolHandle;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.ProtocolHandle;
@@ -81,7 +80,7 @@ public abstract class ClientHttpProtocol implements ClientProtocol {
         }
 
         if(this.handle == null) {
-            this.handle = IotClientBootstrap.businessFactory.getProtocolHandle(getClass());
+//            this.handle = FrameworkManager.getProtocolHandle(getClass());
         }
 
         HttpResponseMessage responseMessage = null;
@@ -92,15 +91,15 @@ public abstract class ClientHttpProtocol implements ClientProtocol {
 
             if(requestMessage.getMethod() == HttpMethod.Get) {
                 if(isSync()) {
-                    responseMessage = IotClientBootstrap.httpManager.get(requestMessage);
+//                    responseMessage = IotClientBootstrap.httpManager.get(requestMessage);
                 } else {
-                    IotClientBootstrap.httpManager.get(requestMessage, new HttpProtocolCall());
+//                    IotClientBootstrap.httpManager.get(requestMessage, new HttpProtocolCall());
                 }
             } else {
                 if(isSync()) {
-                    responseMessage = IotClientBootstrap.httpManager.post(requestMessage);
+//                    responseMessage = IotClientBootstrap.httpManager.post(requestMessage);
                 } else {
-                    IotClientBootstrap.httpManager.post(requestMessage, new HttpProtocolCall());
+//                    IotClientBootstrap.httpManager.post(requestMessage, new HttpProtocolCall());
                 }
             }
         } catch (Exception e) {

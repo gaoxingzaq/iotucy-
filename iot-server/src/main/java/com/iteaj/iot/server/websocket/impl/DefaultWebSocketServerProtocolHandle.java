@@ -5,20 +5,18 @@ import com.iteaj.iot.server.websocket.WebSocketServerListener;
 import com.iteaj.iot.websocket.WebSocketException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.BeansException;
-import org.springframework.beans.factory.BeanFactory;
-import org.springframework.beans.factory.BeanFactoryAware;
-import org.springframework.beans.factory.BeanInitializationException;
-import org.springframework.beans.factory.InitializingBean;
 
 import java.util.HashMap;
 import java.util.Map;
 
-public class DefaultWebSocketServerProtocolHandle implements ServerProtocolHandle<DefaultWebSocketServerProtocol>, InitializingBean, BeanFactoryAware {
+public class DefaultWebSocketServerProtocolHandle implements ServerProtocolHandle<DefaultWebSocketServerProtocol> {
 
-    private BeanFactory beanFactory;
     private Logger logger = LoggerFactory.getLogger(getClass());
     private Map<String, WebSocketServerListener> listeners = new HashMap<>();
+
+    public DefaultWebSocketServerProtocolHandle(Map<String, WebSocketServerListener> listeners) {
+        this.listeners = listeners;
+    }
 
     @Override
     public Object handle(DefaultWebSocketServerProtocol protocol) {
@@ -41,25 +39,4 @@ public class DefaultWebSocketServerProtocolHandle implements ServerProtocolHandl
         return null;
     }
 
-    @Override
-    public void afterPropertiesSet() throws Exception {
-        this.beanFactory.getBeanProvider(WebSocketServerListener.class).forEach(item -> {
-            WebSocketServerListener listener = listeners.get(item.uri());
-            if(listener != null) {
-                // 监听器不支持一对多
-                throw new BeanInitializationException("此uri["+item.uri()+"]已经配置WebSocket监听器["+listener.getClass().getSimpleName()+"]");
-            }
-
-            listeners.put(item.uri(), item);
-        });
-
-        if(this.listeners.isEmpty()) {
-            this.logger.warn("WebSocket默认组件未指定任何监听器["+ WebSocketServerListener.class.getSimpleName()+"], 这将导致没办法处理任何客户端请求");
-        }
-    }
-
-    @Override
-    public void setBeanFactory(BeanFactory beanFactory) throws BeansException {
-        this.beanFactory = beanFactory;
-    }
 }

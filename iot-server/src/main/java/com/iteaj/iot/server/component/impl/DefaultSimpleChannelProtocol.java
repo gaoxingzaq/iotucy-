@@ -2,7 +2,7 @@ package com.iteaj.iot.server.component.impl;
 
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.ProtocolHandle;
-import com.iteaj.iot.business.BusinessFactory;
+import com.iteaj.iot.business.ProtocolHandleFactory;
 import com.iteaj.iot.server.ServerSocketProtocol;
 
 public class DefaultSimpleChannelProtocol extends ServerSocketProtocol<DefaultSimpleServerMessage> {
@@ -18,7 +18,7 @@ public class DefaultSimpleChannelProtocol extends ServerSocketProtocol<DefaultSi
     }
 
     @Override
-    public AbstractProtocol exec(BusinessFactory factory) {
+    public AbstractProtocol exec(ProtocolHandleFactory factory) {
         return null;
     }
 

@@ -6,7 +6,6 @@ import com.iteaj.iot.event.*;
 import com.iteaj.iot.client.*;
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
-import com.iteaj.iot.codec.filter.CombinedFilter;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.protocol.NoneDealProtocol;
 import io.netty.channel.ChannelHandlerContext;
@@ -14,8 +13,6 @@ import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.util.Attribute;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import java.util.Optional;
 
 import static com.iteaj.iot.CoreConst.CLIENT_KEY;
 
@@ -76,8 +73,8 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
             // 需要执行业务
             if (protocol instanceof BusinessAction) {
                 // 执行业务, 阻塞太长的业务需要自行处理, 否则将影响并发量
-                final AbstractProtocol response = ((BusinessAction)
-                        protocol).exec(IotClientBootstrap.businessFactory);
+                final AbstractProtocol response = ((BusinessAction) protocol)
+                        .exec(FrameworkManager.getInstance().getHandleFactory());
 
                 // 响应给服务端
                 if (response != null) {
@@ -99,12 +96,12 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
         if (cause instanceof ProtocolException) {
             Object protocol = ((ProtocolException) cause).getProtocol();
             if (protocol instanceof ClientProtocol) {
-                IotClientBootstrap.publishApplicationEvent(new ProtocolExceptionEvent((Protocol) protocol, cause.getCause()));
+                FrameworkManager.publishEvent(new ProtocolExceptionEvent((Protocol) protocol, cause.getCause()));
                 return;
             }
         }
 
-        IotClientBootstrap.publishApplicationEvent(new ExceptionEvent(cause, null));
+        FrameworkManager.publishEvent(new ExceptionEvent(cause, null));
     }
 
     @Override
@@ -133,7 +130,7 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
             }
 
             // 发布掉线事件
-            IotClientBootstrap.publishApplicationEvent(new ClientStatusEvent(client, ClientStatus.offline, clientComponent));
+            FrameworkManager.publishEvent(new ClientStatusEvent(client, ClientStatus.offline, clientComponent));
         }
     }
 }

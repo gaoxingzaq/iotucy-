@@ -4,6 +4,7 @@ import com.iteaj.iot.tools.annotation.IotTableId;
 import com.iteaj.iot.taos.STable;
 import com.iteaj.iot.tools.annotation.IotField;
 import com.iteaj.iot.tools.annotation.IotTable;
+import com.iteaj.iot.tools.annotation.IotTag;
 
 import java.util.Date;
 
@@ -11,7 +12,7 @@ import java.util.Date;
  * 测试使用超级表自动创建数据表
  */
 @IotTable("t_collect_map")
-@STable(value = "meters", table = "'t_'+#root.sn", tagsResolver = "taosTagResolver", using = true, tags = {"location", "device_sn"})
+@STable(value = "meters", table = "'t_'+#root.sn", using = true)
 public class TaosBreakerUsingStable {
 
     @IotTableId
@@ -27,6 +28,7 @@ public class TaosBreakerUsingStable {
     @IotField
     private double py; // 功率因素
 
+    @IotTag("device_sn")
     private String sn;
 
     public TaosBreakerUsingStable(String sn) {

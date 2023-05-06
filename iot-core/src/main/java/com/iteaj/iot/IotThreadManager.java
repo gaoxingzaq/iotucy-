@@ -7,12 +7,6 @@ import io.netty.util.concurrent.DefaultEventExecutor;
 import io.netty.util.concurrent.DefaultThreadFactory;
 import io.netty.util.concurrent.EventExecutor;
 import io.netty.util.internal.SystemPropertyUtil;
-import org.springframework.beans.BeansException;
-import org.springframework.beans.factory.DisposableBean;
-import org.springframework.beans.factory.InitializingBean;
-import org.springframework.context.ApplicationContext;
-import org.springframework.context.ApplicationContextAware;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 import java.time.Duration;
 import java.util.concurrent.Executors;
@@ -71,7 +65,7 @@ public class IotThreadManager implements LifeCycle {
         }
 
         int workerThreadNum = properties.getWorkerThreadNum();
-        if(workerThreadNum == 0) { // 服务端工作线程组
+        if(workerThreadNum == 0) { // 工作线程组
             workerThreadNum = Math.max(1, SystemPropertyUtil.getInt(
                     "io.netty.eventLoopThreads", NettyRuntime.availableProcessors() * 2));
         }
@@ -91,7 +85,7 @@ public class IotThreadManager implements LifeCycle {
     }
 
     @Override
-    public void stop() {
+    public void close() {
         if(bossGroup != null && !workerGroup.isShutdown()) {
             bossGroup.shutdownGracefully();
         }
@@ -120,5 +114,9 @@ public class IotThreadManager implements LifeCycle {
                 }
             }
         }
+    }
+
+    public IotCoreProperties getProperties() {
+        return properties;
     }
 }

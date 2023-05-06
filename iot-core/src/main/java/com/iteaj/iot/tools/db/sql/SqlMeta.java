@@ -1,13 +1,14 @@
 package com.iteaj.iot.tools.db.sql;
 
+import cn.hutool.core.util.ReflectUtil;
+import cn.hutool.db.DbUtil;
 import com.iteaj.iot.tools.annotation.IotField;
 import com.iteaj.iot.tools.annotation.IotTableIdMeta;
 import com.iteaj.iot.tools.annotation.IotFieldMeta;
 import com.iteaj.iot.tools.db.DBMeta;
 import com.iteaj.iot.tools.db.FieldMeta;
 import com.iteaj.iot.tools.db.IdType;
-import org.springframework.jdbc.core.SqlParameterValue;
-import org.springframework.util.ReflectionUtils;
+import com.iteaj.iot.tools.db.ParamValue;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,40 +34,31 @@ public interface SqlMeta extends DBMeta {
     IdType getType();
 
     @Override
-    default List<SqlParameterValue> getParams(Object entity) {
+    default List<ParamValue> getParams(Object entity) {
         if(entity instanceof Map) {
             return resolveMapEntityParams((Map) entity);
         } else {
-            List<SqlParameterValue> parameterValue = new ArrayList<>();
+            List<ParamValue> parameterValue = new ArrayList<>();
 
             for (int i=0; i< this.getFieldMetas().size(); i++) {
                 FieldMeta meta = this.getFieldMetas().get(i);
-                if(meta instanceof IotFieldMeta) {
-                    IotFieldMeta fieldMeta = (IotFieldMeta) meta;
-                    IotField field = fieldMeta.getIotField();
-                    Object value = ReflectionUtils.getField((fieldMeta).getField(), entity);
-                    if(field.scale() != -1) {
-                        parameterValue.add(new SqlParameterValue(meta.getType(), field.scale(), value));
-                    } else {
-                        parameterValue.add(new SqlParameterValue(meta.getType(), value));
-                    }
-                } else if(meta instanceof IotTableIdMeta) {
-                    Object value = ReflectionUtils.getField(((IotTableIdMeta) meta).getField(), entity);
-                    parameterValue.add(new SqlParameterValue(meta.getType(), value));
-                }
+                IotFieldMeta fieldMeta = (IotFieldMeta) meta;
+//                    IotField field = fieldMeta.getIotField();
+                Object value = ReflectUtil.getFieldValue(entity, (fieldMeta).getField());
+                parameterValue.add(new ParamValue(fieldMeta, value));
             }
 
             return parameterValue;
         }
     }
 
-    default List<SqlParameterValue> resolveMapEntityParams(Map mapEntity) {
+    default List<ParamValue> resolveMapEntityParams(Map mapEntity) {
         List<? extends FieldMeta> fieldMetas = getFieldMetas();
-        List<SqlParameterValue> parameterValues = new ArrayList<>();
+        List<ParamValue> parameterValues = new ArrayList<>();
 
         fieldMetas.forEach(item -> {
             Object value = mapEntity.get(item.getName());
-            parameterValues.add(new SqlParameterValue(item.getType(), value));
+            parameterValues.add(new ParamValue(item, value));
         });
 
         return parameterValues;

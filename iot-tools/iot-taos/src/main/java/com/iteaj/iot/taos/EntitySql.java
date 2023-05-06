@@ -1,6 +1,6 @@
 package com.iteaj.iot.taos;
 
-import org.springframework.jdbc.core.SqlParameterValue;
+import com.iteaj.iot.tools.db.ParamValue;
 
 import java.util.List;
 
@@ -10,9 +10,9 @@ public class EntitySql {
 
     private String tableName;
 
-    private List<SqlParameterValue> values;
+    private List<ParamValue> values;
 
-    public EntitySql(String tableName, Object entity, List<SqlParameterValue> values) {
+    public EntitySql(String tableName, Object entity, List<ParamValue> values) {
         this.values = values;
         this.entity = entity;
         this.tableName = tableName;
@@ -26,11 +26,11 @@ public class EntitySql {
         this.tableName = tableName;
     }
 
-    public List<SqlParameterValue> getValues() {
+    public List<ParamValue> getValues() {
         return values;
     }
 
-    public void setValues(List<SqlParameterValue> values) {
+    public void setValues(List<ParamValue> values) {
         this.values = values;
     }
 }

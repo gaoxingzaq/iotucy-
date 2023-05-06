@@ -1,16 +1,14 @@
 package com.iteaj.iot.client.codec;
 
-import com.iteaj.iot.client.ClientProtocolException;
-import com.iteaj.iot.client.IotClientBootstrap;
-import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
-import com.iteaj.iot.client.protocol.ClientSocketProtocol;
-import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.Message;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.ProtocolPreservable;
 import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.ClientMessage;
-import com.iteaj.iot.event.ExceptionEvent;
+import com.iteaj.iot.client.ClientProtocolException;
+import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
+import com.iteaj.iot.client.protocol.ClientSocketProtocol;
+import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.message.UnParseBodyMessage;
 import com.iteaj.iot.utils.ByteUtil;
 import io.netty.buffer.Unpooled;

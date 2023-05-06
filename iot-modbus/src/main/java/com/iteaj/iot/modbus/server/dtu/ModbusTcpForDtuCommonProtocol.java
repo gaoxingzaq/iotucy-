@@ -1,5 +1,6 @@
 package com.iteaj.iot.modbus.server.dtu;
 
+import cn.hutool.core.util.ArrayUtil;
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.modbus.ModbusCommonProtocol;
@@ -14,7 +15,6 @@ import com.iteaj.iot.modbus.server.tcp.ModbusTcpMessageBuilder;
 import com.iteaj.iot.server.dtu.DtuCommonProtocol;
 import com.iteaj.iot.server.protocol.ServerInitiativeSyncProtocol;
 import com.iteaj.iot.utils.ByteUtil;
-import org.springframework.util.ObjectUtils;
 
 import java.io.IOException;
 
@@ -224,7 +224,7 @@ public class ModbusTcpForDtuCommonProtocol extends ServerInitiativeSyncProtocol<
      * @return
      */
     public static ModbusTcpForDtuCommonProtocol buildWrite10(String equipCode, int device, int start, Object... args) {
-        if(ObjectUtils.isEmpty(args)) {
+        if(ArrayUtil.isEmpty(args)) {
             throw new ModbusProtocolException("未指定要写的内容", ModbusCode.Write10);
         }
 

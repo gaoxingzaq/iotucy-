@@ -1,7 +1,6 @@
 package com.iteaj.iot.codec.filter;
 
 import com.iteaj.iot.FrameworkComponent;
-import org.springframework.core.GenericTypeResolver;
 
 /**
  * 联合客户端注册以及解码过滤

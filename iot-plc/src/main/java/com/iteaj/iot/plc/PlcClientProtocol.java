@@ -1,11 +1,11 @@
 package com.iteaj.iot.plc;
 
+import cn.hutool.core.collection.CollectionUtil;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.protocol.ClientInitiativeSyncProtocol;
 import com.iteaj.iot.plc.siemens.AddressType;
 import com.iteaj.iot.utils.ByteUtil;
-import org.springframework.util.CollectionUtils;
 
 import java.nio.charset.Charset;
 import java.util.Arrays;
@@ -103,7 +103,7 @@ public abstract class PlcClientProtocol<M extends PlcClientMessage> extends Clie
 
     @Override
     public List<byte[]> batchRead(List<ReadAddress> batchAddress) {
-        if(CollectionUtils.isEmpty(batchAddress)) {
+        if(CollectionUtil.isEmpty(batchAddress)) {
             throw new PlcException("未指定要读取的地址信息[batchAddress]");
         }
 

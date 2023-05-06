@@ -13,28 +13,7 @@ import java.util.Optional;
  * @author iteaj
  * @since 1.7
  */
-public interface ChannelManager extends ChannelGroup {
-
-    /**
-     * 新增对应的设备
-     * @param equipCode 设备编号
-     * @param channel 对应的连接
-     * @return
-     */
-    boolean add(String equipCode, Channel channel);
-
-    /**
-     * 有报文交互过的客户端数量
-     * @return
-     */
-    int useSize();
-
-    /**
-     * 通过设备编号获取对应的{@link Channel}
-     * @param equipCode 设备编号
-     * @return
-     */
-    Channel find(String equipCode);
+public interface ChannelManager extends ChannelGroup, DeviceManager<Channel> {
 
     /**
      * 写出报文

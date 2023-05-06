@@ -1,0 +1,25 @@
+package com.iteaj.iot;
+
+public interface DeviceManager<T> {
+
+    /**
+     * 有报文交互过的客户端数量
+     * @return
+     */
+    int useSize();
+
+    /**
+     * 通过设备编号获取对应的设备信息
+     * @param equipCode 设备编号
+     * @return
+     */
+    T find(String equipCode);
+
+    /**
+     * 新增对应的设备
+     * @param equipCode 设备编号
+     * @param device 对应的连接
+     * @return
+     */
+    boolean add(String equipCode, T device);
+}

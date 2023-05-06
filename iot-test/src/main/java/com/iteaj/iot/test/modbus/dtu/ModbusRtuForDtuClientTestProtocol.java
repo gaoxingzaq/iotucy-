@@ -1,11 +1,14 @@
 package com.iteaj.iot.test.modbus.dtu;
 
+import com.iteaj.iot.FrameworkComponent;
+import com.iteaj.iot.FrameworkManager;
 import com.iteaj.iot.ProtocolType;
+import com.iteaj.iot.client.ClientComponentFactory;
 import com.iteaj.iot.client.IotClient;
-import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.consts.ExecStatus;
+import com.iteaj.iot.modbus.ModbusRtuOverTcpUtils;
 import com.iteaj.iot.modbus.client.tcp.ModbusTcpClientCommonProtocol;
 import com.iteaj.iot.modbus.client.tcp.ModbusTcpClientMessage;
 import com.iteaj.iot.modbus.consts.ModbusCode;
@@ -14,7 +17,6 @@ import com.iteaj.iot.modbus.server.rtu.ModbusRtuHeader;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpBody;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
 import com.iteaj.iot.test.TestProtocolType;
-import com.iteaj.iot.modbus.ModbusRtuOverTcpUtils;
 import com.iteaj.iot.utils.ByteUtil;
 import io.netty.buffer.Unpooled;
 
@@ -47,7 +49,7 @@ public class ModbusRtuForDtuClientTestProtocol extends ServerInitiativeProtocol<
             if(protocol.getExecStatus() == ExecStatus.success) {
                 ModbusCode code = modbusTcpBody.getCode();
                 if(code == ModbusCode.Read03) {
-                    IotClient client = IotClientBootstrap.getClientComponentFactory().getByClass(requestMessage.getClass()).getClient();
+                    IotClient client = FrameworkManager.getClient(requestMessage.getClass());
                     // 做拆包测试
                     if(client instanceof TcpSocketClient) {
                         ModbusRtuForDtuClientTestMessage clientTestMessage = this.buildResponseMessage(commonProtocol.responseMessage());

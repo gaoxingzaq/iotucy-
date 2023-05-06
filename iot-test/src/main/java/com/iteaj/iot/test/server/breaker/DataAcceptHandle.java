@@ -19,13 +19,12 @@ import com.iteaj.iot.tools.db.DefaultFieldMeta;
 import com.iteaj.iot.tools.db.FieldMeta;
 import com.iteaj.iot.tools.db.rdbms.RdbmsHandle;
 import com.iteaj.iot.tools.db.rdbms.RdbmsMeta;
-import com.iteaj.iot.tools.db.rdbms.RdbmsSqlManager;
+import com.iteaj.iot.tools.db.rdbms.DefaultRdbmsSqlManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.stereotype.Component;
 
 import java.sql.Types;
@@ -43,7 +42,7 @@ public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol
     @Autowired
     private ScheduledExecutorService taskScheduler;
     @Autowired(required = false)
-    private RdbmsSqlManager rdbmsSqlManager;
+    private DefaultRdbmsSqlManager rdbmsSqlManager;
     @Autowired(required = false)
     private TaosSqlManager taosSqlManager;
 

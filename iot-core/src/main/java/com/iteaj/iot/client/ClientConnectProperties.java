@@ -1,7 +1,7 @@
 package com.iteaj.iot.client;
 
+import cn.hutool.core.util.StrUtil;
 import com.iteaj.iot.config.ConnectProperties;
-import org.springframework.util.StringUtils;
 
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
@@ -81,7 +81,7 @@ public class ClientConnectProperties extends ConnectProperties {
     public SocketAddress localSocketAddress() {
         if(this.getLocalHost() == null && this.getLocalPort() == null) {
             return null;
-        } else if(StringUtils.hasText(this.getLocalHost()) && this.getLocalPort() != null) {
+        } else if(StrUtil.isNotBlank(this.getLocalHost()) && this.getLocalPort() != null) {
             return new InetSocketAddress(this.getLocalHost(), this.getLocalPort());
         } else if(this.getLocalPort() != null) {
             return new InetSocketAddress(this.getLocalPort());

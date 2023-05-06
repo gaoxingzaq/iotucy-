@@ -13,4 +13,13 @@ import com.iteaj.iot.BusinessAction;
 public abstract class AbstractSocketProtocol<M extends SocketMessage>
         extends AbstractProtocol<M> implements BusinessAction {
 
+    @Override
+    public M requestMessage() {
+        return super.requestMessage();
+    }
+
+    @Override
+    public M responseMessage() {
+        return super.responseMessage();
+    }
 }

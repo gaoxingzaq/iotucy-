@@ -1,8 +1,8 @@
 package com.iteaj.iot;
 
+import cn.hutool.core.collection.CollectionUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.util.CollectionUtils;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -12,7 +12,7 @@ import java.util.Map;
  * @author iteaj
  * @since 1.7
  */
-public abstract class AbstractProtocol<M extends SocketMessage> implements Protocol {
+public abstract class AbstractProtocol<M extends Message> implements Protocol {
 
     /** 请求报文(客户端请求平台或者是平台请求客户端) */
     protected M requestMessage;
@@ -70,7 +70,7 @@ public abstract class AbstractProtocol<M extends SocketMessage> implements Proto
     }
 
     public AbstractProtocol addParam(String key, Object value){
-        if(CollectionUtils.isEmpty(param))
+        if(CollectionUtil.isEmpty(param))
             param = new HashMap<>();
 
         param.put(key, value);
@@ -79,7 +79,7 @@ public abstract class AbstractProtocol<M extends SocketMessage> implements Proto
     }
 
     public AbstractProtocol removeParam(String key){
-        if(CollectionUtils.isEmpty(param))
+        if(CollectionUtil.isEmpty(param))
             return this;
 
         param.remove(key);
@@ -87,7 +87,7 @@ public abstract class AbstractProtocol<M extends SocketMessage> implements Proto
     }
 
     public Object getParam(String key){
-        if(CollectionUtils.isEmpty(param))
+        if(CollectionUtil.isEmpty(param))
             return null;
 
         return param.get(key);

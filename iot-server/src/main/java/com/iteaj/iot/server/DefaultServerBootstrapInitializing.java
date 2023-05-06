@@ -10,7 +10,7 @@ public class DefaultServerBootstrapInitializing implements ServerBootstrapInitia
     @Override
     public void udp(Bootstrap bootstrap) {
         // 设置读缓冲区为2M
-        bootstrap.option(ChannelOption.SO_RCVBUF, 1024 * 1024)
+        bootstrap.option(ChannelOption.SO_RCVBUF, 2 * 1024 * 1024)
                 // 设置写缓冲区为1M
                 .option(ChannelOption.SO_SNDBUF, 1024 * 1024)
                 .option(EpollChannelOption.SO_REUSEPORT, true)

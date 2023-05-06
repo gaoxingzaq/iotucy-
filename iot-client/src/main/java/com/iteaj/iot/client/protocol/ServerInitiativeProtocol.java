@@ -4,7 +4,7 @@ import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.Message;
 import com.iteaj.iot.ProtocolHandle;
 import com.iteaj.iot.ProtocolType;
-import com.iteaj.iot.business.BusinessFactory;
+import com.iteaj.iot.business.ProtocolHandleFactory;
 import com.iteaj.iot.client.ClientMessage;
 
 /**
@@ -62,8 +62,8 @@ public abstract class ServerInitiativeProtocol<C extends ClientMessage> extends 
     protected abstract C doBuildResponseMessage();
 
     @Override
-    public AbstractProtocol exec(BusinessFactory factory) {
-        return this.exec(factory.getProtocolHandle(getClass()));
+    public AbstractProtocol exec(ProtocolHandleFactory factory) {
+        return this.exec(factory.getHandle(getClass()));
     }
 
     @Override

@@ -1,22 +1,20 @@
 package com.iteaj.iot.test.proxy;
 
-import com.iteaj.iot.client.ClientProperties;
+import com.iteaj.iot.boot.autoconfigure.IotClientProperties;
 import com.iteaj.iot.client.proxy.ProxyClientProtocol;
 import com.iteaj.iot.proxy.ProxyClientJsonMessageBody;
 import com.iteaj.iot.proxy.ProxyClientMessage;
 import com.iteaj.iot.proxy.ProxyClientMessageHead;
 import com.iteaj.iot.test.IotTestHandle;
-import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
-import java.time.Duration;
 import java.time.Instant;
 
 public class ProxyClientCase implements IotTestHandle {
 
     @Autowired
-    private ClientProperties properties;
+    private IotClientProperties properties;
     @Autowired
     private ThreadPoolTaskScheduler scheduler;
 

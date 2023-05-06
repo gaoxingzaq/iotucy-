@@ -1,17 +1,14 @@
 package com.iteaj.iot.taos;
 
+import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.ReUtil;
+import cn.hutool.db.DbUtil;
+import com.iteaj.iot.tools.db.ParamValue;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.expression.MapAccessor;
-import org.springframework.dao.DataAccessException;
-import org.springframework.expression.ExpressionParser;
-import org.springframework.expression.PropertyAccessor;
-import org.springframework.expression.spel.standard.SpelExpressionParser;
-import org.springframework.expression.spel.support.StandardEvaluationContext;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.SqlParameterValue;
-import org.springframework.util.CollectionUtils;
 
+import javax.sql.DataSource;
+import java.sql.SQLException;
 import java.util.*;
 
 public class SqlContext {
@@ -19,8 +16,6 @@ public class SqlContext {
     private TaosSqlMeta meta;
 
     private static final String Insert = "insert into ";
-    private static PropertyAccessor accessor = new MapAccessor();
-    private static ExpressionParser parser = new SpelExpressionParser();
     private static Logger logger = LoggerFactory.getLogger(SqlContext.class);
 
     public SqlContext(TaosSqlMeta meta) {
@@ -32,7 +27,7 @@ public class SqlContext {
      * @return
      */
     public SqlExecContext getExecContext(Collection<EntitySql> execEntitySqls) {
-        if (CollectionUtils.isEmpty(execEntitySqls)) {
+        if (CollectionUtil.isEmpty(execEntitySqls)) {
             return null;
         }
 
@@ -40,7 +35,7 @@ public class SqlContext {
         TaosSqlMeta meta = this.getMeta();
 
         Map<String, List<EntitySql>> stringListMap = new HashMap<>();
-        List<SqlParameterValue> parameterValues = new ArrayList<>();
+        List<ParamValue> parameterValues = new ArrayList<>();
 
         execEntitySqls.forEach(item -> {
             List<EntitySql> entitySqls = stringListMap.get(item.getTableName());
@@ -54,8 +49,10 @@ public class SqlContext {
         stringListMap.forEach((tableName, entitySqls) -> {
             sb.append(tableName);
             if (meta.getTagInsertSql() != null) {
+                // 通过第一条获取tag值
+                EntitySql entitySql = entitySqls.get(0);
                 sb.append(" ").append(meta.getTagInsertSql()).append(" tags ").append(meta.getTagParamSql());
-                List<SqlParameterValue> tagParams = meta.getTagParams(tableName);
+                List<ParamValue> tagParams = meta.getTagParams(entitySql);
                 parameterValues.addAll(tagParams);
             }
 
@@ -66,7 +63,7 @@ public class SqlContext {
             });
         });
 
-        return new SqlExecContext(sb, parameterValues.stream().toArray(SqlParameterValue[]::new));
+        return new SqlExecContext(sb, parameterValues.stream().toArray(ParamValue[]::new));
     }
 
     /**
@@ -78,11 +75,11 @@ public class SqlContext {
         final String tableName = this.getTableName(entity);
         StringBuilder sb = new StringBuilder(Insert).append(tableName).append(" ");
 
-        List<SqlParameterValue> parameterValues = new ArrayList<>();
+        List<ParamValue> parameterValues = new ArrayList<>();
         if(this.getMeta().isUsing()) { // 数据表不存在自动创建
-            if(!CollectionUtils.isEmpty(this.getMeta().getTags())) { // 使用tags创建
+            if(CollectionUtil.isNotEmpty(this.getMeta().getTags())) { // 使用tags创建
                 sb.append(meta.getTagInsertSql()).append(" tags ").append(meta.getTagParamSql());
-                parameterValues.addAll(meta.getTagParams(tableName));
+                parameterValues.addAll(meta.getTagParams(entity));
             }
         }
 
@@ -90,7 +87,7 @@ public class SqlContext {
         parameterValues.addAll(this.meta.getParams(entity));
 
         // 默认执行1条
-        return new SqlExecContext(sb, parameterValues.stream().toArray(SqlParameterValue[]::new));
+        return new SqlExecContext(sb, parameterValues.stream().toArray(ParamValue[]::new));
     }
 
     public String getTableName(Object entity) {
@@ -99,43 +96,42 @@ public class SqlContext {
 
         try {
             if(entity instanceof Map) {
-                StandardEvaluationContext context = new StandardEvaluationContext(entity);
-                context.addPropertyAccessor(accessor);
-                return parser.parseExpression(tableName).getValue(context, String.class);
+                ReUtil.findAll("", tableName, 0);
             } else {
                 // 解析数据表表名
-                return parser.parseExpression(tableName).getValue(entity, String.class);
+
             }
+            return "";
         } catch (Exception e) {
             throw new TaosException("解析数据表名失败["+tableName+"], 解析上下文对象["+entity+"]");
         }
     }
 
-    public int update(Object entity, JdbcTemplate jdbcTemplate) {
-        return this.doUpdate(this.getExecContext(entity), jdbcTemplate, 1);
+    public int update(Object entity, DataSource dataSource) {
+        return this.doUpdate(this.getExecContext(entity), dataSource, 1);
     }
 
-    public int update(List<Object> entities, JdbcTemplate jdbcTemplate) {
+    public int update(List<Object> entities, DataSource dataSource) {
         Collection<EntitySql> entitySqls = new ArrayList<>(entities.size());
         entities.forEach(entity -> {
             String value = this.getTableName(entity);
 
             // 解析普通字段参数
-            List<SqlParameterValue> params = this.getMeta().getParams(entity);
+            List<ParamValue> params = this.getMeta().getParams(entity);
 
             entitySqls.add(new EntitySql(value, entity, params));
         });
 
-        return this.doUpdate(this.getExecContext(entitySqls), jdbcTemplate, entities.size());
+        return this.doUpdate(this.getExecContext(entitySqls), dataSource, entities.size());
     }
 
-    protected int doUpdate(SqlExecContext context, JdbcTemplate jdbcTemplate, int size) throws TaosException {
+    protected int doUpdate(SqlExecContext context, DataSource dataSource, int size) throws TaosException {
         int i;
         long start = System.currentTimeMillis();
         try {
-            i = jdbcTemplate.update(context.getSql().toString(), context.getValues());
+            i = DbUtil.use(dataSource).execute(context.getSql().toString(), context.getValues());
             writeLogger(context, null, start, size);
-        } catch (DataAccessException e) {
+        } catch (SQLException e) {
             this.writeLogger(context, e, start, size);
             throw new TaosException(e);
         }
@@ -146,8 +142,8 @@ public class SqlContext {
     private void writeLogger(SqlExecContext execContext, Throwable cause, long start, int size) {
         if (logger.isTraceEnabled()) {
             StringBuilder sb = new StringBuilder();
-            for (SqlParameterValue value : execContext.getValues()) {
-                sb.append(value.getValue()).append(", ");
+            for (ParamValue value : execContext.getValues()) {
+                sb.append(value.getFieldValue()).append(", ");
             }
 
             logger.trace("TAOS适配 数据入库({}ms) - 条数：{}\r\n\t    Sql：{} \r\n\t params：{}"

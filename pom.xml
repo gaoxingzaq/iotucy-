@@ -10,7 +10,7 @@
         <artifactId>spring-boot-starter-parent</artifactId>
     </parent>
 
-    <version>2.6.0</version>
+    <version>3.0.0</version>
     <packaging>pom</packaging>
     <groupId>com.iteaj</groupId>
     <artifactId>iot</artifactId>
@@ -58,6 +58,7 @@
         <taos.version>3.0.3</taos.version>
         <hutool.version>5.7.18</hutool.version>
         <fastjson.version>1.2.78</fastjson.version>
+        <spring.boot.version>2.7.2</spring.boot.version>
         <jSerialComm.version>2.9.2</jSerialComm.version>
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
@@ -85,11 +86,6 @@
         </dependency>
 
         <dependency>
-            <artifactId>spring-boot</artifactId>
-            <groupId>org.springframework.boot</groupId>
-        </dependency>
-
-        <dependency>
             <groupId>com.alibaba</groupId>
             <artifactId>fastjson</artifactId>
             <version>${fastjson.version}</version>
@@ -108,18 +104,6 @@
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-lang3</artifactId>
         </dependency>
-
-        <dependency>
-            <optional>true</optional>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-configuration-processor</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-autoconfigure</artifactId>
-        </dependency>
-
     </dependencies>
 
     <build>

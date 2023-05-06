@@ -1,5 +1,6 @@
 package com.iteaj.iot.client;
 
+import com.iteaj.iot.FrameworkManager;
 import com.iteaj.iot.IotThreadManager;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.client.codec.ClientProtocolEncoder;
@@ -281,6 +282,12 @@ public abstract class SocketClient implements IotClient {
         } else if(this.getChannel().isWritable()){
             return this.getChannel().writeAndFlush(msg);
         } else {
+            /**
+             * 可以通过配置修改此值水位线
+             * @see ChannelOption#WRITE_BUFFER_WATER_MARK
+             * @see WriteBufferWaterMark(10000, 20000)
+             * @see Bootstrap#option(ChannelOption, Object)
+             */
             return this.getChannel().newFailedFuture(new UnWritableProtocolException(msg));
         }
     }
@@ -293,7 +300,7 @@ public abstract class SocketClient implements IotClient {
      */
     protected void successCallback(ChannelFuture future) {
         // 发布客户端上线事件
-        IotClientBootstrap.publishApplicationEvent(new ClientStatusEvent(this, ClientStatus.online, getClientComponent()));
+        FrameworkManager.publishEvent(new ClientStatusEvent(this, ClientStatus.online, getClientComponent()));
     }
 
     /**

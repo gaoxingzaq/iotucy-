@@ -1,5 +1,6 @@
 package com.iteaj.iot.client.mqtt;
 
+import cn.hutool.core.util.StrUtil;
 import com.iteaj.iot.IotThreadManager;
 import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.client.ClientConnectProperties;
@@ -12,7 +13,6 @@ import io.netty.channel.EventLoopGroup;
 import io.netty.handler.codec.mqtt.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.util.StringUtils;
 
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -146,7 +146,7 @@ public abstract class MqttClientComponent<M extends MqttClientMessage> extends T
      * @return
      */
     public ChannelFuture subscribe(String clientId, String topic, MqttQoS qoS) {
-        if(!StringUtils.hasText(topic)) {
+        if(StrUtil.isBlank(topic)) {
             throw new IllegalArgumentException("[topic]必填");
         }
 
@@ -177,7 +177,7 @@ public abstract class MqttClientComponent<M extends MqttClientMessage> extends T
      * @return
      */
     public ChannelFuture unsubscribe(String clientId, String topic) {
-        if(!StringUtils.hasText(topic)) {
+        if(StrUtil.isBlank(topic)) {
             throw new IllegalArgumentException("[topic]必填");
         }
 

@@ -4,7 +4,6 @@ import com.iteaj.iot.FrameworkException;
 import com.iteaj.iot.LifeCycle;
 import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.server.udp.UdpServerComponent;
-import org.springframework.beans.factory.BeanInitializationException;
 
 import java.util.*;
 
@@ -37,12 +36,12 @@ public class ServerComponentFactory implements LifeCycle {
         return Collections.unmodifiableList(this.udpServerComponents);
     }
 
-    public SocketServerComponent getByPort(Integer port) {
-        return componentMap.get(port);
+    public static SocketServerComponent getByPort(Integer port) {
+        return instance.componentMap.get(port);
     }
 
-    public SocketServerComponent getByClass(Class<? extends SocketMessage> messageClass) {
-        return messageComponentMap.get(messageClass);
+    public static SocketServerComponent getByClass(Class<? extends SocketMessage> messageClass) {
+        return instance.componentMap.get(messageClass);
     }
 
     public ServerComponentFactory register(SocketServerComponent component) {
@@ -56,7 +55,7 @@ public class ServerComponentFactory implements LifeCycle {
 
         int port = component.config().getPort();
         if(port <= 0 || port > 65535)
-            throw new BeanInitializationException("服务端组件: " + component.getName() + "使用错误的端口: " + port);
+            throw new FrameworkException("服务端组件: " + component.getName() + "使用错误的端口: " + port);
 
         // 已经有组件使用此端口, 抛出异常
         final SocketServerComponent serverComponent = componentMap.get(port);
@@ -96,8 +95,8 @@ public class ServerComponentFactory implements LifeCycle {
     }
 
     @Override
-    public void stop() {
-        componentMap.values().forEach(item -> item.stop());
+    public void close() {
+        componentMap.values().forEach(item -> item.close());
     }
 
 }

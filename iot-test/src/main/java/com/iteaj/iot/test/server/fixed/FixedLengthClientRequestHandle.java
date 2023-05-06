@@ -1,9 +1,10 @@
 package com.iteaj.iot.test.server.fixed;
 
-import com.iteaj.iot.server.IotServeBootstrap;
+import com.iteaj.iot.FrameworkManager;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.redis.handle.RedisListHandle;
+import com.iteaj.iot.server.ServerComponentFactory;
 import com.iteaj.iot.server.ServerProtocolHandle;
 import com.iteaj.iot.server.SocketServerComponent;
 import com.iteaj.iot.test.ClientSnGen;
@@ -14,7 +15,6 @@ import io.netty.channel.Channel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 import java.util.List;
 import java.util.concurrent.ScheduledExecutorService;
@@ -106,7 +106,7 @@ public class FixedLengthClientRequestHandle implements ServerProtocolHandle<Fixe
     public void start() throws Exception {
         String equipCode = ClientSnGen.getMessageId();
 
-        SocketServerComponent serverComponent = IotServeBootstrap.getServerComponent(FixedLengthServerMessage.class);
+        SocketServerComponent serverComponent = FrameworkManager.getServerComponent(FixedLengthServerMessage.class);
         Channel channel = serverComponent.getDeviceManager().find(this.equipCode);
         if(channel.isActive()) {
             channel.deregister();

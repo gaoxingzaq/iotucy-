@@ -2,7 +2,7 @@ package com.iteaj.iot.test.client.websocket;
 
 import com.iteaj.iot.client.websocket.impl.DefaultWebSocketClientProtocol;
 import com.iteaj.iot.client.websocket.WebSocketClientListener;
-import com.iteaj.iot.server.IotServerProperties;
+import com.iteaj.iot.boot.autoconfigure.IotServerProperties;
 import com.iteaj.iot.test.IotTestProperties;
 import io.netty.handler.codec.http.websocketx.WebSocketCloseStatus;
 import org.springframework.beans.factory.annotation.Autowired;

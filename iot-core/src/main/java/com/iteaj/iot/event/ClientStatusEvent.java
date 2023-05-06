@@ -5,7 +5,7 @@ import com.iteaj.iot.FrameworkComponent;
 /**
  * 客户端状态事件
  */
-public class ClientStatusEvent extends IotFrameworkEvent {
+public class ClientStatusEvent extends IotEvent {
 
     /**
      * 在线状态

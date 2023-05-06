@@ -1,5 +1,6 @@
 package com.iteaj.iot.plc.omron;
 
+import cn.hutool.core.collection.CollectionUtil;
 import com.iteaj.iot.Message;
 import com.iteaj.iot.plc.PlcException;
 import com.iteaj.iot.plc.PlcProtocolType;
@@ -7,7 +8,6 @@ import com.iteaj.iot.plc.ReadAddress;
 import com.iteaj.iot.plc.WriteAddress;
 import com.iteaj.iot.plc.siemens.AddressType;
 import com.iteaj.iot.utils.ByteUtil;
-import org.springframework.util.CollectionUtils;
 
 import java.util.List;
 
@@ -20,7 +20,7 @@ public class OmronMessageBody implements Message.MessageBody{
     }
 
     public static OmronMessageBody buildReadRequestBody(List<ReadAddress> batchAddress) {
-        if(CollectionUtils.isEmpty(batchAddress)) {
+        if(CollectionUtil.isEmpty(batchAddress)) {
             throw new PlcException("请指定要读取的点位信息", PlcProtocolType.Omron);
         }
 

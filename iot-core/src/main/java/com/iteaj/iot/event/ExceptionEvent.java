@@ -2,13 +2,12 @@ package com.iteaj.iot.event;
 
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandler;
-import org.springframework.context.ApplicationEvent;
 
 /**
  * Netty 异常处理
  * @see ChannelInboundHandler#exceptionCaught(ChannelHandlerContext, Throwable)
  */
-public class ExceptionEvent extends IotFrameworkEvent {
+public class ExceptionEvent extends IotEvent {
 
     private String deviceSn;
 

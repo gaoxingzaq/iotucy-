@@ -6,14 +6,11 @@ import com.iteaj.iot.IotProtocolFactory;
 import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.IotClient;
-import com.iteaj.iot.codec.filter.CombinedFilter;
 import com.iteaj.iot.codec.filter.DecoderFilter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class SerialComponent extends ConcurrentStorageManager<String, IotClient> implements ClientComponent<SerialMessage> {
@@ -140,7 +137,6 @@ public class SerialComponent extends ConcurrentStorageManager<String, IotClient>
         return protocolHandle;
     }
 
-    @Autowired(required = false)
     public SerialComponent setProtocolHandle(SerialEventProtocolHandle protocolHandle) {
         this.protocolHandle = protocolHandle; return this;
     }

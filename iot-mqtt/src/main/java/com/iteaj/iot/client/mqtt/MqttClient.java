@@ -1,5 +1,6 @@
 package com.iteaj.iot.client.mqtt;
 
+import cn.hutool.core.collection.CollectionUtil;
 import com.iteaj.iot.*;
 import com.iteaj.iot.client.*;
 import com.iteaj.iot.client.mqtt.message.MqttClientMessage;
@@ -15,7 +16,6 @@ import io.netty.handler.codec.DecoderResult;
 import io.netty.handler.codec.mqtt.*;
 import io.netty.handler.timeout.IdleStateEvent;
 import io.netty.handler.timeout.IdleStateHandler;
-import org.springframework.util.CollectionUtils;
 
 import java.io.IOException;
 import java.net.SocketAddress;
@@ -378,7 +378,7 @@ public class MqttClient extends TcpSocketClient implements
                 this.setSuccess(); // 标记已经成功
                 MqttConnectProperties client = (MqttConnectProperties)ctx.channel().attr(CoreConst.CLIENT_KEY).get();
                 List<MqttTopicSubscription> list = this.getClientComponent().doSubscribe(client);// 交由实现者新增订阅
-                if(!CollectionUtils.isEmpty(list)) {
+                if(!CollectionUtil.isEmpty(list)) {
                     int messageId = messageIdManager.nextId();
                     MqttMessageBuilders.SubscribeBuilder subscribe = MqttMessageBuilders.subscribe();
                     subscribe.messageId(messageId);
@@ -388,7 +388,7 @@ public class MqttClient extends TcpSocketClient implements
                 }
 
                 // 发布客户端上线事件
-                IotClientBootstrap.publishApplicationEvent(new ClientStatusEvent(this, ClientStatus.online, getClientComponent()));
+                FrameworkManager.publishEvent(new ClientStatusEvent(this, ClientStatus.online, getClientComponent()));
             } else {
                 this.setFailure(new MqttClientException("CONN_ACK失败：" + mqttConnectReturnCode));
                 logger.warn("mqtt({}) {} - 状态: {}", getName(), MqttMessageType.CONNACK, mqttConnectReturnCode);

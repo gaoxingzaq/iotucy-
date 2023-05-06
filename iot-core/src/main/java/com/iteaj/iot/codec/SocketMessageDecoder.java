@@ -1,5 +1,7 @@
 package com.iteaj.iot.codec;
 
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.ReflectUtil;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.codec.adapter.DelimiterBasedFrameMessageDecoderAdapter;
@@ -15,9 +17,7 @@ import io.netty.channel.socket.DatagramPacket;
 import io.netty.util.ReferenceCounted;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.BeanUtils;
 
-import java.net.InetSocketAddress;
 import java.util.Arrays;
 import java.util.List;
 
@@ -158,7 +158,7 @@ public interface SocketMessageDecoder<R extends ReferenceCounted> extends Decode
     default SocketMessage createMessage(byte[] message) {
         // 报文必须保留默认的构造函数
         try {
-            return BeanUtils.instantiateClass(getMessageClass().getConstructor(byte[].class), message);
+            return getMessageClass().getConstructor(byte[].class).newInstance(message);
         } catch (Exception e) {
             throw new ProtocolException("找不到构造函数["+getMessageClass().getSimpleName()+"(byte[])], 请增加对应的构造函数或者自定义解码", e.getCause());
         }

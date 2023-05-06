@@ -1,7 +1,6 @@
 package com.iteaj.iot.client.mqtt.message;
 
 import com.iteaj.iot.client.ClientMessage;
-import io.netty.buffer.ByteBuf;
 import io.netty.handler.codec.mqtt.MqttPublishMessage;
 import io.netty.handler.codec.mqtt.MqttQoS;
 
@@ -47,7 +46,7 @@ public abstract class MqttClientMessage extends ClientMessage {
     }
 
     public MqttClientMessage(MqttMessageHead head, String topic) {
-        this(head, VOID_MESSAGE_BODY, MqttQoS.AT_MOST_ONCE, topic);
+        this(head, EMPTY_MESSAGE_BODY, MqttQoS.AT_MOST_ONCE, topic);
     }
 
     public MqttClientMessage(MqttMessageHead head, MqttQoS qos, String topic) {

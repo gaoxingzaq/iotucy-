@@ -1,6 +1,6 @@
 package com.iteaj.iot;
 
-import com.iteaj.iot.business.BusinessFactory;
+import com.iteaj.iot.business.ProtocolHandleFactory;
 
 /**
  * @author iteaj
@@ -12,7 +12,7 @@ public interface BusinessAction {
      * 业务执行
      * @param factory 业务工厂
      */
-    AbstractProtocol exec(BusinessFactory factory);
+    AbstractProtocol exec(ProtocolHandleFactory factory);
 
     /**
      * 业务执行

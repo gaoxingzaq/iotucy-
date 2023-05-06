@@ -2,7 +2,6 @@ package com.iteaj.iot.client.proxy;
 
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.client.ClientConnectProperties;
-import com.iteaj.iot.client.ClientProperties;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
@@ -13,7 +12,7 @@ public class ProxyClientComponent extends TcpClientComponent<ProxyClientMessage>
 
     public static final String ProxyClientPrefix = "Proxy:SN:";
     public static final String DefaultProxyClient = "Default:Proxy:SN";
-    public ProxyClientComponent(ClientProperties.ClientProxyConnectProperties config) {
+    public ProxyClientComponent(ClientProxyProperties config) {
         super(config);
         if(config.getDeviceSn() == null) {
             config.setDeviceSn(DefaultProxyClient);
@@ -22,9 +21,9 @@ public class ProxyClientComponent extends TcpClientComponent<ProxyClientMessage>
 
     @Override
     public TcpSocketClient createNewClient(ClientConnectProperties config) {
-        ClientProperties.ClientProxyConnectProperties clientProxy;
-        if(config instanceof ClientProperties.ClientProxyConnectProperties) {
-            clientProxy = (ClientProperties.ClientProxyConnectProperties) config;
+        ClientProxyProperties clientProxy;
+        if(config instanceof ClientProxyProperties) {
+            clientProxy = (ClientProxyProperties) config;
             if(clientProxy.getDeviceSn() == null) {
                 clientProxy.setDeviceSn(ProxyClientPrefix + UniqueIdGen.deviceSn());
             }

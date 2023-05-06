@@ -1,10 +1,10 @@
 package com.iteaj.iot.client.websocket.impl;
 
+import com.iteaj.iot.FrameworkManager;
 import com.iteaj.iot.Message;
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.IotClient;
-import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.client.codec.WebSocketClient;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.client.websocket.WebSocketClientConnectProperties;
@@ -16,7 +16,6 @@ import io.netty.handler.codec.http.websocketx.WebSocketCloseStatus;
 
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
-import java.util.Optional;
 
 public class DefaultWebSocketClientProtocol extends ServerInitiativeProtocol<DefaultWebSocketClientMessage> {
 
@@ -94,7 +93,7 @@ public class DefaultWebSocketClientProtocol extends ServerInitiativeProtocol<Def
      * @return
      */
     public static ChannelFuture writer(WebSocketClientConnectProperties properties, String text) {
-        ClientComponent component = IotClientBootstrap.getClientComponentFactory().getByClass(DefaultWebSocketClientMessage.class);
+        ClientComponent component = FrameworkManager.getClientComponent(DefaultWebSocketClientMessage.class);
         if(component instanceof DefaultWebSocketClientComponent) {
             DefaultWebSocketClientMessage message = new DefaultWebSocketClientMessage(text
                     .getBytes(StandardCharsets.UTF_8)).setFrameType(WebSocketFrameType.Text);
@@ -111,7 +110,7 @@ public class DefaultWebSocketClientProtocol extends ServerInitiativeProtocol<Def
      * @return
      */
     public static ChannelFuture writer(WebSocketClientConnectProperties properties, byte[] binaryData) {
-        ClientComponent component = IotClientBootstrap.getClientComponentFactory().getByClass(DefaultWebSocketClientMessage.class);
+        ClientComponent component = FrameworkManager.getClientComponent(DefaultWebSocketClientMessage.class);
         if(component instanceof DefaultWebSocketClientComponent) {
             DefaultWebSocketClientMessage message = new DefaultWebSocketClientMessage(binaryData).setFrameType(WebSocketFrameType.Binary);
             return ((DefaultWebSocketClientComponent) component).writeAndFlush(properties, message);
@@ -128,7 +127,7 @@ public class DefaultWebSocketClientProtocol extends ServerInitiativeProtocol<Def
      * @return
      */
     public static ChannelFuture close(WebSocketClientConnectProperties properties, WebSocketCloseStatus status, String reasonText) {
-        ClientComponent component = IotClientBootstrap.getClientComponentFactory().getByClass(DefaultWebSocketClientMessage.class);
+        ClientComponent component = FrameworkManager.getClientComponent(DefaultWebSocketClientMessage.class);
         if(component instanceof DefaultWebSocketClientComponent) {
             IotClient client = component.getClient(properties);
             if(client instanceof WebSocketClient) {

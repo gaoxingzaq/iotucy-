@@ -3,7 +3,10 @@ package com.iteaj.iot.client.websocket.impl;
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.SocketMessage;
-import com.iteaj.iot.client.*;
+import com.iteaj.iot.client.ClientConnectProperties;
+import com.iteaj.iot.client.MultiClientManager;
+import com.iteaj.iot.client.SocketClient;
+import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.codec.WebSocketClient;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.client.websocket.WebSocketClientComponentAbstract;
@@ -12,15 +15,19 @@ import com.iteaj.iot.client.websocket.WebSocketClientListener;
 import com.iteaj.iot.websocket.WebSocketException;
 
 import java.net.URI;
+import java.util.List;
 
 public class DefaultWebSocketClientComponent extends WebSocketClientComponentAbstract<DefaultWebSocketClientMessage> {
 
     private DefaultWebSocketListenerManager listenerManager;
 
-    public DefaultWebSocketClientComponent() { }
+    public DefaultWebSocketClientComponent(List<WebSocketClientListener> listeners) {
+        listenerManager = new DefaultWebSocketListenerManager(listeners);
+    }
 
-    public DefaultWebSocketClientComponent(MultiClientManager clientManager) {
+    public DefaultWebSocketClientComponent(MultiClientManager clientManager, List<WebSocketClientListener> listeners) {
         super(null, clientManager);
+        listenerManager = new DefaultWebSocketListenerManager(listeners);
     }
 
     @Override
@@ -68,7 +75,7 @@ public class DefaultWebSocketClientComponent extends WebSocketClientComponentAbs
                 if(listener != null) {
                     ((WebSocketClientConnectProperties) config).bindListener(listener);
                 } else {
-                    logger.warn("uri["+uri.getAuthority()+uri.getPath()+"]没有匹配到监听器");
+                    logger.error("uri["+uri.getAuthority()+uri.getPath()+"]没有匹配到监听器");
                 }
             }
         } else {
@@ -77,18 +84,4 @@ public class DefaultWebSocketClientComponent extends WebSocketClientComponentAbs
         return super.createNewClientAndConnect(config);
     }
 
-    @Override
-    public void start(Object config) {
-        super.start(config);
-
-        IotClientBootstrap.applicationContext.getAutowireCapableBeanFactory()
-                .getBeanProvider(DefaultWebSocketListenerManager.class).ifAvailable(manager -> {
-            listenerManager = manager;
-
-            //创建所有websocket客户端
-            manager.getListenerConfig().forEach(properties -> {
-                createNewClientAndConnect(properties);
-            });
-        });
-    }
 }

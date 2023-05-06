@@ -6,7 +6,6 @@ import com.iteaj.iot.proxy.ProxyServerMessage;
 import com.iteaj.iot.server.ServerProtocolHandle;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.ObjectProvider;
 
 /**
  * 对应的协议：
@@ -14,10 +13,10 @@ import org.springframework.beans.factory.ObjectProvider;
  */
 public class ClientProxyServerHandle implements ServerProtocolHandle<ClientProxyServerProtocol> {
 
-    private ObjectProvider<ClientHandleFactory> handleFactory;
+    private ClientHandleFactory handleFactory;
     private Logger logger = LoggerFactory.getLogger(ClientProxyServerHandle.class);
 
-    public ClientProxyServerHandle(ObjectProvider<ClientHandleFactory> handleFactory) {
+    public ClientProxyServerHandle(ClientHandleFactory handleFactory) {
         this.handleFactory = handleFactory;
     }
 
@@ -27,7 +26,6 @@ public class ClientProxyServerHandle implements ServerProtocolHandle<ClientProxy
 
         try {
             ProxyClientMessageHead head = serverMessage.getHead();
-            ClientHandleFactory handleFactory = this.handleFactory.getIfAvailable();
 
             /**
              * 如果处理完后:

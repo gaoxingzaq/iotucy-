@@ -1,11 +1,8 @@
 package com.iteaj.iot.client;
 
-import com.iteaj.iot.*;
-import com.iteaj.iot.codec.filter.CombinedFilter;
+import cn.hutool.core.util.ClassUtil;
+import com.iteaj.iot.FrameworkComponent;
 import com.iteaj.iot.codec.filter.DecoderFilter;
-import org.springframework.core.GenericTypeResolver;
-
-import java.util.Optional;
 
 public interface ClientComponent<M extends ClientMessage> extends FrameworkComponent, MultiClientManager {
 
@@ -43,7 +40,7 @@ public interface ClientComponent<M extends ClientMessage> extends FrameworkCompo
 
     @Override
     default Class<M> getMessageClass() {
-        return (Class<M>) GenericTypeResolver.resolveTypeArgument(getClass(), ClientComponent.class);
+        return (Class<M>) ClassUtil.getTypeArgument(getClass());
     }
 
     @Override

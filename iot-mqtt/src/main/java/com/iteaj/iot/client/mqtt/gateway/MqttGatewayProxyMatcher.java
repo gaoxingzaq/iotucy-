@@ -1,16 +1,15 @@
 package com.iteaj.iot.client.mqtt.gateway;
 
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.iteaj.iot.client.mqtt.MqttClientException;
 import com.iteaj.iot.client.mqtt.gateway.adapter.MqttGatewayByteHandle;
 import com.iteaj.iot.client.mqtt.gateway.adapter.MqttGatewayJsonHandle;
-import com.iteaj.iot.client.mqtt.message.MqttMessageHead;
 import com.iteaj.iot.handle.proxy.ProtocolHandleInvocationHandler;
 import com.iteaj.iot.handle.proxy.ProtocolHandleProxy;
 import com.iteaj.iot.handle.proxy.ProtocolHandleProxyMatcher;
 import com.iteaj.iot.message.DefaultMessageBody;
 import io.netty.handler.codec.mqtt.MqttQoS;
-import org.springframework.util.StringUtils;
 
 public class MqttGatewayProxyMatcher implements ProtocolHandleProxyMatcher {
 
@@ -51,7 +50,7 @@ public class MqttGatewayProxyMatcher implements ProtocolHandleProxyMatcher {
                     throw new MqttClientException("不支持的处理器["+getTarget().getClass().getSimpleName()+"]");
                 }
 
-                if(!StringUtils.hasText(topic)) {
+                if(StrUtil.isBlank(topic)) {
                     throw new MqttClientException("未指定Mqtt要发布的topic在配置[MqttGatewayConnectProperties]");
                 }
 

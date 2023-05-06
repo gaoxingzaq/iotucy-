@@ -1,5 +1,6 @@
 package com.iteaj.iot.modbus.client.tcp;
 
+import cn.hutool.core.util.ArrayUtil;
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.modbus.*;
@@ -9,7 +10,6 @@ import com.iteaj.iot.modbus.server.tcp.ModbusTcpBody;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpMessageBuilder;
 import com.iteaj.iot.utils.ByteUtil;
-import org.springframework.util.ObjectUtils;
 
 /**
  * Modbus tcp 客户端通用协议
@@ -200,7 +200,7 @@ public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<Modb
      * @return
      */
     public static ModbusTcpClientCommonProtocol buildWrite10(int device, int start, Object... args) {
-        if(ObjectUtils.isEmpty(args)) {
+        if(ArrayUtil.isEmpty(args)) {
             throw new ModbusProtocolException("未指定要写的内容", ModbusCode.Write10);
         }
 

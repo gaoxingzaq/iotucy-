@@ -1,10 +1,8 @@
 package com.iteaj.iot;
 
+import cn.hutool.core.collection.CollectionUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.DisposableBean;
-import org.springframework.beans.factory.InitializingBean;
-import org.springframework.util.CollectionUtils;
 
 import java.util.Iterator;
 import java.util.List;
@@ -37,7 +35,7 @@ public abstract class AbstractProtocolTimeoutManager implements LifeCycle {
 
     @Override
     public void start(Object config) {
-        if(CollectionUtils.isEmpty(timeoutStorages)) {
+        if(CollectionUtil.isEmpty(timeoutStorages)) {
             return;
         }
 
@@ -45,7 +43,7 @@ public abstract class AbstractProtocolTimeoutManager implements LifeCycle {
     }
 
     @Override
-    public void stop() {
+    public void close() {
         if(executor instanceof ExecutorService) {
             if(!((ExecutorService) executor).isShutdown()) {
                 ((ExecutorService) executor).shutdown();

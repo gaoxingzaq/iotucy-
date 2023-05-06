@@ -1,23 +1,20 @@
 package com.iteaj.iot.server;
 
+import cn.hutool.core.util.ClassUtil;
+import cn.hutool.core.util.StrUtil;
 import com.iteaj.iot.*;
 import com.iteaj.iot.codec.SocketMessageDecoder;
 import com.iteaj.iot.codec.filter.CombinedFilter;
-import com.iteaj.iot.codec.filter.DecoderFilter;
-import com.iteaj.iot.codec.filter.Filter;
 import com.iteaj.iot.config.ConnectProperties;
-import com.iteaj.iot.server.manager.DefaultChannelManager;
 import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
 import io.netty.bootstrap.AbstractBootstrap;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelPipeline;
-import io.netty.channel.socket.ServerSocketChannel;
+import io.netty.handler.ssl.SslHandler;
 import io.netty.util.ReferenceCounted;
-import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationContext;
-import org.springframework.core.GenericTypeResolver;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.lang.reflect.Constructor;
 import java.util.Optional;
@@ -26,7 +23,7 @@ import java.util.Optional;
  * 用来封装需要监听在TCP端口的设备的所需要的服务端组件
  */
 public abstract class SocketServerComponent<M extends ServerMessage, R extends ReferenceCounted> extends ProtocolFactory<M>
-        implements FrameworkComponent, IotSocketServer, SocketMessageDecoder<R> {
+        implements ServerComponent, IotSocketServer, SocketMessageDecoder<R> {
 
     private long startTime;
     private CombinedFilter filter;
@@ -39,8 +36,8 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
     private Class<M> messageClass;
     private Constructor<M> constructor;
     private ChannelManager deviceManager;
-    private IotThreadManager threadManager;
     private ConnectProperties connectProperties;
+    protected Logger logger = LoggerFactory.getLogger(getClass());
 
     public SocketServerComponent(ConnectProperties connectProperties) {
         this.override = true;
@@ -55,16 +52,44 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
         this.setDelegation(protocolTimeoutStorage());
     }
 
-    @Override
-    public ChannelFuture doBind(AbstractBootstrap sb, ApplicationContext context) {
-        ChannelFuture future = IotSocketServer.super.doBind(sb, context);
-        this.channel = future.channel();
-        return future;
+    /**
+     * 开启监听端口并且绑定
+     * @param sb
+     */
+    protected void doBind(AbstractBootstrap sb) {
+        ChannelFuture bind;
+        if(StrUtil.isNotBlank(config().getHost())) {
+            bind = sb.bind(config().getHost(), config().getPort());
+        } else {
+            bind = sb.bind(config().getPort());
+        }
+
+        // 绑定此设备要开启的端口
+        this.channel = bind.addListener(future -> {
+            Integer port = this.config().getPort();
+            String host = this.config().getHost() == null ? "0.0.0.0" : this.config().getHost();
+            if(future.isSuccess()) {
+                LOGGER.info("监听端口成功({}) 主机：{}:{} - 简介：{}", getName(), host, port, getDesc());
+            } else {
+                LOGGER.error("监听端口失败({}) 主机: {}:{} - 简介：{} - 异常信息: {}", getName(), host, port
+                        , getDesc(), future.cause().getMessage(), future.cause());
+
+                throw new FrameworkException(future.cause());
+            }
+        }).channel();
     }
 
-    @Override
-    public void finished() {
-        FrameworkComponent.super.finished();
+    /**
+     * 自定义Handler
+     * 注：自定义handler的时候需要指定放到那个handler的后面, 整个iot框架对handler的顺序是有要求的
+     * @param p
+     */
+    protected void doInitChannel(ChannelPipeline p) {
+        // 加入ssl支持
+        if(config().getSsl() != null) {
+//            SslContextBuilder.forServer()
+            p.addFirst("IOT_SSL", new SslHandler(null));
+        }
     }
 
     @Override
@@ -74,7 +99,16 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
         if(this.filter == null) {
             this.filter = CombinedFilter.DEFAULT;
         }
+
+        AbstractBootstrap abstractBootstrap = this.initParentChannel();
+        this.doBind(abstractBootstrap);
     }
+
+    /**
+     * 初始化父Channel
+     * @return
+     */
+    protected abstract AbstractBootstrap initParentChannel();
 
     @Override
     public ConnectProperties config() {
@@ -92,7 +126,12 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
      * @return
      */
     public Optional<ChannelFuture> writeAndFlush(String equipCode, Object msg, Object... args) {
-        return getDeviceManager().writeAndFlush(equipCode, msg, args);
+        DeviceManager deviceManager = getDeviceManager();
+        if(deviceManager instanceof ChannelManager) {
+            return ((ChannelManager) deviceManager).writeAndFlush(equipCode, msg, args);
+        } else {
+            return Optional.empty();
+        }
     }
 
     /**
@@ -112,29 +151,6 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
     }
 
     /**
-     * 客户端连接通道是否已经关闭
-     * @param equipCode
-     * @return
-     */
-    public boolean isClose(String equipCode) {
-        Channel channel = this.getDeviceManager().find(equipCode);
-        if(channel == null) {
-            return true;
-        } else {
-            return !channel.isActive();
-        }
-    }
-
-    /**
-     * 关闭指定设备编号的连接
-     * @param equipCode
-     * @return
-     */
-    public Optional<ChannelFuture> close(String equipCode) {
-        return Optional.ofNullable(DefaultChannelManager.close(equipCode, getMessageClass()));
-    }
-
-    /**
      * 创建协议工厂
      * @return
      */
@@ -146,13 +162,15 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
      * 创建设备管理器
      * @return
      */
-    protected ChannelManager createDeviceManager() {
-        return new DefaultChannelManager(getName(), threadManager.getDeviceManageEventExecutor());
-    }
+    abstract protected ChannelManager createDeviceManager();
 
     @Override
     public M createMessage(byte[] message) {
-        return BeanUtils.instantiateClass(this.resolveConstructor(), message);
+        try {
+            return resolveConstructor().newInstance(message);
+        } catch (ReflectiveOperationException e) {
+            throw new FrameworkException(e);
+        }
     }
 
     @Override
@@ -177,11 +195,9 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
     @Override
     public Class<M> getMessageClass() {
         if(this.messageClass == null) {
-            this.messageClass = (Class<M>) GenericTypeResolver
-                    .resolveTypeArguments(getClass(), SocketServerComponent.class)[0];
-
+            this.messageClass = (Class<M>) ClassUtil.getTypeArgument(getClass(), 0);
             if(this.messageClass == null) {
-                throw new IllegalArgumentException("为指定泛型["+getClass().getSimpleName()+"<M>]");
+                throw new IllegalArgumentException("未指定泛型["+getClass().getSimpleName()+"<M>]");
             }
 
             this.resolveConstructor();
@@ -219,11 +235,6 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
         return new ProtocolTimeoutStorage(getName());
     }
 
-    @Autowired
-    protected void setThreadManager(IotThreadManager threadManager) {
-        this.threadManager = threadManager;
-    }
-
     @Override
     public long startTime() {
         return startTime;
@@ -245,8 +256,15 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
         return this.channel;
     }
 
+    protected void setChannel(Channel channel) {
+        this.channel = channel;
+    }
+
     @Override
-    public void stop() {
-        this.getChannel().close().addListener(future -> ServerComponentFactory.getInstance().remove(getMessageClass()));
+    public void close() {
+        if(this.getChannel() != null) {
+            this.getChannel().close()
+                    .addListener(future -> ServerComponentFactory.getInstance().remove(getMessageClass()));
+        }
     }
 }

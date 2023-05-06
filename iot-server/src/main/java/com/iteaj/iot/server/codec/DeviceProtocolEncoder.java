@@ -2,10 +2,9 @@ package com.iteaj.iot.server.codec;
 
 import com.iteaj.iot.*;
 import com.iteaj.iot.event.ExceptionEvent;
-import com.iteaj.iot.server.IotServeBootstrap;
-import com.iteaj.iot.server.TcpServerComponent;
 import com.iteaj.iot.server.ServerComponentFactory;
 import com.iteaj.iot.server.ServerSocketProtocol;
+import com.iteaj.iot.server.TcpServerComponent;
 import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelHandler;
@@ -26,15 +25,13 @@ import java.util.List;
 @ChannelHandler.Sharable
 public class DeviceProtocolEncoder extends MessageToMessageEncoder<ServerSocketProtocol> {
 
-    /**
-     * 存储消息id和协议的映射关系
-     * @see Protocol 协议
-     */
-    private ServerComponentFactory componentFactory;
     private Logger logger = LoggerFactory.getLogger(DeviceProtocolEncoder.class);
 
-    public DeviceProtocolEncoder(ServerComponentFactory componentFactory) {
-        this.componentFactory = componentFactory;
+    private static DeviceProtocolEncoder deviceProtocolEncoder = new DeviceProtocolEncoder();
+    protected DeviceProtocolEncoder() { }
+
+    public static DeviceProtocolEncoder getInstance() {
+        return deviceProtocolEncoder;
     }
 
     @Override
@@ -49,7 +46,7 @@ public class DeviceProtocolEncoder extends MessageToMessageEncoder<ServerSocketP
                 if(((ProtocolPreservable) protocol).isRelation()){
                     final long timeout = ((ProtocolPreservable) protocol).getTimeout();
 
-                    TcpServerComponent serverComponent = (TcpServerComponent) componentFactory.getByClass(requestMessage.getClass());
+                    TcpServerComponent serverComponent = FrameworkManager.getComponent(requestMessage.getClass());
                     serverComponent.protocolFactory().add((String) ((ProtocolPreservable) protocol).relationKey(), protocol, timeout);
                 }
 
@@ -67,7 +64,7 @@ public class DeviceProtocolEncoder extends MessageToMessageEncoder<ServerSocketP
         } catch (Exception exception) {
             logger.error("平台报文编码 编码异常({}) - 设备编号：{} - 协议类型：{} - 已发送异常事件[ExceptionEvent]", exception.getCause()
                     , protocol.getEquipCode(), protocol.protocolType(), exception);
-            IotServeBootstrap.publishApplicationEvent(new ExceptionEvent(exception, protocol.getEquipCode()));
+            FrameworkManager.publishEvent(new ExceptionEvent(exception, protocol.getEquipCode()));
         }
 
     }

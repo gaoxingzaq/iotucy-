@@ -1,16 +1,15 @@
 package com.iteaj.iot.client.http.okhttp;
 
+import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.StrUtil;
 import com.iteaj.iot.client.http.*;
 import okhttp3.*;
-import org.springframework.beans.factory.InitializingBean;
-import org.springframework.util.CollectionUtils;
-import org.springframework.util.StringUtils;
 
 import java.io.IOException;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-public class OkHttpManager implements HttpManager, InitializingBean {
+public class OkHttpManager implements HttpManager {
 
     private OkHttpClient client = new OkHttpClient().newBuilder()
             .connectTimeout(5, TimeUnit.SECONDS)
@@ -21,7 +20,7 @@ public class OkHttpManager implements HttpManager, InitializingBean {
         long timeout = requestMessage.getTimeout();
 
         String url = requestMessage.getUrl();
-        if(!StringUtils.hasText(url)) {
+        if(StrUtil.isBlank(url)) {
             throw new HttpProtocolException("请求url必填");
         }
         Response response = null;
@@ -53,7 +52,7 @@ public class OkHttpManager implements HttpManager, InitializingBean {
 
     private void handleRequestHeader(HttpRequestMessage requestMessage, Request.Builder builder) {
         Map<String, String> heads = requestMessage.getHeads();
-        if(!CollectionUtils.isEmpty(heads)) {
+        if(CollectionUtil.isNotEmpty(heads)) {
             heads.forEach((key, val) -> {
                 builder.addHeader(key, val);
             });
@@ -65,7 +64,7 @@ public class OkHttpManager implements HttpManager, InitializingBean {
         long timeout = requestMessage.getTimeout();
 
         String url = requestMessage.getUrl();
-        if(!StringUtils.hasText(url)) {
+        if(StrUtil.isBlank(url)) {
             throw new HttpProtocolException("请求url必填");
         }
 
@@ -95,7 +94,7 @@ public class OkHttpManager implements HttpManager, InitializingBean {
     }
 
     private String buildRequestUrl(String url, Map<String, Object> param) {
-        if(!CollectionUtils.isEmpty(param)) {
+        if(CollectionUtil.isNotEmpty(param)) {
             int indexOf = url.indexOf('?');
             StringBuilder sb = new StringBuilder(url);
             if(indexOf == -1) {
@@ -120,7 +119,7 @@ public class OkHttpManager implements HttpManager, InitializingBean {
         long timeout = requestMessage.getTimeout();
 
         String url = requestMessage.getUrl();
-        if(!StringUtils.hasText(url)) {
+        if(StrUtil.isBlank(url)) {
             throw new HttpProtocolException("请求url必填");
         }
 
@@ -154,7 +153,7 @@ public class OkHttpManager implements HttpManager, InitializingBean {
 
     private RequestBody buildRequestBody(Map<String, Object> param) {
         FormBody.Builder builder = new FormBody.Builder();
-        if(!CollectionUtils.isEmpty(param)) {
+        if(!CollectionUtil.isEmpty(param)) {
             param.forEach((key, val) -> {
                 builder.add(key, (String) val);
             });
@@ -168,7 +167,7 @@ public class OkHttpManager implements HttpManager, InitializingBean {
         long timeout = requestMessage.getTimeout();
 
         String url = requestMessage.getUrl();
-        if(!StringUtils.hasText(url)) {
+        if(StrUtil.isBlank(url)) {
             throw new HttpProtocolException("请求url必填");
         }
 
@@ -213,8 +212,4 @@ public class OkHttpManager implements HttpManager, InitializingBean {
         });
     }
 
-    @Override
-    public void afterPropertiesSet() throws Exception {
-
-    }
 }

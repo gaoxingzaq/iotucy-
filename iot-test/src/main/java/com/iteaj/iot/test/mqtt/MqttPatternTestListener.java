@@ -1,7 +1,7 @@
 package com.iteaj.iot.test.mqtt;
 
 import com.iteaj.iot.client.ClientComponent;
-import com.iteaj.iot.client.IotClientBootstrap;
+import com.iteaj.iot.client.ClientComponentFactory;
 import com.iteaj.iot.client.mqtt.impl.DefaultMqttConnectProperties;
 import com.iteaj.iot.client.mqtt.impl.DefaultMqttMessage;
 import com.iteaj.iot.client.mqtt.impl.DefaultMqttSubscribeProtocol;
@@ -32,7 +32,7 @@ public class MqttPatternTestListener implements MqttSubscribeListener {
 
     @Override
     public void onSubscribe(DefaultMqttSubscribeProtocol protocol) {
-        ClientComponent component = IotClientBootstrap.getClientComponent(DefaultMqttMessage.class);
+        ClientComponent component = ClientComponentFactory.getByClass(DefaultMqttMessage.class);
         logger.info(TestConst.LOGGER_MQTT_PROTOCOL_DESC, component.getName()
                 , "模式匹配("+this.pattern+")", protocol.getTopic(), protocol.getEquipCode(), "-", "通过" );
     }

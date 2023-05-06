@@ -1,17 +1,14 @@
 package com.iteaj.iot.server.protocol;
 
 import com.iteaj.iot.*;
-import com.iteaj.iot.business.BusinessFactory;
+import com.iteaj.iot.business.ProtocolHandleFactory;
 import com.iteaj.iot.client.ClientProxyServerProtocol;
 import com.iteaj.iot.client.ClientProxySync;
 import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.proxy.ProxyClientMessageUtil;
 import com.iteaj.iot.proxy.ProxyClientResponseBody;
 import com.iteaj.iot.proxy.ProxyServerMessage;
-import com.iteaj.iot.server.IotServeBootstrap;
-import com.iteaj.iot.server.ServerMessage;
-import com.iteaj.iot.server.ServerSocketProtocol;
-import com.iteaj.iot.server.SocketServerComponent;
+import com.iteaj.iot.server.*;
 import com.iteaj.iot.server.manager.DefaultChannelManager;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
@@ -34,8 +31,8 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
     private long timeout = 10 * 1000;
 
     private CountDownLatch downLatch; //同步锁
-    private ClientProxyServerProtocol serverProtocol;
     private FreeProtocolHandle freeProtocolHandle;
+    private ClientProxyServerProtocol serverProtocol;
 
     /**执行失败原因*/
     private String reason;
@@ -43,7 +40,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
     private ExecStatus execStatus = ExecStatus.success;
 
     @Override
-    public AbstractProtocol exec(BusinessFactory factory) {
+    public AbstractProtocol exec(ProtocolHandleFactory factory) {
 
         /**
          * @see #request()
@@ -140,7 +137,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
             }
 
             //获取客户端管理器
-            SocketServerComponent component = IotServeBootstrap.getServerComponent(requestMessage().getClass());
+            SocketServerComponent component = FrameworkManager.getComponent(requestMessage().getClass());
             if(component == null) {
                 throw new IllegalStateException("获取不到["+responseMessage().getClass().getSimpleName()+"]对应的组件");
             }
@@ -365,7 +362,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
     protected ProtocolHandle getProtocolHandle() {
         ProtocolHandle protocolHandle = getFreeProtocolHandle();
         if(protocolHandle == null) {
-            protocolHandle = IotServeBootstrap.getBusinessFactory().getProtocolHandle(getClass());
+            protocolHandle = FrameworkManager.getProtocolHandle(getClass());
         }
 
         return protocolHandle;

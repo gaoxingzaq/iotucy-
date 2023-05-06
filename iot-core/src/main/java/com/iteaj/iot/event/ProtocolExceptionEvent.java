@@ -2,7 +2,7 @@ package com.iteaj.iot.event;
 
 import com.iteaj.iot.Protocol;
 
-public class ProtocolExceptionEvent extends IotFrameworkEvent{
+public class ProtocolExceptionEvent extends IotEvent {
 
     private Throwable cause;
 

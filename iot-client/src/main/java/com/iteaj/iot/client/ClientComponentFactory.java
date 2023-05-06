@@ -3,13 +3,6 @@ package com.iteaj.iot.client;
 import com.iteaj.iot.FrameworkException;
 import com.iteaj.iot.IotThreadManager;
 import com.iteaj.iot.LifeCycle;
-import com.iteaj.iot.ProtocolException;
-import com.iteaj.iot.client.component.SingleTcpClientComponent;
-import com.iteaj.iot.client.component.SocketClientComponent;
-import org.springframework.beans.factory.InitializingBean;
-import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.util.CollectionUtils;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -33,8 +26,8 @@ public class ClientComponentFactory implements LifeCycle {
         messageComponentMap.values().forEach(action);
     }
 
-    public ClientComponent getByClass(Class<? extends ClientMessage> messageClass) {
-        return messageComponentMap.get(messageClass);
+    public static ClientComponent getByClass(Class<? extends ClientMessage> messageClass) {
+        return instance.messageComponentMap.get(messageClass);
     }
 
     public int size() {
@@ -43,7 +36,7 @@ public class ClientComponentFactory implements LifeCycle {
 
     public ClientComponentFactory register(ClientComponent component) {
         Class aClass = component.getMessageClass();
-        ClientComponent byClass = this.getByClass(aClass);
+        ClientComponent byClass = getByClass(aClass);
         if(byClass != null) {
             throw new FrameworkException("报文类型["+aClass.getSimpleName()+"的组件已经存在]");
         }
@@ -63,7 +56,7 @@ public class ClientComponentFactory implements LifeCycle {
     }
 
     @Override
-    public void stop() {
-        getComponents().forEach(clientComponent -> clientComponent.stop());
+    public void close() {
+        getComponents().forEach(clientComponent -> clientComponent.close());
     }
 }

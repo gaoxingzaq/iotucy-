@@ -8,11 +8,9 @@ import com.iteaj.iot.codec.SocketMessageDecoder;
 import com.iteaj.iot.codec.filter.DecoderFilter;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelHandlerContext;
-import io.netty.channel.EventLoopGroup;
 import io.netty.util.ReferenceCounted;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.BeanUtils;
 
 import java.lang.reflect.Constructor;
 import java.util.List;
@@ -203,7 +201,11 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
     @Override
     public SocketMessage createMessage(byte[] message) {
         final Constructor<M> constructor = this.resolveConstructor();
-        return BeanUtils.instantiateClass(constructor, message);
+        try {
+            return constructor.newInstance(message);
+        } catch (ReflectiveOperationException e) {
+            throw new FrameworkException(e);
+        }
     }
 
     private Constructor<M> resolveConstructor() {

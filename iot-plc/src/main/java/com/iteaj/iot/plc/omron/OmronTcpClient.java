@@ -1,7 +1,7 @@
 package com.iteaj.iot.plc.omron;
 
+import com.iteaj.iot.FrameworkManager;
 import com.iteaj.iot.SocketMessage;
-import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.codec.adapter.LengthFieldBasedFrameMessageDecoderAdapter;
 import com.iteaj.iot.event.ClientStatus;
@@ -58,7 +58,7 @@ public class OmronTcpClient extends PlcTcpClient {
                     OmronTcpClient.this.setSuccess();
 
                     // 发布客户端上线事件
-                    IotClientBootstrap.publishApplicationEvent(new ClientStatusEvent(OmronTcpClient.this, ClientStatus.online, getClientComponent()));
+                    FrameworkManager.publishEvent(new ClientStatusEvent(OmronTcpClient.this, ClientStatus.online, getClientComponent()));
                     if(logger.isDebugEnabled()) {
                         logger.debug("PLC({}) 握手响应 - 状态：{} - 报文：{}"
                                 , getName(), "成功", ByteUtil.bytesToHex(message));

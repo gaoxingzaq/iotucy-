@@ -1,7 +1,11 @@
 package com.iteaj.iot.event;
 
-import org.springframework.context.ApplicationListener;
+public interface ExceptionEventListener extends FrameworkEventListener<ExceptionEvent> {
 
-public interface ExceptionEventListener extends ApplicationListener<ExceptionEvent> {
+    @Override
+    default boolean isMatcher(IotEvent event) {
+        return event instanceof ExceptionEvent;
+    }
 
+    void onEvent(ExceptionEvent event);
 }

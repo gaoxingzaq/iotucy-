@@ -1,22 +1,20 @@
 package com.iteaj.iot.server.manager;
 
 import com.iteaj.iot.*;
-import com.iteaj.iot.server.IotServeBootstrap;
 import com.iteaj.iot.server.ServerMessage;
+import com.iteaj.iot.server.SocketServerComponent;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
-import io.netty.channel.ChannelPipeline;
 import io.netty.channel.group.DefaultChannelGroup;
+import io.netty.util.ReferenceCounted;
 import io.netty.util.concurrent.EventExecutor;
 import io.netty.util.internal.PlatformDependent;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentMap;
-import java.util.stream.Collectors;
 
 /**
  * <p>通过客户端编号获取以客户端关联的链接信息{@link Channel}</p>
@@ -49,44 +47,7 @@ public class DefaultChannelManager extends DefaultChannelGroup implements Channe
      * @return
      */
     public static ChannelManager getInstance(Class<? extends ServerMessage> clazz){
-        return IotServeBootstrap.getServerComponent(clazz).getDeviceManager();
-    }
-
-    /**
-     * 返回所有組件的设备管理器
-     * @return
-     */
-    public static List<ChannelManager> getChannelManagers() {
-        return IotServeBootstrap.COMPONENT_FACTORY.getTcpserverComponents()
-                .stream().map(item -> item.getDeviceManager()).collect(Collectors.toList());
-    }
-
-    /**
-     * 返回所有Tcp连接数
-     * @return
-     */
-    public static int getTcpLink() {
-        return IotServeBootstrap.COMPONENT_FACTORY.getTcpserverComponents()
-                .stream().map(item -> item.getDeviceManager().size()).reduce((a, b) -> a+b).get();
-    }
-
-    /**
-     * 返回已在平台注册过设备编号的tcp连接数
-     * @return
-     */
-    public static int getUseTcpLink() {
-        return IotServeBootstrap.COMPONENT_FACTORY.getTcpserverComponents()
-                .stream().map(item -> item.getDeviceManager().useSize()).reduce((a, b) -> a+b).get();
-    }
-
-    /**
-     * 获取指定客户端的Tcp连接
-     * @param equipCode
-     * @return 符合条件的通道列表
-     */
-    public static List<Channel> findChannel(String equipCode) {
-        return IotServeBootstrap.COMPONENT_FACTORY.getTcpserverComponents()
-                .stream().map(item -> item.getDeviceManager().find(equipCode)).collect(Collectors.toList());
+        return  ((SocketServerComponent<ServerMessage, ReferenceCounted>)FrameworkManager.getComponent(clazz)).getDeviceManager();
     }
 
     /**

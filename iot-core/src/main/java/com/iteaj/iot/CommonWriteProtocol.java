@@ -1,6 +1,6 @@
 package com.iteaj.iot;
 
-import com.iteaj.iot.business.BusinessFactory;
+import com.iteaj.iot.business.ProtocolHandleFactory;
 import com.iteaj.iot.server.ServerSocketProtocol;
 import com.iteaj.iot.server.ServerMessage;
 
@@ -24,7 +24,7 @@ public class CommonWriteProtocol extends ServerSocketProtocol<ServerMessage> {
     }
 
     @Override
-    public AbstractProtocol exec(BusinessFactory factory) {
+    public AbstractProtocol exec(ProtocolHandleFactory factory) {
         throw new UnsupportedOperationException("不支持操作");
     }
 

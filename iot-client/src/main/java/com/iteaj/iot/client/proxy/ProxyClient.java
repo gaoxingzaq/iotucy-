@@ -1,7 +1,6 @@
 package com.iteaj.iot.client.proxy;
 
 import com.iteaj.iot.SocketMessage;
-import com.iteaj.iot.client.ClientProperties;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.codec.adapter.LengthFieldBasedFrameMessageDecoderAdapter;
@@ -19,7 +18,7 @@ public class ProxyClient extends TcpSocketClient {
     private String deviceSn;
     private ScheduledFuture<?> scheduledFuture;
 
-    public ProxyClient(TcpClientComponent clientComponent, ClientProperties.ClientProxyConnectProperties config) {
+    public ProxyClient(TcpClientComponent clientComponent, ClientProxyProperties config) {
         super(clientComponent, config);
         final String deviceSn = config.getDeviceSn();
         this.deviceSn = deviceSn != null ? deviceSn : UniqueIdGen.deviceSn();
@@ -27,7 +26,7 @@ public class ProxyClient extends TcpSocketClient {
 
     @Override
     protected ChannelInboundHandler createProtocolDecoder() {
-        ClientProperties.ClientProxyConnectProperties config = (ClientProperties.ClientProxyConnectProperties) getConfig();
+        ClientProxyProperties config = (ClientProxyProperties) getConfig();
         return new LengthFieldBasedFrameMessageDecoderAdapter(ByteOrder.LITTLE_ENDIAN, config.getMaxFrameLength()
                 , 0, 4, 0, 4, true) {
 
@@ -44,7 +43,7 @@ public class ProxyClient extends TcpSocketClient {
      */
     @Override
     public void successCallback(ChannelFuture future) {
-        ClientProperties.ClientProxyConnectProperties config = (ClientProperties.ClientProxyConnectProperties) getConfig();
+        ClientProxyProperties config = (ClientProxyProperties) getConfig();
         // 心跳周期大于0则启用心跳
         if(config.getHeart() > 0 && this.scheduledFuture == null) {
             this.scheduledFuture = future.channel().eventLoop().scheduleAtFixedRate(() -> {

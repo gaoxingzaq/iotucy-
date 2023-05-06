@@ -1,14 +1,12 @@
 package com.iteaj.iot;
 
-import com.iteaj.iot.message.VoidMessageBody;
+import com.iteaj.iot.message.EmptyMessageBody;
 import com.iteaj.iot.utils.ByteUtil;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.lang.NonNull;
 
-import java.io.IOException;
 import java.net.SocketAddress;
 
 /**
@@ -33,7 +31,7 @@ public abstract class SocketMessage implements Message {
     protected byte[] message;
 
     /**
-     * @see #VOID_MESSAGE_BODY 空报文体
+     * @see #EMPTY_MESSAGE_BODY 空报文体
      */
     protected MessageBody messageBody;
 
@@ -57,7 +55,7 @@ public abstract class SocketMessage implements Message {
     private SocketAddress remote;
 
     /**空报文体*/
-    public static final VoidMessageBody VOID_MESSAGE_BODY = VoidMessageBody.getInstance();
+    public static final EmptyMessageBody EMPTY_MESSAGE_BODY = EmptyMessageBody.getInstance();
 
     /**
      * 通过报文内容创建一个报文对象(一般用于接受客户端的请求或者响应)
@@ -70,12 +68,12 @@ public abstract class SocketMessage implements Message {
 
     /**
      * 通过报文头和报文体构建报文(一般用于平台主动请求或者响应客户端)
-     * @see #VOID_MESSAGE_BODY 默认是用空报文体
+     * @see #EMPTY_MESSAGE_BODY 默认是用空报文体
      * @see #writeBuild()
      * @param messageHead
      */
-    public SocketMessage(@NonNull MessageHead messageHead) {
-        this(messageHead, VOID_MESSAGE_BODY);
+    public SocketMessage(MessageHead messageHead) {
+        this(messageHead, EMPTY_MESSAGE_BODY);
     }
 
     /**
@@ -84,7 +82,7 @@ public abstract class SocketMessage implements Message {
      * @param messageHead
      * @param messageBody
      */
-    public SocketMessage(@NonNull MessageHead messageHead, @NonNull MessageBody messageBody) {
+    public SocketMessage(MessageHead messageHead, MessageBody messageBody) {
         this.messageBody = messageBody;
         this.messageHead = messageHead;
     }
@@ -115,7 +113,7 @@ public abstract class SocketMessage implements Message {
      * @see #doBuild(byte[]) 必须返回报文头对象
      * @param head
      */
-    protected void headValidate(@NonNull MessageHead head) {
+    protected void headValidate(MessageHead head) {
         if(head == null) {
             throw new IllegalArgumentException("未解析出报文头对象[#doBuild(byte[])]");
         }
@@ -152,7 +150,7 @@ public abstract class SocketMessage implements Message {
     }
 
     /**
-     * 返回 {@link VoidMessageBody}
+     * 返回 {@link EmptyMessageBody}
      * @return
      */
     @Override

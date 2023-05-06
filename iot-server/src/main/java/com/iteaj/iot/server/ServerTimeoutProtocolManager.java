@@ -1,7 +1,7 @@
 package com.iteaj.iot.server;
 
 import com.iteaj.iot.*;
-import com.iteaj.iot.business.BusinessFactory;
+import com.iteaj.iot.business.ProtocolHandleFactory;
 import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.server.protocol.ServerInitiativeProtocol;
 
@@ -17,15 +17,15 @@ import java.util.concurrent.Executor;
  */
 public class ServerTimeoutProtocolManager extends AbstractProtocolTimeoutManager {
 
-    private BusinessFactory businessFactory;
+    private ProtocolHandleFactory businessFactory;
 
-    public ServerTimeoutProtocolManager(BusinessFactory businessFactory
+    public ServerTimeoutProtocolManager(ProtocolHandleFactory businessFactory
             , List<ProtocolTimeoutStorage> timeoutStorages) {
         super(timeoutStorages);
         this.businessFactory = businessFactory;
     }
 
-    public ServerTimeoutProtocolManager(BusinessFactory businessFactory
+    public ServerTimeoutProtocolManager(ProtocolHandleFactory businessFactory
             , List<ProtocolTimeoutStorage> timeoutStorages, Executor executor) {
         super(timeoutStorages, executor);
         this.businessFactory = businessFactory;

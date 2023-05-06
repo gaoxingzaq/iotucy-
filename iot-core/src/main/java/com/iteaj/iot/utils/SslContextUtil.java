@@ -1,15 +1,14 @@
 
 package com.iteaj.iot.utils;
 
+import cn.hutool.core.io.resource.ClassPathResource;
 import io.netty.handler.ssl.SslContext;
 import io.netty.handler.ssl.SslContextBuilder;
-import org.springframework.core.io.ClassPathResource;
 
 import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.TrustManagerFactory;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.IOException;
 import java.io.InputStream;
 import java.security.KeyStore;
 
@@ -130,14 +129,6 @@ public class SslContextUtil {
 
 		if (!sFile.exists()) {
 			ClassPathResource res = new ClassPathResource(fileName);
-			if (res.exists()) {
-				bExists = true;
-				try {
-					sFile = res.getFile();
-				} catch (IOException e) {
-					e.printStackTrace();
-				}
-			}
 		} else {
 			bExists = true;
 		}

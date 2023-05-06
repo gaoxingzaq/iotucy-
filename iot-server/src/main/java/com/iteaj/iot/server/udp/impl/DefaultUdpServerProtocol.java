@@ -1,6 +1,6 @@
 package com.iteaj.iot.server.udp.impl;
 
-import com.iteaj.iot.server.IotServeBootstrap;
+import com.iteaj.iot.FrameworkManager;
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.server.SocketServerComponent;
 import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
@@ -64,12 +64,12 @@ public class DefaultUdpServerProtocol extends ClientInitiativeProtocol<DefaultUd
      * @return
      */
     public static ChannelFuture write(byte[] message, InetSocketAddress recipient) {
-        SocketServerComponent serverComponent = IotServeBootstrap.getServerComponent(DefaultUdpServerMessage.class);
+        SocketServerComponent serverComponent = FrameworkManager.getComponent(DefaultUdpServerMessage.class);
         if(serverComponent instanceof DefaultUdpServerComponent) {
             return ((DefaultUdpServerComponent) serverComponent)
                     .getChannel().writeAndFlush(new DefaultUdpServerMessage(message, recipient));
         } else {
-            throw new UdpProtocolException("未注入组件到spring容器["+DefaultUdpServerComponent.class.getSimpleName()+"]");
+            throw new UdpProtocolException("未找到组件["+DefaultUdpServerComponent.class.getSimpleName()+"]");
         }
     }
 
@@ -81,12 +81,12 @@ public class DefaultUdpServerProtocol extends ClientInitiativeProtocol<DefaultUd
      * @return
      */
     public static ChannelFuture write(byte[] message, InetSocketAddress recipient, InetSocketAddress sender) {
-        SocketServerComponent serverComponent = IotServeBootstrap.getServerComponent(DefaultUdpServerMessage.class);
+        SocketServerComponent serverComponent = FrameworkManager.getComponent(DefaultUdpServerMessage.class);
         if(serverComponent instanceof DefaultUdpServerComponent) {
             return ((DefaultUdpServerComponent) serverComponent)
                     .getChannel().writeAndFlush(new DefaultUdpServerMessage(new UdpMessageHead(message), sender, recipient));
         } else {
-            throw new UdpProtocolException("未注入组件到spring容器["+DefaultUdpServerComponent.class.getSimpleName()+"]");
+            throw new UdpProtocolException("未找到组件["+DefaultUdpServerComponent.class.getSimpleName()+"]");
         }
     }
 

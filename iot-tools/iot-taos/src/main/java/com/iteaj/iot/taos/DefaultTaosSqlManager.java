@@ -1,38 +1,32 @@
 package com.iteaj.iot.taos;
 
+import cn.hutool.core.collection.CollectionUtil;
 import com.iteaj.iot.tools.db.DBMeta;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.BeansException;
-import org.springframework.beans.factory.BeanFactory;
-import org.springframework.beans.factory.BeanFactoryAware;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.util.CollectionUtils;
 
+import javax.sql.DataSource;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class DefaultTaosSqlManager implements TaosSqlManager<TaosHandle>, BeanFactoryAware {
+public class DefaultTaosSqlManager implements TaosSqlManager<TaosHandle> {
 
-    private BeanFactory beanFactory;
-
-    private JdbcTemplate taosJdbcTemplate;
+    private DataSource dataSource;
 
     private Logger logger = LoggerFactory.getLogger(getClass());
     private Map<Class<?>, SqlContext> sqlContextMap = new ConcurrentHashMap<>(16);
     private Map<String, SqlContext> tableNameAndSqlContextMap = new ConcurrentHashMap<>(16);
 
-    public DefaultTaosSqlManager(BeanFactory beanFactory, JdbcTemplate taosJdbcTemplate) {
-        this.beanFactory = beanFactory;
-        this.taosJdbcTemplate = taosJdbcTemplate;
+    public DefaultTaosSqlManager(DataSource dataSource) {
+        this.dataSource = dataSource;
     }
 
     public TaosSqlMeta getDBMeta(Class<?> entityClass) {
         SqlContext sqlContext = sqlContextMap.get(entityClass);
         if(sqlContext == null) {
             synchronized (this) {
-                final TaosSqlMeta taosSqlMeta = new TaosSqlMeta(entityClass).build(this.beanFactory);
+                final TaosSqlMeta taosSqlMeta = new TaosSqlMeta(entityClass).build();
                 if(entityClass == null) {
                     throw new TaosException("["+TaosHandle.class.getSimpleName()+"]对象的返回实体对象必须使用"+STable.class.getSimpleName()+"注解");
                 }
@@ -95,36 +89,36 @@ public class DefaultTaosSqlManager implements TaosSqlManager<TaosHandle>, BeanFa
     @Override
     public int batchInsert(Class entityClazz, List<Object> entities) {
         final SqlContext sqlContext = this.getSqlContext(entityClazz);
-        return sqlContext.update(entities, taosJdbcTemplate);
+        return sqlContext.update(entities, dataSource);
     }
 
     @Override
     public int insert(String tableName, Object entity) {
         SqlContext sqlContext = this.getSqlContext(tableName);
-        return sqlContext.update(entity, taosJdbcTemplate);
+        return sqlContext.update(entity, dataSource);
     }
 
     @Override
     public int insert(String tableName, Map<String, Object> value) {
         SqlContext sqlContext = this.getSqlContext(tableName);
-        return sqlContext.update(value, taosJdbcTemplate);
+        return sqlContext.update(value, dataSource);
     }
 
     @Override
     public int insert(Class entityClazz, Object entity) {
         SqlContext sqlContext = this.getSqlContext(entityClazz);
-        return sqlContext.update(entity, taosJdbcTemplate);
+        return sqlContext.update(entity, dataSource);
     }
 
     @Override
     public int batchInsert(String tableName, List<Object> entities) {
         SqlContext sqlContext = this.getSqlContext(tableName);
-        return sqlContext.update(entities, taosJdbcTemplate);
+        return sqlContext.update(entities, dataSource);
     }
 
     @Override
     public int batchInsert(Class entityClazz, List<Object> entities, int size) {
-        if(CollectionUtils.isEmpty(entities)) {
+        if(CollectionUtil.isEmpty(entities)) {
             return 0;
         } else if(entities.size() < size) {
             return batchInsert(entityClazz, entities);
@@ -151,12 +145,7 @@ public class DefaultTaosSqlManager implements TaosSqlManager<TaosHandle>, BeanFa
     @Override
     public void execute(Object value, TaosHandle handle) {
         SqlContext sqlContext = this.getSqlContext(value.getClass());
-        sqlContext.update(value, handle.taosJdbcTemplate(value));
-    }
-
-    @Override
-    public void setBeanFactory(BeanFactory beanFactory) throws BeansException {
-        this.beanFactory = beanFactory;
+        sqlContext.update(value, handle.taosDataSource(value));
     }
 
 }

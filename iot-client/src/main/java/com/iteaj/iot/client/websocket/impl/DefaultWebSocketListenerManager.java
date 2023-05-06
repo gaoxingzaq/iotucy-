@@ -1,9 +1,9 @@
 package com.iteaj.iot.client.websocket.impl;
 
+import com.iteaj.iot.LifeCycle;
 import com.iteaj.iot.client.websocket.WebSocketClientConnectProperties;
 import com.iteaj.iot.client.websocket.WebSocketClientListener;
 import com.iteaj.iot.websocket.WebSocketException;
-import org.springframework.beans.factory.InitializingBean;
 
 import java.net.URI;
 import java.util.ArrayList;
@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class DefaultWebSocketListenerManager implements InitializingBean {
+public class DefaultWebSocketListenerManager implements LifeCycle {
 
     private List<WebSocketClientListener> listeners;
     private List<WebSocketClientConnectProperties> listenerConfig = new ArrayList<>();
@@ -38,7 +38,7 @@ public class DefaultWebSocketListenerManager implements InitializingBean {
     }
 
     @Override
-    public void afterPropertiesSet() throws Exception {
+    public void start(Object config) {
         // 连接所有需要监听的客户端
         this.getListeners().forEach(item -> {
             WebSocketClientConnectProperties properties = item.properties();
@@ -55,5 +55,10 @@ public class DefaultWebSocketListenerManager implements InitializingBean {
                 throw new WebSocketException("uri["+authority+path+"]已经注册了监听器["+listener.getClass().getSimpleName()+"]");
             }
         });
+    }
+
+    @Override
+    public void close() {
+
     }
 }

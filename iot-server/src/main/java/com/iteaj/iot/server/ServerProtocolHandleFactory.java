@@ -1,17 +1,16 @@
 package com.iteaj.iot.server;
 
 import com.iteaj.iot.Protocol;
-import com.iteaj.iot.business.BusinessFactory;
+import com.iteaj.iot.business.ProtocolHandleFactory;
 
-public class ServerProtocolHandleFactory extends BusinessFactory<ServerProtocolHandle> {
+public class ServerProtocolHandleFactory extends ProtocolHandleFactory<ServerProtocolHandle> {
 
-    @Override
-    protected Class<? extends Protocol> getProtocolClass(ServerProtocolHandle item) {
-        return item.protocolClass();
+    private static final ServerProtocolHandleFactory instance = new ServerProtocolHandleFactory();
+
+    protected ServerProtocolHandleFactory() { }
+
+    public static ServerProtocolHandleFactory getInstance() {
+        return ServerProtocolHandleFactory.instance;
     }
 
-    @Override
-    protected Class<ServerProtocolHandle> getServiceClass() {
-        return ServerProtocolHandle.class;
-    }
 }

@@ -1,20 +1,15 @@
 package com.iteaj.iot.taos;
 
+import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.ReflectUtil;
+import cn.hutool.core.util.StrUtil;
 import com.iteaj.iot.tools.annotation.*;
-import com.iteaj.iot.tools.db.DefaultFieldMeta;
 import com.iteaj.iot.tools.db.FieldMeta;
-import com.iteaj.iot.tools.db.TableFieldMapper;
+import com.iteaj.iot.tools.db.ParamValue;
 import com.iteaj.iot.tools.db.sql.SqlAnnotationMeta;
-import org.springframework.beans.factory.BeanFactory;
-import org.springframework.jdbc.core.SqlParameterValue;
-import org.springframework.util.CollectionUtils;
-import org.springframework.util.ObjectUtils;
-import org.springframework.util.StringUtils;
 
 import java.lang.reflect.Field;
-import java.sql.Types;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -47,16 +42,13 @@ public class TaosSqlMeta extends SqlAnnotationMeta {
 
     private String tagParamSql;
 
-    private TagsResolver tagsResolver;
+    private List<IotTagMeta> tags = new ArrayList<>();
 
-    private List<FieldMeta> tags = new ArrayList<>();
-
-    private static SqlParameterValue NULL = new SqlParameterValue(Types.NULL, null);
+    private static ParamValue NULL = new ParamValue(null, null);
 
     /**
      * 使用注解生成元数据
      * @see STable
-     * @see #build(BeanFactory)
      * @param entityClass
      */
     protected TaosSqlMeta(Class<?> entityClass) {
@@ -77,11 +69,11 @@ public class TaosSqlMeta extends SqlAnnotationMeta {
      * 自定义元数据 自动创建数据表
      * @param using 是否自动创建数据表
      * @param stableName 超级表表名
-     * @param dataTableName 支持使用SpEL表达式
+     * @param dataTableName 支持使用占位符
      * @param fieldMetas
      */
     public TaosSqlMeta(String stableName, String dataTableName, List<FieldMeta> fieldMetas, boolean using) {
-        this(stableName, dataTableName, fieldMetas, null, null);
+        this(stableName, dataTableName, fieldMetas, null);
         this.using = using;
     }
 
@@ -91,13 +83,11 @@ public class TaosSqlMeta extends SqlAnnotationMeta {
      * @param dataTableName 支持使用SpEL表达式
      * @param fieldMetas
      * @param tagMetas
-     * @param resolver
      */
-    public TaosSqlMeta(String stableName, String dataTableName, List<FieldMeta> fieldMetas, List<FieldMeta> tagMetas, TagsResolver resolver) {
+    public TaosSqlMeta(String stableName, String dataTableName, List<FieldMeta> fieldMetas, List<IotTagMeta> tagMetas) {
         super(stableName, fieldMetas);
         this.using = true;
         this.tags = tagMetas;
-        this.tagsResolver = resolver;
         this.sTableName = stableName;
         this.dataTableName = dataTableName;
         this.handleSqlStatement();
@@ -109,7 +99,7 @@ public class TaosSqlMeta extends SqlAnnotationMeta {
     @Override
     protected void resolveInsertSql() { }
 
-    protected TaosSqlMeta build(BeanFactory factory) {
+    protected TaosSqlMeta build() {
         this.sTable = getEntityClass().getAnnotation(STable.class);
         if(this.sTable == null) {
             throw new TaosException("实体类[" + this.getEntityClass().getSimpleName() + "]未找到注解[STable]");
@@ -119,7 +109,7 @@ public class TaosSqlMeta extends SqlAnnotationMeta {
         this.sTableName = this.sTable.value();
         this.dataTableName = this.sTable.table();
 
-        if(!StringUtils.hasText(this.dataTableName)) {
+        if(StrUtil.isBlank(this.dataTableName)) {
             throw new TaosException("数据表名必填[STable#table()]");
         }
 
@@ -142,23 +132,11 @@ public class TaosSqlMeta extends SqlAnnotationMeta {
             if(field != null) {
                 this.getFieldMetas().add(new IotFieldMeta(field, item));
             }
-            //todo 暂时不支持使用注解的形式处理tags
-//            IotTag iotTag = item.getAnnotation(IotTag.class);
-//            if(iotTag != null) {
-//                tags.add(new IotTagMeta(iotTag, item));
-//            }
-        }
 
-        if(!ObjectUtils.isEmpty(this.sTable.tags())) {
-            if(StringUtils.hasText(this.sTable.tagsResolver())) {
-                this.tagsResolver = factory.getBean(this.sTable.tagsResolver(), TagsResolver.class);
-            } else {
-                throw new TaosException("未设置STable#tagsResolver()");
+            IotTag iotTag = item.getAnnotation(IotTag.class);
+            if(iotTag != null) {
+                tags.add(new IotTagMeta(iotTag, item));
             }
-
-            this.tags = Arrays.stream(this.sTable.tags())
-                    .map(item -> new DefaultFieldMeta(158168, item))
-                    .collect(Collectors.toList());
         }
 
         return this.handleSqlStatement();
@@ -169,11 +147,11 @@ public class TaosSqlMeta extends SqlAnnotationMeta {
         this.insertSql = "(" + this.getFieldMetas().stream().map(item -> item.getName()).collect(Collectors.joining(","))+")";
 
         if(this.isUsing()) {
-            if(!StringUtils.hasText(this.sTableName)) {
+            if(StrUtil.isBlank(this.sTableName)) {
                 throw new TaosException("使用超级表自动创建数据表时超级表的表名必填");
             }
 
-            if(!CollectionUtils.isEmpty(this.tags)) {
+            if(CollectionUtil.isNotEmpty(this.tags)) {
                 this.tagInsertSql = "USING " + sTable.value() + " (" + tags.stream().map(item -> item.getName()).collect(Collectors.joining(",")) + ")";
                 this.tagParamSql = "(" + this.tags.stream().map(item -> "?").collect(Collectors.joining(",")) + ")";
             }
@@ -191,15 +169,11 @@ public class TaosSqlMeta extends SqlAnnotationMeta {
         return this.sTableName;
     }
 
-    public List<SqlParameterValue> getTagParams(String tableName) {
-        List<SqlParameterValue> params = new ArrayList<>();
+    public List<ParamValue> getTagParams(Object value) {
+        List<ParamValue> params = new ArrayList<>();
         this.tags.forEach(item -> {
-            Object tagValue = this.tagsResolver.resolve(tableName, item.getName());
-            if(tagValue != null) {
-                params.add(new SqlParameterValue(TableFieldMapper.valueToTableType(tagValue), tagValue));
-            } else {
-                params.add(NULL);
-            }
+            Object fieldValue = ReflectUtil.getFieldValue(value, item.getField());
+            params.add(new ParamValue(item, fieldValue));
         });
 
         return params;
@@ -217,11 +191,7 @@ public class TaosSqlMeta extends SqlAnnotationMeta {
         return sTable;
     }
 
-    public TagsResolver getTagsResolver() {
-        return tagsResolver;
-    }
-
-    public List<FieldMeta> getTags() {
+    public List<IotTagMeta> getTags() {
         return tags;
     }
 

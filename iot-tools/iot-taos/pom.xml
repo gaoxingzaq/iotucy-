@@ -3,7 +3,7 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <parent>
-        <version>2.6.0</version>
+        <version>3.0.0</version>
         <groupId>com.iteaj</groupId>
         <artifactId>iot-tools</artifactId>
     </parent>
@@ -35,11 +35,6 @@
                     <artifactId>fastjson</artifactId>
                 </exclusion>
             </exclusions>
-        </dependency>
-
-        <dependency>
-            <artifactId>spring-jdbc</artifactId>
-            <groupId>org.springframework</groupId>
         </dependency>
 
         <dependency>

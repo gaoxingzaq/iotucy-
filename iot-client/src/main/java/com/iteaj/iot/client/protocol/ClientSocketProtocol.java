@@ -1,5 +1,7 @@
 package com.iteaj.iot.client.protocol;
 
+import cn.hutool.core.util.ClassUtil;
+import com.iteaj.iot.FrameworkManager;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.client.*;
@@ -7,7 +9,6 @@ import com.iteaj.iot.client.component.SingleTcpClientComponent;
 import com.iteaj.iot.client.component.SocketClientComponent;
 import com.iteaj.iot.protocol.socket.AbstractSocketProtocol;
 import io.netty.channel.socket.DatagramPacket;
-import org.springframework.core.GenericTypeResolver;
 
 /**
  * create time: 2021/8/6
@@ -49,7 +50,7 @@ public abstract class ClientSocketProtocol<C extends ClientMessage> extends Abst
      * @return
      */
     public SocketClient getIotClient() {
-        ClientComponent clientComponent = IotClientBootstrap.getClientComponentFactory().getByClass(this.getMessageClass());
+        ClientComponent clientComponent = FrameworkManager.getClientComponent(this.getMessageClass());
         if(clientComponent instanceof SingleTcpClientComponent && getClientKey() != null) {
             throw new ProtocolException("组件["+clientComponent.getName()+"]属于单客户端组件, 不支持使用方法 #request(host, port)");
         }
@@ -93,7 +94,7 @@ public abstract class ClientSocketProtocol<C extends ClientMessage> extends Abst
         if(requestMessage() != null) {
             return (Class<C>) requestMessage().getClass();
         } else {
-            return (Class<C>) GenericTypeResolver.resolveTypeArgument(getClass(), ClientSocketProtocol.class);
+            return (Class<C>) ClassUtil.getTypeArgument(getClass());
         }
     }
 
@@ -104,8 +105,7 @@ public abstract class ClientSocketProtocol<C extends ClientMessage> extends Abst
 
     public ClientProtocolHandle getDefaultProtocolHandle() {
         if(defaultProtocolHandle == null) {
-            defaultProtocolHandle = (ClientProtocolHandle) IotClientBootstrap
-                    .businessFactory.getProtocolHandle(getClass());
+            defaultProtocolHandle = (ClientProtocolHandle) FrameworkManager.getProtocolHandle(getClass());
         }
 
         return defaultProtocolHandle;

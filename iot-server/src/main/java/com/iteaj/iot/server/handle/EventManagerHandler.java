@@ -2,6 +2,7 @@ package com.iteaj.iot.server.handle;
 
 import com.iteaj.iot.ChannelManager;
 import com.iteaj.iot.CoreConst;
+import com.iteaj.iot.FrameworkManager;
 import com.iteaj.iot.Message;
 import com.iteaj.iot.codec.filter.CombinedFilter;
 import com.iteaj.iot.codec.filter.RegisterParams;
@@ -9,8 +10,8 @@ import com.iteaj.iot.event.ClientStatus;
 import com.iteaj.iot.event.ClientStatusEvent;
 import com.iteaj.iot.event.OfflineReason;
 import com.iteaj.iot.message.UnParseBodyMessage;
-import com.iteaj.iot.server.IotServeBootstrap;
 import com.iteaj.iot.server.ServerComponentFactory;
+import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.SocketServerComponent;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandler;
@@ -32,19 +33,11 @@ import java.net.InetSocketAddress;
 @ChannelHandler.Sharable
 public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBodyMessage> {
 
-    private ServerComponentFactory componentFactory;
-    private static EventManagerHandler managerHandler;
+    private static EventManagerHandler managerHandler = new EventManagerHandler();
     private Logger logger = LoggerFactory.getLogger(getClass());
 
-    public static EventManagerHandler getInstance(ServerComponentFactory componentFactory) {
-        if(managerHandler == null) {
-            managerHandler = new EventManagerHandler(componentFactory);
-        }
+    public static EventManagerHandler getInstance() {
         return managerHandler;
-    }
-
-    protected EventManagerHandler(ServerComponentFactory componentFactory) {
-        this.componentFactory = componentFactory;
     }
 
     /**
@@ -74,7 +67,9 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
         //获取设备编号
         String equipCode = (String) ctx.channel().attr(CoreConst.EQUIP_CODE).get();
         if(null == equipCode) { // 设备编号还没有注册则注册
-            SocketServerComponent component = componentFactory.getByClass(msg.getClass());
+            SocketServerComponent component = FrameworkManager
+                    .getServerComponent((Class<? extends ServerMessage>) msg.getClass());
+
             ChannelManager deviceManager = component.getDeviceManager();
 
             // 注册设备编号
@@ -118,7 +113,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
                 if(statusEvent != null) {
                     try {
                         //触发设备上线事件
-                        IotServeBootstrap.publishApplicationEvent(new ClientStatusEvent(equipCode, ClientStatus.online, component));
+                        FrameworkManager.publishEvent(new ClientStatusEvent(equipCode, ClientStatus.online, component));
                     } catch (Exception e) {
                         logger.error("事件发布失败({}) {}", component.getName(), e.getCause());
                     }
@@ -140,7 +135,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
     public void channelActive(ChannelHandlerContext ctx) throws Exception {
         Channel channel = ctx.channel();
         InetSocketAddress localAddress = (InetSocketAddress) channel.localAddress();
-        SocketServerComponent component = componentFactory.getByPort(localAddress.getPort());
+        SocketServerComponent component = FrameworkManager.getComponent(localAddress.getPort());
         CombinedFilter componentFilter = component.getFilter();
         if(!componentFilter.isActivation(channel, component)) {
             channel.close();
@@ -165,7 +160,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
 
             Attribute attribute = ctx.channel().attr(CoreConst.EQUIP_CODE);
             InetSocketAddress address = (InetSocketAddress)ctx.channel().localAddress();
-            SocketServerComponent serverComponent = componentFactory.getByPort(address.getPort());
+            SocketServerComponent serverComponent = FrameworkManager.getComponent(address.getPort());
 
             Object equipCode = attribute.get();
             if(equipCode != null && logger.isWarnEnabled()) {
@@ -185,7 +180,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
                         clientStatusEvent.setReason(OfflineReason.timeout);
                     }
 
-                    IotServeBootstrap.publishApplicationEvent(clientStatusEvent);
+                    FrameworkManager.publishEvent(clientStatusEvent);
                     if(logger.isWarnEnabled()) {
                         if(isTimeout) {
                             logger.warn("客户端断线({}) 读写超时 - 客户端编号: {} - 客户端地址: {}", serverComponent.getName(), equipCode, remoteAddress);

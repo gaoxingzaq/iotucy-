@@ -1,26 +1,21 @@
 package com.iteaj.iot.server.endpoints;
 
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
-import com.iteaj.iot.server.ServerComponentFactory;
 import com.iteaj.iot.server.websocket.WebSocketServerListener;
 import com.iteaj.iot.server.websocket.impl.DefaultWebSocketServerProtocol;
-import org.springframework.beans.BeansException;
-import org.springframework.context.ApplicationContext;
-import org.springframework.context.ApplicationContextAware;
-import org.springframework.util.StringUtils;
 
 import java.util.Optional;
 
 /**
  * 应用服务详情信息
  */
-public class ServerHealthWebsocketEndpoint implements WebSocketServerListener, ApplicationContextAware {
+public class ServerHealthWebsocketEndpoint implements WebSocketServerListener {
 
-    private ApplicationContext applicationContext;
-    private final ServerComponentFactory componentFactory;
+    private long startupDate;
 
-    public ServerHealthWebsocketEndpoint(ServerComponentFactory componentFactory) {
-        this.componentFactory = componentFactory;
+    public ServerHealthWebsocketEndpoint(long startupDate) {
+        this.startupDate = startupDate;
     }
 
     @Override
@@ -32,7 +27,7 @@ public class ServerHealthWebsocketEndpoint implements WebSocketServerListener, A
     public void onText(DefaultWebSocketServerProtocol protocol) {
         String requestText = protocol.readText();
         Optional<String> type = protocol.requestMessage().getQueryParam("type");
-        if(StringUtils.hasText(requestText) && !type.isPresent()) {
+        if(StrUtil.isNotBlank(requestText) && !type.isPresent()) {
             try {
                 type = Optional.ofNullable(JSON.parseObject(requestText).getString("type"));
             } catch (Exception e) {
@@ -51,15 +46,14 @@ public class ServerHealthWebsocketEndpoint implements WebSocketServerListener, A
                     info = Result.success(ServerHealthBuilder.buildSystemInfo());
                     break;
                 case "server":
-                    info = Result.success(ServerHealthBuilder.buildComponentInfo(componentFactory));
+                    info = Result.success(ServerHealthBuilder.buildComponentInfo());
                     break;
                 default: info = Result.fail("错误的参数值["+type+"], 可选值[jvm, system, server]");
             }
 
             protocol.response(info.textJson());
         } else {
-            long startupDate = this.applicationContext.getStartupDate();
-            Result result = ServerHealthBuilder.toResult(startupDate, this.componentFactory);
+            Result result = ServerHealthBuilder.toResult(startupDate);
             protocol.response(result.textJson());
         }
     }
@@ -74,8 +68,4 @@ public class ServerHealthWebsocketEndpoint implements WebSocketServerListener, A
         protocol.response(Result.fail("不支持使用二进制请求").binaryJson());
     }
 
-    @Override
-    public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
-        this.applicationContext = applicationContext;
-    }
 }

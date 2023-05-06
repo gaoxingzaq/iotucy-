@@ -1,7 +1,6 @@
 package com.iteaj.iot.message;
 
 import com.iteaj.iot.SocketMessage;
-import org.springframework.lang.NonNull;
 
 /**
  * 未解析报文体
@@ -12,11 +11,11 @@ public abstract class UnParseBodyMessage extends SocketMessage {
         super(message);
     }
 
-    public UnParseBodyMessage(@NonNull MessageHead head) {
-        this(head, VOID_MESSAGE_BODY);
+    public UnParseBodyMessage(MessageHead head) {
+        this(head, EMPTY_MESSAGE_BODY);
     }
 
-    public UnParseBodyMessage(@NonNull MessageHead head, @NonNull MessageBody body) {
+    public UnParseBodyMessage(MessageHead head, MessageBody body) {
         super(head, body);
     }
 }

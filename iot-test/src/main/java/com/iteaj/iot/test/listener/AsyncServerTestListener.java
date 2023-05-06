@@ -1,22 +1,16 @@
 package com.iteaj.iot.test.listener;
 
 import com.iteaj.iot.FrameworkComponent;
-import com.iteaj.iot.event.AsyncClientStatusEventListener;
-import com.iteaj.iot.event.ClientStatusEvent;
+import com.iteaj.iot.event.AsyncStatusEventListener;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
  * 服务端异步事件监听
  */
-public class AsyncServerTestListener implements AsyncClientStatusEventListener {
+public class AsyncServerTestListener implements AsyncStatusEventListener {
 
     private Logger logger = LoggerFactory.getLogger(getClass());
-
-    @Override
-    public boolean matcher(ClientStatusEvent event) {
-        return event.getSource() instanceof String;
-    }
 
     @Override
     public void offline(Object source, FrameworkComponent component) {

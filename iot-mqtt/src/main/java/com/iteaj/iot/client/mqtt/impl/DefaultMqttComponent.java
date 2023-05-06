@@ -2,14 +2,11 @@ package com.iteaj.iot.client.mqtt.impl;
 
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.ProtocolType;
-import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.client.MultiClientManager;
 import com.iteaj.iot.client.mqtt.*;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import io.netty.handler.codec.mqtt.MqttTopicSubscription;
-import org.springframework.util.CollectionUtils;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**

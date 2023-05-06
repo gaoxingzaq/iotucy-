@@ -1,7 +1,7 @@
 package com.iteaj.iot.test.client.breaker;
 
+import com.iteaj.iot.FrameworkManager;
 import com.iteaj.iot.client.ClientComponent;
-import com.iteaj.iot.client.IotClientBootstrap;
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.message.DefaultMessageBody;
 import com.iteaj.iot.message.DefaultMessageHead;
@@ -42,7 +42,7 @@ public class DataPushProtocol extends ClientInitiativeProtocol<BreakerClientMess
         int status = ByteUtil.bytesToInt(message, message.length - 4);
         StatusCode code = StatusCode.getInstance(status);
         if(code != StatusCode.Success) {
-            ClientComponent component = IotClientBootstrap.getClientComponent(BreakerClientMessage.class);
+            ClientComponent component = FrameworkManager.getComponent(BreakerClientMessage.class);
             logger.error(TestConst.LOGGER_PROTOCOL_DESC, component.getName(), protocolType().desc, getEquipCode(), getMessageId(), "不通过("+code.desc+")");
         }
     }

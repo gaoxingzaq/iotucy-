@@ -1,10 +1,10 @@
 package com.iteaj.iot.client.mqtt;
 
+import cn.hutool.core.util.StrUtil;
 import com.iteaj.iot.client.ClientConnectProperties;
 import io.netty.handler.codec.mqtt.MqttConstant;
 import io.netty.handler.codec.mqtt.MqttQoS;
 import io.netty.handler.codec.mqtt.MqttVersion;
-import org.springframework.util.StringUtils;
 
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
@@ -20,12 +20,10 @@ public class MqttConnectProperties extends ClientConnectProperties {
     private String clientId;
     /**
      * 用户名
-     * @see org.springframework.lang.Nullable
      */
     private String username;
     /**
      * 密码
-     * @see org.springframework.lang.Nullable
      */
     private String password;
 
@@ -37,12 +35,10 @@ public class MqttConnectProperties extends ClientConnectProperties {
     /**
      * 遗嘱主题
      * 客户端断开后 将发送此主题
-     * @see org.springframework.lang.Nullable
      */
     private String willTopic;
     /**
      * 遗嘱主题对应的消息
-     * @see org.springframework.lang.Nullable
      */
     private String willMessage;
     /**
@@ -109,7 +105,7 @@ public class MqttConnectProperties extends ClientConnectProperties {
         this.clientId = clientId;
         // keepAlive 默认10分钟检测一次
         this.keepAlive = 10 * 60;
-        if(!StringUtils.hasText(this.clientId)) {
+        if(StrUtil.isBlank(this.clientId)) {
             throw new MqttClientException("clientId不能为空");
         }
     }

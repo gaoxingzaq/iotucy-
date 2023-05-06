@@ -28,7 +28,7 @@ public interface FrameworkComponent extends LifeCycle {
     void start(Object config);
 
     @Override
-    default void stop() { }
+    default void close() { }
 
     /**
      * 组件初始化完成

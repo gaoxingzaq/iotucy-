@@ -1,12 +1,11 @@
 package com.iteaj.iot.server.handle;
 
 import com.iteaj.iot.*;
-import com.iteaj.iot.business.BusinessFactory;
+import com.iteaj.iot.business.ProtocolHandleFactory;
 import com.iteaj.iot.client.ClientProxyServerProtocol;
 import com.iteaj.iot.event.ExceptionEvent;
 import com.iteaj.iot.event.ExceptionEventListener;
 import com.iteaj.iot.message.UnParseBodyMessage;
-import com.iteaj.iot.server.IotServeBootstrap;
 import com.iteaj.iot.server.SocketServerComponent;
 import com.iteaj.iot.server.ServerComponentFactory;
 import com.iteaj.iot.server.ServerSocketProtocol;
@@ -34,13 +33,12 @@ import java.net.InetSocketAddress;
 @ChannelHandler.Sharable
 public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParseBodyMessage> {
 
-    private BusinessFactory businessFactory;//业务工厂
-    private ServerComponentFactory componentFactory; //组件工厂
     private Logger logger = LoggerFactory.getLogger(getClass());
 
-    public ProtocolBusinessHandler(ServerComponentFactory componentFactory, BusinessFactory businessFactory) {
-        this.componentFactory = componentFactory;
-        this.businessFactory = businessFactory;
+    private static ProtocolBusinessHandler businessHandler = new ProtocolBusinessHandler();
+
+    public static ProtocolBusinessHandler getInstance() {
+        return businessHandler;
     }
 
     /**
@@ -52,7 +50,7 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, UnParseBodyMessage msg) throws Exception {
 
-        SocketServerComponent serverComponent = componentFactory.getByClass(msg.getClass());
+        SocketServerComponent serverComponent = FrameworkManager.getComponent(msg.getClass());
         if(serverComponent == null) {
             logger.error("获取服务组件失败 对应报文类型: {}", msg.getClass());
             return;
@@ -64,10 +62,11 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
          */
         Message.MessageHead head = msg.getHead();
         try {
-            AbstractProtocol protocol = serverComponent.protocolFactory().getProtocol(msg);
+            AbstractProtocol protocol = serverComponent.getProtocol(msg);
             // 心跳协议不做任何处理, 只做日志记录
             if(protocol instanceof HeartbeatProtocol) {
-                ((HeartbeatProtocol) protocol).setServerComponent(serverComponent).exec(businessFactory);
+                ((HeartbeatProtocol) protocol).setServerComponent(serverComponent)
+                        .exec(FrameworkManager.getInstance().getHandleFactory());
                 return;
             }
 
@@ -85,7 +84,8 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
                 }
 
                 if(protocol instanceof BusinessAction) {
-                    AbstractProtocol exec = ((BusinessAction)protocol).exec(businessFactory);
+                    AbstractProtocol exec = ((BusinessAction)protocol)
+                            .exec(FrameworkManager.getInstance().getHandleFactory());
 
                     /**
                      * 如果报文是客户端主动发起请求的报文, 如果执行业务之后有返回响应报文, 则需要写出响应报文到客户端
@@ -128,12 +128,12 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
         String equipCode = o == null ? null : (String) o;
 
         InetSocketAddress address = (InetSocketAddress)ctx.channel().localAddress();
-        final SocketServerComponent serverComponent = componentFactory.getByPort(address.getPort());
+        final SocketServerComponent serverComponent = FrameworkManager.getComponent(address.getPort());
 
         logger.error("协议异常({}) - 客户端编号: {} - 错误信息: {} - 处理方式：创建监听器[{}]监听异常事件({})"
                 , serverComponent.getName(), equipCode, cause.getMessage()
                 , ExceptionEventListener.class.getSimpleName(), ExceptionEvent.class.getSimpleName(), cause);
 
-        IotServeBootstrap.publishApplicationEvent(new ExceptionEvent(cause, equipCode).setComponent(serverComponent));
+        FrameworkManager.publishEvent(new ExceptionEvent(cause, equipCode).setComponent(serverComponent));
     }
 }

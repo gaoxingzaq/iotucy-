@@ -1,16 +1,13 @@
 package com.iteaj.iot.client.protocol;
 
-import com.iteaj.iot.client.*;
+import cn.hutool.core.util.StrUtil;
 import com.iteaj.iot.*;
-import com.iteaj.iot.business.BusinessFactory;
-import com.iteaj.iot.client.component.SocketClientComponent;
+import com.iteaj.iot.business.ProtocolHandleFactory;
+import com.iteaj.iot.client.*;
 import com.iteaj.iot.consts.ExecStatus;
-import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
-import org.springframework.util.StringUtils;
 
 import java.nio.channels.ClosedChannelException;
-import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
@@ -41,7 +38,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
      * @return
      */
     @Override
-    public AbstractProtocol exec(BusinessFactory factory) {
+    public AbstractProtocol exec(ProtocolHandleFactory factory) {
         ProtocolHandle protocolHandle = getProtocolHandle();
 
         // 如果是同步请求则交由其线程执行业务
@@ -219,8 +216,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
      */
     protected void syncRemoveTimeoutProtocol() {
         Message.MessageHead head = requestMessage().getHead();
-        ClientComponent component = IotClientBootstrap.getClientComponentFactory()
-                .getByClass(requestMessage().getClass());
+        ClientComponent component = FrameworkManager.getClientComponent(requestMessage().getClass());
 
         Object protocol = component.protocolFactory().remove(getMessageId());
 
@@ -269,7 +265,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
      * @param port 远程端口
      */
     public void request(String host, int port) {
-        if(!StringUtils.hasText(host) || port<0) {
+        if(StrUtil.isBlank(host) || port < 0) {
             throw new IllegalArgumentException("未指定请求服务器的[host or port]");
         }
 

@@ -35,22 +35,6 @@ public @interface STable {
     String table();
 
     /**
-     * tags
-     * 要么使用注解要么使用此属性
-     * @see com.iteaj.iot.tools.annotation.IotTag 不能混用
-     * @return
-     */
-    String[] tags() default {};
-
-    /**
-     * 用来解析tags值, 解析器的名称必须可以通过spring容器获取得到
-     * e.g: INSERT INTO d21001 USING meters TAGS ('Beijing.Chaoyang', 2)
-     * @see TagsResolver
-     * @return
-     */
-    String tagsResolver() default "";
-
-    /**
      * 是否自动创建数据表
      * @return
      */

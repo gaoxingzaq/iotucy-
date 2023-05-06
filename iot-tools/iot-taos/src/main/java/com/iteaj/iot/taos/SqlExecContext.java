@@ -1,15 +1,15 @@
 package com.iteaj.iot.taos;
 
-import org.springframework.jdbc.core.SqlParameterValue;
+import com.iteaj.iot.tools.db.ParamValue;
 
 public class SqlExecContext {
 
     private StringBuilder sql;
 
-    private SqlParameterValue[] values;
+    private ParamValue[] values;
 
 
-    public SqlExecContext(StringBuilder sql, SqlParameterValue[] values) {
+    public SqlExecContext(StringBuilder sql, ParamValue[] values) {
         this.sql = sql;
         this.values = values;
     }
@@ -22,11 +22,11 @@ public class SqlExecContext {
         this.sql = sql;
     }
 
-    public SqlParameterValue[] getValues() {
+    public ParamValue[] getValues() {
         return values;
     }
 
-    public void setValues(SqlParameterValue[] values) {
+    public void setValues(ParamValue[] values) {
         this.values = values;
     }
 }

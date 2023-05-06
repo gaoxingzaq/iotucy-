@@ -2,12 +2,10 @@ package com.iteaj.iot.client.mqtt.impl;
 
 import com.iteaj.iot.client.mqtt.MqttConnectProperties;
 import io.netty.handler.codec.mqtt.MqttTopicSubscription;
-import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.util.ArrayList;
 import java.util.List;
 
-@ConfigurationProperties(prefix = "iot.mqtt.default")
 public class DefaultMqttConnectProperties extends MqttConnectProperties {
 
     private MqttListener listener;

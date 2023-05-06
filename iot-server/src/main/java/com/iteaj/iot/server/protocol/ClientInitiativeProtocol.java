@@ -4,7 +4,7 @@ import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.Message;
 import com.iteaj.iot.ProtocolHandle;
 import com.iteaj.iot.ProtocolType;
-import com.iteaj.iot.business.BusinessFactory;
+import com.iteaj.iot.business.ProtocolHandleFactory;
 import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.ServerSocketProtocol;
 
@@ -21,9 +21,9 @@ public abstract class ClientInitiativeProtocol<M extends ServerMessage> extends 
     }
 
     @Override
-    public AbstractProtocol exec(BusinessFactory factory) {
+    public AbstractProtocol exec(ProtocolHandleFactory factory) {
         this.buildRequestMessage();
-        return this.exec(factory.getProtocolHandle(getClass()));
+        return this.exec(factory.getHandle(getClass()));
     }
 
     /**

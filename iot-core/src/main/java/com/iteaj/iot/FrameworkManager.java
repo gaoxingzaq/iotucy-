@@ -1,0 +1,221 @@
+package com.iteaj.iot;
+
+import com.iteaj.iot.business.ProtocolHandleFactory;
+import com.iteaj.iot.client.ClientComponent;
+import com.iteaj.iot.client.ClientConnectProperties;
+import com.iteaj.iot.client.ClientMessage;
+import com.iteaj.iot.client.IotClient;
+import com.iteaj.iot.codec.filter.ClientRegister;
+import com.iteaj.iot.codec.filter.RegisterParams;
+import com.iteaj.iot.event.AsyncStatusEventListener;
+import com.iteaj.iot.event.FrameworkEventListener;
+import com.iteaj.iot.event.IotEvent;
+import com.iteaj.iot.event.StatusEventListener;
+import com.iteaj.iot.server.ServerComponent;
+import com.iteaj.iot.server.ServerMessage;
+import io.netty.channel.Channel;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class FrameworkManager {
+
+    /**
+     * 线程管理器
+     */
+    private IotThreadManager threadManager;
+
+    /**
+     * 组件工厂
+     */
+    private ComponentFactory componentFactory;
+
+    /**
+     * 客户端处理工厂
+     */
+    private ProtocolHandleFactory handleFactory;
+
+    /**
+     * 监听列表
+     */
+    private List<FrameworkEventListener> listeners;
+
+
+    private static FrameworkManager instance = new FrameworkManager();
+
+    protected static FrameworkManager getFrameworkManager() {
+        return instance;
+    }
+
+    protected FrameworkManager() {
+        this.listeners = new ArrayList<>(8);
+    }
+
+    public static FrameworkManager getInstance() {
+        return instance;
+    }
+
+    public void clientBuild(StatusEventListener clientEventListener) {
+        getFrameworkManager().listeners.add(clientEventListener);
+    }
+
+    public void serverBuild(StatusEventListener serverEventListener) {
+        getFrameworkManager().listeners.add(serverEventListener);
+    }
+
+    public void build(List<FrameworkEventListener> listeners, IotThreadManager threadManager
+            , ComponentFactory componentFactory, ProtocolHandleFactory handleFactory) {
+        this.handleFactory = handleFactory;
+        this.threadManager = threadManager;
+        getFrameworkManager().listeners.addAll(listeners);
+        getFrameworkManager().componentFactory = componentFactory;
+    }
+
+    public static void publishEvent(IotEvent event) {
+        FrameworkManager instance = getFrameworkManager();
+        instance.listeners.forEach(listener -> {
+            if(listener.isMatcher(event)) {
+                if(listener instanceof AsyncStatusEventListener) {
+                    getInstance().threadManager.getExecutorService()
+                            .execute(() -> listener.onEvent(event));
+                } else {
+                    listener.onEvent(event);
+                }
+            }
+        });
+    }
+
+    /**
+     * 关闭指定组件
+     * @param messageClazz
+     * @return
+     */
+    public static void close(Class<? extends Message> messageClazz) {
+        instance.componentFactory.close(messageClazz);
+    }
+
+    /**
+     * 通过端口号获取组件
+     * @param port
+     * @param <T>
+     * @return
+     */
+    public static <T extends ServerComponent> T getComponent(Integer port) {
+        return (T) getFrameworkManager().componentFactory.get(port);
+    }
+
+    /**
+     * 获取组件
+     * @param messageClass {@link Message}
+     * @param <T>
+     * @return
+     */
+    public static <T extends FrameworkComponent> T getComponent(Class<? extends Message> messageClass) {
+        return (T) getFrameworkManager().componentFactory.get(messageClass);
+    }
+
+    /**
+     * 获取服务端组件
+     * @param messageClass {@link ServerMessage}
+     * @param <T>
+     * @return
+     */
+    public static <T extends ServerComponent> T getServerComponent(Class<? extends ServerMessage> messageClass) {
+        return (T) getFrameworkManager().componentFactory.get(messageClass);
+    }
+
+    /**
+     * 获取客户端组件
+     * @param messageClass {@link ClientMessage}
+     * @param <T>
+     * @return
+     */
+    public static <T extends ClientComponent> T getClientComponent(Class<? extends ClientMessage> messageClass) {
+        return (T) getFrameworkManager().componentFactory.get(messageClass);
+    }
+
+
+    /**
+     * 获取一个设备管理实例
+     * @param messageClass {@link ServerMessage}
+     * @return
+     */
+    public static DeviceManager getDeviceManager(Class<? extends Message> messageClass){
+        FrameworkComponent component = FrameworkManager.getComponent(messageClass);
+        return  component != null ? ((ServerComponent) component).getDeviceManager() : null;
+    }
+
+    /**
+     * 获取指定客户端的Tcp连接
+     * @param equipCode 客户端编号
+     * @param clazz 在哪个服务端组件下查找
+     * @return Tcp连接
+     */
+    public static Channel getChannel(String equipCode, Class<? extends ServerMessage> clazz) {
+        DeviceManager deviceManager = getDeviceManager(clazz);
+        return deviceManager != null ? (Channel) deviceManager.find(equipCode) : null;
+    }
+
+    /**
+     * 获取指定组件默认客户端
+     * @param messageClazz {@link ClientMessage}
+     * @return
+     */
+    public static IotClient getClient(Class<? extends ClientMessage> messageClazz) {
+        ClientComponent clientComponent = getClientComponent(messageClazz);
+        return clientComponent != null ? clientComponent.getClient() : null;
+    }
+
+    /**
+     * 获取客户端
+     * @param config {@link ClientConnectProperties} or {@link ClientConnectProperties#connectKey()}
+     * @param messageClazz
+     * @return
+     */
+    public static IotClient getClient(Object config, Class<? extends ClientMessage> messageClazz) {
+        ClientComponent clientComponent = getClientComponent(messageClazz);
+        return clientComponent != null ? clientComponent.getClient(config) : null;
+    }
+
+    /**
+     * 获取业务处理器
+     * @param clazz
+     * @return
+     */
+    public static ProtocolHandle getProtocolHandle(Class<? extends Protocol> clazz) {
+        return instance.handleFactory.getHandle(clazz);
+    }
+
+    /**
+     * 返回所有Tcp连接数
+     * @return
+     */
+    public static int getTcp() {
+        return instance.componentFactory.servers()
+                .stream()
+                .filter(item -> item.getDeviceManager() instanceof ChannelManager)
+                .map(item -> ((ChannelManager) item.getDeviceManager()).size())
+                .reduce((a, b) -> a + b).get();
+    }
+
+    /**
+     * @see ClientRegister#register(Message.MessageHead, RegisterParams)
+     * 返回已注册过的tcp连接数
+     * @return
+     */
+    public static int getUseTcp() {
+        return instance.componentFactory.servers()
+                .stream()
+                .filter(item -> item.getDeviceManager() instanceof ChannelManager)
+                .map(item -> item.getDeviceManager().useSize())
+                .reduce((a, b) -> a + b).get();
+    }
+
+    public ComponentFactory getComponentFactory() {
+        return componentFactory;
+    }
+
+    public ProtocolHandleFactory getHandleFactory() {
+        return handleFactory;
+    }
+}

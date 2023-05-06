@@ -1,13 +1,9 @@
 package com.iteaj.iot.client;
 
-import com.iteaj.iot.IotThreadManager;
+import com.iteaj.iot.*;
 import com.iteaj.iot.client.proxy.ProxyClientProtocol;
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
-import com.iteaj.iot.AbstractProtocolTimeoutManager;
-import com.iteaj.iot.Protocol;
-import com.iteaj.iot.ProtocolTimeoutStorage;
 import com.iteaj.iot.consts.ExecStatus;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 import java.util.concurrent.Executor;
@@ -50,7 +46,8 @@ public class ClientProtocolTimeoutManager extends AbstractProtocolTimeoutManager
                     // 异步请求则将业务交由执行器线程处理
                     IotThreadManager.instance().getExecutorService().execute(() -> {
                         // 执行业务
-                        ((ClientInitiativeProtocol<?>) protocol).exec(IotClientBootstrap.businessFactory);
+                        ((ClientInitiativeProtocol<?>) protocol)
+                                .exec(FrameworkManager.getInstance().getHandleFactory());
                     });
                 }
             }

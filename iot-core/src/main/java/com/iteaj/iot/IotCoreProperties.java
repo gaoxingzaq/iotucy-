@@ -1,8 +1,6 @@
 package com.iteaj.iot;
 
 import io.netty.handler.logging.LogLevel;
-import org.springframework.boot.autoconfigure.task.TaskSchedulingProperties;
-import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.time.Duration;
 
@@ -14,7 +12,6 @@ import static io.netty.handler.logging.LogLevel.DEBUG;
  * @author iteaj
  * @since 1.0
  */
-@ConfigurationProperties(prefix = "iot.core")
 public class IotCoreProperties {
 
     /**

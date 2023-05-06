@@ -11,7 +11,7 @@ public interface LifeCycle {
     void start(Object config);
 
     /**
-     * 停止
+     * 关闭
      */
-    void stop();
+    void close();
 }

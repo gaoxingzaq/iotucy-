@@ -1,24 +1,17 @@
 package com.iteaj.iot.test.listener;
 
 import com.iteaj.iot.FrameworkComponent;
-import com.iteaj.iot.client.IotClient;
 import com.iteaj.iot.client.SocketClient;
-import com.iteaj.iot.event.ClientStatusEvent;
-import com.iteaj.iot.event.ClientStatusEventListener;
+import com.iteaj.iot.event.CombinedEventListener;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
  * 客户端上下线同步事件监听
  */
-public class ClientTestListener implements ClientStatusEventListener {
+public class ClientTestListener implements CombinedEventListener {
 
     private Logger logger = LoggerFactory.getLogger(getClass());
-
-    @Override
-    public boolean matcher(ClientStatusEvent event) {
-        return event.getSource() instanceof IotClient;
-    }
 
     @Override
     public void offline(Object source, FrameworkComponent component) {

@@ -1,6 +1,6 @@
 package com.iteaj.iot.server.websocket.impl;
 
-import com.iteaj.iot.server.IotServeBootstrap;
+import com.iteaj.iot.FrameworkManager;
 import com.iteaj.iot.Message;
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.message.DefaultMessageBody;
@@ -94,7 +94,7 @@ public class DefaultWebSocketServerProtocol extends ClientInitiativeProtocol<Def
      * @return
      */
     public static Optional<ChannelFuture> close(String equipCode, WebSocketCloseStatus status, String reasonText) {
-        SocketServerComponent serverComponent = IotServeBootstrap.getServerComponent(DefaultWebSocketServerMessage.class);
+        SocketServerComponent serverComponent = FrameworkManager.getComponent(DefaultWebSocketServerMessage.class);
         if(serverComponent instanceof DefaultWebSocketServerComponent) {
             WebSocketCloseHead closeHead = new WebSocketCloseHead(equipCode);
             return serverComponent.writeAndFlush(equipCode,
@@ -112,7 +112,7 @@ public class DefaultWebSocketServerProtocol extends ClientInitiativeProtocol<Def
      * @return
      */
     public static Optional<ChannelGroupFuture> closeGroup(String uri, WebSocketCloseStatus status, String reasonText) {
-        SocketServerComponent serverComponent = IotServeBootstrap.getServerComponent(DefaultWebSocketServerMessage.class);
+        SocketServerComponent serverComponent = FrameworkManager.getComponent(DefaultWebSocketServerMessage.class);
         if(serverComponent instanceof DefaultWebSocketServerComponent) {
             WebSocketCloseHead closeHead = new WebSocketCloseHead(null);
             return ((DefaultWebSocketServerComponent) serverComponent).writeGroup(uri,
@@ -131,7 +131,7 @@ public class DefaultWebSocketServerProtocol extends ClientInitiativeProtocol<Def
      * @return
      */
     public static Optional<ChannelGroupFuture> closeGroup(String uri, WebSocketCloseStatus status, String reasonText, WebSocketChannelMatcher matcher) {
-        SocketServerComponent serverComponent = IotServeBootstrap.getServerComponent(DefaultWebSocketServerMessage.class);
+        SocketServerComponent serverComponent = FrameworkManager.getComponent(DefaultWebSocketServerMessage.class);
         if(serverComponent instanceof DefaultWebSocketServerComponent) {
             WebSocketCloseHead closeHead = new WebSocketCloseHead(null);
             return ((DefaultWebSocketServerComponent) serverComponent).writeGroup(uri,
@@ -148,7 +148,7 @@ public class DefaultWebSocketServerProtocol extends ClientInitiativeProtocol<Def
      * @return
      */
     public static Optional<ChannelFuture> write(String equipCode, String msg) {
-        SocketServerComponent serverComponent = IotServeBootstrap.getServerComponent(DefaultWebSocketServerMessage.class);
+        SocketServerComponent serverComponent = FrameworkManager.getComponent(DefaultWebSocketServerMessage.class);
         if(serverComponent instanceof DefaultWebSocketServerComponent) {
             return serverComponent.writeAndFlush(equipCode,
                     new DefaultWebSocketServerMessage(msg.getBytes(StandardCharsets.UTF_8)).setFrameType(WebSocketFrameType.Text));
@@ -164,7 +164,7 @@ public class DefaultWebSocketServerProtocol extends ClientInitiativeProtocol<Def
      * @return
      */
     public static Optional<ChannelFuture> write(String equipCode, byte[] msg) {
-        SocketServerComponent serverComponent = IotServeBootstrap.getServerComponent(DefaultWebSocketServerMessage.class);
+        SocketServerComponent serverComponent = FrameworkManager.getComponent(DefaultWebSocketServerMessage.class);
         if(serverComponent instanceof DefaultWebSocketServerComponent) {
             return serverComponent.writeAndFlush(equipCode
                     , new DefaultWebSocketServerMessage(msg).setFrameType(WebSocketFrameType.Binary));
@@ -180,7 +180,7 @@ public class DefaultWebSocketServerProtocol extends ClientInitiativeProtocol<Def
      * @return
      */
     public static Optional<ChannelGroupFuture> writeGroup(String uri, String text) {
-        SocketServerComponent serverComponent = IotServeBootstrap.getServerComponent(DefaultWebSocketServerMessage.class);
+        SocketServerComponent serverComponent = FrameworkManager.getComponent(DefaultWebSocketServerMessage.class);
         if(serverComponent instanceof DefaultWebSocketServerComponent) {
             DefaultWebSocketServerMessage serverMessage = new DefaultWebSocketServerMessage(text
                     .getBytes(StandardCharsets.UTF_8)).setFrameType(WebSocketFrameType.Text);
@@ -198,7 +198,7 @@ public class DefaultWebSocketServerProtocol extends ClientInitiativeProtocol<Def
      * @return
      */
     public static Optional<ChannelGroupFuture> writeGroup(String uri, String text, WebSocketChannelMatcher matcher) {
-        SocketServerComponent serverComponent = IotServeBootstrap.getServerComponent(DefaultWebSocketServerMessage.class);
+        SocketServerComponent serverComponent = FrameworkManager.getComponent(DefaultWebSocketServerMessage.class);
         if(serverComponent instanceof DefaultWebSocketServerComponent) {
             DefaultWebSocketServerMessage serverMessage = new DefaultWebSocketServerMessage(text
                     .getBytes(StandardCharsets.UTF_8)).setFrameType(WebSocketFrameType.Text);
@@ -216,7 +216,7 @@ public class DefaultWebSocketServerProtocol extends ClientInitiativeProtocol<Def
      * @return
      */
     public static Optional<ChannelGroupFuture> writeGroup(String uri, byte[] msg, WebSocketChannelMatcher matcher) {
-        SocketServerComponent serverComponent = IotServeBootstrap.getServerComponent(DefaultWebSocketServerMessage.class);
+        SocketServerComponent serverComponent = FrameworkManager.getComponent(DefaultWebSocketServerMessage.class);
         if(serverComponent instanceof DefaultWebSocketServerComponent) {
             DefaultWebSocketServerMessage message = new DefaultWebSocketServerMessage(msg).setFrameType(WebSocketFrameType.Binary);
             return ((DefaultWebSocketServerComponent) serverComponent).writeGroup(uri, message, matcher);
@@ -232,7 +232,7 @@ public class DefaultWebSocketServerProtocol extends ClientInitiativeProtocol<Def
      * @return
      */
     public static Optional<ChannelGroupFuture> writeGroup(String uri, DefaultWebSocketServerMessage msg) {
-        SocketServerComponent serverComponent = IotServeBootstrap.getServerComponent(DefaultWebSocketServerMessage.class);
+        SocketServerComponent serverComponent = FrameworkManager.getComponent(DefaultWebSocketServerMessage.class);
         if(serverComponent instanceof DefaultWebSocketServerComponent) {
             return ((DefaultWebSocketServerComponent) serverComponent).writeGroup(uri, msg);
         } else {
@@ -248,7 +248,7 @@ public class DefaultWebSocketServerProtocol extends ClientInitiativeProtocol<Def
      * @return
      */
     public static Optional<ChannelGroupFuture> writeGroup(String uri, DefaultWebSocketServerMessage msg, WebSocketChannelMatcher matcher) {
-        SocketServerComponent serverComponent = IotServeBootstrap.getServerComponent(DefaultWebSocketServerMessage.class);
+        SocketServerComponent serverComponent = FrameworkManager.getComponent(DefaultWebSocketServerMessage.class);
         if(serverComponent instanceof DefaultWebSocketServerComponent) {
             return ((DefaultWebSocketServerComponent) serverComponent).writeGroup(uri, msg, matcher);
         } else {

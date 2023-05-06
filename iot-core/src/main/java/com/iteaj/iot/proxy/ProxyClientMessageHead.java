@@ -3,10 +3,8 @@ package com.iteaj.iot.proxy;
 import com.alibaba.fastjson.annotation.JSONType;
 import com.iteaj.iot.Message;
 import com.iteaj.iot.utils.UniqueIdGen;
-import org.springframework.util.StringUtils;
 
 import java.beans.Transient;
-import java.util.UUID;
 
 @JSONType(ignores = {"message", "length"})
 public class ProxyClientMessageHead implements Message.MessageHead {

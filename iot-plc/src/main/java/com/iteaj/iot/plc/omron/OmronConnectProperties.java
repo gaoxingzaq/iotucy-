@@ -1,7 +1,7 @@
 package com.iteaj.iot.plc.omron;
 
+import cn.hutool.core.util.StrUtil;
 import com.iteaj.iot.client.ClientConnectProperties;
-import org.springframework.util.StringUtils;
 
 public class OmronConnectProperties extends ClientConnectProperties {
 
@@ -58,7 +58,7 @@ public class OmronConnectProperties extends ClientConnectProperties {
     @Override
     public void setHost(String ipAddress) {
         super.setHost(ipAddress);
-        if(StringUtils.hasText(ipAddress)) {
+        if(StrUtil.isNotBlank(ipAddress)) {
             DA1 = (byte) Integer.parseInt(ipAddress.substring(ipAddress.lastIndexOf( "." ) + 1));
         }
     }
@@ -70,7 +70,7 @@ public class OmronConnectProperties extends ClientConnectProperties {
     @Override
     public void setLocalHost(String ipAddress) {
         super.setLocalHost(ipAddress);
-        if(StringUtils.hasText(ipAddress)) {
+        if(StrUtil.isNotBlank(ipAddress)) {
             SA1 = (byte) Integer.parseInt(ipAddress.substring(ipAddress.lastIndexOf( "." ) + 1));
         }
     }

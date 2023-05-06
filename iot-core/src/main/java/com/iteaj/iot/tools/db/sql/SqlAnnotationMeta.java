@@ -41,7 +41,7 @@ public abstract class SqlAnnotationMeta implements SqlMeta {
 
         this.tableName = table.value();
 
-        Field[] fields = entityClass.getDeclaredFields();
+        Field[] fields = entityClass.getFields();
         if(fields != null) {
             for (Field item : fields) {
                 if(!item.isAccessible()) {
