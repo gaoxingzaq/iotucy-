@@ -1,7 +1,7 @@
 package com.iteaj.iot.test.modbus.dtu;
 
+import com.iteaj.iot.FrameworkManager;
 import com.iteaj.iot.ProtocolType;
-import com.iteaj.iot.client.ClientComponentFactory;
 import com.iteaj.iot.client.IotClient;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
@@ -39,7 +39,7 @@ public class ModbusTcpForDtuClientTestProtocol extends ServerInitiativeProtocol<
             if(protocol.getExecStatus() == ExecStatus.success) {
                 ModbusCode code = body.getCode();
                 if(code == ModbusCode.Read03) {
-                    IotClient client = ClientComponentFactory.getByClass(requestMessage.getClass()).getClient();
+                    IotClient client = FrameworkManager.getClient(requestMessage.getClass());
                     // 做拆包测试
                     if(client instanceof TcpSocketClient) {
                         ModbusTcpForDtuClientTestMessage clientTestMessage = this.buildResponseMessage(commonProtocol.responseMessage());

@@ -1,6 +1,6 @@
 package com.iteaj.iot.client;
 
-import com.iteaj.iot.AbstractProtocolTimeoutManager;
+import com.iteaj.iot.ProtocolTimeoutManager;
 import com.iteaj.iot.builder.AbstractBuilder;
 import com.iteaj.iot.builder.Builder;
 import com.iteaj.iot.builder.ComponentBuilder;
@@ -29,7 +29,7 @@ public class ClientBuilder extends AbstractBuilder<ClientComponent, ClientEventL
     }
 
     @Override
-    public ClientBuilder customize(AbstractProtocolTimeoutManager timeoutManager) {
+    public ClientBuilder customize(ProtocolTimeoutManager timeoutManager) {
         return (ClientBuilder) this.setTimeoutManager(timeoutManager);
     }
 }

@@ -23,14 +23,16 @@ public class IotApplication implements ApplicationRunner {
     private final IotCoreProperties coreProperties;
     private final ComponentFactory componentFactory;
     private final ApplicationContext applicationContext;
+    private final ProtocolTimeoutManager timeoutManager;
     private final ProtocolHandleFactory protocolHandleFactory;
 
     private static Logger logger = LoggerFactory.getLogger(IotApplication.class);
 
     public IotApplication(IotThreadManager threadManager, IotCoreProperties coreProperties, ComponentFactory componentFactory
-            , ApplicationContext applicationContext, ProtocolHandleFactory protocolHandleFactory) {
+            , ApplicationContext applicationContext, ProtocolHandleFactory protocolHandleFactory, ProtocolTimeoutManager timeoutManager) {
         this.threadManager = threadManager;
         this.coreProperties = coreProperties;
+        this.timeoutManager = timeoutManager;
         this.componentFactory = componentFactory;
         this.applicationContext = applicationContext;
         this.protocolHandleFactory = protocolHandleFactory;
@@ -45,12 +47,15 @@ public class IotApplication implements ApplicationRunner {
 
             // 构建框架各个组件管理器
             FrameworkManager.getInstance()
-                    .build(listeners, this.threadManager
-                    , this.componentFactory, this.protocolHandleFactory);
+                    .build(listeners, this.threadManager, this.componentFactory
+                            , this.protocolHandleFactory, this.timeoutManager);
 
             // 注册组件
             applicationContext.getBeanProvider(FrameworkComponent.class).forEach(item -> {
                 componentFactory.register(item);
+                if(item instanceof ProtocolFactory) {
+                    this.timeoutManager.register(((ProtocolFactory<?>) item).getDelegation());
+                }
             });
 
             // 注册协议处理器
@@ -58,18 +63,21 @@ public class IotApplication implements ApplicationRunner {
                 protocolHandleFactory.register(item);
             });
 
+            // 启动协议超时管理器
+            timeoutManager.start(this);
             // 启动所有组件
             componentFactory.start(this);
         } catch (Exception e) {
             this.threadManager.close();
+            this.timeoutManager.close();
             this.componentFactory.close();
-
             List<LifeCycle> lifeCycles = applicationContext
                     .getBeanProvider(LifeCycle.class)
                     .stream().filter(item ->
                             !(item instanceof IotThreadManager)
                             && !(item instanceof ComponentFactory)
-                            && !(item instanceof FrameworkComponent))
+                            && !(item instanceof FrameworkComponent)
+                            && !(item instanceof ProtocolTimeoutManager))
                     .collect(Collectors.toList());
 
             if(CollectionUtil.isNotEmpty(lifeCycles)) {

@@ -1,5 +1,6 @@
 package com.iteaj.iot.client;
 
+import com.iteaj.iot.ProtocolTimeoutManager;
 import com.iteaj.iot.server.ServerSocketProtocol;
 
 /**
@@ -21,7 +22,7 @@ public interface ClientProxyRelation<T extends ClientProxyRelation> extends Clie
 
     /**
      * 用来声明此次请求是否需要加入超时管理器
-     * @see com.iteaj.iot.AbstractProtocolTimeoutManager
+     * @see ProtocolTimeoutManager
      * @return
      */
     default boolean isRelation() {

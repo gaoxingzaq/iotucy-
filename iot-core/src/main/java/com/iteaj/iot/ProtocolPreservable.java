@@ -35,4 +35,15 @@ public interface ProtocolPreservable {
     default boolean isRelation() {
         return getTimeout() > 0 && relationKey() != null;
     }
+
+    /**
+     * 是否是同步请求
+     * @return
+     */
+    boolean isSyncRequest();
+
+    /**
+     * 释放锁
+     */
+    void releaseLock();
 }

@@ -2,8 +2,8 @@ package com.iteaj.iot.test.mqtt;
 
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
+import com.iteaj.iot.FrameworkManager;
 import com.iteaj.iot.client.ClientComponent;
-import com.iteaj.iot.client.ClientComponentFactory;
 import com.iteaj.iot.client.mqtt.impl.DefaultMqttConnectProperties;
 import com.iteaj.iot.client.mqtt.impl.DefaultMqttMessage;
 import com.iteaj.iot.client.mqtt.impl.DefaultMqttSubscribeProtocol;
@@ -30,7 +30,7 @@ public class MqttWillTopicTestListener implements MqttSubscribeListener {
     @Override
     public void onSubscribe(DefaultMqttSubscribeProtocol protocol) {
         byte[] message = protocol.requestMessage().getMessage();
-        ClientComponent component = ClientComponentFactory.getByClass(DefaultMqttMessage.class);
+        ClientComponent component = FrameworkManager.getClientComponent(DefaultMqttMessage.class);
         JSONObject jsonObject = JSONUtil.parseObj(new String(message));
         if(jsonObject.containsKey("retain")) {
             logger.info(TestConst.LOGGER_MQTT_PROTOCOL_DESC, component.getName()

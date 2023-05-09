@@ -7,6 +7,7 @@ import com.iteaj.iot.redis.handle.RedisListHandle;
 import com.iteaj.iot.server.ServerComponentFactory;
 import com.iteaj.iot.server.ServerProtocolHandle;
 import com.iteaj.iot.server.SocketServerComponent;
+import com.iteaj.iot.server.TcpServerComponent;
 import com.iteaj.iot.test.ClientSnGen;
 import com.iteaj.iot.test.IotTestHandle;
 import com.iteaj.iot.test.TestConst;
@@ -106,7 +107,7 @@ public class FixedLengthClientRequestHandle implements ServerProtocolHandle<Fixe
     public void start() throws Exception {
         String equipCode = ClientSnGen.getMessageId();
 
-        SocketServerComponent serverComponent = FrameworkManager.getServerComponent(FixedLengthServerMessage.class);
+        TcpServerComponent serverComponent = FrameworkManager.getServerComponent(FixedLengthServerMessage.class);
         Channel channel = serverComponent.getDeviceManager().find(this.equipCode);
         if(channel.isActive()) {
             channel.deregister();

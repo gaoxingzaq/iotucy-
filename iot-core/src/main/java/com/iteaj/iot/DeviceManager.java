@@ -16,6 +16,19 @@ public interface DeviceManager<T> {
     T find(String equipCode);
 
     /**
+     * 关闭指定设备
+     * @param equipCode
+     */
+    boolean close(String equipCode);
+
+    /**
+     * 指定设备是否关闭
+     * @param equipCode
+     * @return
+     */
+    boolean isClose(String equipCode);
+
+    /**
      * 新增对应的设备
      * @param equipCode 设备编号
      * @param device 对应的连接

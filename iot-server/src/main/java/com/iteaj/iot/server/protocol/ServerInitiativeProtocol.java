@@ -9,7 +9,7 @@ import com.iteaj.iot.proxy.ProxyClientMessageUtil;
 import com.iteaj.iot.proxy.ProxyClientResponseBody;
 import com.iteaj.iot.proxy.ProxyServerMessage;
 import com.iteaj.iot.server.*;
-import com.iteaj.iot.server.manager.DefaultChannelManager;
+import com.iteaj.iot.server.manager.TcpDeviceManager;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 
@@ -33,11 +33,6 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
     private CountDownLatch downLatch; //同步锁
     private FreeProtocolHandle freeProtocolHandle;
     private ClientProxyServerProtocol serverProtocol;
-
-    /**执行失败原因*/
-    private String reason;
-    /** 协议回调状态 */
-    private ExecStatus execStatus = ExecStatus.success;
 
     @Override
     public AbstractProtocol exec(ProtocolHandleFactory factory) {
@@ -78,7 +73,6 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
     /**
      * 对于平台主动向外请求的协议 由于构建响应报文必须等到响应报文的到来<br>
      *     所以此方法不能使用,请使用以下方法
-     * @see #setResponseMessage(SocketMessage) 为响应的报文
      * @return
      */
     @Override
@@ -143,7 +137,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
             }
 
             // 获取并校验设备连接
-            Channel channel = component.getDeviceManager().find(getEquipCode());
+            Channel channel = (Channel) component.getDeviceManager().find(getEquipCode());
             if(channel == null) {
                 throw new IllegalStateException("无此设备或设备断线["+getEquipCode()+"]");
             }
@@ -203,13 +197,13 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
         ChannelFuture future = (ChannelFuture) component.writeAndFlush(getEquipCode(), this).get();
 
         if(!future.await(getTimeout(), TimeUnit.MILLISECONDS)) {
-            this.reason = "请求超时";
+            this.setReason("请求超时");
             setExecStatus(result = ExecStatus.timeout);
         }
 
         if(!future.isSuccess()) {
             this.setExecStatus(result = ExecStatus.fail);
-            this.reason = future.cause() != null ? future.cause().getMessage() : "请求失败";
+            this.setReason(future.cause() != null ? future.cause().getMessage() : "请求失败");
         } else if(logger.isDebugEnabled()){
             M message = requestMessage();
             logger.debug("服务端主动协议 平台请求客户端 - 客户端编号: {} - 协议类型: {} - messageId: {} - 报文: {}",
@@ -231,7 +225,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
     }
 
     protected void execTimeoutHandle(SocketServerComponent component) {
-        this.reason = "请求超时";
+        this.setReason("请求超时");
         setExecStatus(ExecStatus.timeout);
         if(isRelation()) { // 移除掉对应的协议
             try {
@@ -245,7 +239,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
 
     /**
      * 这里的移除将比超时管理器早
-     * @see com.iteaj.iot.server.ServerTimeoutProtocolManager#protocolTimeoutValidate(ProtocolTimeoutStorage) 协议超时管理
+     * @see ProtocolTimeoutManager#protocolTimeoutValidate(ProtocolTimeoutStorage) 协议超时管理
      */
     protected void syncRemoveTimeoutProtocol(SocketServerComponent component) {
         Message.MessageHead head = requestMessage().getHead();
@@ -348,7 +342,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
             clientProxyServerProtocol.setResponseMessage(responseMessage);
 
             // 写出报文到客户端
-            Optional<ChannelFuture> optional = DefaultChannelManager.getInstance(ProxyServerMessage.class)
+            Optional<ChannelFuture> optional = TcpDeviceManager.getInstance(ProxyServerMessage.class)
                     .writeAndFlush(clientProxyServerProtocol.getEquipCode(), clientProxyServerProtocol);
             optional.orElseThrow(() -> new ProtocolException("应答代理客户端失败, 掉线或者不存在["+clientProxyServerProtocol.getEquipCode()+"]")).addListener(future -> {
                 String msg = future.isSuccess() ? "成功" : "失败";
@@ -417,14 +411,6 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
     @Override
     public abstract ProtocolType protocolType();
 
-    public ExecStatus getExecStatus() {
-        return execStatus;
-    }
-
-    public void setExecStatus(ExecStatus execStatus) {
-        this.execStatus = execStatus;
-    }
-
     /**
      * 是否进行同步请求处理,默认否
      * @return
@@ -437,14 +423,6 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
         if(isSyncRequest()) {
             getDownLatch().countDown();
         }
-    }
-
-    public String getReason() {
-        return reason;
-    }
-
-    public void setReason(String reason) {
-        this.reason = reason;
     }
 
     protected CountDownLatch getDownLatch() {

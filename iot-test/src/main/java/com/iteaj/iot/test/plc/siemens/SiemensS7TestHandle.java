@@ -1,6 +1,7 @@
 package com.iteaj.iot.test.plc.siemens;
 
 import cn.hutool.core.util.RandomUtil;
+import com.iteaj.iot.IotThreadManager;
 import com.iteaj.iot.client.ClientProtocolHandle;
 import com.iteaj.iot.plc.DataTransfer;
 import com.iteaj.iot.plc.ReadAddress;
@@ -22,8 +23,6 @@ import java.util.concurrent.TimeUnit;
 
 public class SiemensS7TestHandle implements ClientProtocolHandle<SiemensS7Protocol>, IotTestHandle {
 
-    @Autowired
-    private ThreadPoolTaskScheduler scheduler;
     private DataTransfer dataTransfer = SiemensDataTransfer.getInstance();
     private Logger logger = LoggerFactory.getLogger(getClass());
 
@@ -39,7 +38,7 @@ public class SiemensS7TestHandle implements ClientProtocolHandle<SiemensS7Protoc
         long currentTimeMillis = System.currentTimeMillis();
         new SiemensS7Protocol().write("DB1.0.2", false);
         Boolean aBoolean = new SiemensS7Protocol().readBool("DB1.0.2");
-        scheduler.execute(() -> {
+        IotThreadManager.instance().getExecutorService().execute(() -> {
             for (int i=0; i<10; i++) {
                 new SiemensS7Protocol().readBool("DB1.0.2");
             }

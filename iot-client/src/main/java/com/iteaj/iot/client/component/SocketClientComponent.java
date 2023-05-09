@@ -1,5 +1,6 @@
 package com.iteaj.iot.client.component;
 
+import cn.hutool.core.collection.CollectionUtil;
 import com.iteaj.iot.*;
 import com.iteaj.iot.client.*;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
@@ -105,6 +106,14 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
                     }
                 });
             }, 3000);
+        }
+    }
+
+    @Override
+    public void close() {
+        List<IotClient> clients = this.clientManager.clients();
+        if(CollectionUtil.isNotEmpty(clients)) {
+            clients.forEach(item -> item.disconnect(true));
         }
     }
 

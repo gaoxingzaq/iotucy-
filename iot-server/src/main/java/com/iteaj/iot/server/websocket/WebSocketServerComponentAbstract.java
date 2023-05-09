@@ -120,9 +120,8 @@ public abstract class WebSocketServerComponentAbstract<M extends WebSocketServer
         return wsFactory.newHandshaker(req);
     }
 
-    @Override
     public Optional<ChannelFuture> close(String equipCode) {
-        Channel channel = getDeviceManager().find(equipCode);
+        Channel channel = (Channel) getDeviceManager().find(equipCode);
         if(channel != null) {
             if(channel.isActive()) {
                 return Optional.of(channel.writeAndFlush(new CloseWebSocketFrame()).addListener(ChannelFutureListener.CLOSE));

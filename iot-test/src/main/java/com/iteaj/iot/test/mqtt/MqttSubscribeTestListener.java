@@ -2,8 +2,8 @@ package com.iteaj.iot.test.mqtt;
 
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
+import com.iteaj.iot.FrameworkManager;
 import com.iteaj.iot.client.ClientComponent;
-import com.iteaj.iot.client.ClientComponentFactory;
 import com.iteaj.iot.client.mqtt.impl.*;
 import com.iteaj.iot.client.mqtt.message.MqttMessageHead;
 import com.iteaj.iot.test.TestConst;
@@ -33,7 +33,7 @@ public class MqttSubscribeTestListener implements MqttSubscribeListener {
     @Override
     public void onSubscribe(DefaultMqttSubscribeProtocol protocol) {
         DefaultMqttMessage mqttMessage = protocol.requestMessage();
-        ClientComponent component = ClientComponentFactory.getByClass(DefaultMqttMessage.class);
+        ClientComponent component = FrameworkManager.getClientComponent(DefaultMqttMessage.class);
         JSONObject jsonObject = JSONUtil.parseObj(new String(mqttMessage.getMessage()));
         if(jsonObject.containsKey("equipCode")) {
             logger.info(TestConst.LOGGER_MQTT_PROTOCOL_DESC, component.getName()

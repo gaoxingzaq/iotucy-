@@ -1,7 +1,6 @@
 package com.iteaj.iot.boot.autoconfigure;
 
 import com.iteaj.iot.ComponentFactory;
-import com.iteaj.iot.ProtocolTimeoutStorage;
 import com.iteaj.iot.boot.ClientHandleBeanPostProcessor;
 import com.iteaj.iot.boot.condition.ConditionalOnIotServer;
 import com.iteaj.iot.boot.core.IotCoreConfiguration;
@@ -11,8 +10,6 @@ import com.iteaj.iot.client.ClientProxyServerComponent;
 import com.iteaj.iot.client.ClientProxyServerHandle;
 import com.iteaj.iot.server.DefaultServerBootstrapInitializing;
 import com.iteaj.iot.server.ServerBootstrapInitializing;
-import com.iteaj.iot.server.ServerTimeoutProtocolManager;
-import com.iteaj.iot.server.SocketServerComponent;
 import com.iteaj.iot.server.endpoints.ServerHealthWebsocketEndpoint;
 import com.iteaj.iot.server.udp.impl.DefaultUdpServerComponent;
 import com.iteaj.iot.server.websocket.WebSocketServerListener;
@@ -33,9 +30,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.core.annotation.Order;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * Create Date By 2021-09-06
@@ -51,16 +46,14 @@ public class IotServerConfiguration implements InitializingBean, BeanFactoryAwar
 
     public static BeanFactory BEAN_FACTORY; //spring bean factory
 
-    protected static ApplicationContext applicationContext;
+    protected ApplicationContext applicationContext;
     public final ComponentFactory componentFactory;
     public final ProtocolHandleFactory protocolHandleFactory;
-    private ServerTimeoutProtocolManager serverTimeoutProtocolManager;
 
     private static Logger logger = LoggerFactory.getLogger(IotServerConfiguration.class);
 
     public IotServerConfiguration(ApplicationContext applicationContext
-            , ComponentFactory componentFactory
-            , ProtocolHandleFactory protocolHandleFactory) {
+            , ComponentFactory componentFactory, ProtocolHandleFactory protocolHandleFactory) {
         this.applicationContext = applicationContext;
         this.componentFactory = componentFactory;
         this.protocolHandleFactory = protocolHandleFactory;
@@ -101,25 +94,6 @@ public class IotServerConfiguration implements InitializingBean, BeanFactoryAwar
     @ConditionalOnMissingBean(ServerBootstrapInitializing.class)
     public ServerBootstrapInitializing serverBootstrapInitializing() {
         return new DefaultServerBootstrapInitializing();
-    }
-
-    /**
-     * 设备服务端协议的超时管理器
-     * @param componentFactory
-     * @return
-     */
-    @Bean("serverTimeoutProtocolManager")
-    @ConditionalOnMissingBean(name = "serverTimeoutProtocolManager")
-    public ServerTimeoutProtocolManager serverTimeoutProtocolManager(ProtocolHandleFactory handleFactory, ComponentFactory componentFactory) {
-        List<ProtocolTimeoutStorage> storages = componentFactory.servers()
-                .stream()
-                .filter(item-> item instanceof SocketServerComponent)
-                .map(item -> (SocketServerComponent) item)
-                .filter(item -> item.protocolTimeoutStorage() != null)
-                .map(item -> item.protocolTimeoutStorage())
-                .collect(Collectors.toList());
-
-        return this.serverTimeoutProtocolManager = new ServerTimeoutProtocolManager(handleFactory, storages);
     }
 
     @Bean

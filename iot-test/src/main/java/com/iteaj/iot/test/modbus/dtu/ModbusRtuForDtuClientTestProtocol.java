@@ -1,9 +1,7 @@
 package com.iteaj.iot.test.modbus.dtu;
 
-import com.iteaj.iot.FrameworkComponent;
 import com.iteaj.iot.FrameworkManager;
 import com.iteaj.iot.ProtocolType;
-import com.iteaj.iot.client.ClientComponentFactory;
 import com.iteaj.iot.client.IotClient;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;

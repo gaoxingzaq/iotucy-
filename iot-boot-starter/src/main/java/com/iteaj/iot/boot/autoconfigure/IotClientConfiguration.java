@@ -1,10 +1,11 @@
 package com.iteaj.iot.boot.autoconfigure;
 
-import com.iteaj.iot.*;
+import com.iteaj.iot.ChannelManager;
+import com.iteaj.iot.ComponentFactory;
+import com.iteaj.iot.IotThreadManager;
 import com.iteaj.iot.boot.condition.ConditionalOnIotClient;
 import com.iteaj.iot.boot.core.IotCoreConfiguration;
 import com.iteaj.iot.business.ProtocolHandleFactory;
-import com.iteaj.iot.client.*;
 import com.iteaj.iot.client.http.HttpManager;
 import com.iteaj.iot.client.http.okhttp.OkHttpManager;
 import com.iteaj.iot.client.proxy.ProxyClientComponent;
@@ -17,8 +18,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.boot.ApplicationArguments;
-import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
@@ -45,7 +44,6 @@ public class IotClientConfiguration implements InitializingBean, ApplicationCont
     protected final IotThreadManager threadManager;
     private final ComponentFactory componentFactory;
     private final ProtocolHandleFactory protocolHandleFactory;
-    private ClientProtocolTimeoutManager clientProtocolTimeoutManager;
 
     private Logger logger = LoggerFactory.getLogger(IotClientConfiguration.class);
 
@@ -82,33 +80,8 @@ public class IotClientConfiguration implements InitializingBean, ApplicationCont
     @Override
     public void afterPropertiesSet() throws Exception { }
 
-    public static <T extends IotClient> T getClient(Class<? extends ClientMessage> clazz, Object clientKey) {
-        ClientComponent clientComponent = ClientComponentFactory.getByClass(clazz);
-
-        /**
-         * 通过报文类型{@link ClientMessage}获取唯一对应的组件{@link ClientComponent#getMessageClass()}
-         * 且必须注册到spring容器
-         */
-        if(clientComponent == null) {
-            throw new IllegalArgumentException("未注册与报文类型[" + clazz.getSimpleName()
-                    +"]对应的客户端组件[" + ClientComponent.class.getSimpleName() + "]" );
-        }
-
-        if(null == clientKey) {
-            // 使用默认的客户端
-            return (T) clientComponent.getClient();
-        } else {
-            // 使用指定的客户端
-            return (T) clientComponent.getClient(clientKey);
-        }
-    }
-
-    public static <T> T getBean(Class<T> requiredClass) {
-        return applicationContext.getBean(requiredClass);
-    }
 //    @Bean("httpManager")
 //    @ConditionalOnMissingBean(HttpManager.class)
-
     public HttpManager httpManager() {
         return new OkHttpManager();
     }
@@ -124,23 +97,6 @@ public class IotClientConfiguration implements InitializingBean, ApplicationCont
     @Override
     public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
         IotClientConfiguration.applicationContext = applicationContext;
-    }
-
-    @Bean
-    public ClientProtocolTimeoutManager clientProtocolTimeoutManager(ClientComponentFactory factory) {
-        List<ProtocolTimeoutStorage> timeoutStorages = factory.getComponents().stream()
-                .filter(item -> item.protocolFactory() instanceof ProtocolFactory)
-                .map(item -> ((ProtocolFactory<?>) item.protocolFactory()).getDelegation())
-                .collect(Collectors.toList());
-
-        return this.clientProtocolTimeoutManager = new ClientProtocolTimeoutManager(timeoutStorages);
-    }
-
-    @Bean
-    public ClientComponentFactory clientComponentFactory(ObjectProvider<ClientComponent> provider) {
-        ClientComponentFactory componentFactory = ClientComponentFactory.getInstance();
-        provider.forEach(item -> componentFactory.register(item));
-        return componentFactory;
     }
 
     @Bean

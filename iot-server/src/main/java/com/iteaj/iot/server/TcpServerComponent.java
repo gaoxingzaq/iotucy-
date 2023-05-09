@@ -1,7 +1,6 @@
 package com.iteaj.iot.server;
 
 import com.iteaj.iot.ChannelManager;
-import com.iteaj.iot.FrameworkManager;
 import com.iteaj.iot.IotThreadManager;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.codec.adapter.SocketMessageDecoderDelegation;
@@ -10,7 +9,7 @@ import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.codec.DeviceProtocolEncoder;
 import com.iteaj.iot.server.handle.EventManagerHandler;
 import com.iteaj.iot.server.handle.ProtocolBusinessHandler;
-import com.iteaj.iot.server.manager.DefaultChannelManager;
+import com.iteaj.iot.server.manager.TcpDeviceManager;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.*;
@@ -38,22 +37,8 @@ public abstract class TcpServerComponent<M extends ServerMessage> extends Socket
         super(connectProperties, filter);
     }
 
-    public ChannelManager getDeviceManager() {
-        return super.getDeviceManager();
-    }
-
-    /**
-     * 客户端连接通道是否已经关闭
-     * @param equipCode
-     * @return
-     */
-    public boolean isClose(String equipCode) {
-        Channel channel = this.getDeviceManager().find(equipCode);
-        if(channel == null) {
-            return true;
-        } else {
-            return !channel.isActive();
-        }
+    public TcpDeviceManager getDeviceManager() {
+        return (TcpDeviceManager) super.getDeviceManager();
     }
 
     protected ServerBootstrap initParentChannel() {
@@ -116,17 +101,8 @@ public abstract class TcpServerComponent<M extends ServerMessage> extends Socket
         serverComponent.doInitChannel(p);
     }
 
-    /**
-     * 关闭指定设备编号的连接
-     * @param equipCode
-     * @return
-     */
-    public Optional<ChannelFuture> close(String equipCode) {
-        return Optional.ofNullable(DefaultChannelManager.close(equipCode, getMessageClass()));
-    }
-
     @Override
     protected ChannelManager createDeviceManager() {
-        return new DefaultChannelManager(getName(), IotThreadManager.instance().getDeviceManageEventExecutor());
+        return new TcpDeviceManager(getName(), IotThreadManager.instance().getDeviceManageEventExecutor());
     }
 }

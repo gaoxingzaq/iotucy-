@@ -6,6 +6,7 @@ import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.SocketServerComponent;
+import com.iteaj.iot.server.TcpServerComponent;
 import io.netty.channel.Channel;
 
 import java.util.concurrent.TimeUnit;
@@ -32,7 +33,7 @@ public abstract class ServerInitiativeSyncProtocol<M extends ServerMessage> exte
             }
 
             //获取客户端管理器
-            SocketServerComponent component = FrameworkManager.getComponent(requestMessage().getClass());
+            TcpServerComponent component = FrameworkManager.getServerComponent(requestMessage().getClass());
             if(component == null) {
                 throw new IllegalArgumentException("获取不到["+responseMessage().getClass().getSimpleName()+"]对应的组件");
             }

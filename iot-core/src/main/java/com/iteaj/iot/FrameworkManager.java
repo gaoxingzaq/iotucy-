@@ -36,6 +36,11 @@ public class FrameworkManager {
     private ProtocolHandleFactory handleFactory;
 
     /**
+     * 协议超时管理器
+     */
+    private ProtocolTimeoutManager timeoutManager;
+
+    /**
      * 监听列表
      */
     private List<FrameworkEventListener> listeners;
@@ -64,9 +69,10 @@ public class FrameworkManager {
     }
 
     public void build(List<FrameworkEventListener> listeners, IotThreadManager threadManager
-            , ComponentFactory componentFactory, ProtocolHandleFactory handleFactory) {
+            , ComponentFactory componentFactory, ProtocolHandleFactory handleFactory, ProtocolTimeoutManager timeoutManager) {
         this.handleFactory = handleFactory;
         this.threadManager = threadManager;
+        this.timeoutManager = timeoutManager;
         getFrameworkManager().listeners.addAll(listeners);
         getFrameworkManager().componentFactory = componentFactory;
     }
@@ -91,7 +97,7 @@ public class FrameworkManager {
      * @return
      */
     public static void close(Class<? extends Message> messageClazz) {
-        instance.componentFactory.close(messageClazz);
+        getInstance().componentFactory.close(messageClazz);
     }
 
     /**

@@ -1,6 +1,7 @@
 package com.iteaj.iot;
 
 import cn.hutool.core.collection.CollectionUtil;
+import com.iteaj.iot.consts.ExecStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -22,6 +23,11 @@ public abstract class AbstractProtocol<M extends Message> implements Protocol {
 
     /** 自定义参数 */
     private Map<String, Object> param;
+
+    /**执行失败原因*/
+    private String reason;
+    /** 协议回调状态 */
+    private ExecStatus execStatus = ExecStatus.success;
 
     protected Logger logger = LoggerFactory.getLogger(getClass());
 
@@ -100,5 +106,21 @@ public abstract class AbstractProtocol<M extends Message> implements Protocol {
     public <T extends AbstractProtocol> T setResponseMessage(M responseMessage) {
         this.responseMessage = responseMessage;
         return (T) this;
+    }
+
+    public String getReason() {
+        return reason;
+    }
+
+    public void setReason(String reason) {
+        this.reason = reason;
+    }
+
+    public ExecStatus getExecStatus() {
+        return execStatus;
+    }
+
+    public AbstractProtocol setExecStatus(ExecStatus execStatus) {
+        this.execStatus = execStatus; return this;
     }
 }

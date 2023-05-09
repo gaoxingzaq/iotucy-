@@ -1,6 +1,6 @@
 package com.iteaj.iot.builder;
 
-import com.iteaj.iot.AbstractProtocolTimeoutManager;
+import com.iteaj.iot.ProtocolTimeoutManager;
 import com.iteaj.iot.FrameworkComponent;
 import com.iteaj.iot.IotCoreProperties;
 import com.iteaj.iot.event.FrameworkEventListener;
@@ -27,12 +27,12 @@ public class IotApplicationBuilder {
     /**
      * 客户端超时管理器
      */
-    private AbstractProtocolTimeoutManager clientTimeoutManager;
+    private ProtocolTimeoutManager clientTimeoutManager;
 
     /**
      * 服务端超时管理器
      */
-    private AbstractProtocolTimeoutManager serverTimeoutManager;
+    private ProtocolTimeoutManager serverTimeoutManager;
 
     private Set<ProtocolHandleProxyMatcher> proxyMatchers;
 

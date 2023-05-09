@@ -1,6 +1,6 @@
 package com.iteaj.iot.server;
 
-import com.iteaj.iot.AbstractProtocolTimeoutManager;
+import com.iteaj.iot.ProtocolTimeoutManager;
 import com.iteaj.iot.builder.AbstractBuilder;
 import com.iteaj.iot.builder.Builder;
 import com.iteaj.iot.builder.ComponentBuilder;
@@ -25,7 +25,7 @@ public class ServerBuilder extends AbstractBuilder<SocketServerComponent, Server
     }
 
     @Override
-    public ServerBuilder customize(AbstractProtocolTimeoutManager timeoutManager) {
+    public ServerBuilder customize(ProtocolTimeoutManager timeoutManager) {
         return (ServerBuilder) this.setTimeoutManager(timeoutManager);
     }
 

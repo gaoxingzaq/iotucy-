@@ -23,21 +23,21 @@ import java.util.concurrent.ConcurrentMap;
  * @author iteaj
  * @since 1.8
  */
-public class DefaultChannelManager extends DefaultChannelGroup implements ChannelManager {
+public class TcpDeviceManager extends DefaultChannelGroup implements ChannelManager<Channel> {
 
     /**
      * 存储客户端编号和对应的连接
      */
     private final EventExecutor executor;
-    private static Logger logger = LoggerFactory.getLogger(DefaultChannelManager.class);
+    private static Logger logger = LoggerFactory.getLogger(TcpDeviceManager.class);
     private final ConcurrentMap<String, Channel> clientChannels = PlatformDependent.newConcurrentHashMap();
 
-    public DefaultChannelManager(String name, EventExecutor executor) {
+    public TcpDeviceManager(String name, EventExecutor executor) {
         super(name, executor);
         this.executor = executor;
     }
 
-    public DefaultChannelManager(String name, EventExecutor executor, boolean stayClosed) {
+    public TcpDeviceManager(String name, EventExecutor executor, boolean stayClosed) {
         super(name, executor, stayClosed);
         this.executor = executor;
     }
@@ -48,35 +48,6 @@ public class DefaultChannelManager extends DefaultChannelGroup implements Channe
      */
     public static ChannelManager getInstance(Class<? extends ServerMessage> clazz){
         return  ((SocketServerComponent<ServerMessage, ReferenceCounted>)FrameworkManager.getComponent(clazz)).getDeviceManager();
-    }
-
-    /**
-     * 获取指定客户端的Tcp连接
-     * @param equipCode 客户端编号
-     * @param clazz 在哪个服务端组件下查找
-     * @return Tcp连接
-     */
-    public static Channel getChannel(String equipCode, Class<? extends ServerMessage> clazz) {
-        return getInstance(clazz).find(equipCode);
-    }
-
-    /**
-     * 关闭客户端的Tcp连接
-     * @param equipCode 要关闭的客户端的客户端编号
-     * @param clazz 在哪个服务端组件下查找
-     * @return {@link org.springframework.lang.Nullable}
-     */
-    public static ChannelFuture close(String equipCode, Class<? extends ServerMessage> clazz) {
-        Channel channel = getChannel(equipCode, clazz);
-        if(channel != null) {
-            if(channel.isOpen()) {
-                return channel.close();
-            } else {
-                channel.newSucceededFuture();
-            }
-        }
-
-        return null;
     }
 
     @Override
@@ -93,6 +64,35 @@ public class DefaultChannelManager extends DefaultChannelGroup implements Channe
     @Override
     public Channel find(String equipCode) {
         return clientChannels.get(equipCode);
+    }
+
+    /**
+     * 关闭指定的设备
+     * @param equipCode
+     * @return
+     */
+    @Override
+    public boolean close(String equipCode) {
+        Channel channel = find(equipCode);
+        if(channel != null) {
+            if(channel.isActive()) {
+                return channel.close().syncUninterruptibly().isSuccess();
+            } else {
+                return true;
+            }
+        }
+
+        return true;
+    }
+
+    @Override
+    public boolean isClose(String equipCode) {
+        Channel channel = find(equipCode);
+        if(channel == null) {
+            return true;
+        } else {
+            return !channel.isActive();
+        }
     }
 
     @Override

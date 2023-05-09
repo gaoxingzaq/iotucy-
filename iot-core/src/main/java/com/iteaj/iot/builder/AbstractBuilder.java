@@ -1,6 +1,6 @@
 package com.iteaj.iot.builder;
 
-import com.iteaj.iot.AbstractProtocolTimeoutManager;
+import com.iteaj.iot.ProtocolTimeoutManager;
 import com.iteaj.iot.FrameworkComponent;
 import com.iteaj.iot.business.ProtocolHandleFactory;
 import com.iteaj.iot.event.StatusEventListener;
@@ -9,7 +9,7 @@ public abstract class AbstractBuilder<C extends FrameworkComponent, L extends St
 
     private StatusEventListener listener;
     private ProtocolHandleFactory handleFactory;
-    private AbstractProtocolTimeoutManager timeoutManager;
+    private ProtocolTimeoutManager timeoutManager;
 
     protected StatusEventListener getListener() {
         return listener;
@@ -19,7 +19,7 @@ public abstract class AbstractBuilder<C extends FrameworkComponent, L extends St
         return this.handleFactory;
     }
 
-    protected AbstractProtocolTimeoutManager getTimeoutManager() {
+    protected ProtocolTimeoutManager getTimeoutManager() {
         return this.timeoutManager;
     }
 
@@ -31,7 +31,7 @@ public abstract class AbstractBuilder<C extends FrameworkComponent, L extends St
         this.handleFactory = handleFactory; return this;
     }
 
-    protected Builder setTimeoutManager(AbstractProtocolTimeoutManager timeoutManager) {
+    protected Builder setTimeoutManager(ProtocolTimeoutManager timeoutManager) {
         this.timeoutManager = timeoutManager; return this;
     }
 }

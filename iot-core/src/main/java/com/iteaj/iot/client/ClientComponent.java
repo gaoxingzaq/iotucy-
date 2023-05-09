@@ -45,9 +45,5 @@ public interface ClientComponent<M extends ClientMessage> extends FrameworkCompo
 
     @Override
     DecoderFilter getFilter();
-//
-//    @Override
-//    default ClientComponent getClientComponent() {
-//        return this;
-//    }
+
 }

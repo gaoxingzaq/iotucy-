@@ -26,7 +26,7 @@ import java.net.InetSocketAddress;
 
 /**
  * <p>事件管理处理器</p>
- * 用来管理平台上的各类事件
+ * 用来管理平台上的各类事件(TCP协议)
  * @author iteaj
  * @since 1.8
  */
@@ -84,7 +84,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
                     // 注册设备编号到对应的Channel
                     Object ifAbsent = ctx.channel().attr(CoreConst.EQUIP_CODE).setIfAbsent(equipCode);
                     if(ifAbsent == null) { // 注册成功
-                        Channel channel = deviceManager.find(equipCode);
+                        Channel channel = (Channel) deviceManager.find(equipCode);
                         // 出现同一个编号两个连接再用的情况
                         if(channel != null && channel != ctx.channel()) {
                             if(channel.isActive()) { // 上一个还未关闭连接

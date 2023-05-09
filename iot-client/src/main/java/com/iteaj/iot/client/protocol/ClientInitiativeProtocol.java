@@ -20,15 +20,11 @@ import java.util.concurrent.TimeoutException;
  */
 public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends ClientSocketProtocol<C> implements ProtocolPreservable {
 
-    /**异常原因*/
-    private String reason;
     private long timeout = 10 * 1000; // 超时时间, 默认10秒
     private CountDownLatch downLatch; //同步锁
 
     // 自定义协议处理器
     private FreeProtocolHandle freeProtocolHandle;
-    /** 协议回调状态 */
-    private ExecStatus execStatus = ExecStatus.success;
 
     /**
      * 1. 如果业务处理器存在则执行业务
@@ -176,11 +172,11 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
         ChannelFuture request = client.writeAndFlush(this);
         boolean await = request.await(getTimeout() > 0 ? getTimeout() : 3000, TimeUnit.MILLISECONDS);
         if(!await) {
-            this.reason = "请求超时";
+            this.setReason("请求超时");
             setExecStatus(ExecStatus.timeout);
         } else if(request.cause() != null) {
             setExecStatus(ExecStatus.fail);
-            this.reason = request.cause().getMessage();
+            this.setReason(request.cause().getMessage());
         }
     }
 
@@ -212,7 +208,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
 
     /**
      * 这里的移除将比超时管理器早
-     * @see ClientProtocolTimeoutManager#protocolTimeoutValidate(ProtocolTimeoutStorage) 协议超时管理
+     * @see ProtocolTimeoutManager#protocolTimeoutValidate(ProtocolTimeoutStorage) 协议超时管理
      */
     protected void syncRemoveTimeoutProtocol() {
         Message.MessageHead head = requestMessage().getHead();
@@ -343,7 +339,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
 
     /**
      * 设置异步超时时间
-     * @see com.iteaj.iot.AbstractProtocolTimeoutManager 超时报文管理
+     * @see ProtocolTimeoutManager 超时报文管理
      * @param timeout 超时时间
      * @return
      */
@@ -359,14 +355,6 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
 
     @Override
     public abstract ProtocolType protocolType();
-
-    public ExecStatus getExecStatus() {
-        return execStatus;
-    }
-
-    public void setExecStatus(ExecStatus execStatus) {
-        this.execStatus = execStatus;
-    }
 
     /**
      * 是否进行同步请求处理,默认否

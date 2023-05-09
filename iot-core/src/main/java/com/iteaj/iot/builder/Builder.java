@@ -1,6 +1,6 @@
 package com.iteaj.iot.builder;
 
-import com.iteaj.iot.AbstractProtocolTimeoutManager;
+import com.iteaj.iot.ProtocolTimeoutManager;
 import com.iteaj.iot.FrameworkComponent;
 import com.iteaj.iot.ProtocolHandle;
 import com.iteaj.iot.codec.filter.Filter;
@@ -26,5 +26,5 @@ public interface Builder<C extends FrameworkComponent, L extends StatusEventList
      * @param timeoutManager
      * @return
      */
-    Builder customize(AbstractProtocolTimeoutManager timeoutManager);
+    Builder customize(ProtocolTimeoutManager timeoutManager);
 }

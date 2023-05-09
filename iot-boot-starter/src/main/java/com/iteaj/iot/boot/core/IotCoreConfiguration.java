@@ -1,10 +1,7 @@
 package com.iteaj.iot.boot.core;
 
-import com.iteaj.iot.ComponentFactory;
-import com.iteaj.iot.DefaultComponentFactory;
-import com.iteaj.iot.IotCoreProperties;
+import com.iteaj.iot.*;
 import com.iteaj.iot.boot.listener.IotFrameworkReadyListener;
-import com.iteaj.iot.IotThreadManager;
 import com.iteaj.iot.business.ProtocolHandleFactory;
 import org.springframework.boot.autoconfigure.AutoConfigureBefore;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -71,5 +68,11 @@ public class IotCoreConfiguration {
     @ConditionalOnMissingBean
     public ProtocolHandleFactory protocolHandleFactory() {
         return new ProtocolHandleFactory();
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    public ProtocolTimeoutManager protocolTimeoutManager(ProtocolHandleFactory handleFactory) {
+        return new ProtocolTimeoutManager(handleFactory);
     }
 }
