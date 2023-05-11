@@ -23,7 +23,7 @@ public class IotRdbmsAutoConfiguration {
             throw new BeanCreationException("未配置数据源[iot.jdbc.datasource.xx]");
         }
 
-        return properties.getDatasource().build();
+        return RdbmsHandle.databaseSource.rdbmsDataSource = properties.getDatasource().build();
     }
 
     /**

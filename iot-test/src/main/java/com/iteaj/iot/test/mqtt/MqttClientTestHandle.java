@@ -1,5 +1,6 @@
 package com.iteaj.iot.test.mqtt;
 
+import com.iteaj.iot.IotThreadManager;
 import com.iteaj.iot.Message;
 import com.iteaj.iot.client.ClientProtocolHandle;
 import com.iteaj.iot.client.mqtt.MqttClient;
@@ -35,8 +36,6 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
 
     @Autowired
     private IotTestProperties properties;
-    @Autowired
-    private ThreadPoolTaskScheduler scheduler;
     @Autowired
     private MqttClientTestComponent component;
     @Autowired(required = false)
@@ -87,14 +86,14 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
                 // 取消订阅
             }));
 
-            scheduler.schedule(() -> {
+            IotThreadManager.instance().getExecutorService().schedule(() -> {
                 // subscribe测试
                 defaultMqttComponent.subscribe(subscriptionClientId, "iteaj/subscription/create/#", MqttQoS.AT_LEAST_ONCE);
                 defaultMqttComponent.subscribe(subscriptionClientId, "iteaj/subscription/newAdd/#", MqttQoS.AT_LEAST_ONCE);
 
                 new DefaultMqttPublishProtocol("iteaj/subscription/create".getBytes(StandardCharsets.UTF_8), "iteaj/subscription/create/68").request();
                 new DefaultMqttPublishProtocol("iteaj/subscription/newAdd".getBytes(StandardCharsets.UTF_8), "iteaj/subscription/newAdd/68").request();
-            }, Instant.now().plusSeconds(20));
+            }, 20, TimeUnit.SECONDS);
         }
 
         IotTestProperties.TestMqttConnectProperties willTopicConfig = new IotTestProperties.TestMqttConnectProperties();

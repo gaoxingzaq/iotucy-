@@ -39,8 +39,9 @@ public abstract class ServerInitiativeSyncProtocol<M extends ServerMessage> exte
             }
 
             Channel channel = component.getDeviceManager().find(getEquipCode());
-            if(channel == null) {
-                throw new IllegalStateException("无此设备或设备断线");
+            if(channel == null || !channel.isActive()) {
+                this.setExecStatus(ExecStatus.offline).exec(getProtocolHandle());
+                return;
             }
 
             // 死锁校验
@@ -72,8 +73,7 @@ public abstract class ServerInitiativeSyncProtocol<M extends ServerMessage> exte
                 //向客户端写出协议
                 if(this.writeAndFlush(component) != ExecStatus.success) {
                     // 执行业务
-                    exec(getProtocolHandle());
-                    return;
+                    exec(getProtocolHandle()); return;
                 }
 
                 /**
@@ -113,6 +113,11 @@ public abstract class ServerInitiativeSyncProtocol<M extends ServerMessage> exte
         if(this.requestMessage().getHead().getMessageId() == null) {
             this.requestMessage().getHead().setMessageId(channel.id().asShortText());
         }
+    }
+
+    @Override
+    public ServerInitiativeSyncProtocol setExecStatus(ExecStatus execStatus) {
+        return (ServerInitiativeSyncProtocol) super.setExecStatus(execStatus);
     }
 
     @Override

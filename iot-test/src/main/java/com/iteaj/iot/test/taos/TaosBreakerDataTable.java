@@ -1,5 +1,7 @@
 package com.iteaj.iot.test.taos;
 
+import cn.hutool.core.date.DateField;
+import cn.hutool.core.date.DateUtil;
 import com.iteaj.iot.tools.annotation.IotTableId;
 import com.iteaj.iot.taos.STable;
 import com.iteaj.iot.tools.annotation.IotField;
@@ -83,5 +85,9 @@ public class TaosBreakerDataTable {
 
     public void setPy(Double py) {
         this.py = py;
+    }
+
+    public TaosBreakerDataTable touchTs() {
+        this.ts = DateUtil.offset(this.ts, DateField.MILLISECOND, 68); return this;
     }
 }

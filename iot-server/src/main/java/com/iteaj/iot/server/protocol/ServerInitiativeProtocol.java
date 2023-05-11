@@ -138,8 +138,11 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
 
             // 获取并校验设备连接
             Channel channel = (Channel) component.getDeviceManager().find(getEquipCode());
-            if(channel == null) {
-                throw new IllegalStateException("无此设备或设备断线["+getEquipCode()+"]");
+            if(channel == null || !channel.isActive()) {
+                this.setExecStatus(ExecStatus.offline);
+                // 设备不在线, 直接执行业务
+                exec(getProtocolHandle());
+                return;
             }
 
             this.requestMessageHandle(component, channel);

@@ -1,10 +1,12 @@
 package com.iteaj.iot.client.protocol;
 
+import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.ProtocolHandle;
 import com.iteaj.iot.client.ClientMessage;
 import com.iteaj.iot.client.ClientProtocolException;
 import com.iteaj.iot.client.SocketClient;
+import com.iteaj.iot.consts.ExecStatus;
 import io.netty.channel.ChannelFuture;
 
 import java.nio.channels.ClosedChannelException;
@@ -34,23 +36,24 @@ public abstract class ClientInitiativeSyncProtocol<C extends ClientMessage> exte
              * 获取对应的客户端 {@link #getClientKey()}
              */
             SocketClient client = getIotClient();
+            if(client.getChannel() == null || !client.getChannel().isActive()) {
+                this.setExecStatus(ExecStatus.offline).exec(getProtocolHandle());
+                return;
+            } else {
+                // 检查是否会出现死锁
+                syncDeadValidate(client);
 
-            // 检查是否会出现死锁
-            syncDeadValidate(client);
-
-            // 请求报文处理
-            requestMessageHandle(client);
+                // 请求报文处理
+                requestMessageHandle(client);
+            }
 
             synchronized (client) {
-
                 // 发起请求, 写出请求报文
-                ChannelFuture request = client.writeAndFlush(this);
-                if(!request.isDone()) { // 还没有发送完成
-                    if(getTimeout() > 0) {
-                        request.get(getTimeout(), TimeUnit.MILLISECONDS); // 此处用来等待报文发送成功
-                    }
-                } else if(request.cause() != null) { // 发送完成但是失败了
-                    throw new ClientProtocolException("写出报文失败：" + request.cause().getMessage(), request.cause());
+                this.writeAndFlush(client);
+
+                // 校验写报文状态
+                if(getExecStatus() != ExecStatus.success) {
+                    this.exec(getProtocolHandle()); return;
                 }
 
                 /**
@@ -64,15 +67,9 @@ public abstract class ClientInitiativeSyncProtocol<C extends ClientMessage> exte
                     }
 
                     // 同步执行业务
-                    ProtocolHandle protocolHandle = getProtocolHandle();
-                    if(protocolHandle != null) {
-                        protocolHandle.handle(this);
-                    }
+                    this.exec(getProtocolHandle());
                 } else if(!isRelation()) { // 既不是同步也不是异步, 直接执行业务
-                    ProtocolHandle protocolHandle = getProtocolHandle();
-                    if(protocolHandle != null) {
-                        protocolHandle.handle(this);
-                    }
+                    this.exec(getProtocolHandle());
                 }
             }
 
@@ -97,5 +94,10 @@ public abstract class ClientInitiativeSyncProtocol<C extends ClientMessage> exte
             this.requestMessage().getHead()
                     .setMessageId(requestMessage().getChannelId());
         }
+    }
+
+    @Override
+    public ClientInitiativeSyncProtocol setExecStatus(ExecStatus execStatus) {
+        return (ClientInitiativeSyncProtocol) super.setExecStatus(execStatus);
     }
 }

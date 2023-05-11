@@ -52,7 +52,7 @@ public class SqlContext {
                 // 通过第一条获取tag值
                 EntitySql entitySql = entitySqls.get(0);
                 sb.append(" ").append(meta.getTagInsertSql()).append(" tags ").append(meta.getTagParamSql());
-                List<ParamValue> tagParams = meta.getTagParams(entitySql);
+                List<ParamValue> tagParams = meta.getTagParams(entitySql.getEntity());
                 parameterValues.addAll(tagParams);
             }
 
@@ -129,7 +129,8 @@ public class SqlContext {
         int i;
         long start = System.currentTimeMillis();
         try {
-            i = DbUtil.use(dataSource).execute(context.getSql().toString(), context.getValues());
+            Object[] objects = Arrays.stream(context.getValues()).map(item -> item.getFieldValue()).toArray();
+            i = DbUtil.use(dataSource).execute(context.getSql().toString(), objects);
             writeLogger(context, null, start, size);
         } catch (SQLException e) {
             this.writeLogger(context, e, start, size);

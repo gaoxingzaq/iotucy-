@@ -70,34 +70,31 @@ public class DefaultRdbmsSqlManager implements DBManager<RdbmsHandle> {
     @Override
     public int insert(String tableName, Object entity) {
         RdbmsMeta dbMeta = this.getDBMeta(tableName);
-        List<ParamValue> values = dbMeta.getParams(entity);
-
-        return this.execUpdate(this.dataSource, dbMeta,1, values.toArray());
+        List<ParamValue> params = dbMeta.getParams(entity);
+        return this.execUpdate(this.dataSource, dbMeta,1, params);
     }
 
     @Override
     public int insert(String tableName, Map<String, Object> value) {
         RdbmsMeta dbMeta = this.getDBMeta(tableName);
-        List<ParamValue> values = dbMeta.getParams(value);
-
-        return this.execUpdate(this.dataSource, dbMeta, 1, values.toArray());
+        List<ParamValue> params = dbMeta.getParams(value);
+        return this.execUpdate(this.dataSource, dbMeta, 1, params);
     }
 
     @Override
     public int insert(Class entityClazz, Object entity) {
         RdbmsMeta dbMeta = this.getDBMeta(entityClazz);
-        List<ParamValue> values = dbMeta.getParams(entity);
-
-        return this.execUpdate(this.dataSource, dbMeta, 1, values.toArray());
+        List<ParamValue> params = dbMeta.getParams(entity);
+        return this.execUpdate(this.dataSource, dbMeta, 1, params);
     }
 
     @Override
     public int batchInsert(String tableName, List<Object> entities) {
         RdbmsMeta dbMeta = this.getDBMeta(tableName);
-        List<Object[]> values = new ArrayList<>();
+        List<ParamValue> values = new ArrayList<>();
         for (Object entity : entities) {
             List<ParamValue> params = dbMeta.getParams(entity);
-            values.add(params.toArray());
+            values.addAll(params);
         }
 
         return execUpdate(this.dataSource, dbMeta, entities.size(), values);
@@ -106,9 +103,10 @@ public class DefaultRdbmsSqlManager implements DBManager<RdbmsHandle> {
     @Override
     public int batchInsert(Class entityClazz, List<Object> entities) {
         RdbmsMeta dbMeta = this.getDBMeta(entityClazz);
-        List<Object[]> values = new ArrayList<>();
+        List<ParamValue> values = new ArrayList<>();
         for (Object entity : entities) {
-            values.add(dbMeta.getParams(entity).toArray());
+            List<ParamValue> params = dbMeta.getParams(entity);
+            values.addAll(params);
         }
 
         return execUpdate(this.dataSource, dbMeta, entities.size(), values);
@@ -117,32 +115,26 @@ public class DefaultRdbmsSqlManager implements DBManager<RdbmsHandle> {
     @Override
     public void execute(Object entity, RdbmsHandle handle) {
         RdbmsMeta dbMeta = this.getDBMeta(entity.getClass());
-        List<ParamValue> values = dbMeta.getParams(entity);
-        this.execUpdate(handle.rdbmsDataSource(entity), dbMeta, 1, values.toArray());
+        List<ParamValue> params = dbMeta.getParams(entity);
+        this.execUpdate(handle.rdbmsDataSource(entity), dbMeta, 1, params);
     }
 
-    protected int execUpdate(DataSource dataSource, RdbmsMeta meta, int size, Object values) {
+    protected int execUpdate(DataSource dataSource, RdbmsMeta meta, int size, List<ParamValue> values) {
         long start = System.currentTimeMillis();
         String sqlStatement = meta.getStatement(size);
         try {
             try {
-                if(size == 1) {
-                    Object[] params = (Object[]) values;
-                    return DbUtil.use(dataSource).execute(sqlStatement, params);
-                } else {
-                    DbUtil.use(dataSource).executeBatch(sqlStatement, (Iterable<Object[]>) values);
-                }
+                Object[] params = values.stream().map(item -> item.getFieldValue()).toArray();
+                return DbUtil.use(dataSource).execute(sqlStatement, params);
             } catch (SQLException throwables) {
                 throw new FrameworkException(throwables);
             }
-
-            return size;
         } finally {
             if(logger.isTraceEnabled()) {
                 StringBuilder sb = new StringBuilder();
-//                for (ParamValue value : values) {
-//                    sb.append(value.getFieldValue()).append(", ");
-//                }
+                for (ParamValue value : values) {
+                    sb.append(value.getFieldValue()).append(", ");
+                }
 
                 logger.trace("Rdbms适配 数据入库({}ms) - 条数：{}\r\n\t    Sql：{} \r\n\t params：{}"
                         , System.currentTimeMillis() - start, size, sqlStatement, sb.substring(0, sb.length() - 2));

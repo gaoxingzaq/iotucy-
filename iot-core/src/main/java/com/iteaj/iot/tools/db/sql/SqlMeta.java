@@ -5,11 +5,9 @@ import cn.hutool.db.DbUtil;
 import com.iteaj.iot.tools.annotation.IotField;
 import com.iteaj.iot.tools.annotation.IotTableIdMeta;
 import com.iteaj.iot.tools.annotation.IotFieldMeta;
-import com.iteaj.iot.tools.db.DBMeta;
-import com.iteaj.iot.tools.db.FieldMeta;
-import com.iteaj.iot.tools.db.IdType;
-import com.iteaj.iot.tools.db.ParamValue;
+import com.iteaj.iot.tools.db.*;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -42,10 +40,15 @@ public interface SqlMeta extends DBMeta {
 
             for (int i=0; i< this.getFieldMetas().size(); i++) {
                 FieldMeta meta = this.getFieldMetas().get(i);
-                IotFieldMeta fieldMeta = (IotFieldMeta) meta;
-//                    IotField field = fieldMeta.getIotField();
-                Object value = ReflectUtil.getFieldValue(entity, (fieldMeta).getField());
-                parameterValue.add(new ParamValue(fieldMeta, value));
+                Field field;
+                if(meta instanceof IotFieldMeta) {
+                    field = ((IotFieldMeta) meta).getField();
+                } else {
+                    field = ((IotTableIdMeta) meta).getField();
+                }
+
+                Object value = ReflectUtil.getFieldValue(entity, field);
+                parameterValue.add(new ParamValue(meta, value));
             }
 
             return parameterValue;

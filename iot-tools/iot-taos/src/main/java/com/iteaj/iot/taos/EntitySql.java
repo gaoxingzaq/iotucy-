@@ -33,4 +33,8 @@ public class EntitySql {
     public void setValues(List<ParamValue> values) {
         this.values = values;
     }
+
+    public Object getEntity() {
+        return entity;
+    }
 }

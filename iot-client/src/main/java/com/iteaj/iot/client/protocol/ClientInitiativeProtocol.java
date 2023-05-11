@@ -49,9 +49,8 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
     public AbstractProtocol exec(ProtocolHandle handle) {
         if(handle != null) {
             handle.handle(this);
-        } else {
-            throw new ProtocolException("参数[handle]不能为null");
         }
+
         // 客户端主动调用的协议不需要在响应给服务端, 返回null
         return null;
     }
@@ -111,16 +110,20 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
              * 获取对应的客户端 {@link #getClientKey()}
              */
             SocketClient client = getIotClient();
+            if(client.getChannel() == null || !client.getChannel().isActive()) {
+                this.setExecStatus(ExecStatus.offline);
+            } else {
+                this.requestMessageHandle(client);
 
-            this.requestMessageHandle(client);
+                /**
+                 * 写报文
+                 */
+                writeAndFlush(client);
+            }
 
-            /**
-             * 写报文
-             */
-            writeAndFlush(client);
-
+            // 写出失败或者连接不在线
             if(getExecStatus() != ExecStatus.success) {
-                this.buildResponseMessage();
+                this.exec(getProtocolHandle()); return;
             }
 
             /**
@@ -137,15 +140,9 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
                 }
 
                 // 同步执行业务
-                ProtocolHandle protocolHandle = getProtocolHandle();
-                if(protocolHandle != null) {
-                    protocolHandle.handle(this);
-                }
+                this.exec(getProtocolHandle());
             } else if(!isRelation()) { // 既不是同步也不是异步, 直接执行业务
-                ProtocolHandle protocolHandle = getProtocolHandle();
-                if(protocolHandle != null) {
-                    protocolHandle.handle(this);
-                }
+                this.exec(getProtocolHandle());
             }
 
         } catch (InterruptedException e) {
