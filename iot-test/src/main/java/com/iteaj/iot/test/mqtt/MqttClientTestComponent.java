@@ -21,10 +21,6 @@ import java.util.List;
 
 public class MqttClientTestComponent extends MqttClientComponent<MqttClientTestMessage> {
 
-    @Autowired
-    private IotTestProperties properties;
-
-
     public MqttClientTestComponent() { }
 
     public MqttClientTestComponent(MqttConnectProperties config) {

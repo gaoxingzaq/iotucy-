@@ -1,5 +1,6 @@
 package com.iteaj.iot.client.component;
 
+import cn.hutool.core.util.StrUtil;
 import com.iteaj.iot.ConcurrentStorageManager;
 import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.ClientConnectProperties;
@@ -9,7 +10,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 默认的客户端管理实现
@@ -24,11 +27,9 @@ public class SimpleMultiClientManager extends ConcurrentStorageManager<String, I
 
     @Override
     public synchronized void addClient(Object clientKey, IotClient value) {
-        String clientKeyStr;
-        if(clientKey instanceof ClientConnectProperties) {
-            clientKeyStr = ((ClientConnectProperties) clientKey).connectKey();
-        } else {
-            clientKeyStr = clientKey.toString();
+        String clientKeyStr = clientKey.toString();
+        if(StrUtil.isBlank(clientKeyStr)) {
+            throw new IllegalArgumentException("参数[clientKey]不能为空");
         }
 
         if(!isExists(clientKeyStr)) {
@@ -42,41 +43,19 @@ public class SimpleMultiClientManager extends ConcurrentStorageManager<String, I
 
     @Override
     public IotClient getClient(Object clientKey) {
-        String clientKeyStr;
-        if(clientKey instanceof ClientConnectProperties) {
-            clientKeyStr = ((ClientConnectProperties) clientKey).connectKey();
-        } else {
-            clientKeyStr = clientKey.toString();
-        }
-
-        return get(clientKeyStr);
+        return get(clientKey.toString());
     }
 
     @Override
     public IotClient removeClient(Object clientKey) {
-        String clientKeyStr;
-        if(clientKey instanceof ClientConnectProperties) {
-            clientKeyStr = ((ClientConnectProperties) clientKey).connectKey();
-        } else {
-            clientKeyStr = clientKey.toString();
-        }
-
-        return remove(clientKeyStr);
+        return remove(clientKey.toString());
     }
 
     @Override
     public List<IotClient> clients() {
-        return new ArrayList<>(getMapper().values());
+        return Collections.unmodifiableList(getMapper().values()
+                .stream()
+                .collect(Collectors.toList()));
     }
-
-//    @Override
-//    public ClientComponent getClientComponent() {
-//        return this.clientComponent;
-//    }
-//
-//    @Override
-//    public void setClientComponent(ClientComponent clientComponent) {
-//        this.clientComponent = clientComponent;
-//    }
 
 }

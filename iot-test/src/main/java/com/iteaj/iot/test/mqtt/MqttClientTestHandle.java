@@ -1,7 +1,11 @@
 package com.iteaj.iot.test.mqtt;
 
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
+import com.iteaj.iot.FrameworkManager;
 import com.iteaj.iot.IotThreadManager;
 import com.iteaj.iot.Message;
+import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.ClientProtocolHandle;
 import com.iteaj.iot.client.mqtt.MqttClient;
 import com.iteaj.iot.client.mqtt.MqttConnectProperties;
@@ -24,6 +28,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -57,6 +62,7 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
         IotTestProperties.TestMqttConnectProperties config = properties.getMqtt();
 
         if(defaultMqttComponent != null) {
+            final ScheduledFuture<?>[] schedule = new ScheduledFuture<?>[1];
             String subscriptionClientId = "Iot:Client:Listener";
             defaultMqttComponent.createNewClientAndConnect(new DefaultMqttConnectProperties(config.getHost()
                     , config.getPort(), subscriptionClientId, protocol -> {
@@ -69,6 +75,7 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
                             , "createNewClientAndConnect(DefaultMqttConnectProperties)", properties.getClientId(), "通过" );
                     defaultMqttComponent.unsubscribe(subscriptionClientId, "iteaj/subscription/create/#").addListener(future -> {
                         if(future.isSuccess()) {
+                            TimeUnit.SECONDS.sleep(1); // 等待取消订阅完成
                             new DefaultMqttPublishProtocol("iteaj/unsubscription/create".getBytes(StandardCharsets.UTF_8), "iteaj/subscription/create/68").request();
                         }
                     });
@@ -77,10 +84,18 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
                             , "subscribe", properties.getClientId(), "通过" );
                     defaultMqttComponent.unsubscribe(subscriptionClientId, "iteaj/subscription/newAdd/#").addListener(future -> {
                         if(future.isSuccess()) {
+                            TimeUnit.SECONDS.sleep(1); // 等待取消订阅完成
                             new DefaultMqttPublishProtocol("iteaj/unsubscription/newAdd".getBytes(StandardCharsets.UTF_8), "iteaj/subscription/newAdd/68").request();
+
+                            // 如果10s内没有取消掉说明取消订阅成功
+                            schedule[0] = IotThreadManager.instance().getExecutorService().schedule(() -> {
+                                logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, defaultMqttComponent.getName()
+                                        , "unsubscription", properties.getClientId(), "通过");
+                            }, 10, TimeUnit.SECONDS);
                         }
                     });
                 } else {
+                    schedule[0].cancel(true);
                     logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, defaultMqttComponent.getName(), value, properties.getClientId(), "失败" );
                 }
                 // 取消订阅
@@ -91,44 +106,65 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
                 defaultMqttComponent.subscribe(subscriptionClientId, "iteaj/subscription/create/#", MqttQoS.AT_LEAST_ONCE);
                 defaultMqttComponent.subscribe(subscriptionClientId, "iteaj/subscription/newAdd/#", MqttQoS.AT_LEAST_ONCE);
 
+                try {
+                    TimeUnit.SECONDS.sleep(2);
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+
                 new DefaultMqttPublishProtocol("iteaj/subscription/create".getBytes(StandardCharsets.UTF_8), "iteaj/subscription/create/68").request();
                 new DefaultMqttPublishProtocol("iteaj/subscription/newAdd".getBytes(StandardCharsets.UTF_8), "iteaj/subscription/newAdd/68").request();
             }, 20, TimeUnit.SECONDS);
         }
 
-        IotTestProperties.TestMqttConnectProperties willTopicConfig = new IotTestProperties.TestMqttConnectProperties();
+        DefaultMqttConnectProperties willTopicConfig = new DefaultMqttConnectProperties("WillTopicByNotRetain", null);
         // 不保留遗嘱的测试客户端
-        BeanUtils.copyProperties(config, willTopicConfig, "clientId", "deviceSn");
+        BeanUtils.copyProperties(config, willTopicConfig, "clientId");
         willTopicConfig.setWillTopic("iteaj/willTopic/iot/"+willTopicConfig.getClientId());
         willTopicConfig.setWillRetain(false); // 不保留的遗嘱
         willTopicConfig.setWillQos(MqttQoS.AT_LEAST_ONCE);
         willTopicConfig.setWillMessage("{\"retain\": false}"); // 不保留遗嘱测试
-        MqttClient retainWillClient = component.createNewClientAndConnect(willTopicConfig);
+        MqttClient retainWillClient = defaultMqttComponent.createNewClientAndConnect(willTopicConfig);
 
-        MqttConnectProperties willRetainTopicConfig = new IotTestProperties.TestMqttConnectProperties();
+        DefaultMqttConnectProperties willRetainTopicConfig = new DefaultMqttConnectProperties("WillTopicByRetain", null);
         // 保留遗嘱的测试客户端
-        BeanUtils.copyProperties(config, willRetainTopicConfig, "clientId", "deviceSn");
+        BeanUtils.copyProperties(config, willRetainTopicConfig, "clientId");
         willRetainTopicConfig.setWillTopic("iteaj/willTopic/iot/"+willRetainTopicConfig.getClientId());
         willRetainTopicConfig.setWillRetain(true); // 保留的遗嘱
         willRetainTopicConfig.setWillQos(MqttQoS.AT_MOST_ONCE);
         willRetainTopicConfig.setWillMessage("{\"retain\": true}"); // 保留遗嘱测试
-        MqttClient willClient = component.createNewClientAndConnect(willRetainTopicConfig);
+        MqttClient willClient = defaultMqttComponent.createNewClientAndConnect(willRetainTopicConfig);
+
 
         System.out.println("---------------------------------------------------- 开始mqtt测试 ----------------------------------------------------------");
+        DefaultMqttConnectProperties willTopicClientId = new DefaultMqttConnectProperties("WillTopicClientId"
+                , Arrays.asList(new MqttTopicSubscription("iteaj/willTopic/iot/#", MqttQoS.AT_MOST_ONCE)), protocol -> {
+            byte[] message = protocol.requestMessage().getMessage();
+            JSONObject jsonObject = JSONUtil.parseObj(new String(message));
+            if(jsonObject.containsKey("retain")) {
+                logger.info(TestConst.LOGGER_MQTT_PROTOCOL_DESC, defaultMqttComponent.getName()
+                        , "WillTopic", protocol.getTopic(), protocol.getEquipCode(), "-", "通过" );
+            }
+        });
 
-        willClient.disconnect(true); // 断线移除测试
+        BeanUtils.copyProperties(config, willTopicClientId, "clientId");
+        defaultMqttComponent.createNewClientAndConnect(willTopicClientId);
+
+        // 断线发送测试
+        defaultMqttComponent.createNewClientAndConnect(new DefaultMqttConnectProperties(config.getHost()
+                        , config.getPort(), "DisconnectRequest", Arrays.asList(new MqttTopicSubscription("iteaj/test/iot/#", MqttQoS.AT_MOST_ONCE))
+                , protocol -> {
+            DefaultMqttConnectProperties properties = protocol.requestMessage().getProperties();
+            logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, defaultMqttComponent.getName()
+                    , "disconnect()+request()", properties.getClientId(), "通过");
+                })
+        );
+        TimeUnit.SECONDS.sleep(3);
+        willClient.disconnect(); // 断线移除测试
         retainWillClient.disconnect(false); // 断线重连测试
 
         // 测试最多发送一次报文
-        new MqttPublishTestProtocol(MqttQoS.AT_MOST_ONCE, AT_MOST_ONCE_TOPIC, willTopicConfig.getDeviceSn()).request(willTopicConfig);
-
-        // 最少发送一次报文
-        new MqttPublishTestProtocol(MqttQoS.AT_LEAST_ONCE, AT_LEAST_ONCE_TOPIC, willTopicConfig.getDeviceSn()).request(willTopicConfig);
-
-        // 确保一定发送一次
-        new MqttPublishTestProtocol(MqttQoS.EXACTLY_ONCE, EXACTLY_ONCE_TOPIC, willTopicConfig.getDeviceSn()).request(willTopicConfig);
-
-        TimeUnit.SECONDS.sleep(3);
+        new DefaultMqttPublishProtocol(AT_MOST_ONCE_TOPIC.getBytes(), MqttQoS.AT_MOST_ONCE, AT_MOST_ONCE_TOPIC).request(retainWillClient.getConfig());
     }
 
     @Override

@@ -254,7 +254,7 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
                             , this.getName(), config.getHost(), config.getPort(), config.connectKey());
                 }
             });
-        }, 3000).syncUninterruptibly();
+        }, 5000).syncUninterruptibly();
 
         return newClient;
     }

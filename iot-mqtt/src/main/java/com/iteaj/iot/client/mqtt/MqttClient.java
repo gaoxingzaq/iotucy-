@@ -77,7 +77,7 @@ public class MqttClient extends TcpSocketClient implements
                 || getConfig().getAllIdleTime() > 0) {
             // 心跳处理
             channel.pipeline().addLast(new IdleStateHandler(getConfig().getReaderIdleTime()
-                    , getConfig().getWriterIdleTime(), getConfig().getAllIdleTime(), TimeUnit.MILLISECONDS));
+                    , getConfig().getWriterIdleTime(), getConfig().getAllIdleTime(), TimeUnit.SECONDS));
         }
 
         channel.pipeline().addAfter(CLIENT_DECODER_HANDLER, "MqttMessageToClientMessageHandler", this);
@@ -174,7 +174,7 @@ public class MqttClient extends TcpSocketClient implements
                 .append('[')
                 .append(fixedHeader != null ? fixedHeader.toString() : "").append(',')
                 .append(variableHeader != null ? variableHeader.toString() : "")
-                .append(", payload=[").append(binMsg != null ? ByteUtil.bytesToHex(binMsg) : "")
+                .append(", payload=[").append(binMsg != null ? ByteUtil.bytesToHexByFormat(binMsg) : "")
                 .append("]]")
                 .toString();
     }
@@ -376,7 +376,7 @@ public class MqttClient extends TcpSocketClient implements
             // 连接成功, 发送订阅报文
             if(mqttConnectReturnCode == MqttConnectReturnCode.CONNECTION_ACCEPTED) {
                 this.setSuccess(); // 标记已经成功
-                MqttConnectProperties client = (MqttConnectProperties)ctx.channel().attr(CoreConst.CLIENT_KEY).get();
+                MqttConnectProperties client = (MqttConnectProperties) ctx.channel().attr(CoreConst.CLIENT_KEY).get();
                 List<MqttTopicSubscription> list = this.getClientComponent().doSubscribe(client);// 交由实现者新增订阅
                 if(!CollectionUtil.isEmpty(list)) {
                     int messageId = messageIdManager.nextId();
@@ -387,11 +387,15 @@ public class MqttClient extends TcpSocketClient implements
                     this.doWriteAndFlush(MqttMessageType.SUBSCRIBE, ctx.channel(), subscribe.build(), messageId);
                 }
 
+                if(logger.isTraceEnabled()) {
+                    logger.warn("mqtt({}) {} - 远程主机：{} - 状态：成功 - 报文：{}"
+                            , getName(), MqttMessageType.CONNACK, remoteKey(), message);
+                }
                 // 发布客户端上线事件
                 FrameworkManager.publishEvent(new ClientStatusEvent(this, ClientStatus.online, getClientComponent()));
             } else {
                 this.setFailure(new MqttClientException("CONN_ACK失败：" + mqttConnectReturnCode));
-                logger.warn("mqtt({}) {} - 状态: {}", getName(), MqttMessageType.CONNACK, mqttConnectReturnCode);
+                logger.warn("mqtt({}) {} - 远程主机：{} - 状态: {}", getName(), MqttMessageType.CONNACK, remoteKey(), mqttConnectReturnCode);
             }
         }, null);
     }
