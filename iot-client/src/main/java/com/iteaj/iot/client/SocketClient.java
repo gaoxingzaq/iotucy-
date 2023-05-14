@@ -267,13 +267,13 @@ public abstract class SocketClient implements IotClient {
                                 , getClientComponent().getName(), this.getHost(), this.getPort(), getConfig().connectKey(), future.cause());
                     }
                     // todo 回调函数和监听函数合并异常问题
-                }, 3000).addListener((future) -> {
+                }, 3000).syncUninterruptibly().addListener((future) -> {
                     final ChannelFuture channelFuture = (ChannelFuture) future;
                     // 重连成功后写出报文
                     if(channelFuture.isSuccess()) {
                         this.writeAndFlush(msg);
                     }
-                }).syncUninterruptibly();
+                });
             } catch (BlockingOperationException e) {
                 throw new ProtocolException("写报文尝试重连失败 连接同步死锁", e);
             } catch (Exception e) {

@@ -1,5 +1,6 @@
 -- taos数据库测试脚本
-create database if not exists iot keep 10 update 2 PRECISION 'ns';
+create database if not exists iot keep 10 PRECISION 'ns';
+use iot;
 create stable if not exists meters (
     ts timestamp,
     v double,

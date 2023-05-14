@@ -6,6 +6,7 @@ import com.iteaj.iot.tools.annotation.IotTableId;
 import com.iteaj.iot.taos.STable;
 import com.iteaj.iot.tools.annotation.IotField;
 import com.iteaj.iot.tools.annotation.IotTable;
+import com.iteaj.iot.tools.annotation.IotTag;
 
 import java.util.Date;
 
@@ -13,9 +14,10 @@ import java.util.Date;
  * 测试直接使用数据表
  */
 @IotTable(value = "t_collect_entity")
-@STable(table = "'t_'+#root.sn")
+@STable(table = "t_${sn}")
 public class TaosBreakerDataTable {
 
+    @IotTag
     private String sn;
     @IotField
     private double v; // 电压

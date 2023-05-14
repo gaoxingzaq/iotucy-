@@ -9,9 +9,7 @@ import com.iteaj.iot.tools.db.ParamValue;
 import com.iteaj.iot.tools.db.sql.SqlAnnotationMeta;
 
 import java.lang.reflect.Field;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class TaosSqlMeta extends SqlAnnotationMeta {
@@ -43,6 +41,7 @@ public class TaosSqlMeta extends SqlAnnotationMeta {
     private String tagParamSql;
 
     private List<IotTagMeta> tags = new ArrayList<>();
+    private Map<String, Field> fieldMap = new HashMap<>(16);
 
     private static ParamValue NULL = new ParamValue(null, null);
 
@@ -119,6 +118,8 @@ public class TaosSqlMeta extends SqlAnnotationMeta {
                 item.setAccessible(true);
             }
 
+            fieldMap.put(item.getName(), item);
+
             IotTableId fieldId = item.getAnnotation(IotTableId.class);
             if(fieldId != null) {
                 if(!Date.class.isAssignableFrom(item.getType()) && Long.class != item.getType() && long.class != item.getType()) {
@@ -177,6 +178,18 @@ public class TaosSqlMeta extends SqlAnnotationMeta {
         });
 
         return params;
+    }
+
+    public String getFieldValue(String fieldName, Object entity) {
+        Field field = this.fieldMap.get(fieldName);
+        if(field != null) {
+            Object fieldValue = ReflectUtil.getFieldValue(entity, field);
+            if(fieldValue != null) {
+                return fieldValue.toString();
+            }
+        }
+
+        return null;
     }
 
     public String getInsertSql() {

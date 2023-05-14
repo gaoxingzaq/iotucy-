@@ -12,7 +12,7 @@ import java.util.Date;
  * 测试使用超级表自动创建数据表
  */
 @IotTable("t_collect_map")
-@STable(value = "meters", table = "'t_'+#root.sn", using = true)
+@STable(value = "meters", table = "t_${sn}", using = true)
 public class TaosBreakerUsingStable {
 
     @IotTableId
@@ -30,6 +30,9 @@ public class TaosBreakerUsingStable {
 
     @IotTag("device_sn")
     private String sn;
+
+    @IotTag("location")
+    private String location;
 
     public TaosBreakerUsingStable(String sn) {
         this.sn = sn;

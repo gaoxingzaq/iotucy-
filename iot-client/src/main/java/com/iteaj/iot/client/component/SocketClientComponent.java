@@ -269,6 +269,10 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
         return this.filter;
     }
 
+    public void setFilter(DecoderFilter filter) {
+        this.filter = filter;
+    }
+
     @Override
     public IotProtocolFactory protocolFactory() {
         return this;

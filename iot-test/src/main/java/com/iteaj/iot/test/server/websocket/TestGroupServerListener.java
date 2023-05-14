@@ -25,7 +25,7 @@ public class TestGroupServerListener implements WebSocketServerListener {
     public void onText(DefaultWebSocketServerProtocol protocol) {
         Optional<String> id = protocol.requestMessage().getQueryParam("group");
         // 过滤掉参数=WEBSOCKET:IOT的客户端
-        DefaultWebSocketServerProtocol.writeGroup(uri(), id.get()
+        DefaultWebSocketServerProtocol.writeGroup(uri(), id.orElse("Void")
                 , new WebSocketChannelMatcher(((channel, request) -> !(request.getQueryParam("client").get().equals(client)))))
                 .get().addListener(future -> {
                     // 单独向客户端编号：WEBSOCKET:IOT 写数据测试

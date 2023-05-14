@@ -14,6 +14,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.stereotype.Component;
 
@@ -39,10 +41,9 @@ public class TestGroupClientListener implements WebSocketClientListener, Initial
     private IotTestProperties properties;
     @Autowired
     private IotServerProperties serverProperties;
-    @Autowired
-    private ThreadPoolTaskScheduler scheduler;
     private Logger logger = LoggerFactory.getLogger(getClass());
     private WebSocketClientConnectProperties clientConnectProperties;
+    @Lazy
     @Autowired
     private DefaultWebSocketClientComponent defaultWebSocketClientComponent;
 
@@ -130,7 +131,7 @@ public class TestGroupClientListener implements WebSocketClientListener, Initial
         DefaultWebSocketClientProtocol.writer(clientConnectProperties, "触发写文本的组测试");
         DefaultWebSocketClientProtocol.writer(clientConnectProperties, "触发写二进制的组测试".getBytes(StandardCharsets.UTF_8));
 
-        TimeUnit.SECONDS.sleep(2);
+        TimeUnit.SECONDS.sleep(3);
         DefaultWebSocketClientProtocol.close(clientConnectProperties, WebSocketCloseStatus.NORMAL_CLOSURE, "触发关闭客户端的组测试");
         TimeUnit.SECONDS.sleep(2);
     }

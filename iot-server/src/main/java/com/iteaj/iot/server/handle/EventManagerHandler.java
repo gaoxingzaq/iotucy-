@@ -10,7 +10,6 @@ import com.iteaj.iot.event.ClientStatus;
 import com.iteaj.iot.event.ClientStatusEvent;
 import com.iteaj.iot.event.OfflineReason;
 import com.iteaj.iot.message.UnParseBodyMessage;
-import com.iteaj.iot.server.ServerComponentFactory;
 import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.SocketServerComponent;
 import io.netty.channel.Channel;
@@ -182,7 +181,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
 
                     FrameworkManager.publishEvent(clientStatusEvent);
                     if(logger.isWarnEnabled()) {
-                        if(isTimeout) {
+                        if(isTimeout == Boolean.TRUE) {
                             logger.warn("客户端断线({}) 读写超时 - 客户端编号: {} - 客户端地址: {}", serverComponent.getName(), equipCode, remoteAddress);
                         } else {
                             logger.warn("客户端断线({}) 连接关闭 - 客户端编号: {} - 客户端地址: {}", serverComponent.getName(), equipCode, remoteAddress);

@@ -4,18 +4,22 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.ReUtil;
 import cn.hutool.db.DbUtil;
 import com.iteaj.iot.tools.db.ParamValue;
+import com.iteaj.iot.tools.db.sql.SqlStatementUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.sql.DataSource;
 import java.sql.SQLException;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class SqlContext {
 
     private TaosSqlMeta meta;
 
     private static final String Insert = "insert into ";
+    private static final Pattern regex = Pattern.compile("\\$\\{([^}]*)\\}");
     private static Logger logger = LoggerFactory.getLogger(SqlContext.class);
 
     public SqlContext(TaosSqlMeta meta) {
@@ -95,15 +99,26 @@ public class SqlContext {
         String tableName = getMeta().getDataTableName();
 
         try {
-            if(entity instanceof Map) {
-                ReUtil.findAll("", tableName, 0);
-            } else {
-                // 解析数据表表名
+            // 解析数据表表名
+            Matcher matcher = regex.matcher(tableName);
+            while (matcher.find()) {
+                String fieldName = matcher.group(1);
+                String fieldValue = null;
+                if(entity instanceof Map) {
+                    Object o = ((Map<?, ?>) entity).get(fieldName);
+                    if(o != null) {
+                        fieldValue = o.toString();
+                    }
+                } else {
+                    fieldValue = meta.getFieldValue(fieldName, entity);
+                }
 
+                tableName = tableName.replace("${"+fieldName+"}", fieldValue);
             }
-            return "";
+
+            return tableName;
         } catch (Exception e) {
-            throw new TaosException("解析数据表名失败["+tableName+"], 解析上下文对象["+entity+"]");
+            throw new TaosException("解析数据表名失败["+tableName+"], 解析上下文对象["+entity+"]", e);
         }
     }
 
@@ -130,7 +145,7 @@ public class SqlContext {
         long start = System.currentTimeMillis();
         try {
             Object[] objects = Arrays.stream(context.getValues()).map(item -> item.getFieldValue()).toArray();
-            i = DbUtil.use(dataSource).execute(context.getSql().toString(), objects);
+            i = SqlStatementUtil.execute(dataSource.getConnection(), context.getSql().toString(), objects);
             writeLogger(context, null, start, size);
         } catch (SQLException e) {
             this.writeLogger(context, e, start, size);

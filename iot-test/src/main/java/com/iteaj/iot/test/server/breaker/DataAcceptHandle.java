@@ -192,7 +192,7 @@ public class DataAcceptHandle implements ServerProtocolHandle<DataAcceptProtocol
         }
 
         if(taosSqlManager != null) {
-            this.taosSqlMeta = new TaosSqlMeta("meters", "'t_'+#root.sn", fieldMetas);
+            this.taosSqlMeta = new TaosSqlMeta("meters", "t_${sn}", fieldMetas);
             this.taosSqlManager.register(this.taosSqlMeta);
         }
     }

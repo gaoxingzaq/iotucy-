@@ -23,13 +23,13 @@ public @interface STable {
     String value() default "";
 
     /**
-     * 数据表表名 使用SpEL表达式
+     * 数据表表名 使用${}取值
      * class TestEntity {
      *     private String sn;
      *     get set 省略
      * }
-     * 数据表名=前缀D + 设备编号, 那么SpEl表达式 = "'D'+#root.sn"
-     * @see TaosHandle#handle(Protocol) 返回值 = #root
+     * 数据表名=前缀D + 设备编号, 表达式 = "t_${sn}"
+     * @see TaosHandle#handle(Protocol)
      * @return
      */
     String table();

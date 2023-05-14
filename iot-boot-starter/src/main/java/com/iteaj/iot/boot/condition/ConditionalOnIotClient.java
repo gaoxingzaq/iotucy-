@@ -10,5 +10,5 @@ import java.lang.annotation.*;
 @Conditional(ConditionalOnIot.class)
 public @interface ConditionalOnIotClient {
 
-    String value() default "com.iteaj.iot.client.ClientComponentFactory";
+    String value() default "com.iteaj.iot.client.SocketClient";
 }

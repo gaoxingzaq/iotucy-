@@ -36,16 +36,11 @@ public abstract class ClientInitiativeSyncProtocol<C extends ClientMessage> exte
              * 获取对应的客户端 {@link #getClientKey()}
              */
             SocketClient client = getIotClient();
-            if(client.getChannel() == null || !client.getChannel().isActive()) {
-                this.setExecStatus(ExecStatus.offline).exec(getProtocolHandle());
-                return;
-            } else {
-                // 检查是否会出现死锁
-                syncDeadValidate(client);
+            // 检查是否会出现死锁
+            syncDeadValidate(client);
 
-                // 请求报文处理
-                requestMessageHandle(client);
-            }
+            // 请求报文处理
+            requestMessageHandle(client);
 
             synchronized (client) {
                 // 发起请求, 写出请求报文

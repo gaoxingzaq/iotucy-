@@ -67,7 +67,7 @@ public class BreakerDataHandle implements IotTestHandle {
         }
 
         try {
-            TimeUnit.SECONDS.sleep(1);
+            TimeUnit.SECONDS.sleep(3);
         } catch (InterruptedException e) {
             e.printStackTrace();
         }

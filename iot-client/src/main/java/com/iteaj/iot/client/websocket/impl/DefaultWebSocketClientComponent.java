@@ -21,13 +21,18 @@ public class DefaultWebSocketClientComponent extends WebSocketClientComponentAbs
 
     private DefaultWebSocketListenerManager listenerManager;
 
-    public DefaultWebSocketClientComponent(List<WebSocketClientListener> listeners) {
-        listenerManager = new DefaultWebSocketListenerManager(listeners);
+    public DefaultWebSocketClientComponent(DefaultWebSocketListenerManager listenerManager) {
+        this.listenerManager = listenerManager;
     }
 
-    public DefaultWebSocketClientComponent(MultiClientManager clientManager, List<WebSocketClientListener> listeners) {
+    public DefaultWebSocketClientComponent(DefaultWebSocketListenerManager listenerManager, WebSocketClientConnectProperties config) {
+        super(config);
+        this.listenerManager = listenerManager;
+    }
+
+    public DefaultWebSocketClientComponent(MultiClientManager clientManager, DefaultWebSocketListenerManager listenerManager) {
         super(null, clientManager);
-        listenerManager = new DefaultWebSocketListenerManager(listeners);
+        this.listenerManager = listenerManager;
     }
 
     @Override
@@ -63,6 +68,14 @@ public class DefaultWebSocketClientComponent extends WebSocketClientComponentAbs
     @Override
     protected ServerInitiativeProtocol instanceProtocol(DefaultWebSocketClientMessage message, ProtocolType type) {
         return null;
+    }
+
+    @Override
+    public void start(Object config) {
+        super.start(config);
+        this.listenerManager.getListeners().forEach(item -> {
+            this.createNewClientAndConnect(item.properties());
+        });
     }
 
     @Override

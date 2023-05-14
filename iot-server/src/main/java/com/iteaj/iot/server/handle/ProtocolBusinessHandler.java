@@ -1,16 +1,14 @@
 package com.iteaj.iot.server.handle;
 
 import com.iteaj.iot.*;
-import com.iteaj.iot.business.ProtocolHandleFactory;
 import com.iteaj.iot.client.ClientProxyServerProtocol;
 import com.iteaj.iot.event.ExceptionEvent;
 import com.iteaj.iot.event.ExceptionEventListener;
 import com.iteaj.iot.message.UnParseBodyMessage;
-import com.iteaj.iot.server.SocketServerComponent;
-import com.iteaj.iot.server.ServerComponentFactory;
-import com.iteaj.iot.server.ServerSocketProtocol;
-import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.protocol.NoneDealProtocol;
+import com.iteaj.iot.server.ServerSocketProtocol;
+import com.iteaj.iot.server.SocketServerComponent;
+import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.server.protocol.HeartbeatProtocol;
 import com.iteaj.iot.server.protocol.ServerInitiativeProtocol;
 import io.netty.channel.ChannelFutureListener;

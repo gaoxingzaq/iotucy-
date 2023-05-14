@@ -110,16 +110,13 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
              * 获取对应的客户端 {@link #getClientKey()}
              */
             SocketClient client = getIotClient();
-            if(client.getChannel() == null || !client.getChannel().isActive()) {
-                this.setExecStatus(ExecStatus.offline);
-            } else {
-                this.requestMessageHandle(client);
 
-                /**
-                 * 写报文
-                 */
-                writeAndFlush(client);
-            }
+            this.requestMessageHandle(client);
+
+            /**
+             * 写报文
+             */
+            writeAndFlush(client);
 
             // 写出失败或者连接不在线
             if(getExecStatus() != ExecStatus.success) {

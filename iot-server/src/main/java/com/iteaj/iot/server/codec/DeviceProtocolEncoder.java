@@ -2,7 +2,6 @@ package com.iteaj.iot.server.codec;
 
 import com.iteaj.iot.*;
 import com.iteaj.iot.event.ExceptionEvent;
-import com.iteaj.iot.server.ServerComponentFactory;
 import com.iteaj.iot.server.ServerSocketProtocol;
 import com.iteaj.iot.server.TcpServerComponent;
 import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;

@@ -40,42 +40,14 @@ public class IotClientConfiguration implements InitializingBean, ApplicationCont
     public static ApplicationContext applicationContext;
 
     private IotClientProperties properties;
-    public static ChannelManager deviceManager;
     protected final IotThreadManager threadManager;
-    private final ComponentFactory componentFactory;
-    private final ProtocolHandleFactory protocolHandleFactory;
 
     private Logger logger = LoggerFactory.getLogger(IotClientConfiguration.class);
 
-    public IotClientConfiguration(IotThreadManager threadManager, IotClientProperties properties
-            , ComponentFactory componentFactory, ProtocolHandleFactory protocolHandleFactory) {
+    public IotClientConfiguration(IotThreadManager threadManager, IotClientProperties properties) {
         this.properties = properties;
         this.threadManager = threadManager;
-        this.componentFactory = componentFactory;
-        this.protocolHandleFactory = protocolHandleFactory;
     }
-
-//    @Override
-//    public void run(ApplicationArguments args) throws Exception {
-//        /**
-//         * 只有在将客户端和服务端在同一个应用上下文的时候才会有设备管理
-//         */
-//        if(applicationContext.containsBean("deviceManager")) {
-//            IotClientConfiguration.deviceManager = applicationContext.getBean(ChannelManager.class);
-//        }
-//
-//        ClientComponentFactory instance = ClientComponentFactory.getInstance();
-//        // 启动所有客户端组件
-//        componentFactory.start(null);
-//
-//        // 启动超时管理器
-//        this.clientProtocolTimeoutManager.start(null);
-//
-//        // 所有组件启动完成
-//        instance.forEach(item -> item.finished());
-//
-//        logger.info("IOT客户端应用启动成功 启用组件数：{}", instance.getComponents().size());
-//    }
 
     @Override
     public void afterPropertiesSet() throws Exception { }
@@ -107,9 +79,8 @@ public class IotClientConfiguration implements InitializingBean, ApplicationCont
 
     @Bean
     @ConditionalOnBean(WebSocketClientListener.class)
-    public DefaultWebSocketClientComponent defaultWebSocketClientComponent(ObjectProvider<WebSocketClientListener> listeners) {
-        List<WebSocketClientListener> listenerList = listeners.stream().collect(Collectors.toList());
-        return new DefaultWebSocketClientComponent(listenerList);
+    public DefaultWebSocketClientComponent defaultWebSocketClientComponent(DefaultWebSocketListenerManager listenerManager) {
+        return new DefaultWebSocketClientComponent(listenerManager);
     }
 
     @Bean

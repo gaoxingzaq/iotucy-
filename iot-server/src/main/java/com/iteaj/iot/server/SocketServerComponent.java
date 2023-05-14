@@ -73,10 +73,8 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
             } else {
                 LOGGER.error("监听端口失败({}) 主机: {}:{} - 简介：{} - 异常信息: {}", getName(), host, port
                         , getDesc(), future.cause().getMessage(), future.cause());
-
-                throw new FrameworkException(future.cause());
             }
-        }).channel();
+        }).syncUninterruptibly().channel();
     }
 
     /**
@@ -263,8 +261,9 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
     @Override
     public void close() {
         if(this.getChannel() != null) {
-            this.getChannel().close()
-                    .addListener(future -> ServerComponentFactory.getInstance().remove(getMessageClass()));
+            this.getChannel()
+                    .close()
+                    .syncUninterruptibly();
         }
     }
 }

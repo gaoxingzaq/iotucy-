@@ -4,15 +4,15 @@ import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.IotSocketServer;
 import com.iteaj.iot.server.ServerComponent;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class DefaultComponentFactory implements ComponentFactory {
 
+    private Logger logger = LoggerFactory.getLogger(getClass());
     private Map<String, FrameworkComponent> portMaps = new HashMap<>();
     private static ComponentFactory componentFactory = new DefaultComponentFactory();
     private Map<Class<? extends Message>, FrameworkComponent> messageComponentMap = new HashMap(8);
@@ -99,9 +99,31 @@ public class DefaultComponentFactory implements ComponentFactory {
 
     @Override
     public void start(Object config) {
-        messageComponentMap.values().forEach(component -> {
-            component.start(config);
-        });
+        Collection<FrameworkComponent> components = messageComponentMap.values();
+
+        // 先启用所有服务端组件
+        components.stream()
+                .filter(item -> item instanceof ServerComponent)
+                .forEach(component -> {
+                    try {
+                        component.start(config);
+                    } catch (Exception e) {
+                        components.remove(component);
+                        logger.error("启动服务端组件失败({})", component.getName(), e);
+                    }
+                });
+
+        // 再启用客户端组件
+        components.stream()
+                .filter(item -> item instanceof ClientComponent)
+                .forEach(component -> {
+                    try {
+                        component.start(config);
+                    } catch (Exception e) {
+                        components.remove(component);
+                        logger.error("启动客户端组件失败({})", component.getName(), e);
+                    }
+                });
     }
 
     @Override

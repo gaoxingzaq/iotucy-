@@ -114,7 +114,7 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
 
                 new DefaultMqttPublishProtocol("iteaj/subscription/create".getBytes(StandardCharsets.UTF_8), "iteaj/subscription/create/68").request();
                 new DefaultMqttPublishProtocol("iteaj/subscription/newAdd".getBytes(StandardCharsets.UTF_8), "iteaj/subscription/newAdd/68").request();
-            }, 20, TimeUnit.SECONDS);
+            }, 5, TimeUnit.SECONDS);
         }
 
         DefaultMqttConnectProperties willTopicConfig = new DefaultMqttConnectProperties("WillTopicByNotRetain", null);
@@ -161,14 +161,16 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
         );
         TimeUnit.SECONDS.sleep(3);
         willClient.disconnect(); // 断线移除测试
-        retainWillClient.disconnect(false); // 断线重连测试
+        retainWillClient.disconnect(false).syncUninterruptibly(); // 断线重连测试
 
         // 测试最多发送一次报文
         new DefaultMqttPublishProtocol(AT_MOST_ONCE_TOPIC.getBytes(), MqttQoS.AT_MOST_ONCE, AT_MOST_ONCE_TOPIC).request(retainWillClient.getConfig());
+
+        TimeUnit.SECONDS.sleep(5);
     }
 
     @Override
     public int getOrder() {
-        return 1000 * 30;
+        return 1000 * 60;
     }
 }

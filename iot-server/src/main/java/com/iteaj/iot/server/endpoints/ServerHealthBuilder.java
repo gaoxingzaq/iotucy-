@@ -2,7 +2,6 @@ package com.iteaj.iot.server.endpoints;
 
 import com.iteaj.iot.ChannelManager;
 import com.iteaj.iot.FrameworkManager;
-import com.iteaj.iot.server.ServerComponentFactory;
 import com.iteaj.iot.server.TcpServerComponent;
 import com.iteaj.iot.server.udp.UdpServerComponent;
 import com.sun.management.OperatingSystemMXBean;

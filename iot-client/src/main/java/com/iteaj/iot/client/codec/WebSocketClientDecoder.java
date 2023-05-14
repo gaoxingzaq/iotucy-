@@ -45,7 +45,8 @@ public class WebSocketClientDecoder extends SimpleChannelInboundHandler<Object> 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, Object msg) throws Exception {
         if(msg instanceof HttpResponse) {
-            if(((HttpResponse) msg).decoderResult() == DecoderResult.SUCCESS) {
+            DecoderResult result = ((HttpResponse) msg).decoderResult();
+            if(result.isSuccess()) {
                 this.handshaker.processHandshake(ctx.channel(), (HttpResponse) msg).addListener(future -> {
                     if(future.isSuccess()) {
                         SocketMessage message = createMessage(Message.EMPTY);

@@ -51,8 +51,6 @@ public class DefaultWebSocketListenerManager implements LifeCycle {
                 properties.bindListener(item);
                 listenerConfig.add(properties);
                 uriListenerMap.put(authority + path, item);
-            } else {
-                throw new WebSocketException("uri["+authority+path+"]已经注册了监听器["+listener.getClass().getSimpleName()+"]");
             }
         });
     }
