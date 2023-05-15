@@ -1,5 +1,6 @@
 package com.iteaj.iot.server;
 
+import com.iteaj.iot.PortType;
 import com.iteaj.iot.config.ConnectProperties;
 
 public abstract class AbstractTcpServer implements IotSocketServer {
@@ -15,4 +16,8 @@ public abstract class AbstractTcpServer implements IotSocketServer {
         return this.config;
     }
 
+    @Override
+    public PortType getPortType() {
+        return PortType.Tcp;
+    }
 }

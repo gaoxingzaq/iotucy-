@@ -101,13 +101,23 @@ public class FrameworkManager {
     }
 
     /**
-     * 通过端口号获取组件
+     * 通过端口号获取Tcp组件
      * @param port
      * @param <T>
      * @return
      */
-    public static <T extends ServerComponent> T getComponent(Integer port) {
-        return (T) getFrameworkManager().componentFactory.get(port);
+    public static <T extends ServerComponent> T getTcpComponent(Integer port) {
+        return (T) getFrameworkManager().componentFactory.get(PortType.Tcp, port);
+    }
+
+    /**
+     * 通过端口号获取Udp组件
+     * @param port
+     * @param <T>
+     * @return
+     */
+    public static <T extends ServerComponent> T getUdpComponent(Integer port) {
+        return (T) getFrameworkManager().componentFactory.get(PortType.Udp, port);
     }
 
     /**

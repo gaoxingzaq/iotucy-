@@ -44,7 +44,7 @@ public class OmronComponent extends TcpClientComponent<OmronMessage> {
      * @return
      */
     @Override
-    protected ServerInitiativeProtocol instanceProtocol(OmronMessage message, ProtocolType type) {
+    protected ServerInitiativeProtocol doGetProtocol(OmronMessage message, ProtocolType type) {
         return null;
     }
 }

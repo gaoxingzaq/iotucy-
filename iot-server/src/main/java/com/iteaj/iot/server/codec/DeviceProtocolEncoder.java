@@ -75,8 +75,8 @@ public class DeviceProtocolEncoder extends MessageToMessageEncoder<ServerSocketP
 
         if(logger.isTraceEnabled()) {
             Message.MessageHead head = message.getHead();
-            logger.trace("平台报文编码 {} - 设备编号：{} - messageId: {}, 报文: {}"
-                    , desc, head.getEquipCode(), head.getMessageId(), message);
+            logger.debug("服务端主动协议 平台请求客户端 - 客户端编号: {} - 协议类型: {} - messageId: {} - 报文: {}",
+                    head.getEquipCode(), head.getType(), head.getMessageId(), message);
         }
         return message;
     }

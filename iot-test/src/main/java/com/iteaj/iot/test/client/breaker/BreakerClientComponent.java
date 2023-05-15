@@ -29,7 +29,7 @@ public class BreakerClientComponent extends LengthFieldBasedFrameClientComponent
     }
 
     @Override
-    protected ServerInitiativeProtocol instanceProtocol(BreakerClientMessage message, ProtocolType type) {
+    protected ServerInitiativeProtocol doGetProtocol(BreakerClientMessage message, ProtocolType type) {
         return null;
     }
 

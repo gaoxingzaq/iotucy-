@@ -39,7 +39,7 @@ public class TestLineBasedFrameDecoderComponent extends LineBasedFrameDecoderSer
     }
 
     @Override
-    protected ClientInitiativeProtocol<LineMessage> instanceProtocol(LineMessage message, ProtocolType type) {
+    protected ClientInitiativeProtocol<LineMessage> doGetProtocol(LineMessage message, ProtocolType type) {
         return null;
     }
 

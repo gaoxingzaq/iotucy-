@@ -56,7 +56,7 @@ public class MutualClientTestComponent extends TcpClientComponent<MutualClientMe
     }
 
     @Override
-    protected ServerInitiativeProtocol instanceProtocol(MutualClientMessage message, ProtocolType type) {
+    protected ServerInitiativeProtocol doGetProtocol(MutualClientMessage message, ProtocolType type) {
         return null;
     }
 }

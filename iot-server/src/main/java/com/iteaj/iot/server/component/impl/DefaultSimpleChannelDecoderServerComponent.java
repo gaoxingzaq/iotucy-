@@ -37,7 +37,7 @@ public class DefaultSimpleChannelDecoderServerComponent extends SimpleChannelDec
     }
 
     @Override
-    protected ClientInitiativeProtocol<DefaultSimpleServerMessage> instanceProtocol(DefaultSimpleServerMessage message, ProtocolType type) {
+    protected ClientInitiativeProtocol<DefaultSimpleServerMessage> doGetProtocol(DefaultSimpleServerMessage message, ProtocolType type) {
         return null;
     }
 

@@ -36,7 +36,7 @@ public class TestFixedLengthDecoderComponent extends FixedLengthFrameDecoderServ
     }
 
     @Override
-    protected ClientInitiativeProtocol<FixedLengthServerMessage> instanceProtocol(FixedLengthServerMessage message, ProtocolType type) {
+    protected ClientInitiativeProtocol<FixedLengthServerMessage> doGetProtocol(FixedLengthServerMessage message, ProtocolType type) {
         return null;
     }
 

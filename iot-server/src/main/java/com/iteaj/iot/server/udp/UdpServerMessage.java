@@ -16,6 +16,25 @@ public abstract class UdpServerMessage extends ServerMessage implements UdpMessa
         super(message);
     }
 
+    /**
+     * 报文头必须指定设备编号
+     * @see UdpMessageHead#getEquipCode()
+     * @param head
+     */
+    public UdpServerMessage(UdpMessageHead head) {
+        super(head);
+    }
+
+    /**
+     * 报文头必须指定设备编号
+     * @see UdpMessageHead#getEquipCode()
+     * @param head
+     * @param body
+     */
+    public UdpServerMessage(UdpMessageHead head, UdpMessageBody body) {
+        super(head, body);
+    }
+
     public UdpServerMessage(byte[] message, InetSocketAddress recipient) {
         this(new UdpMessageHead(message), recipient);
     }

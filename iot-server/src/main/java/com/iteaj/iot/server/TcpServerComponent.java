@@ -2,6 +2,7 @@ package com.iteaj.iot.server;
 
 import com.iteaj.iot.ChannelManager;
 import com.iteaj.iot.IotThreadManager;
+import com.iteaj.iot.PortType;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.codec.adapter.SocketMessageDecoderDelegation;
 import com.iteaj.iot.codec.filter.CombinedFilter;
@@ -51,14 +52,12 @@ public abstract class TcpServerComponent<M extends ServerMessage> extends Socket
                 @Override
                 public void initChannel(SocketChannel ch) throws Exception {
                     ChannelPipeline p = ch.pipeline();
-
-                    int port = ch.parent().localAddress().getPort();
-                    TcpServerComponent.this.doInitChildChannel(ch, p, port);
+                    TcpServerComponent.this.doInitChildChannel(p);
                 }
             });
     }
 
-    protected void doInitChildChannel(SocketChannel ch, ChannelPipeline p, int port) {
+    protected void doInitChildChannel(ChannelPipeline p) {
         TcpServerComponent serverComponent = this;
 
         // 设置编码器
@@ -104,5 +103,10 @@ public abstract class TcpServerComponent<M extends ServerMessage> extends Socket
     @Override
     protected ChannelManager createDeviceManager() {
         return new TcpDeviceManager(getName(), IotThreadManager.instance().getDeviceManageEventExecutor());
+    }
+
+    @Override
+    public PortType getPortType() {
+        return PortType.Tcp;
     }
 }

@@ -69,7 +69,7 @@ public class MqttClientTestComponent extends MqttClientComponent<MqttClientTestM
     }
 
     @Override
-    protected ServerInitiativeProtocol instanceProtocol(MqttClientTestMessage message, ProtocolType type) {
+    protected ServerInitiativeProtocol doGetProtocol(MqttClientTestMessage message, ProtocolType type) {
         return null;
     }
 }

@@ -59,7 +59,7 @@ public class MqttGatewayComponent extends MqttClientComponent<MqttGatewayMessage
     }
 
     @Override
-    protected ServerInitiativeProtocol instanceProtocol(MqttGatewayMessage message, ProtocolType type) {
+    protected ServerInitiativeProtocol doGetProtocol(MqttGatewayMessage message, ProtocolType type) {
         return null;
     }
 }

@@ -66,7 +66,7 @@ public class DefaultWebSocketClientComponent extends WebSocketClientComponentAbs
     }
 
     @Override
-    protected ServerInitiativeProtocol instanceProtocol(DefaultWebSocketClientMessage message, ProtocolType type) {
+    protected ServerInitiativeProtocol doGetProtocol(DefaultWebSocketClientMessage message, ProtocolType type) {
         return null;
     }
 

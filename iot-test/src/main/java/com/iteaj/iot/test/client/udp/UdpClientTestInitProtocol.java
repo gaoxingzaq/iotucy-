@@ -7,9 +7,15 @@ import com.iteaj.iot.test.TestProtocolType;
 
 public class UdpClientTestInitProtocol extends ClientInitiativeProtocol<UdpClientTestMessage> {
 
+    private byte[] message;
+
+    public UdpClientTestInitProtocol(byte[] message) {
+        this.message = message;
+    }
+
     @Override
     protected UdpClientTestMessage doBuildRequestMessage() {
-        return new UdpClientTestMessage(new DefaultMessageHead("123456", protocolType()));
+        return new UdpClientTestMessage(new DefaultMessageHead("123456", protocolType(), this.message));
     }
 
     @Override

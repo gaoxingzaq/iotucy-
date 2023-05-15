@@ -61,7 +61,7 @@ public class ModbusTcpClientComponent<M extends ModbusTcpClientMessage> extends 
      * @return
      */
     @Override
-    protected ServerInitiativeProtocol instanceProtocol(M message, ProtocolType type) {
+    protected ServerInitiativeProtocol doGetProtocol(M message, ProtocolType type) {
         return null;
     }
 

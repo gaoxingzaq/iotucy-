@@ -6,20 +6,27 @@ import com.iteaj.iot.message.DefaultMessageHead;
 
 public class UdpMessageHead extends DefaultMessageHead {
 
-    public UdpMessageHead() {
-        super(Message.EMPTY);
-    }
-
     public UdpMessageHead(byte[] message) {
         super(message);
     }
 
-    public UdpMessageHead(ProtocolType type) {
-        super(null, null, type);
+    public UdpMessageHead(String equipCode, byte[] message) {
+        this(equipCode, null, message);
+    }
+
+    public UdpMessageHead(String equipCode, ProtocolType type) {
+        super(equipCode, type);
+    }
+
+    public UdpMessageHead(String equipCode, ProtocolType type, byte[] message) {
+        super(equipCode, type, message);
     }
 
     public UdpMessageHead(String equipCode, String messageId, ProtocolType type) {
         super(equipCode, messageId, type);
     }
 
+    public UdpMessageHead(String equipCode, String messageId, ProtocolType type, byte[] message) {
+        super(equipCode, messageId, type, message);
+    }
 }

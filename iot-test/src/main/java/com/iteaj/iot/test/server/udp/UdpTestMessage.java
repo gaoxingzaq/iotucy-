@@ -31,6 +31,7 @@ public class UdpTestMessage extends UdpServerMessage {
 
     @Override
     protected UdpMessageHead doBuild(byte[] message) {
-        return new UdpMessageHead(message);
+        String deviceSn = getSender().toString();
+        return new UdpMessageHead(deviceSn, message);
     }
 }

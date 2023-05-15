@@ -4,6 +4,7 @@ import com.iteaj.iot.FrameworkManager;
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.server.SocketServerComponent;
 import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
+import com.iteaj.iot.server.udp.UdpIdleState;
 import com.iteaj.iot.udp.UdpMessageHead;
 import com.iteaj.iot.udp.UdpProtocolException;
 import io.netty.channel.ChannelFuture;
@@ -60,6 +61,22 @@ public class DefaultUdpServerProtocol extends ClientInitiativeProtocol<DefaultUd
     /**
      * 写报文到指定客户端
      * @param message 要发送的内容
+     * @param deviceSn 设备编号
+     * @return
+     */
+    public static ChannelFuture write(byte[] message, String deviceSn) {
+        SocketServerComponent serverComponent = FrameworkManager.getComponent(DefaultUdpServerMessage.class);
+        if(serverComponent instanceof DefaultUdpServerComponent) {
+            return ((DefaultUdpServerComponent) serverComponent)
+                    .writeAndFlush(deviceSn, new DefaultUdpServerMessage(message)).get();
+        } else {
+            throw new UdpProtocolException("未找到组件["+DefaultUdpServerComponent.class.getSimpleName()+"]");
+        }
+    }
+
+    /**
+     * 写报文到指定客户端
+     * @param message 要发送的内容
      * @param recipient 客户端地址
      * @return
      */
@@ -67,7 +84,7 @@ public class DefaultUdpServerProtocol extends ClientInitiativeProtocol<DefaultUd
         SocketServerComponent serverComponent = FrameworkManager.getComponent(DefaultUdpServerMessage.class);
         if(serverComponent instanceof DefaultUdpServerComponent) {
             return ((DefaultUdpServerComponent) serverComponent)
-                    .getChannel().writeAndFlush(new DefaultUdpServerMessage(message, recipient));
+                    .writeAndFlush(null, new DefaultUdpServerMessage(message, recipient)).get();
         } else {
             throw new UdpProtocolException("未找到组件["+DefaultUdpServerComponent.class.getSimpleName()+"]");
         }
@@ -84,7 +101,7 @@ public class DefaultUdpServerProtocol extends ClientInitiativeProtocol<DefaultUd
         SocketServerComponent serverComponent = FrameworkManager.getComponent(DefaultUdpServerMessage.class);
         if(serverComponent instanceof DefaultUdpServerComponent) {
             return ((DefaultUdpServerComponent) serverComponent)
-                    .getChannel().writeAndFlush(new DefaultUdpServerMessage(new UdpMessageHead(message), sender, recipient));
+                    .writeAndFlush(null, new DefaultUdpServerMessage(new UdpMessageHead(message), sender, recipient)).get();
         } else {
             throw new UdpProtocolException("未找到组件["+DefaultUdpServerComponent.class.getSimpleName()+"]");
         }

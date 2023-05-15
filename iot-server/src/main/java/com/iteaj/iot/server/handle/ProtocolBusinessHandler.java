@@ -126,7 +126,7 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
         String equipCode = o == null ? null : (String) o;
 
         InetSocketAddress address = (InetSocketAddress)ctx.channel().localAddress();
-        final SocketServerComponent serverComponent = FrameworkManager.getComponent(address.getPort());
+        final SocketServerComponent serverComponent = FrameworkManager.getTcpComponent(address.getPort());
 
         logger.error("协议异常({}) - 客户端编号: {} - 错误信息: {} - 处理方式：创建监听器[{}]监听异常事件({})"
                 , serverComponent.getName(), equipCode, cause.getMessage()

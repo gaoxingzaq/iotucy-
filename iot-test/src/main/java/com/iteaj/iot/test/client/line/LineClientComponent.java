@@ -34,7 +34,7 @@ public class LineClientComponent extends SingleTcpClientComponent<LineClientMess
     }
 
     @Override
-    protected ServerInitiativeProtocol instanceProtocol(LineClientMessage message, ProtocolType type) {
+    protected ServerInitiativeProtocol doGetProtocol(LineClientMessage message, ProtocolType type) {
         return null;
     }
 

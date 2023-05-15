@@ -50,8 +50,8 @@ public class DefaultComponentFactory implements ComponentFactory {
     }
 
     @Override
-    public FrameworkComponent get(Integer port) {
-        return portMaps.get(port.toString());
+    public FrameworkComponent get(PortType type, Integer port) {
+        return portMaps.get(type.name() + ":" + port);
     }
 
     @Override
@@ -73,7 +73,8 @@ public class DefaultComponentFactory implements ComponentFactory {
     public void register(FrameworkComponent component) {
         if(component instanceof IotSocketServer) {
             ConnectProperties config = ((IotSocketServer) component).config();
-            FrameworkComponent frameworkComponent = portMaps.get(config.getPort().toString());
+            PortType portType = ((IotSocketServer) component).getPortType();
+            FrameworkComponent frameworkComponent = this.get(portType, config.getPort());
             // 已经有相同的端口
             if(frameworkComponent != null) {
                 throw new FrameworkException(frameworkComponent.getName()
@@ -83,7 +84,7 @@ public class DefaultComponentFactory implements ComponentFactory {
             if(config.getPort() <= 0 || config.getPort() > 65535)
                 throw new IllegalArgumentException("服务端组件(" + component.getName() + ")使用错误的端口: " + config.getPort());
 
-            portMaps.put(config.getPort().toString(), component);
+            portMaps.put(portType.name() + ":" + config.getPort(), component);
         }
 
         Class<? extends Message> messageClass = component.getMessageClass();

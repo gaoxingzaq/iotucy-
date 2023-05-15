@@ -1,6 +1,7 @@
 package com.iteaj.iot.server.manager;
 
 import com.iteaj.iot.*;
+import com.iteaj.iot.client.UnWritableProtocolException;
 import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.SocketServerComponent;
 import io.netty.channel.Channel;
@@ -42,18 +43,10 @@ public class TcpDeviceManager extends DefaultChannelGroup implements ChannelMana
         this.executor = executor;
     }
 
-    /**
-     * 获取一个设备管理实例
-     * @return
-     */
-    public static ChannelManager getInstance(Class<? extends ServerMessage> clazz){
-        return  ((SocketServerComponent<ServerMessage, ReferenceCounted>)FrameworkManager.getComponent(clazz)).getDeviceManager();
-    }
-
     @Override
-    public boolean add(String equipCode, Channel channel) {
+    public Channel add(String equipCode, Channel channel) {
         this.add(channel);
-        return clientChannels.putIfAbsent(equipCode, channel) == null;
+        return clientChannels.putIfAbsent(equipCode, channel);
     }
 
     @Override
@@ -153,11 +146,13 @@ public class TcpDeviceManager extends DefaultChannelGroup implements ChannelMana
 
             Channel channel = find(equipCode);
             if(null == channel) {
-                throw new IllegalStateException("无此设备或设备断线["+equipCode+"]");
+                return Optional.empty();
             } else if(!channel.isActive()) { // 设备已经取消注册, 删除设备
                 remove(equipCode);
-                logger.warn("设备在线管理({}) 设备断线 - 设备编号: {} - 已连接：{} - 已注册：{}", this.name(), equipCode, size(), useSize());
-                return Optional.of(channel.newFailedFuture(new ProtocolException("设备断线["+equipCode+"]")));
+                return Optional.of(channel.newFailedFuture(NotDeviceException.DEFAULT));
+            } else if(!channel.isWritable()) {
+                return Optional.of(channel.newFailedFuture(new UnWritableProtocolException(msg
+                        , channel.bytesBeforeWritable(), channel.bytesBeforeUnwritable())));
             }
 
             return Optional.of(channel.writeAndFlush(msg));
@@ -174,12 +169,15 @@ public class TcpDeviceManager extends DefaultChannelGroup implements ChannelMana
 
         Channel channel = find(equipCode);
         if(null == channel) {
-            throw new IllegalStateException("无此设备或设备断线["+equipCode+"]");
+            return Optional.empty();
         } else if(!channel.isActive()) { // 设备已经取消注册, 删除设备
             remove(equipCode);
             logger.warn("设备在线管理({}) 设备断线 - 设备编号: {} - 已连接：{} - 已注册：{} - 协议: {}"
                     , this.name(), equipCode, this.size(), this.useSize(), protocol.protocolType());
-            return Optional.of(channel.newFailedFuture(new ProtocolException("设备断线["+equipCode+"]")));
+            return Optional.of(channel.newFailedFuture(NotDeviceException.DEFAULT));
+        } else if(!channel.isWritable()) {
+            return Optional.of(channel.newFailedFuture(new UnWritableProtocolException(protocol
+                    , channel.bytesBeforeWritable(), channel.bytesBeforeUnwritable())));
         }
 
         return Optional.of(channel.writeAndFlush(protocol));

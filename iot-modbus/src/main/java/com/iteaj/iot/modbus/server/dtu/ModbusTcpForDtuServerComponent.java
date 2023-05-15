@@ -50,7 +50,7 @@ public class ModbusTcpForDtuServerComponent<M extends ModbusTcpForDtuMessage> ex
     }
 
     @Override
-    protected ClientInitiativeProtocol<M> instanceProtocol(M message, ProtocolType type) {
+    protected ClientInitiativeProtocol<M> doGetProtocol(M message, ProtocolType type) {
         return null;
     }
 

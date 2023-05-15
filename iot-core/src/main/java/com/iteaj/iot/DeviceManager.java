@@ -34,5 +34,5 @@ public interface DeviceManager<T> {
      * @param device 对应的连接
      * @return
      */
-    boolean add(String equipCode, T device);
+    T add(String equipCode, T device);
 }

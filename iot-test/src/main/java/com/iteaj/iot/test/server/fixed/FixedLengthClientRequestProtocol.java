@@ -2,6 +2,7 @@ package com.iteaj.iot.test.server.fixed;
 
 import cn.hutool.core.util.RandomUtil;
 import com.iteaj.iot.ChannelManager;
+import com.iteaj.iot.FrameworkManager;
 import com.iteaj.iot.Message;
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.server.manager.TcpDeviceManager;
@@ -22,8 +23,7 @@ public class FixedLengthClientRequestProtocol extends ClientInitiativeProtocol<F
         Message.MessageHead head = requestMessage().getHead();
         String equipCode = head.getEquipCode();
         String messageId = head.getMessageId();
-        ChannelManager instance = TcpDeviceManager.getInstance(FixedLengthServerMessage.class);
-        return MessageCreator.buildFixedLengthServerMessage(equipCode, messageId, instance.useSize(), head.getType());
+        return MessageCreator.buildFixedLengthServerMessage(equipCode, messageId, FrameworkManager.getUseTcp(), head.getType());
     }
 
     @Override

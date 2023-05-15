@@ -47,7 +47,7 @@ public class UdpServerProtocolEncoder extends ChannelOutboundHandlerAdapter {
                     if(((ProtocolPreservable) protocol).isRelation()){
                         final long timeout = ((ProtocolPreservable) protocol).getTimeout();
 
-                        UdpServerComponent serverComponent = FrameworkManager.getComponent(message.getClass());
+                        UdpServerComponent serverComponent = FrameworkManager.getServerComponent(message.getClass());
                         serverComponent.protocolFactory().add((String) ((ProtocolPreservable) protocol).relationKey(), protocol, timeout);
                     }
 

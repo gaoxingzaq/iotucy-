@@ -49,7 +49,7 @@ public class SiemensS7Component extends TcpClientComponent<SiemensS7Message> {
      * @return
      */
     @Override
-    protected ServerInitiativeProtocol instanceProtocol(SiemensS7Message message, ProtocolType type) {
+    protected ServerInitiativeProtocol doGetProtocol(SiemensS7Message message, ProtocolType type) {
         return null;
     }
 }

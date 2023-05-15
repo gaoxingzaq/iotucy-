@@ -45,7 +45,7 @@ public class ProxyClientComponent extends TcpClientComponent<ProxyClientMessage>
     }
 
     @Override
-    protected ServerInitiativeProtocol instanceProtocol(ProxyClientMessage message, ProtocolType type) {
+    protected ServerInitiativeProtocol doGetProtocol(ProxyClientMessage message, ProtocolType type) {
         return null;
     }
 }

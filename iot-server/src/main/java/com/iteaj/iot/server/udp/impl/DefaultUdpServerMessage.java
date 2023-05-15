@@ -12,6 +12,14 @@ public class DefaultUdpServerMessage extends UdpServerMessage {
         super(message);
     }
 
+    public DefaultUdpServerMessage(UdpMessageHead head) {
+        super(head);
+    }
+
+    public DefaultUdpServerMessage(UdpMessageHead head, UdpMessageBody body) {
+        super(head, body);
+    }
+
     public DefaultUdpServerMessage(byte[] message, InetSocketAddress recipient) {
         super(message, recipient);
     }
@@ -34,6 +42,7 @@ public class DefaultUdpServerMessage extends UdpServerMessage {
 
     @Override
     protected UdpMessageHead doBuild(byte[] message) {
-        return new UdpMessageHead();
+        String deviceSn = getSender().toString();
+        return new UdpMessageHead(deviceSn, message);
     }
 }

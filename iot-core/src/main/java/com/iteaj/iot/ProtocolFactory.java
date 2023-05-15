@@ -1,8 +1,6 @@
 package com.iteaj.iot;
 
 
-import com.iteaj.iot.protocol.NoneDealProtocol;
-
 /**
  * <p>协议工厂</p>
  * Create Date By 2020-09-18
@@ -43,7 +41,7 @@ public abstract class ProtocolFactory<T extends SocketMessage> implements IotPro
 
         // 实例化一个服务端主动请求协议对象
         ProtocolType type = message.getHead().getType();
-        return instanceProtocol(message, type);
+        return doGetProtocol(message, type);
     }
 
     /**
@@ -52,7 +50,7 @@ public abstract class ProtocolFactory<T extends SocketMessage> implements IotPro
      * @param message
      * @return
      */
-    protected abstract AbstractProtocol<T> instanceProtocol(T message, ProtocolType type);
+    protected abstract AbstractProtocol<T> doGetProtocol(T message, ProtocolType type);
 
     @Override
     public AbstractProtocol get(String key) {

@@ -10,6 +10,7 @@ import com.iteaj.iot.proxy.ProxyClientResponseBody;
 import com.iteaj.iot.proxy.ProxyServerMessage;
 import com.iteaj.iot.server.*;
 import com.iteaj.iot.server.manager.TcpDeviceManager;
+import com.iteaj.iot.server.udp.UdpDeviceManager;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 
@@ -136,13 +137,20 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
                 throw new IllegalStateException("获取不到["+responseMessage().getClass().getSimpleName()+"]对应的组件");
             }
 
-            // 获取并校验设备连接
-            Channel channel = (Channel) component.getDeviceManager().find(getEquipCode());
-            if(channel == null || !channel.isActive()) {
-                this.setExecStatus(ExecStatus.offline);
-                // 设备不在线, 直接执行业务
-                exec(getProtocolHandle());
-                return;
+            Channel channel;
+            if(component instanceof TcpServerComponent) {
+                // 获取并校验设备连接
+                channel = (Channel) component.getDeviceManager().find(getEquipCode());
+                if(channel instanceof Channel) {
+                    if(!channel.isActive()) {
+                        this.setExecStatus(ExecStatus.offline);
+                        // 设备不在线, 直接执行业务
+                        exec(getProtocolHandle());
+                        return;
+                    }
+                }
+            } else {
+                channel = ((UdpDeviceManager) component.getDeviceManager()).getChannel();
             }
 
             this.requestMessageHandle(component, channel);
@@ -155,6 +163,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
 
             /**
              * 同步请求阻塞线程等待
+             * 此处的同步是指让调用线程阻塞, 等待设备响应回调之后解锁{@link #releaseLock()}
              * @see #getTimeout() 等待超时
              */
             if(isSyncRequest()) {
@@ -197,20 +206,32 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
      */
     protected ExecStatus writeAndFlush(SocketServerComponent component) throws InterruptedException {
         ExecStatus result = getExecStatus();
-        ChannelFuture future = (ChannelFuture) component.writeAndFlush(getEquipCode(), this).get();
+        ChannelFuture future = (ChannelFuture) component
+                .writeAndFlush(getEquipCode(), this).orElse(null);
 
-        if(!future.await(getTimeout(), TimeUnit.MILLISECONDS)) {
-            this.setReason("请求超时");
-            setExecStatus(result = ExecStatus.timeout);
+        if(future == null) {
+            this.setReason("设备不在线");
+            setExecStatus(ExecStatus.offline);
+            return getExecStatus();
         }
 
-        if(!future.isSuccess()) {
-            this.setExecStatus(result = ExecStatus.fail);
-            this.setReason(future.cause() != null ? future.cause().getMessage() : "请求失败");
-        } else if(logger.isDebugEnabled()){
-            M message = requestMessage();
-            logger.debug("服务端主动协议 平台请求客户端 - 客户端编号: {} - 协议类型: {} - messageId: {} - 报文: {}",
-                    getEquipCode(), protocolType(), message.getHead().getMessageId(), message);
+        if(future.isDone()) {
+            Throwable cause = future.cause();
+            if(cause instanceof NotDeviceException) {
+                this.setReason("设备不在线");
+                setExecStatus(ExecStatus.offline);
+                return getExecStatus();
+            }
+        } else {
+            if(!future.await(getTimeout(), TimeUnit.MILLISECONDS)) {
+                this.setReason("请求超时");
+                setExecStatus(result = ExecStatus.timeout);
+            }
+
+            if(!future.isSuccess()) {
+                this.setExecStatus(result = ExecStatus.fail);
+                this.setReason(future.cause() != null ? future.cause().getMessage() : "请求失败");
+            }
         }
 
         return result;
@@ -223,7 +244,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
      */
     protected void syncDeadValidate(Channel channel) {
         if(channel.eventLoop().inEventLoop()) {
-            throw new IllegalThreadStateException("同步线程和工作线程相同将导致死锁");
+            throw new IllegalThreadStateException("调用线程和工作线程相同将导致死锁");
         }
     }
 
@@ -289,6 +310,11 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
         return null;
     }
 
+    @Override
+    public String getEquipCode() {
+        return super.getEquipCode();
+    }
+
     public boolean isClientStart() {
         return clientStart;
     }
@@ -345,8 +371,8 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
             clientProxyServerProtocol.setResponseMessage(responseMessage);
 
             // 写出报文到客户端
-            Optional<ChannelFuture> optional = TcpDeviceManager.getInstance(ProxyServerMessage.class)
-                    .writeAndFlush(clientProxyServerProtocol.getEquipCode(), clientProxyServerProtocol);
+            SocketServerComponent serverComponent = FrameworkManager.getServerComponent(ProxyServerMessage.class);
+            Optional<ChannelFuture> optional = serverComponent.writeAndFlush(clientProxyServerProtocol.getEquipCode(), clientProxyServerProtocol);
             optional.orElseThrow(() -> new ProtocolException("应答代理客户端失败, 掉线或者不存在["+clientProxyServerProtocol.getEquipCode()+"]")).addListener(future -> {
                 String msg = future.isSuccess() ? "成功" : "失败";
                 if(logger.isDebugEnabled()) {

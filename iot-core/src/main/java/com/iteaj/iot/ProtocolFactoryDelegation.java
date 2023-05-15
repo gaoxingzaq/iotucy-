@@ -15,7 +15,7 @@ public class ProtocolFactoryDelegation<M extends SocketMessage> extends Protocol
     }
 
     @Override
-    protected AbstractProtocol<M> instanceProtocol(M message, ProtocolType type) {
+    protected AbstractProtocol<M> doGetProtocol(M message, ProtocolType type) {
         return null;
     }
 }

@@ -1,9 +1,6 @@
 package com.iteaj.iot.server.handle;
 
-import com.iteaj.iot.ChannelManager;
-import com.iteaj.iot.CoreConst;
-import com.iteaj.iot.FrameworkManager;
-import com.iteaj.iot.Message;
+import com.iteaj.iot.*;
 import com.iteaj.iot.codec.filter.CombinedFilter;
 import com.iteaj.iot.codec.filter.RegisterParams;
 import com.iteaj.iot.event.ClientStatus;
@@ -69,7 +66,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
             SocketServerComponent component = FrameworkManager
                     .getServerComponent((Class<? extends ServerMessage>) msg.getClass());
 
-            ChannelManager deviceManager = component.getDeviceManager();
+            ChannelManager deviceManager = (ChannelManager)component.getDeviceManager();
 
             // 注册设备编号
             CombinedFilter filter = component.getFilter();
@@ -134,12 +131,12 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
     public void channelActive(ChannelHandlerContext ctx) throws Exception {
         Channel channel = ctx.channel();
         InetSocketAddress localAddress = (InetSocketAddress) channel.localAddress();
-        SocketServerComponent component = FrameworkManager.getComponent(localAddress.getPort());
+        SocketServerComponent component = FrameworkManager.getTcpComponent(localAddress.getPort());
         CombinedFilter componentFilter = component.getFilter();
         if(!componentFilter.isActivation(channel, component)) {
             channel.close();
         } else {
-            ChannelManager deviceManager = component.getDeviceManager();
+            ChannelManager deviceManager = (ChannelManager) component.getDeviceManager();
             deviceManager.add(channel);
 
             // 设置客户端上线时间
@@ -159,7 +156,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
 
             Attribute attribute = ctx.channel().attr(CoreConst.EQUIP_CODE);
             InetSocketAddress address = (InetSocketAddress)ctx.channel().localAddress();
-            SocketServerComponent serverComponent = FrameworkManager.getComponent(address.getPort());
+            SocketServerComponent serverComponent = FrameworkManager.getTcpComponent(address.getPort());
 
             Object equipCode = attribute.get();
             if(equipCode != null && logger.isWarnEnabled()) {

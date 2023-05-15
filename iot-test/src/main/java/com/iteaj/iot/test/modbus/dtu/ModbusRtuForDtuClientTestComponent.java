@@ -90,7 +90,7 @@ public class ModbusRtuForDtuClientTestComponent extends SimpleChannelInboundClie
     }
 
     @Override
-    protected ServerInitiativeProtocol instanceProtocol(ModbusRtuForDtuClientTestMessage message, ProtocolType type) {
+    protected ServerInitiativeProtocol doGetProtocol(ModbusRtuForDtuClientTestMessage message, ProtocolType type) {
         return null;
     }
 }

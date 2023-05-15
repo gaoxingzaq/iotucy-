@@ -1,6 +1,7 @@
 package com.iteaj.iot.server;
 
 import com.iteaj.iot.LifeCycle;
+import com.iteaj.iot.PortType;
 import com.iteaj.iot.config.ConnectProperties;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 import org.slf4j.Logger;
@@ -18,6 +19,12 @@ public interface IotSocketServer extends LifeCycle {
      * @return
      */
     ConnectProperties config();
+
+    /**
+     * 返回端口类型
+     * @return
+     */
+    PortType getPortType();
 
     /**
      * 关闭socket服务

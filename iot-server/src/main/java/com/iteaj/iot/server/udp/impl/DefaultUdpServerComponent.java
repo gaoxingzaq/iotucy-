@@ -23,7 +23,7 @@ public class DefaultUdpServerComponent extends DatagramPacketDecoderServerCompon
     }
 
     @Override
-    protected ClientInitiativeProtocol<DefaultUdpServerMessage> instanceProtocol(DefaultUdpServerMessage message, ProtocolType type) {
+    protected ClientInitiativeProtocol<DefaultUdpServerMessage> doGetProtocol(DefaultUdpServerMessage message, ProtocolType type) {
         return null;
     }
 

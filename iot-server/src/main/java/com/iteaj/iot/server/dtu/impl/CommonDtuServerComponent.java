@@ -38,7 +38,7 @@ public class CommonDtuServerComponent extends DtuDecoderServerComponent<CommonDt
     }
 
     @Override
-    protected ClientInitiativeProtocol<CommonDtuServerMessage> instanceProtocol(CommonDtuServerMessage message, ProtocolType type) {
+    protected ClientInitiativeProtocol<CommonDtuServerMessage> doGetProtocol(CommonDtuServerMessage message, ProtocolType type) {
         return null;
     }
 }

@@ -49,7 +49,7 @@ public class DefaultMqttComponent extends MqttClientComponent<DefaultMqttMessage
     }
 
     @Override
-    protected ServerInitiativeProtocol instanceProtocol(DefaultMqttMessage message, ProtocolType type) {
+    protected ServerInitiativeProtocol doGetProtocol(DefaultMqttMessage message, ProtocolType type) {
         throw new UnsupportedOperationException("已经覆写了[getProtocol]方法");
     }
 

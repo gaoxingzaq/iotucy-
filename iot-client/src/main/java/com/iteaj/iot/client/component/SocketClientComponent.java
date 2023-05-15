@@ -84,7 +84,7 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
     }
 
     @Override
-    protected abstract ServerInitiativeProtocol<M> instanceProtocol(M message, ProtocolType type);
+    protected abstract ServerInitiativeProtocol<M> doGetProtocol(M message, ProtocolType type);
 
     @Override
     public void start(Object config) {

@@ -35,7 +35,7 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
     private boolean override;
     private Class<M> messageClass;
     private Constructor<M> constructor;
-    private ChannelManager deviceManager;
+    private SocketDeviceManager deviceManager;
     private ConnectProperties connectProperties;
     protected Logger logger = LoggerFactory.getLogger(getClass());
 
@@ -114,7 +114,7 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
     }
 
     @Override
-    protected abstract ClientInitiativeProtocol<M> instanceProtocol(M message, ProtocolType type);
+    protected abstract ClientInitiativeProtocol<M> doGetProtocol(M message, ProtocolType type);
 
     /**
      * 写出报文
@@ -124,12 +124,7 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
      * @return
      */
     public Optional<ChannelFuture> writeAndFlush(String equipCode, Object msg, Object... args) {
-        DeviceManager deviceManager = getDeviceManager();
-        if(deviceManager instanceof ChannelManager) {
-            return ((ChannelManager) deviceManager).writeAndFlush(equipCode, msg, args);
-        } else {
-            return Optional.empty();
-        }
+        return getDeviceManager().writeAndFlush(equipCode, msg, args);
     }
 
     /**
@@ -144,7 +139,7 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
         return this.writeAndFlush(equipCode, protocol, null);
     }
 
-    public ChannelManager getDeviceManager() {
+    public SocketDeviceManager getDeviceManager() {
         return this.deviceManager;
     }
 
@@ -160,7 +155,7 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
      * 创建设备管理器
      * @return
      */
-    abstract protected ChannelManager createDeviceManager();
+    abstract protected SocketDeviceManager createDeviceManager();
 
     @Override
     public M createMessage(byte[] message) {

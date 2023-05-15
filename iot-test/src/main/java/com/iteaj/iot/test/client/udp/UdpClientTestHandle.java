@@ -26,7 +26,7 @@ public class UdpClientTestHandle implements IotTestHandle {
         IotTestProperties.TestUdpConnectConfig udp = testProperties.getUdp();
         host = udp.getHost() == null ? host : udp.getHost();
         UdpClientConnectProperties connectProperties = new UdpClientConnectProperties(host, udp.getPort());
-        new UdpClientTestInitProtocol().request(connectProperties, protocol -> {
+        new UdpClientTestInitProtocol("test Udp msg".getBytes()).request(connectProperties, protocol -> {
             System.out.println(protocol);
         });
 

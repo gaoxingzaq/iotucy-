@@ -43,7 +43,7 @@ public class ClientProxyServerComponent extends LengthFieldBasedFrameDecoderServ
     }
 
     @Override
-    protected ClientInitiativeProtocol<ProxyServerMessage> instanceProtocol(ProxyServerMessage message, ProtocolType type) {
+    protected ClientInitiativeProtocol<ProxyServerMessage> doGetProtocol(ProxyServerMessage message, ProtocolType type) {
         return null;
     }
 

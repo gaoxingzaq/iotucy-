@@ -14,7 +14,7 @@ public interface ComponentFactory extends LifeCycle {
      * @param port
      * @return
      */
-    FrameworkComponent get(Integer port);
+    FrameworkComponent get(PortType type, Integer port);
 
     /**
      * 获取组件

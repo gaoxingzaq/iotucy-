@@ -288,7 +288,8 @@ public abstract class SocketClient implements IotClient {
              * @see WriteBufferWaterMark(10000, 20000)
              * @see Bootstrap#option(ChannelOption, Object)
              */
-            return this.getChannel().newFailedFuture(new UnWritableProtocolException(msg));
+            return this.getChannel().newFailedFuture(new UnWritableProtocolException(msg
+                    , getChannel().bytesBeforeWritable(), getChannel().bytesBeforeUnwritable()));
         }
     }
 

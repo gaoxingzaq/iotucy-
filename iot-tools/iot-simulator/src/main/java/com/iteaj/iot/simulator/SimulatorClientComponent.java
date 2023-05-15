@@ -68,7 +68,7 @@ public class SimulatorClientComponent extends TcpClientComponent<SimulatorClient
     }
 
     @Override
-    protected ServerInitiativeProtocol instanceProtocol(SimulatorClientMessage message, ProtocolType type) {
+    protected ServerInitiativeProtocol doGetProtocol(SimulatorClientMessage message, ProtocolType type) {
         return null;
     }
 

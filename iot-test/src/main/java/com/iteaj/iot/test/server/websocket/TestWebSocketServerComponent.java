@@ -32,7 +32,7 @@ public class TestWebSocketServerComponent extends WebSocketServerComponentAbstra
     }
 
     @Override
-    protected ClientInitiativeProtocol<TestWebSocketMessage> instanceProtocol(TestWebSocketMessage message, ProtocolType type) {
+    protected ClientInitiativeProtocol<TestWebSocketMessage> doGetProtocol(TestWebSocketMessage message, ProtocolType type) {
         return null;
     }
 }

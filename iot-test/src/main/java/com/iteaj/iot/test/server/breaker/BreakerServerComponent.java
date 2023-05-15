@@ -33,7 +33,7 @@ public class BreakerServerComponent extends LengthFieldBasedFrameDecoderServerCo
     }
 
     @Override
-    protected ClientInitiativeProtocol<BreakerServerMessage> instanceProtocol(BreakerServerMessage message, ProtocolType type) {
+    protected ClientInitiativeProtocol<BreakerServerMessage> doGetProtocol(BreakerServerMessage message, ProtocolType type) {
         return null;
     }
 

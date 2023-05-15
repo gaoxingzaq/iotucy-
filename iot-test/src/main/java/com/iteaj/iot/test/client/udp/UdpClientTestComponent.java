@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 public class UdpClientTestComponent extends UdpClientComponent<UdpClientTestMessage> {
 
     @Override
-    protected ServerInitiativeProtocol<UdpClientTestMessage> instanceProtocol(UdpClientTestMessage message, ProtocolType type) {
+    protected ServerInitiativeProtocol<UdpClientTestMessage> doGetProtocol(UdpClientTestMessage message, ProtocolType type) {
         return null;
     }
 

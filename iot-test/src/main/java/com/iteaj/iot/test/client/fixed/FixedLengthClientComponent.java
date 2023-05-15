@@ -60,7 +60,7 @@ public class FixedLengthClientComponent extends FixedLengthFrameClientComponent<
     }
 
     @Override
-    protected ServerInitiativeProtocol instanceProtocol(FixedLengthClientMessage message, ProtocolType type) {
+    protected ServerInitiativeProtocol doGetProtocol(FixedLengthClientMessage message, ProtocolType type) {
         return null;
     }
 }

@@ -33,7 +33,7 @@ public class TestUdpDecoderComponent extends DatagramPacketDecoderServerComponen
     }
 
     @Override
-    protected ClientInitiativeProtocol<UdpTestMessage> instanceProtocol(UdpTestMessage message, ProtocolType type) {
+    protected ClientInitiativeProtocol<UdpTestMessage> doGetProtocol(UdpTestMessage message, ProtocolType type) {
         return new UdpTestClientProtocol(message);
     }
 

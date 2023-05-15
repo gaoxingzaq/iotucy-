@@ -46,6 +46,8 @@ public abstract class UdpServerComponent<M extends UdpServerMessage> extends Soc
 
             @Override
             protected void initChannel(NioDatagramChannel ch) throws Exception {
+                getDeviceManager().setChannel(ch);
+
                 // 设置编码器
                 ch.pipeline().addFirst(SERVER_ENCODER_HANDLER, UdpServerProtocolEncoder.getInstance());
 
@@ -83,11 +85,16 @@ public abstract class UdpServerComponent<M extends UdpServerMessage> extends Soc
             }
 
             if(((UdpServerMessage) msg).getRecipient() == null) {
-                throw new UdpProtocolException("未指定接收方地址[recipient]");
+                UdpIdleState udpIdleState = getDeviceManager().find(equipCode);
+                if(udpIdleState == null) {
+                    return Optional.of(getChannel().newFailedFuture(NotDeviceException.DEFAULT));
+                }
+
+                ((UdpServerMessage) msg).setRecipient(udpIdleState.getAddress());
             }
         }
 
-        return Optional.of(getChannel().writeAndFlush(msg));
+        return getDeviceManager().writeAndFlush(equipCode, msg);
     }
 
     @Override
@@ -98,19 +105,34 @@ public abstract class UdpServerComponent<M extends UdpServerMessage> extends Soc
         }
 
         if(((UdpServerMessage) requestMessage).getRecipient() == null) {
-            throw new UdpProtocolException("未指定接收方地址[recipient]");
+            UdpIdleState udpIdleState = getDeviceManager().find(equipCode);
+            if(udpIdleState == null) {
+                return Optional.of(getChannel().newFailedFuture(NotDeviceException.DEFAULT));
+            }
+
+            ((UdpServerMessage) requestMessage).setRecipient(udpIdleState.getAddress());
         }
 
-        return Optional.of(getChannel().writeAndFlush(protocol));
+        // 写出报文
+        return getDeviceManager().writeAndFlush(equipCode, protocol);
     }
 
     @Override
-    protected ChannelManager createDeviceManager() {
-        return null;
+    public UdpDeviceManager getDeviceManager() {
+        return (UdpDeviceManager) super.getDeviceManager();
     }
 
-    public NioDatagramChannel getChannel() {
+    @Override
+    protected SocketDeviceManager createDeviceManager() {
+        return new UdpDeviceManager();
+    }
+
+    protected NioDatagramChannel getChannel() {
         return (NioDatagramChannel) super.getChannel();
     }
 
+    @Override
+    public PortType getPortType() {
+        return PortType.Udp;
+    }
 }
