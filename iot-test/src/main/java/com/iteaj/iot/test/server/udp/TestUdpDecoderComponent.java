@@ -28,18 +28,13 @@ public class TestUdpDecoderComponent extends DatagramPacketDecoderServerComponen
     }
 
     @Override
-    public AbstractProtocol getProtocol(UdpTestMessage message) {
-        return new UdpTestClientProtocol(message);
-    }
-
-    @Override
     public String getName() {
         return "UDP";
     }
 
     @Override
     protected ClientInitiativeProtocol<UdpTestMessage> instanceProtocol(UdpTestMessage message, ProtocolType type) {
-        return null;
+        return new UdpTestClientProtocol(message);
     }
 
     @Override

@@ -91,7 +91,7 @@ public class MessageCreator {
         ByteUtil.addBytes(message, ByteUtil.getBytes(deviceSn), 4);
         ByteUtil.addBytes(message, ByteUtil.getBytes(Long.valueOf(messageId)), 12);
 
-        return new DefaultMessageHead(deviceSn + "", messageId, type).build(message);
+        return new DefaultMessageHead(deviceSn + "", messageId, type, message);
     }
 
     public static DefaultMessageHead buildBreakerHeader(byte[] message) {
@@ -100,7 +100,7 @@ public class MessageCreator {
         long messageId = ByteUtil.bytesToLong(message, 12);
         byte type = ByteUtil.getByte(message, 20);
 
-        return new DefaultMessageHead(deviceSn + "", messageId + "", BreakerProtocolType.getInstance(type)).build(message);
+        return new DefaultMessageHead(deviceSn + "", messageId + "", BreakerProtocolType.getInstance(type), message);
     }
 
     public static DefaultMessageHead buildBreakerHeader(String deviceSn, String messageId, int bodyLength, BreakerProtocolType type) {
@@ -111,7 +111,7 @@ public class MessageCreator {
         ByteUtil.addBytes(message, ByteUtil.getBytes(Long.valueOf(deviceSn)), 4);
         ByteUtil.addBytes(message, ByteUtil.getBytes(Long.valueOf(messageId)), 12);
 
-        return new DefaultMessageHead(deviceSn + "", messageId + "", type).build(message);
+        return new DefaultMessageHead(deviceSn + "", messageId + "", type, message);
     }
 
     /**

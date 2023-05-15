@@ -55,33 +55,35 @@ public class IotThreadManager implements LifeCycle {
      * @param config {@link IotCoreProperties}
      */
     @Override
-    public void start(Object config) {
-        this.properties = (IotCoreProperties) config;
+    public synchronized void start(Object config) {
+        if(this.properties == null) {
+            this.properties = (IotCoreProperties) config;
 
-        // 启用服务端
-        if(properties.getBossThreadNum() > 0) {
-            // IST = Iot Selector Thread
-            bossGroup = new NioEventLoopGroup(properties.getBossThreadNum(), new DefaultThreadFactory("IST"));
+            // 启用服务端
+            if(properties.getBossThreadNum() > 0) {
+                // IST = Iot Selector Thread
+                bossGroup = new NioEventLoopGroup(properties.getBossThreadNum(), new DefaultThreadFactory("IST"));
+            }
+
+            int workerThreadNum = properties.getWorkerThreadNum();
+            if(workerThreadNum == 0) { // 工作线程组
+                workerThreadNum = Math.max(1, SystemPropertyUtil.getInt(
+                        "io.netty.eventLoopThreads", NettyRuntime.availableProcessors() * 2));
+            }
+
+            if(workerThreadNum > 0) {
+                // IWT = Iot Worker Thread
+                workerGroup = new NioEventLoopGroup(workerThreadNum, new DefaultThreadFactory("IWT"));
+            }
+
+            // IDM = Iot Device Manager
+            this.deviceManageEventExecutor = new DefaultEventExecutor(workerGroup, new DefaultThreadFactory("IDM"));
+
+            // IOT任务执行器
+            IotCoreProperties.IotTaskExecutionProperties task = properties.getTask();
+            DefaultThreadFactory threadFactory = new DefaultThreadFactory(task.getThreadNamePrefix());
+            executorService = Executors.newScheduledThreadPool(task.getCoreSize(), threadFactory);
         }
-
-        int workerThreadNum = properties.getWorkerThreadNum();
-        if(workerThreadNum == 0) { // 工作线程组
-            workerThreadNum = Math.max(1, SystemPropertyUtil.getInt(
-                    "io.netty.eventLoopThreads", NettyRuntime.availableProcessors() * 2));
-        }
-
-        if(workerThreadNum > 0) {
-            // IWT = Iot Worker Thread
-            workerGroup = new NioEventLoopGroup(workerThreadNum, new DefaultThreadFactory("IWT"));
-        }
-
-        // IDM = Iot Device Manager
-        this.deviceManageEventExecutor = new DefaultEventExecutor(workerGroup, new DefaultThreadFactory("IDM"));
-
-        // IOT任务执行器
-        IotCoreProperties.IotTaskExecutionProperties task = properties.getTask();
-        DefaultThreadFactory threadFactory = new DefaultThreadFactory(task.getThreadNamePrefix());
-        executorService = Executors.newScheduledThreadPool(task.getCoreSize(), threadFactory);
     }
 
     @Override

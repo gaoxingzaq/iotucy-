@@ -1,17 +1,21 @@
 package com.iteaj.iot.tools.db.rdbms;
 
-import cn.hutool.db.DbUtil;
 import com.iteaj.iot.FrameworkException;
 import com.iteaj.iot.tools.db.DBManager;
 import com.iteaj.iot.tools.db.DBMeta;
 import com.iteaj.iot.tools.db.ParamValue;
 import com.iteaj.iot.tools.db.RdbmsException;
+import com.iteaj.iot.tools.db.sql.SqlStatementUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.sql.DataSource;
+import java.sql.Connection;
 import java.sql.SQLException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class DefaultRdbmsSqlManager implements DBManager<RdbmsHandle> {
 
@@ -125,9 +129,10 @@ public class DefaultRdbmsSqlManager implements DBManager<RdbmsHandle> {
         try {
             try {
                 Object[] params = values.stream().map(item -> item.getFieldValue()).toArray();
-                return DbUtil.use(dataSource).execute(sqlStatement, params);
-            } catch (SQLException throwables) {
-                throw new FrameworkException(throwables);
+                Connection connection = dataSource.getConnection();
+                return SqlStatementUtil.execute(connection, sqlStatement, params);
+            } catch (SQLException e) {
+                throw new FrameworkException(e);
             }
         } finally {
             if(logger.isTraceEnabled()) {

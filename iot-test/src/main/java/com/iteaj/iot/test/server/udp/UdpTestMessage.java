@@ -31,6 +31,6 @@ public class UdpTestMessage extends UdpServerMessage {
 
     @Override
     protected UdpMessageHead doBuild(byte[] message) {
-        return new UdpMessageHead();
+        return new UdpMessageHead(message);
     }
 }

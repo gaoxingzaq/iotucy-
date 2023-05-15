@@ -159,7 +159,7 @@ public abstract class SocketClient implements IotClient {
      * @param remove true.直接断开并移除客户端  false. 直接断开
      */
     public ChannelFuture disconnect(boolean remove) {
-        this.channel.attr(CLIENT_CLOSED_DISCONNECT).set(true);
+        this.channel.attr(CLIENT_CLOSED_DISCONNECT).set(Boolean.TRUE);
         return this.channel.disconnect().addListener(future -> {
             if(future.isSuccess()) {
                 disconnectSuccessCall(remove); // 移除客户端处理
@@ -168,7 +168,7 @@ public abstract class SocketClient implements IotClient {
                 }
             } else {
                 // 断开失败
-                this.channel.attr(CLIENT_CLOSED_DISCONNECT).set(null);
+                this.channel.attr(CLIENT_CLOSED_DISCONNECT).set(Boolean.FALSE);
                 logger.error("客户端({}) 关闭客户端(失败) - 远程地址：{}", getName(), getConfig(), future.cause());
             }
         });

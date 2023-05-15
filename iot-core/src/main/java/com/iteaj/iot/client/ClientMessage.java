@@ -20,8 +20,10 @@ public abstract class ClientMessage extends UnParseBodyMessage {
     }
 
     /**
-     * 解析出message到指定的报文头对象
-     * @see #message {@link #messageHead} 和 {@link #messageBody}
+     * 解析出message到指定的报文头对象, 主要解析出以下三个字段
+     * @see MessageHead#getMessageId() 如果使用异步回调 必须解析
+     * @see MessageHead#getEquipCode() 设备编号
+     * @see MessageHead#getType() 协议类型, 如果是多协议的设备可以通过此字段标识
      * @param message
      */
     @Override
@@ -32,6 +34,10 @@ public abstract class ClientMessage extends UnParseBodyMessage {
         return head != null ? head.getMessageId() : null;
     }
 
+    /**
+     * 返回当前客户端的连接配置信息
+     * @return
+     */
     public ClientConnectProperties getProperties() {
         return properties;
     }

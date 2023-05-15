@@ -282,6 +282,15 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
      * @param server 远程主机
      * @param handle 自定义处理器
      */
+    public <T extends ClientInitiativeProtocol> void request(ClientConnectProperties server, ClientProtocolCallHandle handle) {
+        this.request(server, (FreeProtocolHandle) handle);
+    }
+
+    /**
+     *  请求指定的远程主机, 如果主机不存在则会先创建{@link #getIotClient()}
+     * @param server 远程主机
+     * @param handle 自定义处理器
+     */
     public <T extends ClientInitiativeProtocol> void request(ClientConnectProperties server, FreeProtocolHandle<T> handle) {
         if(server == null) {
             throw new IllegalArgumentException("未指定请求服务器的参数[server]");

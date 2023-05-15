@@ -18,6 +18,9 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Bean;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.util.ObjectUtils;
 import org.springframework.util.ReflectionUtils;
 
@@ -108,6 +111,10 @@ public class IotApplication implements ApplicationRunner {
     }
 
     private void initFramework() {
+        if(logger.isInfoEnabled()) {
+            logger.info("初始化组件");
+        }
+
         List<FrameworkEventListener> listeners = applicationContext
                 .getBeanProvider(FrameworkEventListener.class)
                 .stream().collect(Collectors.toList());
@@ -148,4 +155,9 @@ public class IotApplication implements ApplicationRunner {
         });
     }
 
+    @Bean
+    @Order
+    public LoggerLifeCyclePostProcessor loggerLifeCyclePostProcessor() {
+        return new LoggerLifeCyclePostProcessor();
+    }
 }

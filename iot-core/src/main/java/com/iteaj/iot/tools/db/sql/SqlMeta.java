@@ -1,11 +1,12 @@
 package com.iteaj.iot.tools.db.sql;
 
 import cn.hutool.core.util.ReflectUtil;
-import cn.hutool.db.DbUtil;
-import com.iteaj.iot.tools.annotation.IotField;
-import com.iteaj.iot.tools.annotation.IotTableIdMeta;
 import com.iteaj.iot.tools.annotation.IotFieldMeta;
-import com.iteaj.iot.tools.db.*;
+import com.iteaj.iot.tools.annotation.IotTableIdMeta;
+import com.iteaj.iot.tools.db.DBMeta;
+import com.iteaj.iot.tools.db.FieldMeta;
+import com.iteaj.iot.tools.db.IdType;
+import com.iteaj.iot.tools.db.ParamValue;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;

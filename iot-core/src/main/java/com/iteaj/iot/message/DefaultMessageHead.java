@@ -28,20 +28,42 @@ public class DefaultMessageHead implements Message.MessageHead {
      */
     private ProtocolType type;
 
+    /**
+     * 用于报文解码
+     * @param message
+     */
     public DefaultMessageHead(byte[] message) {
         this.message = message;
     }
 
+    /**
+     * 用于报文编码 且头部是空报文
+     * @param equipCode
+     * @param type
+     */
+    public DefaultMessageHead(String equipCode, ProtocolType type) {
+        this(equipCode, null, type, Message.EMPTY);
+    }
+
+    /**
+     * 用于报文编码
+     * @param equipCode
+     * @param type
+     * @param message
+     */
+    public DefaultMessageHead(String equipCode, ProtocolType type, byte[] message) {
+        this(equipCode, null, type, message);
+    }
+
     public DefaultMessageHead(String equipCode, String messageId, ProtocolType type) {
-        this(Message.EMPTY);
+        this(equipCode, messageId, type, Message.EMPTY);
+    }
+
+    public DefaultMessageHead(String equipCode, String messageId, ProtocolType type, byte[] message) {
+        this(message);
         this.type = type;
         this.equipCode = equipCode;
         this.messageId = messageId;
-    }
-
-    public <T extends DefaultMessageHead> T build(byte[] message) {
-        this.message = message;
-        return (T) this;
     }
 
     @Override

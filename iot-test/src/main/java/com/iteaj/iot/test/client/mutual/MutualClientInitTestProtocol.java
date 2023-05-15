@@ -23,7 +23,7 @@ public class MutualClientInitTestProtocol extends ClientInitiativeProtocol<Mutua
     protected MutualClientMessage doBuildRequestMessage() {
         IotTestProperties.MutualConnectProperties config = (IotTestProperties.MutualConnectProperties) getIotClient().getConfig();
         this.type = config.getType();
-        DefaultMessageHead head = new DefaultMessageHead(this.deviceSn, null, null);
+        DefaultMessageHead head = new DefaultMessageHead(this.deviceSn, null);
         if(type == MutualType.HEX) {
             head.setMessage(ByteUtil.hexToByte(text));
         } else if(type == MutualType.UTF8) {

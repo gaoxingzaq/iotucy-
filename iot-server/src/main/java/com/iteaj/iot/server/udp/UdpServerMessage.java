@@ -45,6 +45,15 @@ public abstract class UdpServerMessage extends ServerMessage implements UdpMessa
     @Override
     protected abstract UdpMessageHead doBuild(byte[] message);
 
+    /**
+     * 由于udp没有连接的概念, 所有的channelId都是服务端{@link io.netty.channel.socket.nio.NioDatagramChannel}的channelId
+     * @return
+     */
+    @Override
+    public String getChannelId() {
+        return super.getChannelId();
+    }
+
     @Override
     public InetSocketAddress getSender() {
         return sender;

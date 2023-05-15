@@ -1,8 +1,6 @@
 package com.iteaj.iot.taos;
 
 import cn.hutool.core.collection.CollectionUtil;
-import cn.hutool.core.util.ReUtil;
-import cn.hutool.db.DbUtil;
 import com.iteaj.iot.tools.db.ParamValue;
 import com.iteaj.iot.tools.db.sql.SqlStatementUtil;
 import org.slf4j.Logger;

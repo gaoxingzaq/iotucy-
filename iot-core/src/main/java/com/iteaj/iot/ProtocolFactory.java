@@ -43,9 +43,7 @@ public abstract class ProtocolFactory<T extends SocketMessage> implements IotPro
 
         // 实例化一个服务端主动请求协议对象
         ProtocolType type = message.getHead().getType();
-
-        AbstractProtocol<T> instanceProtocol = instanceProtocol(message, type);
-        return instanceProtocol != null ? instanceProtocol : NoneDealProtocol.getInstance(message);
+        return instanceProtocol(message, type);
     }
 
     /**

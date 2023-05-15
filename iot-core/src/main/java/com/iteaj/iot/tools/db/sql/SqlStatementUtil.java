@@ -1,40 +1,18 @@
 package com.iteaj.iot.tools.db.sql;
 
 import cn.hutool.core.collection.ArrayIter;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
 import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ArrayUtil;
-import cn.hutool.core.util.StrUtil;
-import cn.hutool.db.DbUtil;
-import cn.hutool.db.StatementUtil;
-import cn.hutool.db.ThreadLocalConnection;
-import cn.hutool.db.handler.HandleHelper;
-import cn.hutool.db.handler.RsHandler;
-import cn.hutool.db.sql.NamedSql;
-import cn.hutool.db.sql.SqlBuilder;
-import cn.hutool.db.sql.SqlLog;
-import cn.hutool.db.sql.SqlUtil;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
-import java.sql.CallableStatement;
-import java.sql.Connection;
-import java.sql.ParameterMetaData;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
-import java.sql.Types;
+import java.sql.*;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 /**
- * Statement和PreparedStatement工具类
- *
  * @author iteaj
  * @since 4.0.10
  */
@@ -143,19 +121,6 @@ public class SqlStatementUtil {
     /**
      * 创建{@link PreparedStatement}
      *
-     * @param conn       数据库连接
-     * @param sqlBuilder {@link SqlBuilder}包括SQL语句和参数
-     * @return {@link PreparedStatement}
-     * @throws SQLException SQL异常
-     * @since 4.1.3
-     */
-    public static PreparedStatement prepareStatement(Connection conn, SqlBuilder sqlBuilder) throws SQLException {
-        return prepareStatement(conn, sqlBuilder.build(), sqlBuilder.getParamValueArray());
-    }
-
-    /**
-     * 创建{@link PreparedStatement}
-     *
      * @param conn   数据库连接
      * @param sql    SQL语句，使用"?"做为占位符
      * @param params "?"对应参数列表
@@ -181,16 +146,7 @@ public class SqlStatementUtil {
         Assert.notBlank(sql, "Sql String must be not blank!");
         sql = sql.trim();
 
-        if(ArrayUtil.isNotEmpty(params) && 1 == params.length && params[0] instanceof Map){
-            // 检查参数是否为命名方式的参数
-            final NamedSql namedSql = new NamedSql(sql, Convert.toMap(String.class, Object.class, params[0]));
-            sql = namedSql.getSql();
-            params = namedSql.getParams();
-        }
-
-        SqlLog.INSTANCE.log(sql, ArrayUtil.isEmpty(params) ? null : params);
         PreparedStatement ps = conn.prepareStatement(sql);
-
         return fillParams(ps, params);
     }
 
@@ -222,7 +178,6 @@ public class SqlStatementUtil {
         Assert.notBlank(sql, "Sql String must be not blank!");
 
         sql = sql.trim();
-        SqlLog.INSTANCE.log(sql, paramsBatch);
         PreparedStatement ps = conn.prepareStatement(sql);
         final Map<Integer, Integer> nullTypeMap = new HashMap<>();
         for (Object[] params : paramsBatch) {
@@ -246,7 +201,6 @@ public class SqlStatementUtil {
         Assert.notBlank(sql, "Sql String must be not blank!");
 
         sql = sql.trim();
-        SqlLog.INSTANCE.log(sql, params);
         final CallableStatement call = conn.prepareCall(sql);
         fillParams(call, params);
         return call;
