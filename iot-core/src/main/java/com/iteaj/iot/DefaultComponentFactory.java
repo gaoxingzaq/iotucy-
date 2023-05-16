@@ -51,19 +51,26 @@ public class DefaultComponentFactory implements ComponentFactory {
 
     @Override
     public FrameworkComponent get(PortType type, Integer port) {
-        return portMaps.get(type.name() + ":" + port);
+        return portMaps.get(type.name() + ":" + port.toString());
     }
 
     @Override
     public boolean close(Class<?> messageClazz) {
-        FrameworkComponent component = messageComponentMap.remove(messageClazz);
+        FrameworkComponent component = messageComponentMap.get(messageClazz);
         if(component != null) {
-            if(component instanceof IotSocketServer) {
-                ConnectProperties config = ((IotSocketServer) component).config();
-                portMaps.remove(config.getPort().toString());
-            }
+            try {
+                component.close();
+                messageComponentMap.remove(messageClazz);
 
-            component.close(); return true;
+                if(component instanceof IotSocketServer) {
+                    ConnectProperties config = ((IotSocketServer) component).config();
+                    portMaps.remove(((IotSocketServer) component).getPortType().name() + ":" + config.getPort());
+                }
+
+                return true;
+            } catch (Exception e) {
+                logger.error("关闭组件失败", e);
+            }
         }
 
         return false;
@@ -73,23 +80,27 @@ public class DefaultComponentFactory implements ComponentFactory {
     public void register(FrameworkComponent component) {
         if(component instanceof IotSocketServer) {
             ConnectProperties config = ((IotSocketServer) component).config();
+            if(config == null) {
+                throw new FrameworkException("未指定端口配置");
+            }
+
             PortType portType = ((IotSocketServer) component).getPortType();
             FrameworkComponent frameworkComponent = this.get(portType, config.getPort());
             // 已经有相同的端口
             if(frameworkComponent != null) {
-                throw new FrameworkException(frameworkComponent.getName()
-                        + "和" + component.getName() + "使用同一个端口: " + config.getPort());
+                throw new FrameworkException("组件[" + frameworkComponent.getName()
+                        + "]和[" + component.getName() + "]端口冲突: " + config.getPort());
             }
 
             if(config.getPort() <= 0 || config.getPort() > 65535)
-                throw new IllegalArgumentException("服务端组件(" + component.getName() + ")使用错误的端口: " + config.getPort());
+                throw new FrameworkException("服务端组件(" + component.getName() + ")使用错误的端口: " + config.getPort());
 
             portMaps.put(portType.name() + ":" + config.getPort(), component);
         }
 
         Class<? extends Message> messageClass = component.getMessageClass();
         if(messageClass == null) {
-            throw new FrameworkException("请指定组件的报文类型："
+            throw new FrameworkException("未声明组件的报文类型 "
                     + component.getClass().getSimpleName()+"<M extend ServerMessage>");
         }
 

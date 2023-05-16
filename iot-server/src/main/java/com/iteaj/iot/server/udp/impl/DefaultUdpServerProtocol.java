@@ -74,6 +74,24 @@ public class DefaultUdpServerProtocol extends ClientInitiativeProtocol<DefaultUd
         }
     }
 
+
+    /**
+     * 写报文到指定客户端
+     * @param message 要发送的内容
+     * @param deviceSn 设备编号
+     * @return
+     */
+    public static ChannelFuture write(byte[] message, String deviceSn, InetSocketAddress sender) {
+        SocketServerComponent serverComponent = FrameworkManager.getComponent(DefaultUdpServerMessage.class);
+        if(serverComponent instanceof DefaultUdpServerComponent) {
+            DefaultUdpServerMessage serverMessage = new DefaultUdpServerMessage(message);
+            return ((DefaultUdpServerComponent) serverComponent)
+                    .writeAndFlush(deviceSn, serverMessage.setSender(sender)).get();
+        } else {
+            throw new UdpProtocolException("未找到组件["+DefaultUdpServerComponent.class.getSimpleName()+"]");
+        }
+    }
+
     /**
      * 写报文到指定客户端
      * @param message 要发送的内容

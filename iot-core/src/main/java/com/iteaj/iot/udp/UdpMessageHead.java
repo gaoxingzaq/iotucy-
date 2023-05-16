@@ -1,6 +1,5 @@
 package com.iteaj.iot.udp;
 
-import com.iteaj.iot.Message;
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.message.DefaultMessageHead;
 

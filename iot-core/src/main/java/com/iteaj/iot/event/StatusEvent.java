@@ -5,7 +5,7 @@ import com.iteaj.iot.FrameworkComponent;
 /**
  * 客户端状态事件
  */
-public class ClientStatusEvent extends IotEvent {
+public class StatusEvent extends IotEvent {
 
     /**
      * 在线状态
@@ -23,13 +23,13 @@ public class ClientStatusEvent extends IotEvent {
      * @param source the object on which the event initially occurred or with
      *               which the event is associated (never {@code null})
      */
-    public ClientStatusEvent(Object source, ClientStatus status) {
+    public StatusEvent(Object source, ClientStatus status) {
         super(source);
         this.status = status;
         this.reason = OfflineReason.close;
     }
 
-    public ClientStatusEvent(Object source, ClientStatus status, FrameworkComponent component) {
+    public StatusEvent(Object source, ClientStatus status, FrameworkComponent component) {
         this(source, status);
         this.setComponent(component);
     }

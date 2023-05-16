@@ -16,7 +16,9 @@ import com.iteaj.iot.server.ServerMessage;
 import io.netty.channel.Channel;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class FrameworkManager {
 
@@ -43,7 +45,7 @@ public class FrameworkManager {
     /**
      * 监听列表
      */
-    private List<FrameworkEventListener> listeners;
+    private Set<FrameworkEventListener> listeners;
 
 
     private static FrameworkManager instance = new FrameworkManager();
@@ -53,7 +55,7 @@ public class FrameworkManager {
     }
 
     protected FrameworkManager() {
-        this.listeners = new ArrayList<>(8);
+        this.listeners = new HashSet<>(8);
     }
 
     public static FrameworkManager getInstance() {
@@ -77,6 +79,27 @@ public class FrameworkManager {
         getFrameworkManager().componentFactory = componentFactory;
     }
 
+    /**
+     * 关闭指定组件
+     * @param messageClazz
+     * @return
+     */
+    public boolean close(Class<? extends Message> messageClazz) {
+        return this.getComponentFactory().close(messageClazz);
+    }
+
+    /**
+     * 组测组件
+     * @param component
+     */
+    public void register(FrameworkComponent component) {
+        this.getComponentFactory().register(component);
+    }
+
+    /**
+     * 发布事件
+     * @param event
+     */
     public static void publishEvent(IotEvent event) {
         FrameworkManager instance = getFrameworkManager();
         instance.listeners.forEach(listener -> {
@@ -89,15 +112,6 @@ public class FrameworkManager {
                 }
             }
         });
-    }
-
-    /**
-     * 关闭指定组件
-     * @param messageClazz
-     * @return
-     */
-    public static void close(Class<? extends Message> messageClazz) {
-        getInstance().componentFactory.close(messageClazz);
     }
 
     /**
@@ -225,6 +239,10 @@ public class FrameworkManager {
                 .filter(item -> item.getDeviceManager() instanceof ChannelManager)
                 .map(item -> item.getDeviceManager().useSize())
                 .reduce((a, b) -> a + b).get();
+    }
+
+    public void addListener(FrameworkEventListener listener) {
+        this.listeners.add(listener);
     }
 
     public ComponentFactory getComponentFactory() {

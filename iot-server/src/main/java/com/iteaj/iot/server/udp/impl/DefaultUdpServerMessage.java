@@ -43,6 +43,7 @@ public class DefaultUdpServerMessage extends UdpServerMessage {
     @Override
     protected UdpMessageHead doBuild(byte[] message) {
         String deviceSn = getSender().toString();
+        deviceSn = deviceSn.startsWith("/") ? deviceSn.substring(1) : deviceSn;
         return new UdpMessageHead(deviceSn, message);
     }
 }

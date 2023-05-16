@@ -9,7 +9,7 @@ import com.iteaj.iot.client.handle.ClientServiceHandler;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.codec.adapter.SocketMessageDecoderDelegation;
 import com.iteaj.iot.event.ClientStatus;
-import com.iteaj.iot.event.ClientStatusEvent;
+import com.iteaj.iot.event.StatusEvent;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.*;
 import io.netty.util.concurrent.BlockingOperationException;
@@ -301,7 +301,7 @@ public abstract class SocketClient implements IotClient {
      */
     protected void successCallback(ChannelFuture future) {
         // 发布客户端上线事件
-        FrameworkManager.publishEvent(new ClientStatusEvent(this, ClientStatus.online, getClientComponent()));
+        FrameworkManager.publishEvent(new StatusEvent(this, ClientStatus.online, getClientComponent()));
     }
 
     /**

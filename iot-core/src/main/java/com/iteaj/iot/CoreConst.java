@@ -54,6 +54,11 @@ public interface CoreConst {
     AttributeKey EQUIP_CODE = AttributeKey.newInstance("IOT:EquipCode");
 
     /**
+     * 设备编号的KEY
+     */
+    AttributeKey<FrameworkComponent> COMPONENT = AttributeKey.newInstance("IOT:Component");
+
+    /**
      * Websocket请求对象
      */
     AttributeKey<HttpRequestWrapper> WEBSOCKET_REQ = AttributeKey.newInstance("IOT:WEBSOCKET:REQ");

@@ -8,7 +8,7 @@ import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.event.ClientStatus;
-import com.iteaj.iot.event.ClientStatusEvent;
+import com.iteaj.iot.event.StatusEvent;
 import com.iteaj.iot.utils.ByteUtil;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.*;
@@ -392,7 +392,7 @@ public class MqttClient extends TcpSocketClient implements
                             , getName(), MqttMessageType.CONNACK, remoteKey(), message);
                 }
                 // 发布客户端上线事件
-                FrameworkManager.publishEvent(new ClientStatusEvent(this, ClientStatus.online, getClientComponent()));
+                FrameworkManager.publishEvent(new StatusEvent(this, ClientStatus.online, getClientComponent()));
             } else {
                 this.setFailure(new MqttClientException("CONN_ACK失败：" + mqttConnectReturnCode));
                 logger.warn("mqtt({}) {} - 远程主机：{} - 状态: {}", getName(), MqttMessageType.CONNACK, remoteKey(), mqttConnectReturnCode);

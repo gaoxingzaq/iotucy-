@@ -4,17 +4,17 @@ import com.iteaj.iot.FrameworkComponent;
 
 /**
  * 客户端状态事件监听
- * @see ClientStatusEvent
+ * @see StatusEvent
  * @see ClientStatus
  */
-public interface StatusEventListener<S, C extends FrameworkComponent> extends FrameworkEventListener<ClientStatusEvent> {
+public interface StatusEventListener<S, C extends FrameworkComponent> extends FrameworkEventListener<StatusEvent> {
 
     @Override
     default boolean isMatcher(IotEvent event) {
-        return event instanceof ClientStatusEvent;
+        return event instanceof StatusEvent;
     }
 
-    default void onEvent(ClientStatusEvent event) {
+    default void onEvent(StatusEvent event) {
         if(event == null) {
             throw new IllegalArgumentException("未指定设备事件参数");
         }

@@ -4,11 +4,12 @@ import com.iteaj.iot.*;
 import com.iteaj.iot.codec.filter.CombinedFilter;
 import com.iteaj.iot.codec.filter.RegisterParams;
 import com.iteaj.iot.event.ClientStatus;
-import com.iteaj.iot.event.ClientStatusEvent;
+import com.iteaj.iot.event.StatusEvent;
 import com.iteaj.iot.event.OfflineReason;
 import com.iteaj.iot.message.UnParseBodyMessage;
 import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.SocketServerComponent;
+import com.iteaj.iot.server.TcpServerComponent;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
@@ -45,12 +46,20 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
     @Override
     public void userEventTriggered(ChannelHandlerContext ctx, Object evt) throws Exception {
         if(evt instanceof IdleStateEvent){ //心跳事件
-            ctx.channel().attr(CoreConst.CLIENT_TIMEOUT_CLOSED).set(Boolean.TRUE);
-            ctx.channel().close();
+            //获取设备编号
+            String equipCode = (String) ctx.channel().attr(CoreConst.EQUIP_CODE).get();
+            TcpServerComponent component = (TcpServerComponent) ctx.channel().attr(CoreConst.COMPONENT).get();
+            CombinedFilter filter = component.getFilter();
+            Object idle = filter.idle(equipCode, ((IdleStateEvent) evt).state());
+            if(idle != null) {
+                ctx.writeAndFlush(idle);
+            } else {
+                ctx.channel().attr(CoreConst.CLIENT_TIMEOUT_CLOSED).set(Boolean.TRUE);
+                ctx.channel().close();
+            }
         }
 
-        // 通道已经关闭, 不继续往下执行事件
-//        ctx.fireUserEventTriggered(evt);
+        ctx.fireUserEventTriggered(evt);
     }
 
     @Override
@@ -75,7 +84,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
 
             equipCode = messageHead.getEquipCode();
             if(equipCode != null) {
-                ClientStatusEvent statusEvent = null;
+                StatusEvent statusEvent = null;
                 synchronized (component) {
                     // 注册设备编号到对应的Channel
                     Object ifAbsent = ctx.channel().attr(CoreConst.EQUIP_CODE).setIfAbsent(equipCode);
@@ -97,7 +106,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
                         }
 
                         deviceManager.add(equipCode, ctx.channel());
-                        statusEvent = new ClientStatusEvent(equipCode, ClientStatus.online, component);
+                        statusEvent = new StatusEvent(equipCode, ClientStatus.online, component);
                         if(logger.isDebugEnabled()) {
                             logger.debug("客户端上线({}) - 客户端编号: {} - 客户端地址: {}", component.getName(), equipCode, ctx.channel().remoteAddress());
                         }
@@ -109,7 +118,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
                 if(statusEvent != null) {
                     try {
                         //触发设备上线事件
-                        FrameworkManager.publishEvent(new ClientStatusEvent(equipCode, ClientStatus.online, component));
+                        FrameworkManager.publishEvent(new StatusEvent(equipCode, ClientStatus.online, component));
                     } catch (Exception e) {
                         logger.error("事件发布失败({}) {}", component.getName(), e.getCause());
                     }
@@ -171,7 +180,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
                 } else {
                     // 设备因为读写超时导致的关闭
                     Boolean isTimeout = ctx.channel().attr(CoreConst.CLIENT_TIMEOUT_CLOSED).get();
-                    ClientStatusEvent clientStatusEvent = new ClientStatusEvent(equipCode, ClientStatus.offline, serverComponent);
+                    StatusEvent clientStatusEvent = new StatusEvent(equipCode, ClientStatus.offline, serverComponent);
                     if(isTimeout == Boolean.TRUE) {
                         clientStatusEvent.setReason(OfflineReason.timeout);
                     }

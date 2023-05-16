@@ -4,6 +4,7 @@ import com.iteaj.iot.FrameworkComponent;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandler;
+import io.netty.handler.timeout.IdleState;
 import io.netty.util.ReferenceCounted;
 
 /**
@@ -12,6 +13,16 @@ import io.netty.util.ReferenceCounted;
 public interface DecoderFilter<C extends FrameworkComponent> extends Filter<C> {
 
     DecoderFilter DEFAULT = new DecoderFilter(){};
+
+    /**
+     * 客户端空闲状态的处理
+     * @param deviceSn
+     * @param state
+     * @return 如果返回{@code null}将直接关闭连接, 可以返回{@code byte[]}
+     */
+    default Object idle(String deviceSn, IdleState state) {
+        return null;
+    }
 
     /**
      * 此连接是否可激活

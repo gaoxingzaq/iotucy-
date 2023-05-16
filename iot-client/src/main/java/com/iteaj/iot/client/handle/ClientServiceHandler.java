@@ -130,7 +130,7 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
             }
 
             // 发布掉线事件
-            FrameworkManager.publishEvent(new ClientStatusEvent(client, ClientStatus.offline, clientComponent));
+            FrameworkManager.publishEvent(new StatusEvent(client, ClientStatus.offline, clientComponent));
         }
     }
 }

@@ -135,4 +135,10 @@ public abstract class UdpServerComponent<M extends UdpServerMessage> extends Soc
     public PortType getPortType() {
         return PortType.Udp;
     }
+
+    @Override
+    public void close() {
+        // 关闭服务端组件
+        super.close();
+    }
 }

@@ -1,6 +1,5 @@
 package com.iteaj.iot.builder;
 
-import com.iteaj.iot.ChannelManager;
 import com.iteaj.iot.FrameworkComponent;
 import com.iteaj.iot.ProtocolHandle;
 import com.iteaj.iot.codec.filter.Filter;
@@ -12,7 +11,6 @@ public class ComponentBuilder<T extends ProtocolHandle, F extends Filter> {
 
     private F filter;
     private Builder builder;
-    private ChannelManager manager;
     private FrameworkComponent component;
     private List<ProtocolHandle> handles = new ArrayList<>();
 
@@ -41,15 +39,6 @@ public class ComponentBuilder<T extends ProtocolHandle, F extends Filter> {
      */
     public ComponentBuilder<T, F> register(T handle) {
         this.handles.add(handle); return this;
-    }
-
-    /**
-     * 设备管理器(可选)
-     * @param manager
-     * @return
-     */
-    public ComponentBuilder<T, F> deviceManager(ChannelManager manager) {
-        this.manager = manager; return this;
     }
 
     protected F getFilter() {

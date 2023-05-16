@@ -3,7 +3,7 @@ package com.iteaj.iot.server.udp;
 import com.iteaj.iot.FrameworkManager;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.event.ClientStatus;
-import com.iteaj.iot.event.ClientStatusEvent;
+import com.iteaj.iot.event.StatusEvent;
 import io.netty.channel.ChannelDuplexHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.util.AttributeKey;
@@ -58,7 +58,7 @@ public class UdpEventManagerHandler extends ChannelDuplexHandler {
                     }
 
                     //触发设备上线事件
-                    FrameworkManager.publishEvent(new ClientStatusEvent(equipCode, ClientStatus.online, serverComponent));
+                    FrameworkManager.publishEvent(new StatusEvent(equipCode, ClientStatus.online, serverComponent));
                 } else {
                     // 重新更新发送地址
                     idleState.setAddress(message.getSender());
@@ -90,7 +90,7 @@ public class UdpEventManagerHandler extends ChannelDuplexHandler {
 
             if(remove != null) {
                 //触发设备下线事件
-                FrameworkManager.publishEvent(new ClientStatusEvent(remove.getEquipCode(), ClientStatus.offline, serverComponent));
+                FrameworkManager.publishEvent(new StatusEvent(remove.getEquipCode(), ClientStatus.offline, serverComponent));
             }
         }
 
