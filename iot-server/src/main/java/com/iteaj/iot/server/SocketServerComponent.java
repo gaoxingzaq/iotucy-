@@ -19,6 +19,8 @@ import org.slf4j.LoggerFactory;
 import java.lang.reflect.Constructor;
 import java.util.Optional;
 
+import static com.iteaj.iot.CoreConst.COMPONENT;
+
 /**
  * 用来封装需要监听在TCP端口的设备的所需要的服务端组件
  */
@@ -75,6 +77,7 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
                         , getDesc(), future.cause().getMessage(), future.cause());
             }
         }).syncUninterruptibly().channel();
+        this.channel.attr(COMPONENT).set(this);
     }
 
     /**

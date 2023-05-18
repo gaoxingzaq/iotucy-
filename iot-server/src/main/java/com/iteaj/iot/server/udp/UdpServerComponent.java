@@ -9,10 +9,7 @@ import com.iteaj.iot.server.handle.ProtocolBusinessHandler;
 import com.iteaj.iot.udp.UdpProtocolException;
 import io.netty.bootstrap.AbstractBootstrap;
 import io.netty.bootstrap.Bootstrap;
-import io.netty.channel.ChannelFuture;
-import io.netty.channel.ChannelHandlerContext;
-import io.netty.channel.ChannelInboundHandlerAdapter;
-import io.netty.channel.ChannelInitializer;
+import io.netty.channel.*;
 import io.netty.channel.socket.DatagramPacket;
 import io.netty.channel.socket.nio.NioDatagramChannel;
 
@@ -47,32 +44,38 @@ public abstract class UdpServerComponent<M extends UdpServerMessage> extends Soc
             @Override
             protected void initChannel(NioDatagramChannel ch) throws Exception {
                 getDeviceManager().setChannel(ch);
-
-                // 设置编码器
-                ch.pipeline().addFirst(SERVER_ENCODER_HANDLER, UdpServerProtocolEncoder.getInstance());
-
-                // 新增解码器到处理链第一个位置
-                final ChannelInboundHandlerAdapter decoder = getMessageDecoder();
-                if (decoder == null) {
-                    throw new ProtocolException("未指定设备报文解码器：" + UdpServerComponent.this.getName());
-                }
-
-                if(decoder instanceof SocketMessageDecoderDelegation) {
-                    if(((SocketMessageDecoderDelegation<?>) decoder).getDelegation() == null) {
-                        UdpServerComponent udpServerComponent = UdpServerComponent.this;
-                        ((SocketMessageDecoderDelegation<?>) decoder).setDelegation(udpServerComponent);
-                    }
-                }
-
-                ch.pipeline().addFirst(SERVER_DECODER_HANDLER, decoder);
-
-                // 新增业务处理器到处理链到最后一个位置
-                ch.pipeline().addLast(SERVER_SERVICE_HANDLER, ProtocolBusinessHandler.getInstance());
-
-                // 自定义处理器
-                UdpServerComponent.this.doInitChannel(ch.pipeline());
+                UdpServerComponent.this.doInitParentChannel(ch.pipeline());
             }
         });
+    }
+
+    protected void doInitParentChannel(ChannelPipeline ch) {
+        // 设置编码器
+        ch.addFirst(SERVER_ENCODER_HANDLER, UdpServerProtocolEncoder.getInstance());
+
+        // 新增解码器到处理链第一个位置
+        final ChannelInboundHandlerAdapter decoder = getMessageDecoder();
+        if (decoder == null) {
+            throw new ProtocolException("未指定设备报文解码器：" + UdpServerComponent.this.getName());
+        }
+
+        if(decoder instanceof SocketMessageDecoderDelegation) {
+            if(((SocketMessageDecoderDelegation<?>) decoder).getDelegation() == null) {
+                UdpServerComponent udpServerComponent = UdpServerComponent.this;
+                ((SocketMessageDecoderDelegation<?>) decoder).setDelegation(udpServerComponent);
+            }
+        }
+
+        ch.addFirst(SERVER_DECODER_HANDLER, decoder);
+
+        // 事件处理器
+        ch.addLast(EVENT_MANAGER_HANDLER, UdpEventManagerHandler.getInstance());
+
+        // 新增业务处理器到处理链到最后一个位置
+        ch.addLast(SERVER_SERVICE_HANDLER, ProtocolBusinessHandler.getInstance());
+
+        // 自定义处理器
+        UdpServerComponent.this.doInitChannel(ch);
     }
 
     @Override

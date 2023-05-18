@@ -12,7 +12,7 @@ public class UdpClientTestComponent extends UdpClientComponent<UdpClientTestMess
 
     @Override
     protected ServerInitiativeProtocol<UdpClientTestMessage> doGetProtocol(UdpClientTestMessage message, ProtocolType type) {
-        return null;
+        return new UdpClientServerInitProtocol(message);
     }
 
     @Override

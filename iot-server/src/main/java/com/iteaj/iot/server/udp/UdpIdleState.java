@@ -18,6 +18,11 @@ public class UdpIdleState {
     private long registerOfMills;
 
     /**
+     * 最新上报得毫秒数
+     */
+    private long lastOfMills;
+
+    /**
      * 服务端连接配置
      */
     private ConnectProperties config;
@@ -34,10 +39,11 @@ public class UdpIdleState {
 
     public UdpIdleState(String equipCode, long registerOfMills
             , ConnectProperties config, InetSocketAddress address) {
-        this.equipCode = equipCode;
-        this.registerOfMills = registerOfMills;
         this.config = config;
         this.address = address;
+        this.equipCode = equipCode;
+        this.lastOfMills = registerOfMills;
+        this.registerOfMills = registerOfMills;
     }
 
     public String getEquipCode() {
@@ -79,5 +85,13 @@ public class UdpIdleState {
     public UdpIdleState setScheduledFuture(ScheduledFuture scheduledFuture) {
         this.scheduledFuture = scheduledFuture;
         return this;
+    }
+
+    public long getLastOfMills() {
+        return lastOfMills;
+    }
+
+    public void setLastOfMills(long lastOfMills) {
+        this.lastOfMills = lastOfMills;
     }
 }

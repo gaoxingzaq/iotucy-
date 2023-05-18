@@ -1,6 +1,5 @@
 package com.iteaj.iot.test.server.udp;
 
-import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.server.component.DatagramPacketDecoderServerComponent;
 import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
