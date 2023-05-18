@@ -70,8 +70,8 @@ public class UdpClientTestHandle implements IotTestHandle, ClientProtocolHandle<
             logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC
                     , component.getName(), "response", equipCode, "通过");
         } else {
-            logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC
-                    , component.getName(), msg, equipCode, "失败");
+//            logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC
+//                    , component.getName(), msg, equipCode, "失败");
         }
 
         return null;
