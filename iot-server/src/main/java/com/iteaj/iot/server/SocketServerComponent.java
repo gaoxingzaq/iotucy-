@@ -12,6 +12,7 @@ import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelPipeline;
 import io.netty.handler.ssl.SslHandler;
+import io.netty.handler.timeout.IdleState;
 import io.netty.util.ReferenceCounted;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -172,6 +173,16 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
     @Override
     public boolean isDecoder(Channel channel, ReferenceCounted msg) {
         return getInterceptor().isDecoder(channel, msg);
+    }
+
+    @Override
+    public Object idle(String deviceSn, IdleState state) {
+        return getInterceptor().idle(deviceSn, state);
+    }
+
+    @Override
+    public boolean isActivation(Channel channel, FrameworkComponent component) {
+        return getInterceptor().isActivation(channel, component);
     }
 
     @Override

@@ -7,8 +7,10 @@ import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.codec.SocketMessageDecoder;
 import com.iteaj.iot.codec.filter.DecoderInterceptor;
+import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelHandlerContext;
+import io.netty.handler.timeout.IdleState;
 import io.netty.util.ReferenceCounted;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -257,6 +259,21 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
         }, 5000).syncUninterruptibly();
 
         return newClient;
+    }
+
+    @Override
+    public Object idle(String deviceSn, IdleState state) {
+        return getInterceptor().idle(deviceSn, state);
+    }
+
+    @Override
+    public boolean isActivation(Channel channel, FrameworkComponent component) {
+        return getInterceptor().isActivation(channel, component);
+    }
+
+    @Override
+    public boolean isDecoder(Channel channel, ReferenceCounted msg) {
+        return getInterceptor().isDecoder(channel, msg);
     }
 
     @Override

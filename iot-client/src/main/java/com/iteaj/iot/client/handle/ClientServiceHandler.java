@@ -1,12 +1,12 @@
 package com.iteaj.iot.client.handle;
 
 import com.iteaj.iot.*;
-import com.iteaj.iot.codec.filter.DecoderInterceptor;
-import com.iteaj.iot.event.*;
 import com.iteaj.iot.client.*;
+import com.iteaj.iot.client.component.SocketClientComponent;
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.event.*;
 import com.iteaj.iot.protocol.NoneDealProtocol;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
@@ -21,11 +21,11 @@ import static com.iteaj.iot.CoreConst.CLIENT_KEY;
  */
 public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMessage> {
 
-    private ClientComponent clientComponent;
+    private SocketClientComponent clientComponent;
     private Logger logger = LoggerFactory.getLogger(ClientServiceHandler.class);
 
 
-    public ClientServiceHandler(ClientComponent clientComponent) {
+    public ClientServiceHandler(SocketClientComponent clientComponent) {
         this.clientComponent = clientComponent;
         if (this.clientComponent == null) {
             throw new IllegalArgumentException("ClientProtocolHandle必填参数[ClientComponent]");
@@ -106,8 +106,7 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
 
     @Override
     public void channelActive(ChannelHandlerContext ctx) throws Exception {
-        DecoderInterceptor filter = clientComponent.getInterceptor();
-        if (!filter.isActivation(ctx.channel(), clientComponent)) {
+        if (!clientComponent.isActivation(ctx.channel(), clientComponent)) {
             ctx.channel().close();
         }
     }

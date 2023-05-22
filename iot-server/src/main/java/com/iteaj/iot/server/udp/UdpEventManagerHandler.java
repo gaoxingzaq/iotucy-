@@ -84,8 +84,7 @@ public class UdpEventManagerHandler extends ChannelDuplexHandler {
     public void userEventTriggered(ChannelHandlerContext ctx, Object evt) throws Exception {
         if(evt instanceof UdpIdleState) {
             UdpServerComponent serverComponent = (UdpServerComponent)ctx.channel().attr(CoreConst.COMPONENT).get();
-            CombinedInterceptor filter = serverComponent.getInterceptor();
-            Object idle = filter.idle(((UdpIdleState) evt).getEquipCode(), IdleState.READER_IDLE);
+            Object idle = serverComponent.idle(((UdpIdleState) evt).getEquipCode(), IdleState.READER_IDLE);
             if(idle != null) {
                 ctx.writeAndFlush(idle);
             } else {

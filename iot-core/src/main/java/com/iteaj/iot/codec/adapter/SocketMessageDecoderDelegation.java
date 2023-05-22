@@ -1,11 +1,13 @@
 package com.iteaj.iot.codec.adapter;
 
+import com.iteaj.iot.FrameworkComponent;
 import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.codec.SocketMessageDecoder;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.socket.DatagramPacket;
+import io.netty.handler.timeout.IdleState;
 import io.netty.util.ReferenceCounted;
 
 import java.util.List;
@@ -30,6 +32,16 @@ public interface SocketMessageDecoderDelegation<R extends ReferenceCounted> exte
     @Override
     default boolean isDecoder(Channel channel, ReferenceCounted msg) {
         return this.getDelegation().isDecoder(channel, msg);
+    }
+
+    @Override
+    default Object idle(String deviceSn, IdleState state) {
+        return this.getDelegation().idle(deviceSn, state);
+    }
+
+    @Override
+    default boolean isActivation(Channel channel, FrameworkComponent component) {
+        return this.getDelegation().isActivation(channel, component);
     }
 
     @Override

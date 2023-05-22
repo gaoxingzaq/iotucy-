@@ -49,8 +49,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
             //获取设备编号
             String equipCode = (String) ctx.channel().attr(CoreConst.EQUIP_CODE).get();
             TcpServerComponent component = (TcpServerComponent) ctx.channel().attr(CoreConst.COMPONENT).get();
-            CombinedInterceptor filter = component.getInterceptor();
-            Object idle = filter.idle(equipCode, ((IdleStateEvent) evt).state());
+            Object idle = component.idle(equipCode, ((IdleStateEvent) evt).state());
             if(idle != null) {
                 ctx.writeAndFlush(idle);
             } else {
@@ -141,8 +140,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
         Channel channel = ctx.channel();
         InetSocketAddress localAddress = (InetSocketAddress) channel.localAddress();
         SocketServerComponent component = FrameworkManager.getTcpComponent(localAddress.getPort());
-        CombinedInterceptor componentFilter = component.getInterceptor();
-        if(!componentFilter.isActivation(channel, component)) {
+        if(!component.isActivation(channel, component)) {
             channel.close();
         } else {
             ChannelManager deviceManager = (ChannelManager) component.getDeviceManager();
