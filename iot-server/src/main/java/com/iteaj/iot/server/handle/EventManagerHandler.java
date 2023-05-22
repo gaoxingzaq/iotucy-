@@ -51,7 +51,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
             TcpServerComponent component = (TcpServerComponent) ctx.channel().attr(CoreConst.COMPONENT).get();
             Object idle = component.idle(equipCode, ((IdleStateEvent) evt).state());
             if(idle != null) {
-                ctx.writeAndFlush(idle);
+                component.writeAndFlush(equipCode, idle);
             } else {
                 ctx.channel().attr(CoreConst.CLIENT_TIMEOUT_CLOSED).set(Boolean.TRUE);
                 ctx.channel().close();

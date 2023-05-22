@@ -8,7 +8,7 @@ import io.netty.handler.timeout.IdleState;
 import io.netty.util.ReferenceCounted;
 
 /**
- * 解码拦截, 在解码之前调用
+ * 解码拦截器
  */
 public interface DecoderInterceptor<C extends FrameworkComponent> extends interceptor<C> {
 
@@ -18,7 +18,7 @@ public interface DecoderInterceptor<C extends FrameworkComponent> extends interc
      * 客户端空闲状态的处理
      * @param deviceSn
      * @param state
-     * @return 如果返回{@code null}将直接关闭连接, 可以返回{@code byte[]}
+     * @return 如果返回{@code null}将直接关闭连接, 可以返回{@code Message} or {@code Protocol}
      */
     default Object idle(String deviceSn, IdleState state) {
         return null;
