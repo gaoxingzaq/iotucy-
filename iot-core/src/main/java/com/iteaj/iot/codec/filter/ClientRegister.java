@@ -3,14 +3,12 @@ package com.iteaj.iot.codec.filter;
 import com.iteaj.iot.FrameworkComponent;
 import com.iteaj.iot.Message;
 import io.netty.channel.Channel;
-import io.netty.channel.ChannelHandlerContext;
-import io.netty.channel.ChannelInboundHandler;
 import io.netty.util.AttributeKey;
 
 /**
  * 客户端编号注册和连接过滤
  */
-public interface ClientRegister<C extends FrameworkComponent> extends Filter<C> {
+public interface ClientRegister<C extends FrameworkComponent> extends interceptor<C> {
 
     /**
      * 客户端编号注册, 一个链接只注册一次

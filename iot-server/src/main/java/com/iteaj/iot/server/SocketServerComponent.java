@@ -4,7 +4,7 @@ import cn.hutool.core.util.ClassUtil;
 import cn.hutool.core.util.StrUtil;
 import com.iteaj.iot.*;
 import com.iteaj.iot.codec.SocketMessageDecoder;
-import com.iteaj.iot.codec.filter.CombinedFilter;
+import com.iteaj.iot.codec.filter.CombinedInterceptor;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
 import io.netty.bootstrap.AbstractBootstrap;
@@ -28,7 +28,7 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
         implements ServerComponent, IotSocketServer, SocketMessageDecoder<R> {
 
     private long startTime;
-    private CombinedFilter filter;
+    private CombinedInterceptor interceptor;
 
     private Channel channel;
     /**
@@ -47,9 +47,9 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
         this.setDelegation(protocolTimeoutStorage());
     }
 
-    public SocketServerComponent(ConnectProperties connectProperties, CombinedFilter filter) {
+    public SocketServerComponent(ConnectProperties connectProperties, CombinedInterceptor interceptor) {
         this.override = true;
-        this.filter = filter;
+        this.interceptor = interceptor;
         this.connectProperties = connectProperties;
         this.setDelegation(protocolTimeoutStorage());
     }
@@ -97,8 +97,8 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
     public void start(Object config) {
         this.startTime = System.currentTimeMillis();
         this.deviceManager = createDeviceManager();
-        if(this.filter == null) {
-            this.filter = CombinedFilter.DEFAULT;
+        if(this.interceptor == null) {
+            this.interceptor = CombinedInterceptor.DEFAULT;
         }
 
         AbstractBootstrap abstractBootstrap = this.initParentChannel();
@@ -171,16 +171,16 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
 
     @Override
     public boolean isDecoder(Channel channel, ReferenceCounted msg) {
-        return getFilter().isDecoder(channel, msg);
+        return getInterceptor().isDecoder(channel, msg);
     }
 
     @Override
-    public CombinedFilter getFilter() {
-        return this.filter;
+    public CombinedInterceptor getInterceptor() {
+        return this.interceptor;
     }
 
-    public void setFilter(CombinedFilter filter) {
-        this.filter = filter;
+    public void setInterceptor(CombinedInterceptor interceptor) {
+        this.interceptor = interceptor;
     }
 
     /**

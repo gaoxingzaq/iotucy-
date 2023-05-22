@@ -62,14 +62,6 @@ public class FrameworkManager {
         return instance;
     }
 
-    public void clientBuild(StatusEventListener clientEventListener) {
-        getFrameworkManager().listeners.add(clientEventListener);
-    }
-
-    public void serverBuild(StatusEventListener serverEventListener) {
-        getFrameworkManager().listeners.add(serverEventListener);
-    }
-
     public void build(List<FrameworkEventListener> listeners, IotThreadManager threadManager
             , ComponentFactory componentFactory, ProtocolHandleFactory handleFactory, ProtocolTimeoutManager timeoutManager) {
         this.handleFactory = handleFactory;

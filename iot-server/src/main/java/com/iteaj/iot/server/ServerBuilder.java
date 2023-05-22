@@ -4,7 +4,7 @@ import com.iteaj.iot.ProtocolTimeoutManager;
 import com.iteaj.iot.builder.AbstractBuilder;
 import com.iteaj.iot.builder.Builder;
 import com.iteaj.iot.builder.ComponentBuilder;
-import com.iteaj.iot.codec.filter.CombinedFilter;
+import com.iteaj.iot.codec.filter.CombinedInterceptor;
 
 public class ServerBuilder extends AbstractBuilder<SocketServerComponent, ServerEventListener> {
 
@@ -20,7 +20,7 @@ public class ServerBuilder extends AbstractBuilder<SocketServerComponent, Server
     }
 
     @Override
-    public ComponentBuilder<ServerProtocolHandle, CombinedFilter> register(SocketServerComponent component) {
+    public ComponentBuilder<ServerProtocolHandle, CombinedInterceptor> register(SocketServerComponent component) {
         return new ComponentBuilder(component, this);
     }
 

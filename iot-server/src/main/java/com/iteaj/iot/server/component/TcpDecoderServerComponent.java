@@ -1,6 +1,6 @@
 package com.iteaj.iot.server.component;
 
-import com.iteaj.iot.codec.filter.CombinedFilter;
+import com.iteaj.iot.codec.filter.CombinedInterceptor;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.ServerMessage;
 import com.iteaj.iot.server.TcpServerComponent;
@@ -17,7 +17,7 @@ public abstract class TcpDecoderServerComponent<M extends ServerMessage> extends
         super(connectProperties);
     }
 
-    public TcpDecoderServerComponent(ConnectProperties connectProperties, CombinedFilter filter) {
+    public TcpDecoderServerComponent(ConnectProperties connectProperties, CombinedInterceptor filter) {
         super(connectProperties, filter);
     }
 

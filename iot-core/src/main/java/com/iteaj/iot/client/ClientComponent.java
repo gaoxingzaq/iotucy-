@@ -2,7 +2,7 @@ package com.iteaj.iot.client;
 
 import cn.hutool.core.util.ClassUtil;
 import com.iteaj.iot.FrameworkComponent;
-import com.iteaj.iot.codec.filter.DecoderFilter;
+import com.iteaj.iot.codec.filter.DecoderInterceptor;
 
 public interface ClientComponent<M extends ClientMessage> extends FrameworkComponent, MultiClientManager {
 
@@ -44,6 +44,6 @@ public interface ClientComponent<M extends ClientMessage> extends FrameworkCompo
     }
 
     @Override
-    DecoderFilter getFilter();
+    DecoderInterceptor getInterceptor();
 
 }

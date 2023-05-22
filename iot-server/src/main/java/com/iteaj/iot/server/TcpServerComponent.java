@@ -2,7 +2,7 @@ package com.iteaj.iot.server;
 
 import com.iteaj.iot.*;
 import com.iteaj.iot.codec.adapter.SocketMessageDecoderDelegation;
-import com.iteaj.iot.codec.filter.CombinedFilter;
+import com.iteaj.iot.codec.filter.CombinedInterceptor;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.codec.DeviceProtocolEncoder;
 import com.iteaj.iot.server.handle.EventManagerHandler;
@@ -16,7 +16,6 @@ import io.netty.channel.socket.nio.NioServerSocketChannel;
 import io.netty.handler.logging.LoggingHandler;
 import io.netty.handler.timeout.IdleStateHandler;
 
-import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
 import static com.iteaj.iot.CoreConst.*;
@@ -31,7 +30,7 @@ public abstract class TcpServerComponent<M extends ServerMessage> extends Socket
         super(connectProperties);
     }
 
-    public TcpServerComponent(ConnectProperties connectProperties, CombinedFilter filter) {
+    public TcpServerComponent(ConnectProperties connectProperties, CombinedInterceptor filter) {
         super(connectProperties, filter);
     }
 

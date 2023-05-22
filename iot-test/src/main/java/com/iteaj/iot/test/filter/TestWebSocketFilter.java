@@ -5,18 +5,18 @@ import com.iteaj.iot.Message;
 import com.iteaj.iot.codec.filter.RegisterParams;
 import com.iteaj.iot.server.websocket.impl.DefaultWebSocketServerComponent;
 import com.iteaj.iot.websocket.HttpRequestWrapper;
-import com.iteaj.iot.websocket.WebSocketFilter;
+import com.iteaj.iot.websocket.WebSocketInterceptor;
 import io.netty.channel.Channel;
 import io.netty.handler.codec.http.HttpRequest;
 import io.netty.handler.codec.http.HttpResponseStatus;
 import org.springframework.stereotype.Component;
 
 @Component
-public class TestWebSocketFilter implements WebSocketFilter<DefaultWebSocketServerComponent> {
+public class TestWebSocketFilter implements WebSocketInterceptor<DefaultWebSocketServerComponent> {
 
     @Override
     public boolean isActivation(Channel channel, DefaultWebSocketServerComponent component) {
-        return WebSocketFilter.super.isActivation(channel, component);
+        return WebSocketInterceptor.super.isActivation(channel, component);
     }
 
     @Override

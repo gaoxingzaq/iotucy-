@@ -1,8 +1,7 @@
 package com.iteaj.iot.builder;
 
-import com.iteaj.iot.ProtocolTimeoutManager;
-import com.iteaj.iot.FrameworkComponent;
-import com.iteaj.iot.IotCoreProperties;
+import com.iteaj.iot.*;
+import com.iteaj.iot.business.ProtocolHandleFactory;
 import com.iteaj.iot.event.FrameworkEventListener;
 import com.iteaj.iot.handle.proxy.ProtocolHandleProxyMatcher;
 
@@ -23,16 +22,6 @@ public class IotApplicationBuilder {
      * 注册的组件
      */
     private List<FrameworkComponent> components;
-
-    /**
-     * 客户端超时管理器
-     */
-    private ProtocolTimeoutManager clientTimeoutManager;
-
-    /**
-     * 服务端超时管理器
-     */
-    private ProtocolTimeoutManager serverTimeoutManager;
 
     private Set<ProtocolHandleProxyMatcher> proxyMatchers;
 
@@ -93,6 +82,15 @@ public class IotApplicationBuilder {
     }
 
     /**
+     * 注册监听器
+     * @param listeners
+     * @return
+     */
+    public IotApplicationBuilder listener(Collection<? extends FrameworkEventListener> listeners) {
+        this.listeners.addAll(listeners); return this;
+    }
+
+    /**
      * 注册协议处理器代理
      * @param proxyMatcher
      * @return
@@ -120,5 +118,20 @@ public class IotApplicationBuilder {
     public IotApplicationBuilder proxy(ProtocolHandleProxyMatcher... proxyMatchers) {
         this.proxyMatchers.addAll(Arrays.asList(proxyMatchers));
         return this;
+    }
+
+    public FrameworkManager build() {
+        IotThreadManager instance = IotThreadManager.instance();
+        instance.start(properties);
+
+        ComponentFactory componentFactory = DefaultComponentFactory.getInstance();
+
+        ProtocolHandleFactory handleFactory = new ProtocolHandleFactory();
+
+        ProtocolTimeoutManager timeoutManager = new ProtocolTimeoutManager(handleFactory);
+        FrameworkManager frameworkManager = FrameworkManager.getInstance();
+        frameworkManager.build(this.listeners, instance, componentFactory, handleFactory, timeoutManager);
+
+        return frameworkManager;
     }
 }

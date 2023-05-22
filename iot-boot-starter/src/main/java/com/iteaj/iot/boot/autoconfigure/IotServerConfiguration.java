@@ -17,8 +17,8 @@ import com.iteaj.iot.server.websocket.impl.DefaultWebSocketServerComponent;
 import com.iteaj.iot.server.websocket.impl.DefaultWebSocketServerProtocolHandle;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.BeansException;
-import org.springframework.beans.factory.*;
+import org.springframework.beans.factory.BeanInitializationException;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
@@ -42,9 +42,7 @@ import java.util.Map;
 @ConditionalOnIotServer
 @AutoConfigureAfter(IotCoreConfiguration.class)
 @EnableConfigurationProperties({IotServerProperties.class})
-public class IotServerConfiguration implements InitializingBean, BeanFactoryAware {
-
-    public static BeanFactory BEAN_FACTORY; //spring bean factory
+public class IotServerConfiguration {
 
     protected ApplicationContext applicationContext;
     public final ComponentFactory componentFactory;
@@ -58,9 +56,6 @@ public class IotServerConfiguration implements InitializingBean, BeanFactoryAwar
         this.componentFactory = componentFactory;
         this.protocolHandleFactory = protocolHandleFactory;
     }
-
-    @Override
-    public void afterPropertiesSet() throws Exception { }
 
     @Bean
     @ConditionalOnProperty(prefix = "iot.server.udp", name = "start", havingValue = "true")
@@ -127,11 +122,5 @@ public class IotServerConfiguration implements InitializingBean, BeanFactoryAwar
     public ServerHealthWebsocketEndpoint serverHealthWebsocketEndpoint() {
         return new ServerHealthWebsocketEndpoint(applicationContext.getStartupDate());
     }
-
-    @Override
-    public void setBeanFactory(BeanFactory beanFactory) throws BeansException {
-        IotServerConfiguration.BEAN_FACTORY = beanFactory;
-    }
-
 
 }

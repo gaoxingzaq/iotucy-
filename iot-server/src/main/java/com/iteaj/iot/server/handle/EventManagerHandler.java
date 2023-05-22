@@ -1,7 +1,7 @@
 package com.iteaj.iot.server.handle;
 
 import com.iteaj.iot.*;
-import com.iteaj.iot.codec.filter.CombinedFilter;
+import com.iteaj.iot.codec.filter.CombinedInterceptor;
 import com.iteaj.iot.codec.filter.RegisterParams;
 import com.iteaj.iot.event.ClientStatus;
 import com.iteaj.iot.event.StatusEvent;
@@ -49,7 +49,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
             //获取设备编号
             String equipCode = (String) ctx.channel().attr(CoreConst.EQUIP_CODE).get();
             TcpServerComponent component = (TcpServerComponent) ctx.channel().attr(CoreConst.COMPONENT).get();
-            CombinedFilter filter = component.getFilter();
+            CombinedInterceptor filter = component.getInterceptor();
             Object idle = filter.idle(equipCode, ((IdleStateEvent) evt).state());
             if(idle != null) {
                 ctx.writeAndFlush(idle);
@@ -78,7 +78,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
             ChannelManager deviceManager = (ChannelManager)component.getDeviceManager();
 
             // 注册设备编号
-            CombinedFilter filter = component.getFilter();
+            CombinedInterceptor filter = component.getInterceptor();
             Message.MessageHead messageHead = filter.register(msg.getHead()
                     , new RegisterParams(msg, ctx.channel(), component));
 
@@ -141,7 +141,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
         Channel channel = ctx.channel();
         InetSocketAddress localAddress = (InetSocketAddress) channel.localAddress();
         SocketServerComponent component = FrameworkManager.getTcpComponent(localAddress.getPort());
-        CombinedFilter componentFilter = component.getFilter();
+        CombinedInterceptor componentFilter = component.getInterceptor();
         if(!componentFilter.isActivation(channel, component)) {
             channel.close();
         } else {

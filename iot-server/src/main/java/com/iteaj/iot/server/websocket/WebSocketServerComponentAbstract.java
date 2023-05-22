@@ -1,12 +1,11 @@
 package com.iteaj.iot.server.websocket;
 
 import com.iteaj.iot.IotThreadManager;
-import com.iteaj.iot.codec.filter.CombinedFilter;
 import com.iteaj.iot.server.codec.WebSocketServerDecoder;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.component.TcpDecoderServerComponent;
 import com.iteaj.iot.websocket.WebSocketEncoder;
-import com.iteaj.iot.websocket.WebSocketFilter;
+import com.iteaj.iot.websocket.WebSocketInterceptor;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.*;
 import io.netty.channel.group.ChannelGroup;
@@ -33,10 +32,10 @@ public abstract class WebSocketServerComponentAbstract<M extends WebSocketServer
     private WebSocketServerDecoder decoderAdapter = new WebSocketServerDecoder(this);
 
     public WebSocketServerComponentAbstract(ConnectProperties connectProperties) {
-        this(connectProperties, WebSocketFilter.DEFAULT);
+        this(connectProperties, WebSocketInterceptor.DEFAULT);
     }
 
-    public WebSocketServerComponentAbstract(ConnectProperties connectProperties, WebSocketFilter filter) {
+    public WebSocketServerComponentAbstract(ConnectProperties connectProperties, WebSocketInterceptor filter) {
         super(connectProperties, filter);
     }
 
@@ -162,8 +161,8 @@ public abstract class WebSocketServerComponentAbstract<M extends WebSocketServer
     }
 
     @Override
-    public WebSocketFilter getFilter() {
-        return (WebSocketFilter) super.getFilter();
+    public WebSocketInterceptor getInterceptor() {
+        return (WebSocketInterceptor) super.getInterceptor();
     }
 
     public boolean isAllowExtensions() {

@@ -6,7 +6,7 @@ import com.iteaj.iot.client.*;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.client.protocol.ServerInitiativeProtocol;
 import com.iteaj.iot.codec.SocketMessageDecoder;
-import com.iteaj.iot.codec.filter.DecoderFilter;
+import com.iteaj.iot.codec.filter.DecoderInterceptor;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.util.ReferenceCounted;
@@ -25,7 +25,7 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
 
     private long startTime;
 
-    private DecoderFilter filter;
+    private DecoderInterceptor interceptor;
 
     /**
      * 默认客户端
@@ -89,8 +89,8 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
     @Override
     public void start(Object config) {
         this.startTime = System.currentTimeMillis();
-        if(this.filter == null) {
-            this.filter = DecoderFilter.DEFAULT;
+        if(this.interceptor == null) {
+            this.interceptor = DecoderInterceptor.DEFAULT;
         }
 
         if(getConfig() != null) {
@@ -265,12 +265,12 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
     }
 
     @Override
-    public DecoderFilter getFilter() {
-        return this.filter;
+    public DecoderInterceptor getInterceptor() {
+        return this.interceptor;
     }
 
-    public void setFilter(DecoderFilter filter) {
-        this.filter = filter;
+    public void setInterceptor(DecoderInterceptor interceptor) {
+        this.interceptor = interceptor;
     }
 
     @Override

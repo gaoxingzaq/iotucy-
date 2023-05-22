@@ -2,16 +2,14 @@ package com.iteaj.iot.boot;
 
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.ClassUtil;
-import cn.hutool.core.util.ReflectUtil;
 import com.iteaj.iot.*;
 import com.iteaj.iot.boot.core.IotCoreConfiguration;
 import com.iteaj.iot.business.ProtocolHandleFactory;
-import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.component.SocketClientComponent;
-import com.iteaj.iot.codec.filter.CombinedFilter;
+import com.iteaj.iot.codec.filter.CombinedInterceptor;
 import com.iteaj.iot.event.FrameworkEventListener;
 import com.iteaj.iot.server.SocketServerComponent;
-import com.iteaj.iot.websocket.WebSocketFilter;
+import com.iteaj.iot.websocket.WebSocketInterceptor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
@@ -19,10 +17,7 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
-import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
-import org.springframework.util.ObjectUtils;
-import org.springframework.util.ReflectionUtils;
 
 import java.util.List;
 import java.util.Map;
@@ -119,8 +114,8 @@ public class IotApplication implements ApplicationRunner {
                 .getBeanProvider(FrameworkEventListener.class)
                 .stream().collect(Collectors.toList());
 
-        Map<? extends Class<?>, CombinedFilter> filterMap = applicationContext
-                .getBeanProvider(CombinedFilter.class)
+        Map<? extends Class<?>, CombinedInterceptor> filterMap = applicationContext
+                .getBeanProvider(CombinedInterceptor.class)
                 .stream()
                 .collect(Collectors.toMap(item -> ClassUtil.getTypeArgument(item.getClass()), item -> item));
 
@@ -136,14 +131,14 @@ public class IotApplication implements ApplicationRunner {
                 this.timeoutManager.register(((ProtocolFactory<?>) item).getDelegation());
             }
 
-            if(item.getFilter() == CombinedFilter.DEFAULT
-                    || item.getFilter() == WebSocketFilter.DEFAULT) {
-                CombinedFilter filter = filterMap.get(item.getClass());
+            if(item.getInterceptor() == CombinedInterceptor.DEFAULT
+                    || item.getInterceptor() == WebSocketInterceptor.DEFAULT) {
+                CombinedInterceptor filter = filterMap.get(item.getClass());
                 if(filter != null) {
                     if(item instanceof SocketServerComponent) {
-                        ((SocketServerComponent<?, ?>) item).setFilter(filter);
+                        ((SocketServerComponent<?, ?>) item).setInterceptor(filter);
                     } else if(item instanceof SocketClientComponent) {
-                        ((SocketClientComponent<?, ?>) item).setFilter(filter);
+                        ((SocketClientComponent<?, ?>) item).setInterceptor(filter);
                     }
                 }
             }

@@ -1,14 +1,12 @@
 package com.iteaj.iot.codec;
 
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.util.ReflectUtil;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.codec.adapter.DelimiterBasedFrameMessageDecoderAdapter;
 import com.iteaj.iot.codec.adapter.FixedLengthFrameDecoderAdapter;
 import com.iteaj.iot.codec.adapter.LengthFieldBasedFrameMessageDecoderAdapter;
 import com.iteaj.iot.codec.adapter.LineBasedFrameMessageDecoderAdapter;
-import com.iteaj.iot.codec.filter.DecoderFilter;
+import com.iteaj.iot.codec.filter.DecoderInterceptor;
 import com.iteaj.iot.udp.UdpMessage;
 import com.iteaj.iot.udp.UdpProtocolException;
 import io.netty.buffer.ByteBuf;
@@ -26,7 +24,7 @@ import java.util.List;
  * 报文{@link SocketMessage}解码器
  * 使用此解码器务必保留默认的报文构造函数{@link SocketMessage#SocketMessage(byte[])}
  */
-public interface SocketMessageDecoder<R extends ReferenceCounted> extends DecoderFilter {
+public interface SocketMessageDecoder<R extends ReferenceCounted> extends DecoderInterceptor {
 
     Logger DECODER_LOGGER = LoggerFactory.getLogger(SocketMessageDecoder.class);
 

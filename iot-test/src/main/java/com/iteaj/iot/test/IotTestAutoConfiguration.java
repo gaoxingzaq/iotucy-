@@ -9,7 +9,7 @@ import com.iteaj.iot.modbus.server.dtu.ModbusRtuForDtuServerComponent;
 import com.iteaj.iot.modbus.server.dtu.ModbusTcpForDtuServerComponent;
 import com.iteaj.iot.plc.omron.OmronComponent;
 import com.iteaj.iot.plc.siemens.SiemensS7Component;
-import com.iteaj.iot.redis.IotRedisConfiguration;
+import com.iteaj.iot.boot.autoconfigure.IotRedisAutoConfiguration;
 import com.iteaj.iot.serial.SerialComponent;
 import com.iteaj.iot.server.ServerBootstrapInitializing;
 import com.iteaj.iot.server.dtu.DtuMessageType;
@@ -55,7 +55,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
  * @since 1.0
  */
 @EnableAsync
-@AutoConfigureBefore({IotMqttAutoConfiguration.class, IotRedisConfiguration.class, IotTaosAutoConfiguration.class})
+@AutoConfigureBefore({IotMqttAutoConfiguration.class, IotRedisAutoConfiguration.class, IotTaosAutoConfiguration.class})
 @EnableConfigurationProperties(IotTestProperties.class)
 public class IotTestAutoConfiguration {
 

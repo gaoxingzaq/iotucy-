@@ -1,7 +1,5 @@
 package com.iteaj.iot.redis;
 
-import com.iteaj.iot.ProtocolException;
-import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
 
 public interface IotRedis {
@@ -17,7 +15,6 @@ public interface IotRedis {
     }
 
     /**
-     * @see IotRedisConfiguration#redisTemplate(RedisConnectionFactory) 初始化
      */
     class RedisTemplateWrapper {
         public static RedisTemplate template;

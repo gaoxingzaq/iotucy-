@@ -6,7 +6,7 @@ import com.iteaj.iot.IotProtocolFactory;
 import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.IotClient;
-import com.iteaj.iot.codec.filter.DecoderFilter;
+import com.iteaj.iot.codec.filter.DecoderInterceptor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -129,7 +129,7 @@ public class SerialComponent extends ConcurrentStorageManager<String, IotClient>
     }
 
     @Override
-    public DecoderFilter getFilter() {
+    public DecoderInterceptor getInterceptor() {
         return null;
     }
 

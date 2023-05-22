@@ -1,7 +1,7 @@
 package com.iteaj.iot.client.handle;
 
 import com.iteaj.iot.*;
-import com.iteaj.iot.codec.filter.DecoderFilter;
+import com.iteaj.iot.codec.filter.DecoderInterceptor;
 import com.iteaj.iot.event.*;
 import com.iteaj.iot.client.*;
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
@@ -106,7 +106,7 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
 
     @Override
     public void channelActive(ChannelHandlerContext ctx) throws Exception {
-        DecoderFilter filter = clientComponent.getFilter();
+        DecoderInterceptor filter = clientComponent.getInterceptor();
         if (!filter.isActivation(ctx.channel(), clientComponent)) {
             ctx.channel().close();
         }

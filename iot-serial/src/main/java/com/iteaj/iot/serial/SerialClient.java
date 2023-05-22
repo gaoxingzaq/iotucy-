@@ -193,7 +193,7 @@ public class SerialClient implements IotClient {
             this.getClientComponent().removeClient(this.getConfig());
         }
 
-        return this.serialPort.closePort();
+        return this.serialPort.isOpen() ? this.serialPort.closePort() : true;
     }
 
     @Override

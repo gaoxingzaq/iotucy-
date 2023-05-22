@@ -4,7 +4,7 @@ import com.iteaj.iot.ProtocolTimeoutManager;
 import com.iteaj.iot.builder.AbstractBuilder;
 import com.iteaj.iot.builder.Builder;
 import com.iteaj.iot.builder.ComponentBuilder;
-import com.iteaj.iot.codec.filter.DecoderFilter;
+import com.iteaj.iot.codec.filter.DecoderInterceptor;
 
 /**
  * 客户端组件构建器
@@ -24,7 +24,7 @@ public class ClientBuilder extends AbstractBuilder<ClientComponent, ClientEventL
     }
 
     @Override
-    public ComponentBuilder<ClientProtocolHandle, DecoderFilter> register(ClientComponent component) {
+    public ComponentBuilder<ClientProtocolHandle, DecoderInterceptor> register(ClientComponent component) {
         return new ComponentBuilder(component, this);
     }
 

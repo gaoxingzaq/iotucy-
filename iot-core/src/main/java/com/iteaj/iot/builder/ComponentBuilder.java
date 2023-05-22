@@ -2,12 +2,12 @@ package com.iteaj.iot.builder;
 
 import com.iteaj.iot.FrameworkComponent;
 import com.iteaj.iot.ProtocolHandle;
-import com.iteaj.iot.codec.filter.Filter;
+import com.iteaj.iot.codec.filter.interceptor;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class ComponentBuilder<T extends ProtocolHandle, F extends Filter> {
+public class ComponentBuilder<T extends ProtocolHandle, F extends interceptor> {
 
     private F filter;
     private Builder builder;

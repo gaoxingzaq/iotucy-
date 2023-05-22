@@ -12,7 +12,7 @@ import java.util.Map;
 public class DefaultWebSocketServerProtocolHandle implements ServerProtocolHandle<DefaultWebSocketServerProtocol> {
 
     private Logger logger = LoggerFactory.getLogger(getClass());
-    private Map<String, WebSocketServerListener> listeners = new HashMap<>();
+    private Map<String, WebSocketServerListener> listeners;
 
     public DefaultWebSocketServerProtocolHandle(Map<String, WebSocketServerListener> listeners) {
         this.listeners = listeners;

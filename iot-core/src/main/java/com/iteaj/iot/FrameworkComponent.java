@@ -1,6 +1,6 @@
 package com.iteaj.iot;
 
-import com.iteaj.iot.codec.filter.Filter;
+import com.iteaj.iot.codec.filter.interceptor;
 
 /**
  * 用来声明和设备对接时用来管理设备的设备组件
@@ -40,7 +40,7 @@ public interface FrameworkComponent extends LifeCycle {
      * 组件流程过滤器
      * @return
      */
-    Filter getFilter();
+    interceptor getInterceptor();
 
     /**
      * 设备相关协议的协议工厂

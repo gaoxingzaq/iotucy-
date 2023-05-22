@@ -8,11 +8,11 @@ import io.netty.handler.timeout.IdleState;
 import io.netty.util.ReferenceCounted;
 
 /**
- * 解码过滤, 在解码之前调用
+ * 解码拦截, 在解码之前调用
  */
-public interface DecoderFilter<C extends FrameworkComponent> extends Filter<C> {
+public interface DecoderInterceptor<C extends FrameworkComponent> extends interceptor<C> {
 
-    DecoderFilter DEFAULT = new DecoderFilter(){};
+    DecoderInterceptor DEFAULT = new DecoderInterceptor(){};
 
     /**
      * 客户端空闲状态的处理

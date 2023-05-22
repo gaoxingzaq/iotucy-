@@ -1,10 +1,8 @@
 package com.iteaj.iot.server.udp;
 
 import com.iteaj.iot.CoreConst;
-import com.iteaj.iot.FrameworkComponent;
 import com.iteaj.iot.FrameworkManager;
-import com.iteaj.iot.codec.filter.CombinedFilter;
-import com.iteaj.iot.codec.filter.Filter;
+import com.iteaj.iot.codec.filter.CombinedInterceptor;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.event.ClientStatus;
 import com.iteaj.iot.event.StatusEvent;
@@ -12,14 +10,11 @@ import io.netty.channel.ChannelDuplexHandler;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.timeout.IdleState;
-import io.netty.util.AttributeKey;
 import io.netty.util.concurrent.ScheduledFuture;
 import io.netty.util.internal.StringUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
 @ChannelHandler.Sharable
@@ -44,7 +39,7 @@ public class UdpEventManagerHandler extends ChannelDuplexHandler {
             // 解析出设备编号, 并且指定了读空闲时间 则启用设备注册机制
             if(!StringUtil.isNullOrEmpty(equipCode) && config.getReaderIdleTime() > 0) {
                 UdpIdleState idleState = serverComponent.getDeviceManager().find(equipCode);
-                
+
                 // 设备还没注册
                 if(idleState == null) {
 
@@ -89,7 +84,7 @@ public class UdpEventManagerHandler extends ChannelDuplexHandler {
     public void userEventTriggered(ChannelHandlerContext ctx, Object evt) throws Exception {
         if(evt instanceof UdpIdleState) {
             UdpServerComponent serverComponent = (UdpServerComponent)ctx.channel().attr(CoreConst.COMPONENT).get();
-            CombinedFilter filter = serverComponent.getFilter();
+            CombinedInterceptor filter = serverComponent.getInterceptor();
             Object idle = filter.idle(((UdpIdleState) evt).getEquipCode(), IdleState.READER_IDLE);
             if(idle != null) {
                 ctx.writeAndFlush(idle);

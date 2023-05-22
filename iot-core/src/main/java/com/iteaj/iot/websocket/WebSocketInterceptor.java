@@ -1,6 +1,6 @@
 package com.iteaj.iot.websocket;
 
-import com.iteaj.iot.codec.filter.CombinedFilter;
+import com.iteaj.iot.codec.filter.CombinedInterceptor;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelFutureListener;
@@ -12,9 +12,9 @@ import java.nio.charset.StandardCharsets;
 
 import static io.netty.handler.codec.http.HttpUtil.isKeepAlive;
 
-public interface WebSocketFilter<C extends WebSocketComponent> extends CombinedFilter<C> {
+public interface WebSocketInterceptor<C extends WebSocketComponent> extends CombinedInterceptor<C> {
 
-    WebSocketFilter DEFAULT = request -> HttpResponseStatus.OK;
+    WebSocketInterceptor DEFAULT = request -> HttpResponseStatus.OK;
 
     /**
      * websocket请求握手阶段过滤
