@@ -36,7 +36,20 @@ public interface ComponentFactory extends LifeCycle {
     List<ServerComponent> servers();
 
     /**
-     * 停止组件
+     * 启用指定组件
+     * @param messageClazz
+     */
+    void start(Class<?> messageClazz);
+
+    /**
+     * 停止组件, 不移除组件
+     * @param messageClazz
+     * @return
+     */
+    boolean stop(Class<?> messageClazz);
+
+    /**
+     * 关闭组件, 移除组件
      * @param messageClazz
      * @return
      */

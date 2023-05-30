@@ -10,7 +10,7 @@ import io.netty.util.ReferenceCounted;
 /**
  * 解码拦截器
  */
-public interface DecoderInterceptor<C extends FrameworkComponent> extends interceptor<C> {
+public interface DecoderInterceptor<C extends FrameworkComponent> extends Interceptor<C> {
 
     DecoderInterceptor DEFAULT = new DecoderInterceptor(){};
 

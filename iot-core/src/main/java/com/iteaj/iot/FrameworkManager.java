@@ -10,12 +10,11 @@ import com.iteaj.iot.codec.filter.RegisterParams;
 import com.iteaj.iot.event.AsyncStatusEventListener;
 import com.iteaj.iot.event.FrameworkEventListener;
 import com.iteaj.iot.event.IotEvent;
-import com.iteaj.iot.event.StatusEventListener;
+import com.iteaj.iot.handle.proxy.ProtocolHandleProxyMatcher;
 import com.iteaj.iot.server.ServerComponent;
 import com.iteaj.iot.server.ServerMessage;
 import io.netty.channel.Channel;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -47,6 +46,10 @@ public class FrameworkManager {
      */
     private Set<FrameworkEventListener> listeners;
 
+    /**
+     * protocolHandle代理器
+     */
+    private Set<ProtocolHandleProxyMatcher> proxyMatchers;
 
     private static FrameworkManager instance = new FrameworkManager();
 
@@ -63,10 +66,12 @@ public class FrameworkManager {
     }
 
     public void build(List<FrameworkEventListener> listeners, IotThreadManager threadManager
-            , ComponentFactory componentFactory, ProtocolHandleFactory handleFactory, ProtocolTimeoutManager timeoutManager) {
+            , ComponentFactory componentFactory, ProtocolHandleFactory handleFactory
+            , ProtocolTimeoutManager timeoutManager, Set<ProtocolHandleProxyMatcher> proxyMatchers) {
         this.handleFactory = handleFactory;
         this.threadManager = threadManager;
         this.timeoutManager = timeoutManager;
+        this.proxyMatchers = proxyMatchers;
         getFrameworkManager().listeners.addAll(listeners);
         getFrameworkManager().componentFactory = componentFactory;
     }
@@ -77,15 +82,45 @@ public class FrameworkManager {
      * @return
      */
     public boolean close(Class<? extends Message> messageClazz) {
-        return this.getComponentFactory().close(messageClazz);
+        boolean close = this.getComponentFactory().close(messageClazz);
+        if(close) {
+            getHandleFactory().removes(messageClazz);
+        }
+
+        return close;
     }
 
     /**
-     * 组测组件
+     * 启用指定组件
+     * @param messageClazz
+     */
+    public void start(Class<?> messageClazz) {
+        getComponentFactory().start(messageClazz);
+    }
+
+    /**
+     * 停止指定组件
+     * @param messageClazz
+     * @return
+     */
+    public boolean stop(Class<? extends Message> messageClazz) {
+        return getComponentFactory().stop(messageClazz);
+    }
+
+    /**
+     * 注册组件
      * @param component
      */
     public void register(FrameworkComponent component) {
         this.getComponentFactory().register(component);
+    }
+
+    /**
+     * 注册handle组件
+     * @param handle
+     */
+    public void register(ProtocolHandle handle) {
+        this.getHandleFactory().register(handle);
     }
 
     /**
@@ -113,7 +148,7 @@ public class FrameworkManager {
      * @return
      */
     public static <T extends ServerComponent> T getTcpComponent(Integer port) {
-        return (T) getFrameworkManager().componentFactory.get(PortType.Tcp, port);
+        return (T) getFrameworkManager().getComponentFactory().get(PortType.Tcp, port);
     }
 
     /**
@@ -123,7 +158,7 @@ public class FrameworkManager {
      * @return
      */
     public static <T extends ServerComponent> T getUdpComponent(Integer port) {
-        return (T) getFrameworkManager().componentFactory.get(PortType.Udp, port);
+        return (T) getFrameworkManager().getComponentFactory().get(PortType.Udp, port);
     }
 
     /**
@@ -133,7 +168,7 @@ public class FrameworkManager {
      * @return
      */
     public static <T extends FrameworkComponent> T getComponent(Class<? extends Message> messageClass) {
-        return (T) getFrameworkManager().componentFactory.get(messageClass);
+        return (T) getFrameworkManager().getComponentFactory().get(messageClass);
     }
 
     /**
@@ -143,7 +178,7 @@ public class FrameworkManager {
      * @return
      */
     public static <T extends ServerComponent> T getServerComponent(Class<? extends ServerMessage> messageClass) {
-        return (T) getFrameworkManager().componentFactory.get(messageClass);
+        return (T) getFrameworkManager().getComponentFactory().get(messageClass);
     }
 
     /**
@@ -153,7 +188,7 @@ public class FrameworkManager {
      * @return
      */
     public static <T extends ClientComponent> T getClientComponent(Class<? extends ClientMessage> messageClass) {
-        return (T) getFrameworkManager().componentFactory.get(messageClass);
+        return (T) getFrameworkManager().getComponentFactory().get(messageClass);
     }
 
 

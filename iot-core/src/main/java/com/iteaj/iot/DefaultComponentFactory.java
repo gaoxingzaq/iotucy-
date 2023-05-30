@@ -55,7 +55,25 @@ public class DefaultComponentFactory implements ComponentFactory {
     }
 
     @Override
-    public boolean close(Class<?> messageClazz) {
+    public synchronized void start(Class<?> messageClazz) {
+        FrameworkComponent component = messageComponentMap.get(messageClazz);
+        if(component != null) {
+            component.start(null);
+        }
+    }
+
+    @Override
+    public synchronized boolean stop(Class<?> messageClazz) {
+        FrameworkComponent component = messageComponentMap.get(messageClazz);
+        if(component != null) {
+            component.close(); return true;
+        }
+
+        return false;
+    }
+
+    @Override
+    public synchronized boolean close(Class<?> messageClazz) {
         FrameworkComponent component = messageComponentMap.get(messageClazz);
         if(component != null) {
             try {
@@ -77,7 +95,7 @@ public class DefaultComponentFactory implements ComponentFactory {
     }
 
     @Override
-    public void register(FrameworkComponent component) {
+    public synchronized void register(FrameworkComponent component) {
         if(component instanceof IotSocketServer) {
             ConnectProperties config = ((IotSocketServer) component).config();
             if(config == null) {

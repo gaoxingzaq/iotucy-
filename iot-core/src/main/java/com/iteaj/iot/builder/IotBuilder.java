@@ -7,21 +7,12 @@ import com.iteaj.iot.handle.proxy.ProtocolHandleProxyMatcher;
 
 import java.util.*;
 
-public class IotApplicationBuilder {
-
-    private Builder server;
-
-    private Builder client;
+public class IotBuilder {
 
     /**
      * 配置参数
      */
     private IotCoreProperties properties;
-
-    /**
-     * 注册的组件
-     */
-    private List<FrameworkComponent> components;
 
     private Set<ProtocolHandleProxyMatcher> proxyMatchers;
 
@@ -30,19 +21,18 @@ public class IotApplicationBuilder {
      */
     private List<FrameworkEventListener> listeners;
 
-    protected IotApplicationBuilder(IotCoreProperties properties) {
+    protected IotBuilder(IotCoreProperties properties) {
         this.properties = properties;
         this.proxyMatchers = new HashSet<>();
         this.listeners = new ArrayList<>(8);
-        this.components = new ArrayList<>(16);
     }
 
     /**
      * 用默认的配置构建
      * @return
      */
-    public static IotApplicationBuilder use() {
-        return new IotApplicationBuilder(new IotCoreProperties());
+    public static IotBuilder use() {
+        return new IotBuilder(new IotCoreProperties());
     }
 
     /**
@@ -50,26 +40,8 @@ public class IotApplicationBuilder {
      * @param properties
      * @return
      */
-    public static IotApplicationBuilder use(IotCoreProperties properties) {
-        return new IotApplicationBuilder(properties);
-    }
-
-    /**
-     * 服务端组件注册
-     * @param server {@code ServerBuilder}
-     * @return
-     */
-    public IotApplicationBuilder server(Builder server) {
-        this.server = server; return this;
-    }
-
-    /**
-     * 客户端组件注册
-     * @param client {@code ServerBuilder}
-     * @return
-     */
-    public IotApplicationBuilder client(Builder client) {
-        this.client = client; return this;
+    public static IotBuilder use(IotCoreProperties properties) {
+        return new IotBuilder(properties);
     }
 
     /**
@@ -77,7 +49,7 @@ public class IotApplicationBuilder {
      * @param listener
      * @return
      */
-    public IotApplicationBuilder listener(FrameworkEventListener listener) {
+    public IotBuilder listener(FrameworkEventListener listener) {
         this.listeners.add(listener); return this;
     }
 
@@ -86,7 +58,7 @@ public class IotApplicationBuilder {
      * @param listeners
      * @return
      */
-    public IotApplicationBuilder listener(Collection<? extends FrameworkEventListener> listeners) {
+    public IotBuilder listener(Collection<? extends FrameworkEventListener> listeners) {
         this.listeners.addAll(listeners); return this;
     }
 
@@ -95,7 +67,7 @@ public class IotApplicationBuilder {
      * @param proxyMatcher
      * @return
      */
-    public IotApplicationBuilder proxy(ProtocolHandleProxyMatcher proxyMatcher) {
+    public IotBuilder proxy(ProtocolHandleProxyMatcher proxyMatcher) {
         this.proxyMatchers.add(proxyMatcher);
         return this;
     }
@@ -105,7 +77,7 @@ public class IotApplicationBuilder {
      * @param proxyMatchers
      * @return
      */
-    public IotApplicationBuilder proxy(Collection<ProtocolHandleProxyMatcher> proxyMatchers) {
+    public IotBuilder proxy(Collection<ProtocolHandleProxyMatcher> proxyMatchers) {
         this.proxyMatchers.addAll(proxyMatchers);
         return this;
     }
@@ -115,7 +87,7 @@ public class IotApplicationBuilder {
      * @param proxyMatchers
      * @return
      */
-    public IotApplicationBuilder proxy(ProtocolHandleProxyMatcher... proxyMatchers) {
+    public IotBuilder proxy(ProtocolHandleProxyMatcher... proxyMatchers) {
         this.proxyMatchers.addAll(Arrays.asList(proxyMatchers));
         return this;
     }
@@ -125,12 +97,14 @@ public class IotApplicationBuilder {
         instance.start(properties);
 
         ComponentFactory componentFactory = DefaultComponentFactory.getInstance();
+        componentFactory.start((Object) null);
 
-        ProtocolHandleFactory handleFactory = new ProtocolHandleFactory();
-
+        ProtocolHandleFactory handleFactory = new ProtocolHandleFactory(this.proxyMatchers);
         ProtocolTimeoutManager timeoutManager = new ProtocolTimeoutManager(handleFactory);
+        timeoutManager.start(null);
+
         FrameworkManager frameworkManager = FrameworkManager.getInstance();
-        frameworkManager.build(this.listeners, instance, componentFactory, handleFactory, timeoutManager);
+        frameworkManager.build(this.listeners, instance, componentFactory, handleFactory, timeoutManager, this.proxyMatchers);
 
         return frameworkManager;
     }

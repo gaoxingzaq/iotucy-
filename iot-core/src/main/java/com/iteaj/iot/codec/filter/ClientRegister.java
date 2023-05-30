@@ -8,7 +8,7 @@ import io.netty.util.AttributeKey;
 /**
  * 客户端编号注册和连接过滤
  */
-public interface ClientRegister<C extends FrameworkComponent> extends interceptor<C> {
+public interface ClientRegister<C extends FrameworkComponent> extends Interceptor<C> {
 
     /**
      * 客户端编号注册, 一个链接只注册一次

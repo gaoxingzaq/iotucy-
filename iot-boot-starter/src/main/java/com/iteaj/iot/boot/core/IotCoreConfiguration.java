@@ -3,6 +3,8 @@ package com.iteaj.iot.boot.core;
 import com.iteaj.iot.*;
 import com.iteaj.iot.boot.listener.IotFrameworkReadyListener;
 import com.iteaj.iot.business.ProtocolHandleFactory;
+import com.iteaj.iot.handle.proxy.ProtocolHandleProxyMatcher;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.AutoConfigureBefore;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.task.TaskSchedulingAutoConfiguration;
@@ -11,6 +13,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.context.annotation.PropertySource;
 
+import java.util.Set;
 import java.util.concurrent.ScheduledExecutorService;
 
 /**
@@ -66,8 +69,8 @@ public class IotCoreConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public ProtocolHandleFactory protocolHandleFactory() {
-        return new ProtocolHandleFactory();
+    public ProtocolHandleFactory protocolHandleFactory(@Autowired(required = false) Set<ProtocolHandleProxyMatcher> proxyMatchers) {
+        return new ProtocolHandleFactory(proxyMatchers);
     }
 
     @Bean
