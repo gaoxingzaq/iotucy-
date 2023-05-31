@@ -104,7 +104,7 @@ public class IotBuilder {
         timeoutManager.start(null);
 
         FrameworkManager frameworkManager = FrameworkManager.getInstance();
-        frameworkManager.build(this.listeners, instance, componentFactory, handleFactory, timeoutManager, this.proxyMatchers);
+        frameworkManager.build(this.listeners, instance, componentFactory, handleFactory, timeoutManager);
 
         return frameworkManager;
     }

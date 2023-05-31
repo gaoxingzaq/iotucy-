@@ -7,6 +7,7 @@ import com.iteaj.iot.boot.core.IotCoreConfiguration;
 import com.iteaj.iot.business.ProtocolHandleFactory;
 import com.iteaj.iot.client.component.SocketClientComponent;
 import com.iteaj.iot.codec.filter.CombinedInterceptor;
+import com.iteaj.iot.codec.filter.DecoderInterceptor;
 import com.iteaj.iot.event.FrameworkEventListener;
 import com.iteaj.iot.handle.proxy.ProtocolHandleProxyMatcher;
 import com.iteaj.iot.server.SocketServerComponent;
@@ -85,7 +86,7 @@ public class IotApplication implements ApplicationRunner {
                     try {
                         item.close();
                     } catch (Exception ex) {
-                        ex.printStackTrace();
+                        logger.error("关闭组件失败", ex);
                     }
                 });
             }
@@ -96,55 +97,46 @@ public class IotApplication implements ApplicationRunner {
     }
 
     private void startLifeCycle(List<LifeCycle> lifeCycles) {
-        // 启动协议超时管理器
-        timeoutManager.start(this);
-
         // 启动其它的生命周期组件
         if(CollectionUtil.isNotEmpty(lifeCycles)) {
-            lifeCycles.forEach(item -> item.start(this));
+            lifeCycles.forEach(item -> item.start(null));
         }
 
         // 启动所有组件
-        componentFactory.start(this);
+        componentFactory.start((Object) null);
+
+        // 启动协议超时管理器
+        timeoutManager.start(null);
     }
 
     private void initFramework() {
-        if(logger.isInfoEnabled()) {
-            logger.info("初始化组件");
-        }
-
         List<FrameworkEventListener> listeners = applicationContext
                 .getBeanProvider(FrameworkEventListener.class)
                 .stream().collect(Collectors.toList());
 
-        Map<? extends Class<?>, CombinedInterceptor> filterMap = applicationContext
-                .getBeanProvider(CombinedInterceptor.class)
+        Map<? extends Class<?>, DecoderInterceptor> filterMap = applicationContext
+                .getBeanProvider(DecoderInterceptor.class)
                 .stream()
                 .collect(Collectors.toMap(item -> ClassUtil.getTypeArgument(item.getClass()), item -> item));
-
-        Set<ProtocolHandleProxyMatcher> proxyMatchers = applicationContext
-                .getBeanProvider(ProtocolHandleProxyMatcher.class)
-                .stream()
-                .collect(Collectors.toSet());
 
         // 构建框架各个组件管理器
         FrameworkManager.getInstance()
                 .build(listeners, this.threadManager, this.componentFactory
-                        , this.protocolHandleFactory, this.timeoutManager, proxyMatchers);
+                        , this.protocolHandleFactory, this.timeoutManager);
 
         // 注册组件
         applicationContext.getBeanProvider(FrameworkComponent.class).forEach(item -> {
             componentFactory.register(item);
-            if(item instanceof ProtocolFactory) {
-                this.timeoutManager.register(((ProtocolFactory<?>) item).getDelegation());
-            }
-
             if(item.getInterceptor() == CombinedInterceptor.DEFAULT
                     || item.getInterceptor() == WebSocketInterceptor.DEFAULT) {
-                CombinedInterceptor filter = filterMap.get(item.getClass());
+                DecoderInterceptor filter = filterMap.get(item.getClass());
                 if(filter != null) {
                     if(item instanceof SocketServerComponent) {
-                        ((SocketServerComponent<?, ?>) item).setInterceptor(filter);
+                        if(filter instanceof CombinedInterceptor) {
+                            ((SocketServerComponent<?, ?>) item).setInterceptor((CombinedInterceptor) filter);
+                        } else {
+                            throw new FrameworkException("组件["+item.getClass().getSimpleName()+"]只支持[CombinedInterceptor]拦截器");
+                        }
                     } else if(item instanceof SocketClientComponent) {
                         ((SocketClientComponent<?, ?>) item).setInterceptor(filter);
                     }

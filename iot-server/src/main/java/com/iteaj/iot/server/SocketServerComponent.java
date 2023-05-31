@@ -5,6 +5,7 @@ import cn.hutool.core.util.StrUtil;
 import com.iteaj.iot.*;
 import com.iteaj.iot.codec.SocketMessageDecoder;
 import com.iteaj.iot.codec.filter.CombinedInterceptor;
+import com.iteaj.iot.codec.filter.Interceptor;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
 import io.netty.bootstrap.AbstractBootstrap;
@@ -98,6 +99,11 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
     public void start(Object config) {
         this.startTime = System.currentTimeMillis();
         this.deviceManager = createDeviceManager();
+
+        if(config instanceof Interceptor) {
+            this.interceptor = (CombinedInterceptor) config;
+        }
+
         if(this.interceptor == null) {
             this.interceptor = CombinedInterceptor.DEFAULT;
         }

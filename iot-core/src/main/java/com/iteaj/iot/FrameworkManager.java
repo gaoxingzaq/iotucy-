@@ -10,7 +10,6 @@ import com.iteaj.iot.codec.filter.RegisterParams;
 import com.iteaj.iot.event.AsyncStatusEventListener;
 import com.iteaj.iot.event.FrameworkEventListener;
 import com.iteaj.iot.event.IotEvent;
-import com.iteaj.iot.handle.proxy.ProtocolHandleProxyMatcher;
 import com.iteaj.iot.server.ServerComponent;
 import com.iteaj.iot.server.ServerMessage;
 import io.netty.channel.Channel;
@@ -46,11 +45,6 @@ public class FrameworkManager {
      */
     private Set<FrameworkEventListener> listeners;
 
-    /**
-     * protocolHandle代理器
-     */
-    private Set<ProtocolHandleProxyMatcher> proxyMatchers;
-
     private static FrameworkManager instance = new FrameworkManager();
 
     protected static FrameworkManager getFrameworkManager() {
@@ -67,11 +61,10 @@ public class FrameworkManager {
 
     public void build(List<FrameworkEventListener> listeners, IotThreadManager threadManager
             , ComponentFactory componentFactory, ProtocolHandleFactory handleFactory
-            , ProtocolTimeoutManager timeoutManager, Set<ProtocolHandleProxyMatcher> proxyMatchers) {
+            , ProtocolTimeoutManager timeoutManager) {
         this.handleFactory = handleFactory;
         this.threadManager = threadManager;
         this.timeoutManager = timeoutManager;
-        this.proxyMatchers = proxyMatchers;
         getFrameworkManager().listeners.addAll(listeners);
         getFrameworkManager().componentFactory = componentFactory;
     }
@@ -111,16 +104,16 @@ public class FrameworkManager {
      * 注册组件
      * @param component
      */
-    public void register(FrameworkComponent component) {
-        this.getComponentFactory().register(component);
+    public FrameworkManager register(FrameworkComponent component) {
+        this.getComponentFactory().register(component); return this;
     }
 
     /**
      * 注册handle组件
      * @param handle
      */
-    public void register(ProtocolHandle handle) {
-        this.getHandleFactory().register(handle);
+    public FrameworkManager register(ProtocolHandle handle) {
+        this.getHandleFactory().register(handle); return this;
     }
 
     /**
@@ -278,5 +271,9 @@ public class FrameworkManager {
 
     public ProtocolHandleFactory getHandleFactory() {
         return handleFactory;
+    }
+
+    public ProtocolTimeoutManager getTimeoutManager() {
+        return timeoutManager;
     }
 }

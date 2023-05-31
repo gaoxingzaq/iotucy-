@@ -20,8 +20,9 @@ public class ProtocolTimeoutManager implements LifeCycle {
     // 总共还有多少条数据未处理
     private long totalSize = 0;
     private Executor executor;
+    private volatile boolean start;
     private ProtocolHandleFactory handleFactory;
-    private List<ProtocolTimeoutStorage> timeoutStorages;
+    private Set<ProtocolTimeoutStorage> timeoutStorages;
     private Logger logger = LoggerFactory.getLogger(getClass());
     private static final String REMOVE_DESC = "协议超时管理({}) 超时移除({}ms) - 客户端编号: {} - messageId: {} - 协议类型: {}";
 
@@ -32,10 +33,14 @@ public class ProtocolTimeoutManager implements LifeCycle {
     public ProtocolTimeoutManager(ProtocolHandleFactory handleFactory, Executor executor) {
         this.executor = executor;
         this.handleFactory = handleFactory;
-        this.timeoutStorages = new ArrayList<>();
+        this.timeoutStorages = new HashSet<>();
     }
 
-    public boolean register(ProtocolTimeoutStorage timeoutStorage) {
+    public synchronized boolean register(ProtocolTimeoutStorage timeoutStorage) {
+        if(timeoutStorage == null) {
+            return false;
+        }
+
         if(!this.timeoutStorages.contains(timeoutStorage)) {
             return this.timeoutStorages.add(timeoutStorage);
         }
@@ -43,30 +48,30 @@ public class ProtocolTimeoutManager implements LifeCycle {
         return false;
     }
 
-    public void remove(ProtocolTimeoutStorage timeoutStorage) {
-        Iterator<ProtocolTimeoutStorage> iterator = this.timeoutStorages.iterator();
-        while (iterator.hasNext()) {
-            ProtocolTimeoutStorage next = iterator.next();
-            if(next.equals(timeoutStorage)) {
-                iterator.remove(); break;
+    public synchronized void remove(ProtocolTimeoutStorage timeoutStorage) {
+        if(timeoutStorage != null) { {
+            Iterator<ProtocolTimeoutStorage> iterator = this.timeoutStorages.iterator();
+            while (iterator.hasNext()) {
+                if(iterator.next() == timeoutStorage) {
+                    iterator.remove(); break;
+                }
             }
-        }
+        }}
     }
 
     @Override
-    public void start(Object config) {
-        if(CollectionUtil.isEmpty(timeoutStorages)) {
-            return;
+    public synchronized void start(Object config) {
+        if(!start) {
+            start = true;
+            executor.execute(new TimeoutTask());
         }
-
-        executor.execute(new TimeoutTask());
     }
 
     @Override
     public void close() {
         if(executor instanceof ExecutorService) {
             if(!((ExecutorService) executor).isShutdown()) {
-                ((ExecutorService) executor).shutdown();
+                ((ExecutorService) executor).shutdownNow();
             }
         }
     }
@@ -109,9 +114,9 @@ public class ProtocolTimeoutManager implements LifeCycle {
             while (true) {
                 try {
                     ProtocolTimeoutManager.this.totalSize = 0;
-                    for(int i=0; i < timeoutStorages.size(); i++) {
-                        protocolTimeoutValidate(timeoutStorages.get(i));
-                    }
+                    timeoutStorages.forEach(item -> {
+                        protocolTimeoutValidate(item);
+                    });
 
                     if(ProtocolTimeoutManager.this.totalSize < 1000) {
                         Thread.sleep(100);
@@ -154,11 +159,7 @@ public class ProtocolTimeoutManager implements LifeCycle {
         ProtocolTimeoutManager.this.totalSize += protocolTimeoutStorage.size();
     }
 
-    public List<ProtocolTimeoutStorage> getTimeoutStorages() {
+    public Set<ProtocolTimeoutStorage> getTimeoutStorages() {
         return timeoutStorages;
-    }
-
-    public void setTimeoutStorages(List<ProtocolTimeoutStorage> timeoutStorages) {
-        this.timeoutStorages = timeoutStorages;
     }
 }

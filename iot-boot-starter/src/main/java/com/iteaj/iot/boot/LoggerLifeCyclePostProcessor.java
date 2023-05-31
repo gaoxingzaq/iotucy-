@@ -9,11 +9,11 @@ public class LoggerLifeCyclePostProcessor implements LifeCyclePostProcessor{
 
     @Override
     public void postProcessBeforeStart() {
-        logger.info("执行组件生命周期[start]前钩子处理器[LifeCyclePostProcessor]");
+        logger.info("执行组件生命周期[start]前钩子函数[LifeCyclePostProcessor]");
     }
 
     @Override
     public void postProcessAfterStart() {
-        logger.info("执行组件生命周期[start]后钩子处理器[LifeCyclePostProcessor]");
+        logger.info("执行组件生命周期[start]后钩子函数[LifeCyclePostProcessor]");
     }
 }

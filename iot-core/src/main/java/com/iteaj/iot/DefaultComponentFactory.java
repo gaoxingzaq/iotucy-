@@ -59,6 +59,14 @@ public class DefaultComponentFactory implements ComponentFactory {
         FrameworkComponent component = messageComponentMap.get(messageClazz);
         if(component != null) {
             component.start(null);
+            registerToTimeoutManager(component);
+        }
+    }
+
+    protected void registerToTimeoutManager(FrameworkComponent component) {
+        if(component instanceof ProtocolFactory) {
+            ProtocolTimeoutStorage delegation = ((ProtocolFactory<?>) component).getDelegation();
+            FrameworkManager.getInstance().getTimeoutManager().register(delegation);
         }
     }
 
@@ -66,7 +74,9 @@ public class DefaultComponentFactory implements ComponentFactory {
     public synchronized boolean stop(Class<?> messageClazz) {
         FrameworkComponent component = messageComponentMap.get(messageClazz);
         if(component != null) {
-            component.close(); return true;
+            component.close();
+            unregisterFromTimeoutManager(component);
+            return true;
         }
 
         return false;
@@ -85,6 +95,8 @@ public class DefaultComponentFactory implements ComponentFactory {
                     portMaps.remove(((IotSocketServer) component).getPortType().name() + ":" + config.getPort());
                 }
 
+                unregisterFromTimeoutManager(component);
+
                 return true;
             } catch (Exception e) {
                 logger.error("关闭组件失败", e);
@@ -92,6 +104,13 @@ public class DefaultComponentFactory implements ComponentFactory {
         }
 
         return false;
+    }
+
+    protected void unregisterFromTimeoutManager(FrameworkComponent component) {
+        if (component instanceof ProtocolFactory) {
+            ProtocolTimeoutStorage delegation = ((ProtocolFactory<?>) component).getDelegation();
+            FrameworkManager.getInstance().getTimeoutManager().remove(delegation);
+        }
     }
 
     @Override
@@ -137,6 +156,7 @@ public class DefaultComponentFactory implements ComponentFactory {
                 .forEach(component -> {
                     try {
                         component.start(config);
+                        registerToTimeoutManager(component);
                     } catch (Exception e) {
                         components.remove(component);
                         logger.error("启动服务端组件失败({})", component.getName(), e);
@@ -149,6 +169,7 @@ public class DefaultComponentFactory implements ComponentFactory {
                 .forEach(component -> {
                     try {
                         component.start(config);
+                        registerToTimeoutManager(component);
                     } catch (Exception e) {
                         components.remove(component);
                         logger.error("启动客户端组件失败({})", component.getName(), e);
