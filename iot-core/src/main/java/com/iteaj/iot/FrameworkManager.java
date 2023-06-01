@@ -71,6 +71,8 @@ public class FrameworkManager {
 
     /**
      * 关闭指定组件
+     * @see ProtocolHandleFactory#removes(Class)
+     * @see ProtocolTimeoutManager#remove(ProtocolTimeoutStorage)
      * @param messageClazz
      * @return
      */
@@ -104,8 +106,9 @@ public class FrameworkManager {
      * 注册组件
      * @param component
      */
-    public FrameworkManager register(FrameworkComponent component) {
-        this.getComponentFactory().register(component); return this;
+    public Register register(FrameworkComponent component) {
+        this.getComponentFactory().register(component);
+        return new Register(component);
     }
 
     /**
@@ -275,5 +278,18 @@ public class FrameworkManager {
 
     public ProtocolTimeoutManager getTimeoutManager() {
         return timeoutManager;
+    }
+
+    public class Register {
+
+        private FrameworkComponent component;
+
+        public Register(FrameworkComponent component) {
+            this.component = component;
+        }
+
+        public void start() {
+            getComponentFactory().start(component.getMessageClass());
+        }
     }
 }

@@ -34,6 +34,7 @@ import com.iteaj.iot.test.mqtt.MqttClientTestHandle;
 import com.iteaj.iot.test.plc.omron.OmronTcpTestHandle;
 import com.iteaj.iot.test.plc.siemens.SiemensS7TestHandle;
 import com.iteaj.iot.test.proxy.ProxyClientCase;
+import com.iteaj.iot.test.server.api.ApiTestServerComponent;
 import com.iteaj.iot.test.server.breaker.BreakerServerComponent;
 import com.iteaj.iot.test.server.fixed.FixedLengthClientRequestHandle;
 import com.iteaj.iot.test.server.fixed.TestFixedLengthDecoderComponent;
@@ -47,6 +48,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.annotation.EnableAsync;
+import org.springframework.stereotype.Component;
 
 /**
  * create time: 2021/9/4
@@ -289,5 +291,11 @@ public class IotTestAutoConfiguration {
     @ConditionalOnExpression("${iot.test.serial-start:false}")
     public SerialComponent serialComponent() {
         return SerialComponent.instance();
+    }
+
+    @Bean
+    @ConditionalOnExpression("${iot.test.server:false}")
+    public ApiTestServerComponent serverComponent() {
+        return new ApiTestServerComponent(new ConnectProperties(properties.getApiPort()));
     }
 }

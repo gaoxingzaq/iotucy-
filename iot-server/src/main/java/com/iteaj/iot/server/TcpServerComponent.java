@@ -109,13 +109,13 @@ public abstract class TcpServerComponent<M extends ServerMessage> extends Socket
 
     @Override
     public void close() {
-        // 关闭服务端channel
-        super.close();
-
         // 关闭所有客户端channel
         TcpDeviceManager deviceManager = getDeviceManager();
         if(deviceManager != null && deviceManager.size() > 0) {
-            deviceManager.close();
+            deviceManager.close().awaitUninterruptibly();
         }
+
+        // 关闭服务端channel
+        super.close();
     }
 }

@@ -4,6 +4,7 @@ import com.iteaj.iot.*;
 import com.iteaj.iot.business.ProtocolHandleFactory;
 import com.iteaj.iot.client.ClientProxyServerProtocol;
 import com.iteaj.iot.client.ClientProxySync;
+import com.iteaj.iot.client.UnWritableProtocolException;
 import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.proxy.ProxyClientMessageUtil;
 import com.iteaj.iot.proxy.ProxyClientResponseBody;
@@ -229,7 +230,16 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
             }
 
             if(!future.isSuccess()) {
-                this.setExecStatus(result = ExecStatus.fail);
+                if(future.cause() instanceof UnWritableProtocolException) {
+                    this.setExecStatus(result = ExecStatus.notWritable);
+                } else {
+                    this.setExecStatus(result = ExecStatus.fail);
+                }
+
+                if(logger.isDebugEnabled()) {
+                    logger.error("发送失败", future.cause());
+                }
+
                 this.setReason(future.cause() != null ? future.cause().getMessage() : "请求失败");
             }
         }

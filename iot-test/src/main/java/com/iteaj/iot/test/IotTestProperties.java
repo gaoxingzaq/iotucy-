@@ -63,6 +63,11 @@ public class IotTestProperties {
     private boolean serialStart;
 
     /**
+     * api测试端口
+     */
+    private Integer apiPort;
+
+    /**
      * 基于换行符解码组件测试
      */
     private TestConnectConfig line;
@@ -534,5 +539,13 @@ public class IotTestProperties {
 
     public void setSerialStart(boolean serialStart) {
         this.serialStart = serialStart;
+    }
+
+    public Integer getApiPort() {
+        return apiPort;
+    }
+
+    public void setApiPort(Integer apiPort) {
+        this.apiPort = apiPort;
     }
 }

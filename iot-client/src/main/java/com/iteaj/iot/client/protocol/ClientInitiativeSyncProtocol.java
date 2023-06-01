@@ -1,18 +1,14 @@
 package com.iteaj.iot.client.protocol;
 
-import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.ProtocolException;
-import com.iteaj.iot.ProtocolHandle;
 import com.iteaj.iot.client.ClientMessage;
 import com.iteaj.iot.client.ClientProtocolException;
 import com.iteaj.iot.client.SocketClient;
 import com.iteaj.iot.consts.ExecStatus;
-import io.netty.channel.ChannelFuture;
 
 import java.nio.channels.ClosedChannelException;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 
 /**
  * 同步的客户端主动协议
@@ -72,12 +68,10 @@ public abstract class ClientInitiativeSyncProtocol<C extends ClientMessage> exte
             throw new ClientProtocolException(e);
         } catch (ExecutionException e) {
             if(e.getCause() instanceof ClosedChannelException) {
-                throw new ClientProtocolException("请求失败 - 连接关闭", e.getCause());
+                throw new ClientProtocolException("连接关闭", e.getCause());
             } else {
-                throw new ClientProtocolException("请求失败 - 知错误", e);
+                throw new ClientProtocolException("请求失败", e);
             }
-        } catch (TimeoutException e) {
-            throw new ClientProtocolException("请求失败 - 超时", e);
         }
     }
 

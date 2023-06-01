@@ -45,11 +45,11 @@ public class DefaultUdpHandle implements DefaultUdpServerProtocolHandle, ServerE
 
     @Override
     public void online(String source, SocketServerComponent component) {
-        logger.info("udp客户端上线({}) 客户端编号：{}", component.getName(), source);
+        logger.info("UDP客户端上线({}) 客户端编号：{}", component.getName(), source);
     }
 
     @Override
     public void offline(String source, SocketServerComponent component) {
-        logger.info("udp客户端掉线({}) 客户端编号：{}", component.getName(), source);
+        logger.info("UDP客户端掉线({}) 客户端编号：{}", component.getName(), source);
     }
 }

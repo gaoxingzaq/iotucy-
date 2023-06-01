@@ -1,6 +1,7 @@
 package com.iteaj.iot;
 
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.collection.ConcurrentHashSet;
 import com.iteaj.iot.business.ProtocolHandleFactory;
 import com.iteaj.iot.consts.ExecStatus;
 import org.slf4j.Logger;
@@ -33,7 +34,7 @@ public class ProtocolTimeoutManager implements LifeCycle {
     public ProtocolTimeoutManager(ProtocolHandleFactory handleFactory, Executor executor) {
         this.executor = executor;
         this.handleFactory = handleFactory;
-        this.timeoutStorages = new HashSet<>();
+        this.timeoutStorages = new ConcurrentHashSet<>();
     }
 
     public synchronized boolean register(ProtocolTimeoutStorage timeoutStorage) {

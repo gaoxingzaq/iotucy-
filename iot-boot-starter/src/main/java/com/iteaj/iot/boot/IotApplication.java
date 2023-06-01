@@ -117,6 +117,7 @@ public class IotApplication implements ApplicationRunner {
         Map<? extends Class<?>, DecoderInterceptor> filterMap = applicationContext
                 .getBeanProvider(DecoderInterceptor.class)
                 .stream()
+                .filter(item -> !(item instanceof FrameworkComponent))
                 .collect(Collectors.toMap(item -> ClassUtil.getTypeArgument(item.getClass()), item -> item));
 
         // 构建框架各个组件管理器
@@ -128,7 +129,9 @@ public class IotApplication implements ApplicationRunner {
         applicationContext.getBeanProvider(FrameworkComponent.class).forEach(item -> {
             componentFactory.register(item);
             if(item.getInterceptor() == CombinedInterceptor.DEFAULT
-                    || item.getInterceptor() == WebSocketInterceptor.DEFAULT) {
+                    || item.getInterceptor() == WebSocketInterceptor.DEFAULT
+                    || item.getInterceptor() == DecoderInterceptor.DEFAULT) {
+
                 DecoderInterceptor filter = filterMap.get(item.getClass());
                 if(filter != null) {
                     if(item instanceof SocketServerComponent) {

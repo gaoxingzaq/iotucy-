@@ -150,8 +150,6 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
             } else {
                 throw new ClientProtocolException("请求失败 - 未知错误", e);
             }
-        } catch (TimeoutException e) {
-            throw new ClientProtocolException("请求失败 - 超时", e);
         }
     }
 
@@ -161,16 +159,21 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
         }
     }
 
-    protected void writeAndFlush(SocketClient client) throws InterruptedException, ExecutionException, TimeoutException {
+    protected void writeAndFlush(SocketClient client) throws InterruptedException, ExecutionException {
         // 发起请求, 写出请求报文
         ChannelFuture request = client.writeAndFlush(this);
         boolean await = request.await(getTimeout() > 0 ? getTimeout() : 3000, TimeUnit.MILLISECONDS);
         if(!await) {
             this.setReason("请求超时");
             setExecStatus(ExecStatus.timeout);
-        } else if(request.cause() != null) {
-            setExecStatus(ExecStatus.fail);
-            this.setReason(request.cause().getMessage());
+        } else if(!request.isSuccess()) {
+            if(request.cause() instanceof UnWritableProtocolException) {
+                setExecStatus(ExecStatus.notWritable);
+            } else {
+                setExecStatus(ExecStatus.fail);
+            }
+
+            this.setReason(request.cause() != null ? request.cause().getMessage() : "请求失败");
         }
     }
 

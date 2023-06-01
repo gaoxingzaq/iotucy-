@@ -278,7 +278,14 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
         if(this.getChannel() != null) {
             this.getChannel()
                     .close()
-                    .syncUninterruptibly();
+                    .addListener(future -> {
+                        String host = this.config().getHost() == null ? "0.0.0.0" : this.config().getHost();
+                        if(future.isSuccess()) {
+                            logger.info("关闭组件成功({}) 主机: {}:{}", getName(), host, config().getPort());
+                        } else {
+                            logger.error("关闭组件失败({}) 主机: {}:{}", getName(), host, config().getPort(), future.cause());
+                        }
+                    }).syncUninterruptibly();
         }
     }
 }

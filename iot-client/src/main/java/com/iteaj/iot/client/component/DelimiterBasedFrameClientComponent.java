@@ -14,6 +14,11 @@ public abstract class DelimiterBasedFrameClientComponent<M extends ClientMessage
     private boolean failFast;
     private ByteBuf[] delimiter;
 
+    public DelimiterBasedFrameClientComponent(int maxFrameLength, ByteBuf[] delimiter) {
+        this.maxFrameLength = maxFrameLength;
+        this.delimiter = delimiter;
+    }
+
     public DelimiterBasedFrameClientComponent(ClientConnectProperties config, int maxFrameLength, ByteBuf delimiter) {
         this(config, maxFrameLength, true, true, new ByteBuf[]{delimiter});
     }
