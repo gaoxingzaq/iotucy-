@@ -19,7 +19,13 @@ public class ApiTestServerComponent extends DelimiterBasedFrameDecoderServerComp
 
     @Override
     protected ClientInitiativeProtocol<ApiTestServerMessage> doGetProtocol(ApiTestServerMessage message, ProtocolType type) {
-        return new ApiServerStopTestProtocol(message);
+        if(type == ApiProtocolType.Stop) {
+            return new ApiServerStopTestProtocol(message);
+        } else if(type == ApiProtocolType.Close) {
+            return new ApiServerCloseTestProtocol(message);
+        }
+
+        return null;
     }
 
     @Override

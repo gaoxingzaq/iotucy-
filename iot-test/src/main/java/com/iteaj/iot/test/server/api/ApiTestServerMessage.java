@@ -20,7 +20,9 @@ public class ApiTestServerMessage extends ServerMessage {
     @Override
     protected MessageHead doBuild(byte[] message) {
         String msg = new String(message);
-        String deviceSn = msg.split(":")[2];
-        return new DefaultMessageHead(deviceSn, null, message);
+        String[] split = msg.split(":");
+        String deviceSn = split[2];
+        ApiProtocolType instance = ApiProtocolType.getInstance(split[1]);
+        return new DefaultMessageHead(deviceSn, instance, message);
     }
 }

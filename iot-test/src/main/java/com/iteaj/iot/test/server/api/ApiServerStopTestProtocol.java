@@ -24,6 +24,6 @@ public class ApiServerStopTestProtocol extends ClientInitiativeProtocol<ApiTestS
 
     @Override
     public ProtocolType protocolType() {
-        return null;
+        return ApiProtocolType.Stop;
     }
 }

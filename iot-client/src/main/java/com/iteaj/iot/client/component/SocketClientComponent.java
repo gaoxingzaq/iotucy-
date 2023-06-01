@@ -25,8 +25,19 @@ import java.util.List;
 public abstract class SocketClientComponent<M extends ClientMessage, R extends ReferenceCounted> extends ProtocolFactory<M>
         implements ClientComponent<M>, SocketMessageDecoder<R>, IotProtocolFactory<M> {
 
+    /**
+     * 是否启用
+     */
+    private boolean start;
+
+    /**
+     * 开启时间
+     */
     private long startTime;
 
+    /**
+     * 解码拦截器
+     */
     private DecoderInterceptor interceptor;
 
     /**
@@ -90,32 +101,40 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
 
     @Override
     public void start(Object config) {
-        this.startTime = System.currentTimeMillis();
-        if(this.interceptor == null) {
-            this.interceptor = DecoderInterceptor.DEFAULT;
-        }
+        if(!this.isStart()) {
+            this.start = true;
+            this.startTime = System.currentTimeMillis();
+            if(this.interceptor == null) {
+                this.interceptor = DecoderInterceptor.DEFAULT;
+            }
 
-        if(getConfig() != null) {
-            this.getClient().init(config);
-            this.getClient().connect((future) -> {
-                final ChannelFuture channelFuture = (ChannelFuture) future;
-                channelFuture.addListener(future1 -> {
-                    if(future1.isSuccess()) {
-                        if (logger.isDebugEnabled()) {
-                            logger.debug("默认客户端({}) 连接服务器成功 - 远程主机 {}:{} - 客户端标识：{}"
-                                    , this.getName(), this.config.getHost(), this.config.getPort(), getConfig().connectKey());
-                        }
-                    }
-                });
-            }, 3000);
+            if(getConfig() != null) {
+                synchronized (this) {
+                    this.getClient().init(config);
+                    this.getClient().connect((future) -> {
+                        final ChannelFuture channelFuture = (ChannelFuture) future;
+                        channelFuture.addListener(future1 -> {
+                            if(future1.isSuccess()) {
+                                if (logger.isDebugEnabled()) {
+                                    logger.debug("默认客户端({}) 连接服务器成功 - 远程主机 {}:{} - 客户端标识：{}"
+                                            , this.getName(), this.config.getHost(), this.config.getPort(), getConfig().connectKey());
+                                }
+                            }
+                        });
+                    }, 3000);
+                }
+            }
         }
     }
 
     @Override
     public void close() {
-        List<IotClient> clients = this.clientManager.clients();
-        if(CollectionUtil.isNotEmpty(clients)) {
-            clients.forEach(item -> item.disconnect(true));
+        if(this.start) {
+            this.start = false;
+            List<IotClient> clients = this.clientManager.clients();
+            if(CollectionUtil.isNotEmpty(clients)) {
+                clients.forEach(item -> item.disconnect(true));
+            }
         }
     }
 
@@ -252,7 +271,7 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
             final ChannelFuture channelFuture = (ChannelFuture) future;
             channelFuture.addListener(future1 -> {
                 if(future1.isSuccess() && logger.isDebugEnabled()) {
-                    logger.debug("客户端({}) 连接服务器成功 - 远程主机 {}:{} - 客户端标识：{}"
+                    logger.debug("客户端({}) 连接服务器成功 - 远程主机: {}:{} - 客户端标识: {}"
                             , this.getName(), config.getHost(), config.getPort(), config.connectKey());
                 }
             });
@@ -309,5 +328,9 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
 
     public void setConfig(ClientConnectProperties config) {
         this.config = config;
+    }
+
+    public boolean isStart() {
+        return start;
     }
 }

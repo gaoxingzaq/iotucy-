@@ -29,9 +29,22 @@ import static com.iteaj.iot.CoreConst.COMPONENT;
 public abstract class SocketServerComponent<M extends ServerMessage, R extends ReferenceCounted> extends ProtocolFactory<M>
         implements ServerComponent, IotSocketServer, SocketMessageDecoder<R> {
 
+    /**
+     * 是否启用
+     */
+    private boolean start;
+
+    /**
+     * 开启时间
+     */
     private long startTime;
+
     private CombinedInterceptor interceptor;
 
+    /**
+     * 服务端Channel
+     * @see io.netty.channel.ServerChannel
+     */
     private Channel channel;
     /**
      * 如果设备编号重复 是否覆改掉上一台
@@ -97,19 +110,21 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
 
     @Override
     public void start(Object config) {
-        this.startTime = System.currentTimeMillis();
-        this.deviceManager = createDeviceManager();
+        if(!this.isStart()) {
+            this.startTime = System.currentTimeMillis();
+            this.deviceManager = createDeviceManager();
 
-        if(config instanceof Interceptor) {
-            this.interceptor = (CombinedInterceptor) config;
+            if(config instanceof Interceptor) {
+                this.interceptor = (CombinedInterceptor) config;
+            }
+
+            if(this.interceptor == null) {
+                this.interceptor = CombinedInterceptor.DEFAULT;
+            }
+
+            AbstractBootstrap abstractBootstrap = this.initParentChannel();
+            this.doBind(abstractBootstrap);
         }
-
-        if(this.interceptor == null) {
-            this.interceptor = CombinedInterceptor.DEFAULT;
-        }
-
-        AbstractBootstrap abstractBootstrap = this.initParentChannel();
-        this.doBind(abstractBootstrap);
     }
 
     /**
@@ -281,11 +296,19 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
                     .addListener(future -> {
                         String host = this.config().getHost() == null ? "0.0.0.0" : this.config().getHost();
                         if(future.isSuccess()) {
-                            logger.info("关闭组件成功({}) 主机: {}:{}", getName(), host, config().getPort());
+                            logger.info("关闭组件成功({}) 主机: {}:{} - 简介: {}", getName(), host, config().getPort(), getDesc());
                         } else {
-                            logger.error("关闭组件失败({}) 主机: {}:{}", getName(), host, config().getPort(), future.cause());
+                            logger.error("关闭组件失败({}) 主机: {}:{} - 简介: {}", getName(), host, config().getPort(), getDesc(), future.cause());
                         }
                     }).syncUninterruptibly();
         }
+    }
+
+    public boolean isStart() {
+        return start;
+    }
+
+    protected void setStart(boolean start) {
+        this.start = start;
     }
 }

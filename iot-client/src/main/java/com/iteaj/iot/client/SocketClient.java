@@ -121,7 +121,7 @@ public abstract class SocketClient implements IotClient {
                 return getChannel().newSucceededFuture();
             }
         } catch (Exception e) {
-            return getChannel().newFailedFuture(new ProtocolException("连接失败 " + e.getMessage(), e));
+            return getChannel().newFailedFuture(new ProtocolException(e.getMessage(), e));
         }
     }
 

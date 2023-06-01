@@ -9,7 +9,7 @@ public class ApiStopTestProtocol extends ClientInitiativeSyncProtocol<ApiTestCli
 
     @Override
     protected ApiTestClientMessage doBuildRequestMessage() {
-        DefaultMessageHead messageHead = new DefaultMessageHead("Api:Close:1234", protocolType());
+        DefaultMessageHead messageHead = new DefaultMessageHead("Api:Stop:1234", protocolType());
         messageHead.setMessage((messageHead.getEquipCode() + "\n").getBytes());
         return new ApiTestClientMessage(messageHead);
     }
