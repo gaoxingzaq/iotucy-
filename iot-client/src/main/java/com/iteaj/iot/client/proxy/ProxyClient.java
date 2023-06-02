@@ -61,7 +61,7 @@ public class ProxyClient extends TcpSocketClient {
      * todo 优化
      */
     @Override
-    protected void disconnectSuccessCall(boolean remove) {
+    protected void disconnectSuccessCall() {
         if(this.scheduledFuture != null && !this.scheduledFuture.isCancelled()) {
             this.scheduledFuture.cancel(true);
             this.scheduledFuture = null;

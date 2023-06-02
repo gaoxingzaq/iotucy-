@@ -5,7 +5,6 @@ import com.iteaj.iot.CoreConst;
 import com.iteaj.iot.Message;
 import com.iteaj.iot.client.*;
 import com.iteaj.iot.client.codec.FixedLengthFrameClient;
-import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.test.IotTestHandle;
 import com.iteaj.iot.test.IotTestProperties;
@@ -15,16 +14,10 @@ import io.netty.channel.ChannelFuture;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
-import java.time.Duration;
-import java.time.Instant;
-import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
 public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengthRequestProtocol>, IotTestHandle {
@@ -73,7 +66,7 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
         if (clients.isEmpty()) return;
 
         int size = component.clients().size();
-        ChannelFuture future = (ChannelFuture) component.clients().get(1).disconnect(true);
+        ChannelFuture future = (ChannelFuture) component.clients().get(1).close();
         future.addListener(future1 -> {
             int newSize = component.clients().size();
             Long deviceSn = (Long)future.channel().attr(CoreConst.EQUIP_CODE).get();
@@ -85,7 +78,7 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
         }).syncUninterruptibly();
 
         FixedLengthFrameClient iotClient = (FixedLengthFrameClient) component.clients().get(3);
-        ChannelFuture reconnect = iotClient.disconnect(false);
+        ChannelFuture reconnect = iotClient.disconnect();
         reconnect.addListener(future1 -> {
             ChannelFuture channelFuture = (ChannelFuture) future1;
             Long deviceSn = (Long)iotClient.getChannel().attr(CoreConst.EQUIP_CODE).get();

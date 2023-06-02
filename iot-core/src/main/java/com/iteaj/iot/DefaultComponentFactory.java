@@ -117,7 +117,7 @@ public class DefaultComponentFactory implements ComponentFactory {
     public synchronized void register(FrameworkComponent component) {
         if(component instanceof IotSocketServer) {
             ConnectProperties config = ((IotSocketServer) component).config();
-            if(config == null) {
+            if(config == null || config.getPort() == null) {
                 throw new FrameworkException("未指定端口配置");
             }
 

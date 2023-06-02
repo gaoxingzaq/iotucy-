@@ -44,7 +44,9 @@ public abstract class SocketClient implements IotClient {
      * 重连标记
      */
     private boolean reconnectFlag;
+
     private ClientConnectProperties config;
+
     private SocketClientComponent clientComponent;
 
     public Logger logger = LoggerFactory.getLogger(getClass());
@@ -154,21 +156,36 @@ public abstract class SocketClient implements IotClient {
         });
     }
 
-    /**
-     * 断开连接
-     * @param remove true.直接断开并移除客户端  false. 直接断开
-     */
-    public ChannelFuture disconnect(boolean remove) {
-        this.channel.attr(CLIENT_CLOSED_DISCONNECT).set(Boolean.TRUE);
+    @Override
+    public ChannelFuture disconnect() {
+        this.channel.attr(CLIENT_CLOSED_NORMAL).set(Boolean.TRUE);
         return this.channel.disconnect().addListener(future -> {
             if(future.isSuccess()) {
-                disconnectSuccessCall(remove); // 移除客户端处理
+                if(logger.isDebugEnabled()) {
+                    logger.debug("客户端({}) 断开客户端(成功) - 远程地址：{}", getName(), getConfig());
+                }
+            } else {
+                // 断开失败
+                this.channel.attr(CLIENT_CLOSED_NORMAL).set(Boolean.FALSE);
+                logger.error("客户端({}) 断开客户端(失败) - 远程地址：{}", getName(), getConfig(), future.cause());
+            }
+        });
+    }
+
+    /**
+     * 关闭连接 并且移除客户端
+     */
+    public ChannelFuture close() {
+        this.channel.attr(CLIENT_CLOSED_NORMAL).set(Boolean.TRUE);
+        return this.channel.close().addListener(future -> {
+            if(future.isSuccess()) {
+                getClientComponent().removeClient(getConfig()); // 移除客户端处理
                 if(logger.isDebugEnabled()) {
                     logger.debug("客户端({}) 关闭客户端(成功) - 远程地址：{}", getName(), getConfig());
                 }
             } else {
                 // 断开失败
-                this.channel.attr(CLIENT_CLOSED_DISCONNECT).set(Boolean.FALSE);
+                this.channel.attr(CLIENT_CLOSED_NORMAL).set(Boolean.FALSE);
                 logger.error("客户端({}) 关闭客户端(失败) - 远程地址：{}", getName(), getConfig(), future.cause());
             }
         });
@@ -178,10 +195,8 @@ public abstract class SocketClient implements IotClient {
      * 断线成功后的处理
      * 默认的处理方式：remove=true 移除 remove=false 重连
      */
-    protected void disconnectSuccessCall(boolean remove) {
-        if(remove) { // 移除
-            getClientComponent().removeClient(getConfig());
-        }
+    protected void disconnectSuccessCall() {
+
     }
 
     protected void doInitOptions(Bootstrap bootstrap) {
@@ -221,22 +236,25 @@ public abstract class SocketClient implements IotClient {
             logger.warn("客户端({}) 断线重连(第{}次) - 等待重连时间：{}(s) - 远程主机 {}:{} - 客户端标识：{}"
                     , getClientComponent().getName(), this.reconnectTimes, reconnectTime, this.getHost(), this.getPort(), getConfig().connectKey());
             IotThreadManager.instance().getDeviceManageEventExecutor().schedule(() -> {
-                this.connect((future) -> {
-                    final ChannelFuture channelFuture = (ChannelFuture) future;
-                    if(channelFuture.isSuccess()) {
-                        this.reconnectTimes = 0;
-                        this.reconnectTime = this.getConfig().getReconnect();
-                        logger.info("客户端({}) 重连成功 - 远程主机 {}:{} - 客户端标识：{}", getClientComponent().getName()
-                                , this.getHost(), this.getPort(), getConfig().connectKey());
-                    } else {
-                        // 连接失败, 增加下一次重连的时间
-                        this.reconnectTime = this.reconnectTime + this.reconnectTime * this.reconnectTimes;
-                        logger.error("客户端({}) 重连失败 - 远程主机 {}:{} - 客户端标识：{}", getClientComponent().getName()
-                                , this.getHost(), this.getPort(), getConfig().connectKey(), channelFuture.cause());
-                    }
+                // 只有组件启用才会进行重连
+                if(this.getClientComponent().isStart()) {
+                    this.connect((future) -> {
+                        final ChannelFuture channelFuture = (ChannelFuture) future;
+                        if(channelFuture.isSuccess()) {
+                            this.reconnectTimes = 0;
+                            this.reconnectTime = this.getConfig().getReconnect();
+                            logger.info("客户端({}) 重连成功 - 远程主机 {}:{} - 客户端标识：{}", getClientComponent().getName()
+                                    , this.getHost(), this.getPort(), getConfig().connectKey());
+                        } else {
+                            // 连接失败, 增加下一次重连的时间
+                            this.reconnectTime = this.reconnectTime + this.reconnectTime * this.reconnectTimes;
+                            logger.error("客户端({}) 重连失败 - 远程主机 {}:{} - 客户端标识：{}", getClientComponent().getName()
+                                    , this.getHost(), this.getPort(), getConfig().connectKey(), channelFuture.cause());
+                        }
 
-                    this.reconnectFlag = false;
-                }, 3000);
+                        this.reconnectFlag = false;
+                    }, 3000);
+                }
             }, this.reconnectTime, TimeUnit.SECONDS);
         }
     }

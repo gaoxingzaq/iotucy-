@@ -36,7 +36,12 @@ public class HttpClient implements IotClient {
     }
 
     @Override
-    public Object disconnect(boolean remove) {
+    public Object disconnect() {
+        return null;
+    }
+
+    @Override
+    public Object close() {
         throw new UnsupportedOperationException();
     }
 

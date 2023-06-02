@@ -16,6 +16,7 @@ import io.netty.channel.Channel;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 public class FrameworkManager {
@@ -76,13 +77,15 @@ public class FrameworkManager {
      * @param messageClazz
      * @return
      */
-    public boolean close(Class<? extends Message> messageClazz) {
+    public Optional<Close> close(Class<? extends Message> messageClazz) {
+        FrameworkComponent component = this.getComponentFactory().get(messageClazz);
         boolean close = this.getComponentFactory().close(messageClazz);
         if(close) {
-            getHandleFactory().removes(messageClazz);
+            Set removes = getHandleFactory().removes(messageClazz);
+            return Optional.of(new Close(component, removes));
         }
 
-        return close;
+        return Optional.empty();
     }
 
     /**
@@ -290,6 +293,25 @@ public class FrameworkManager {
 
         public void start() {
             getComponentFactory().start(component.getMessageClass());
+        }
+    }
+
+    public class Close {
+
+        private FrameworkComponent component;
+        private Set<? extends ProtocolHandle> handles;
+
+        public Close(FrameworkComponent component, Set<? extends ProtocolHandle> handles) {
+            this.component = component;
+            this.handles = handles;
+        }
+
+        public Set<? extends ProtocolHandle> getHandles() {
+            return handles;
+        }
+
+        public FrameworkComponent getComponent() {
+            return component;
         }
     }
 }

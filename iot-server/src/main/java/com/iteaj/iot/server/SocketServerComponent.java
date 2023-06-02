@@ -39,6 +39,9 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
      */
     private long startTime;
 
+    /**
+     * 拦截器
+     */
     private CombinedInterceptor interceptor;
 
     /**

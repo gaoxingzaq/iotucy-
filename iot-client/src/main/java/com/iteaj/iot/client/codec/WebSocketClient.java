@@ -2,7 +2,6 @@ package com.iteaj.iot.client.codec;
 
 import com.iteaj.iot.CoreConst;
 import com.iteaj.iot.client.TcpSocketClient;
-import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.client.websocket.WebSocketClientComponentAbstract;
 import com.iteaj.iot.client.websocket.WebSocketClientConnectProperties;
 import io.netty.channel.Channel;
@@ -51,7 +50,7 @@ public class WebSocketClient extends TcpSocketClient {
          * @see com.iteaj.iot.websocket.WebSocketEncoder#encode(ChannelHandlerContext, Object, List)
          */
         if(o instanceof Boolean) {
-            this.disconnect(true);
+            this.close();
         } else {
             super.reconnection();
         }

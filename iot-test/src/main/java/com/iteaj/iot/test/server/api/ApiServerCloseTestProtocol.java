@@ -1,6 +1,7 @@
 package com.iteaj.iot.test.server.api;
 
 import com.iteaj.iot.ProtocolType;
+import com.iteaj.iot.message.DefaultMessageHead;
 import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
 
 public class ApiServerCloseTestProtocol extends ClientInitiativeProtocol<ApiTestServerMessage> {
@@ -11,7 +12,9 @@ public class ApiServerCloseTestProtocol extends ClientInitiativeProtocol<ApiTest
 
     @Override
     protected ApiTestServerMessage doBuildResponseMessage() {
-        return null;
+        String equipCode = getEquipCode();
+        DefaultMessageHead messageHead = new DefaultMessageHead(equipCode, protocolType(), "Api:Close:Resp\n".getBytes());
+        return new ApiTestServerMessage(messageHead);
     }
 
     @Override

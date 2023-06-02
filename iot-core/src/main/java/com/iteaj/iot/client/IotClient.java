@@ -1,7 +1,5 @@
 package com.iteaj.iot.client;
 
-import io.netty.channel.ChannelFuture;
-
 import java.util.function.Consumer;
 
 public interface IotClient {
@@ -29,15 +27,13 @@ public interface IotClient {
      * 断开连接, 并且移除此客户端
      * @return
      */
-    default Object disconnect() {
-        return disconnect(true);
-    }
+    Object disconnect();
 
     /**
      * 断开连接
      * @param remove 是否移除 如果{@code true}将直接移除此连接
      */
-    Object disconnect(boolean remove);
+    Object close();
 
     /**
      * 返回此客户端对应的组件

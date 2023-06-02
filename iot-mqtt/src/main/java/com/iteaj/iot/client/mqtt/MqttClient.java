@@ -119,7 +119,7 @@ public class MqttClient extends TcpSocketClient implements
     }
 
     @Override
-    public ChannelFuture disconnect(boolean remove) {
+    public ChannelFuture close() {
         MqttFixedHeader header = new MqttFixedHeader(MqttMessageType.DISCONNECT
                 ,false, MqttQoS.AT_MOST_ONCE, false, 0);
         MqttMessage disconnectMqttMessage = new MqttMessage(header);
@@ -129,7 +129,7 @@ public class MqttClient extends TcpSocketClient implements
             if(future.isSuccess()) {
                 getChannel().close().addListener(disFuture -> {
                     if(disFuture.isSuccess()) {
-                        disconnectSuccessCall(remove);
+                        disconnectSuccessCall();
                         if(logger.isTraceEnabled()) {
                             logger.trace("mqtt({}) 关闭客户端({}) - 远程主机：{} - 状态：成功"
                                     , getName(), MqttMessageType.DISCONNECT, remoteKey());
@@ -144,7 +144,7 @@ public class MqttClient extends TcpSocketClient implements
                             , getName(), MqttMessageType.DISCONNECT, remoteKey());
                 }
             } else if(future.cause() instanceof ClosedChannelException) { // 服务端已经关闭此连接, 也属于完成
-                disconnectSuccessCall(remove);
+                disconnectSuccessCall();
                 if(logger.isTraceEnabled()) {
                     logger.trace("mqtt({}) 关闭客户端({}) - 远程主机：{} - 状态：成功"
                             , getName(), MqttMessageType.DISCONNECT, remoteKey());

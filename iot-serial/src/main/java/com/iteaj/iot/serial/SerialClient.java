@@ -157,6 +157,11 @@ public class SerialClient implements IotClient {
         return openPort;
     }
 
+    @Override
+    public Boolean disconnect() {
+        return this.serialPort.isOpen() ? this.serialPort.closePort() : true;
+    }
+
     /**
      * 增加数据监听
      * @param dataListener
@@ -188,11 +193,8 @@ public class SerialClient implements IotClient {
      * @return
      */
     @Override
-    public Boolean disconnect(boolean remove) {
-        if(remove) {
-            this.getClientComponent().removeClient(this.getConfig());
-        }
-
+    public Boolean close() {
+        this.getClientComponent().removeClient(this.getConfig());
         return this.serialPort.isOpen() ? this.serialPort.closePort() : true;
     }
 

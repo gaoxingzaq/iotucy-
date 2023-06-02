@@ -48,9 +48,11 @@ public class ApiTestHandle implements IotTestHandle {
 
                                 // 组件关闭测试
                                 new ApiCloseTestProtocol().request(protocol1 -> {
-
+                                    if(protocol1.getExecStatus() == ExecStatus.success) {
+                                        FrameworkManager.getInstance().close(ApiTestClientMessage.class);
+                                    }
                                 });
-                            }, 5, TimeUnit.SECONDS);
+                            }, 3, TimeUnit.SECONDS);
                         }
                     } else {
                         logger.error(LOGGER_API_DESC, "FrameworkManager"

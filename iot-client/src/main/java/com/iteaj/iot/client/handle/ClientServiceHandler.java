@@ -122,8 +122,8 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
          * 2. 判断是否是因为调用接口disconnect导致的断开连接 如果是则不进行重连
          */
         if (client instanceof SocketClient) {
-            Attribute<Boolean> attr = ctx.channel().attr(CoreConst.CLIENT_CLOSED_DISCONNECT);
-            // 如果是调用了disconnect接口导致的断线则不进行重连
+            Attribute<Boolean> attr = ctx.channel().attr(CoreConst.CLIENT_CLOSED_NORMAL);
+            // 如果是调用了disconnect或者close接口导致的断线则不进行重连
             if(attr.get() != Boolean.TRUE) {
                 ((SocketClient) client).reconnection();
             }

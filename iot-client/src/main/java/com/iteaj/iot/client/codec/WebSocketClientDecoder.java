@@ -72,17 +72,7 @@ public class WebSocketClientDecoder extends SimpleChannelInboundHandler<Object> 
                         ((WebSocketMessage) socketMessage).setFrameType(WebSocketFrameType.Binary);
                     } else if(frame instanceof CloseWebSocketFrame) {
                         // 收到服务端的关闭请求则主动断开链接
-                        this.getClient().disconnect(true).addListener(future -> {
-                            if(future.isSuccess()) {
-                                if(logger.isDebugEnabled()) {
-                                    logger.debug("报文解码({}) 连接关闭成功 - uri：{}", getClient().getName()
-                                            , getClient().getConfig().getUri().toString());
-                                }
-                            } else {
-                                logger.error("报文解码({}) 连接关闭失败 - uri：{}", getClient().getName()
-                                        , getClient().getConfig().getUri().toString(), future.cause());
-                            }
-                        });
+                        this.getClient().close();
                         ((WebSocketMessage) socketMessage).setFrameType(WebSocketFrameType.Close);
                     }
 

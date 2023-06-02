@@ -32,14 +32,14 @@ public class SerialTestHandle implements IotTestHandle {
 
         com1.writeOfSync("packetSize 13".getBytes(StandardCharsets.UTF_8), 3000);
         TimeUnit.SECONDS.sleep(1);
-        com2.disconnect(true);
+        com2.close();
         SerialPortCreator.openByAsync(new SerialConnectProperties(serialPort2), "\r".getBytes(), ((receivedData, protocol) -> {
             System.out.println("异步读取报文(分隔符\\r)： - " + new String(receivedData));
         }));
         com1.write("delimiter \\r\r".getBytes(StandardCharsets.UTF_8));
 
-        com1.disconnect(true);
-        com2.disconnect(true);
+        com1.close();
+        com2.close();
         TimeUnit.SECONDS.sleep(1);
     }
 

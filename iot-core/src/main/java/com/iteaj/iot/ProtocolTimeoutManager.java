@@ -49,6 +49,15 @@ public class ProtocolTimeoutManager implements LifeCycle {
         return false;
     }
 
+    /**
+     * 是否包含指定的{@code timeoutStorage}
+     * @param timeoutStorage
+     * @return
+     */
+    public boolean contains(ProtocolTimeoutStorage timeoutStorage) {
+        return this.timeoutStorages.contains(timeoutStorage);
+    }
+
     public synchronized void remove(ProtocolTimeoutStorage timeoutStorage) {
         if(timeoutStorage != null) { {
             Iterator<ProtocolTimeoutStorage> iterator = this.timeoutStorages.iterator();
@@ -161,6 +170,6 @@ public class ProtocolTimeoutManager implements LifeCycle {
     }
 
     public Set<ProtocolTimeoutStorage> getTimeoutStorages() {
-        return timeoutStorages;
+        return Collections.unmodifiableSet(timeoutStorages);
     }
 }

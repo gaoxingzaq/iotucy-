@@ -63,7 +63,7 @@ public class SerialPortCreator {
     public static boolean close(String com) {
         SerialClient client = SerialComponent.instance().getClient(new SerialConnectProperties(com));
         if(client != null) {
-            return client.disconnect(true);
+            return client.close();
         } else {
             return false;
         }

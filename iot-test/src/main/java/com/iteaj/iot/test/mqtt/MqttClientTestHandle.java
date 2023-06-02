@@ -2,31 +2,21 @@ package com.iteaj.iot.test.mqtt;
 
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
-import com.iteaj.iot.FrameworkManager;
 import com.iteaj.iot.IotThreadManager;
-import com.iteaj.iot.Message;
-import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.ClientProtocolHandle;
 import com.iteaj.iot.client.mqtt.MqttClient;
-import com.iteaj.iot.client.mqtt.MqttConnectProperties;
 import com.iteaj.iot.client.mqtt.impl.*;
-import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.test.IotTestHandle;
 import com.iteaj.iot.test.IotTestProperties;
 import com.iteaj.iot.test.TestConst;
-import io.netty.channel.ChannelFuture;
 import io.netty.handler.codec.mqtt.MqttQoS;
 import io.netty.handler.codec.mqtt.MqttTopicSubscription;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 import java.nio.charset.StandardCharsets;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.Arrays;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
@@ -160,8 +150,8 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
                 })
         );
         TimeUnit.SECONDS.sleep(3);
-        willClient.disconnect(); // 断线移除测试
-        retainWillClient.disconnect(false).syncUninterruptibly(); // 断线重连测试
+        willClient.close(); // 断线移除测试
+        retainWillClient.disconnect().syncUninterruptibly(); // 断线重连测试
 
         // 测试最多发送一次报文
         new DefaultMqttPublishProtocol(AT_MOST_ONCE_TOPIC.getBytes(), MqttQoS.AT_MOST_ONCE, AT_MOST_ONCE_TOPIC).request(retainWillClient.getConfig());

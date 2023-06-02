@@ -133,7 +133,7 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
             this.start = false;
             List<IotClient> clients = this.clientManager.clients();
             if(CollectionUtil.isNotEmpty(clients)) {
-                clients.forEach(item -> item.disconnect(true));
+                clients.forEach(item -> item.close());
             }
         }
     }
