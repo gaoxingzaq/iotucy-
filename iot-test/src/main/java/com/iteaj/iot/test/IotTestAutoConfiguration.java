@@ -1,21 +1,20 @@
 package com.iteaj.iot.test;
 
 import com.iteaj.iot.boot.autoconfigure.IotMqttAutoConfiguration;
+import com.iteaj.iot.boot.autoconfigure.IotRedisAutoConfiguration;
+import com.iteaj.iot.boot.autoconfigure.IotTaosAutoConfiguration;
 import com.iteaj.iot.client.ClientConnectProperties;
-import com.iteaj.iot.client.proxy.ProxyClientComponent;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.modbus.client.tcp.ModbusTcpClientComponent;
 import com.iteaj.iot.modbus.server.dtu.ModbusRtuForDtuServerComponent;
 import com.iteaj.iot.modbus.server.dtu.ModbusTcpForDtuServerComponent;
 import com.iteaj.iot.plc.omron.OmronComponent;
 import com.iteaj.iot.plc.siemens.SiemensS7Component;
-import com.iteaj.iot.boot.autoconfigure.IotRedisAutoConfiguration;
 import com.iteaj.iot.serial.SerialComponent;
 import com.iteaj.iot.server.ServerBootstrapInitializing;
 import com.iteaj.iot.server.dtu.DtuMessageType;
 import com.iteaj.iot.server.dtu.impl.CommonDtuServerComponent;
 import com.iteaj.iot.simulator.SimulatorClientComponent;
-import com.iteaj.iot.boot.autoconfigure.IotTaosAutoConfiguration;
 import com.iteaj.iot.test.client.breaker.BreakerClientComponent;
 import com.iteaj.iot.test.client.breaker.BreakerDataHandle;
 import com.iteaj.iot.test.client.fixed.FixedLengthClientComponent;
@@ -33,7 +32,6 @@ import com.iteaj.iot.test.mqtt.MqttClientTestComponent;
 import com.iteaj.iot.test.mqtt.MqttClientTestHandle;
 import com.iteaj.iot.test.plc.omron.OmronTcpTestHandle;
 import com.iteaj.iot.test.plc.siemens.SiemensS7TestHandle;
-import com.iteaj.iot.test.proxy.ProxyClientCase;
 import com.iteaj.iot.test.server.api.ApiTestServerComponent;
 import com.iteaj.iot.test.server.breaker.BreakerServerComponent;
 import com.iteaj.iot.test.server.fixed.FixedLengthClientRequestHandle;
@@ -48,7 +46,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.annotation.EnableAsync;
-import org.springframework.stereotype.Component;
 
 /**
  * create time: 2021/9/4
@@ -181,13 +178,6 @@ public class IotTestAutoConfiguration {
     @ConditionalOnBean(OmronComponent.class)
     public OmronTcpTestHandle omronTcpTestHandle() {
         return new OmronTcpTestHandle();
-    }
-
-
-    @Bean
-    @ConditionalOnBean(ProxyClientComponent.class)
-    public ProxyClientCase proxyClientCase() {
-        return new ProxyClientCase();
     }
 
     /*********************************************  Modbus Tcp And DTU  *******************************/

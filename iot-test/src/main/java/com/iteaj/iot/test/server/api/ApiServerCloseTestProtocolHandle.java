@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 import static com.iteaj.iot.test.TestConst.LOGGER_API_DESC;
@@ -44,6 +45,14 @@ public class ApiServerCloseTestProtocolHandle implements ServerProtocolHandle<Ap
                         logger.error(LOGGER_API_DESC, "FrameworkManager", "close(Class) + remove(ProtocolTimeoutStorage)", "失败");
                     }
                 }
+
+                Set handles = FrameworkManager.getInstance().getHandleFactory().getHandles(ApiTestServerMessage.class);
+                if(handles == null && close1.getHandles().size() != 0) {
+                    logger.info(LOGGER_API_DESC, "FrameworkManager", "close(Class) + remove(ProtocolHandle)", "通过");
+                } else {
+                    logger.error(LOGGER_API_DESC, "FrameworkManager", "close(Class) + remove(ProtocolHandle)", "失败");
+                }
+
             }
         }, 2, TimeUnit.SECONDS);
 

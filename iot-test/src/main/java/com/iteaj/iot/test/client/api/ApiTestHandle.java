@@ -65,7 +65,7 @@ public class ApiTestHandle implements IotTestHandle {
             }
         }
 
-        TimeUnit.SECONDS.sleep(6);
+        TimeUnit.SECONDS.sleep(8);
     }
 
     @Override

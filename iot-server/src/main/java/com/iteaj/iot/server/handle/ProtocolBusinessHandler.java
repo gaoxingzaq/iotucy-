@@ -1,7 +1,6 @@
 package com.iteaj.iot.server.handle;
 
 import com.iteaj.iot.*;
-import com.iteaj.iot.client.ClientProxyServerProtocol;
 import com.iteaj.iot.event.ExceptionEvent;
 import com.iteaj.iot.event.ExceptionEventListener;
 import com.iteaj.iot.message.UnParseBodyMessage;
@@ -109,7 +108,7 @@ public class ProtocolBusinessHandler extends SimpleChannelInboundHandler<UnParse
     private void writeProtocol(ChannelHandlerContext ctx, AbstractProtocol exec) {
         final Message.MessageHead responseHead = exec.responseMessage().getHead();
 
-        String desc = exec instanceof ClientProxyServerProtocol ? "平台响应代理客户端" : "平台响应客户端";
+        String desc = "平台响应客户端";
 
         ctx.writeAndFlush(exec).addListener((ChannelFutureListener) future -> {
             String msg1 = future.isSuccess() ? "成功" : "失败";

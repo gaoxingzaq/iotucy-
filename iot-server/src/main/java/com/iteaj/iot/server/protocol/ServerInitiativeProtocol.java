@@ -2,21 +2,17 @@ package com.iteaj.iot.server.protocol;
 
 import com.iteaj.iot.*;
 import com.iteaj.iot.business.ProtocolHandleFactory;
-import com.iteaj.iot.client.ClientProxyServerProtocol;
-import com.iteaj.iot.client.ClientProxySync;
 import com.iteaj.iot.client.UnWritableProtocolException;
 import com.iteaj.iot.consts.ExecStatus;
-import com.iteaj.iot.proxy.ProxyClientMessageUtil;
-import com.iteaj.iot.proxy.ProxyClientResponseBody;
-import com.iteaj.iot.proxy.ProxyServerMessage;
-import com.iteaj.iot.server.*;
-import com.iteaj.iot.server.manager.TcpDeviceManager;
+import com.iteaj.iot.server.ServerMessage;
+import com.iteaj.iot.server.ServerSocketProtocol;
+import com.iteaj.iot.server.SocketServerComponent;
+import com.iteaj.iot.server.TcpServerComponent;
 import com.iteaj.iot.server.udp.UdpDeviceManager;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 
 import java.io.IOException;
-import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
@@ -25,16 +21,13 @@ import java.util.concurrent.TimeUnit;
  * @param <M>
  */
 public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
-        ServerSocketProtocol<M> implements ClientProxySync<ServerInitiativeProtocol> {
-
-    private boolean clientStart;
+        ServerSocketProtocol<M> implements ProtocolPreservable {
 
     // 默认超时时间10秒
     private long timeout = 10 * 1000;
 
     private CountDownLatch downLatch; //同步锁
     private FreeProtocolHandle freeProtocolHandle;
-    private ClientProxyServerProtocol serverProtocol;
 
     @Override
     public AbstractProtocol exec(ProtocolHandleFactory factory) {
@@ -273,7 +266,6 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
 
     /**
      * 这里的移除将比超时管理器早
-     * @see ProtocolTimeoutManager#protocolTimeoutValidate(ProtocolTimeoutStorage) 协议超时管理
      */
     protected void syncRemoveTimeoutProtocol(SocketServerComponent component) {
         Message.MessageHead head = requestMessage().getHead();
@@ -307,14 +299,8 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
         // 不在主线程捕获问题 https://gitee.com/iteaj/iot/issues/I517Y0
         this.buildResponseMessage();
 
-        Object respObject = null;
         if(handle != null) {
-            respObject = handle.handle(this);
-        }
-
-        // 验证是否需要响应报文给应用程序客户端
-        if(isClientStart()) {
-            this.proxyClientHandle(respObject);
+            handle.handle(this);
         }
 
         return null;
@@ -325,73 +311,6 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
         return super.getEquipCode();
     }
 
-    public boolean isClientStart() {
-        return clientStart;
-    }
-
-    public ServerInitiativeProtocol setClientStart(boolean clientStart) {
-        this.clientStart = clientStart;
-        return this;
-    }
-
-    /**
-     * @see #clientStart true 说明此次请求是由应用程序客户端发起的调用
-     * @see ClientProxySync#getProxyProtocol() () 返回的值不为空, 说明需要响应调用的应用客户端
-     * @param clientResp
-     */
-    protected void proxyClientHandle(Object clientResp) {
-        final ClientProxyServerProtocol clientProxyServerProtocol = this.getProxyProtocol();
-
-        if(clientProxyServerProtocol != null) {
-
-            ProxyClientResponseBody responseBody;
-            // 用户自定义响应报文
-            if(clientResp instanceof ProxyClientResponseBody) {
-                responseBody = (ProxyClientResponseBody) clientResp;
-                if(responseBody.getStatus() == null) {
-                    responseBody.setStatus(getExecStatus());
-                }
-
-                if(responseBody.getReason() == null) {
-                    responseBody.setReason("success");
-                }
-            } else { // 使用默认报文
-                ExecStatus execStatus = getExecStatus();
-                String reason = execStatus.desc;
-                if(execStatus != ExecStatus.success) {
-                    String equipCode = getEquipCode();
-                    if(execStatus == ExecStatus.offline) {
-                        reason = "["+ equipCode +"]不在线";
-                    } else if(execStatus == ExecStatus.timeout) {
-                        reason = "["+ equipCode +"]响应超时";
-                    }
-                }
-
-                responseBody = new ProxyClientResponseBody(reason, execStatus);
-            }
-
-            final ProxyServerMessage requestMessage = clientProxyServerProtocol.requestMessage();
-            final String deviceSn = requestMessage.getBody().getDeviceSn();
-            final Object tradeType = requestMessage.getBody().getCtrl();
-            final String messageId = requestMessage.getHead().getMessageId();
-
-            // 构建响应给客户端的报文信息
-            ProxyServerMessage responseMessage = new ProxyServerMessage(requestMessage.getHead(), responseBody);
-            responseMessage = ProxyClientMessageUtil.encoder(responseMessage);
-            clientProxyServerProtocol.setResponseMessage(responseMessage);
-
-            // 写出报文到客户端
-            SocketServerComponent serverComponent = FrameworkManager.getServerComponent(ProxyServerMessage.class);
-            Optional<ChannelFuture> optional = serverComponent.writeAndFlush(clientProxyServerProtocol.getEquipCode(), clientProxyServerProtocol);
-            optional.orElseThrow(() -> new ProtocolException("应答代理客户端失败, 掉线或者不存在["+clientProxyServerProtocol.getEquipCode()+"]")).addListener(future -> {
-                String msg = future.isSuccess() ? "成功" : "失败";
-                if(logger.isDebugEnabled()) {
-                    logger.debug("平台响应代理客户端({}) 客户端编号: {} - messageId: {} - 代理客户端编号: {} - ctrl: {}", msg
-                            , clientProxyServerProtocol.getEquipCode(), messageId, deviceSn, tradeType);
-                }
-            });
-        }
-    }
     protected ProtocolHandle getProtocolHandle() {
         ProtocolHandle protocolHandle = getFreeProtocolHandle();
         if(protocolHandle == null) {
@@ -399,26 +318,6 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
         }
 
         return protocolHandle;
-    }
-
-    /**
-     * @see com.iteaj.iot.server.codec.DeviceProtocolEncoder
-     * @return
-     */
-    @Override
-    public boolean isRelation() {
-        return ClientProxySync.super.isRelation();
-    }
-
-    @Override
-    public ClientProxyServerProtocol getProxyProtocol() {
-        return this.serverProtocol;
-    }
-
-    @Override
-    public ServerInitiativeProtocol<M> setProxyProtocol(ServerSocketProtocol protocol) {
-        this.serverProtocol = (ClientProxyServerProtocol) protocol;
-        return this;
     }
 
     public long getTimeout() {

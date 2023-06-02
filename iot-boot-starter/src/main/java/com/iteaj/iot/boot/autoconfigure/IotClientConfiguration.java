@@ -5,14 +5,12 @@ import com.iteaj.iot.boot.condition.ConditionalOnIotClient;
 import com.iteaj.iot.boot.core.IotCoreConfiguration;
 import com.iteaj.iot.client.http.HttpManager;
 import com.iteaj.iot.client.http.okhttp.OkHttpManager;
-import com.iteaj.iot.client.proxy.ProxyClientComponent;
 import com.iteaj.iot.client.websocket.WebSocketClientListener;
 import com.iteaj.iot.client.websocket.impl.DefaultWebSocketClientComponent;
 import com.iteaj.iot.client.websocket.impl.DefaultWebSocketClientProtocolHandle;
 import com.iteaj.iot.client.websocket.impl.DefaultWebSocketListenerManager;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.annotation.Order;
@@ -37,12 +35,6 @@ public class IotClientConfiguration {
 //    @ConditionalOnMissingBean(HttpManager.class)
     public HttpManager httpManager() {
         return new OkHttpManager();
-    }
-
-    @Bean
-    @ConditionalOnExpression("${iot.client.proxy.start:false}")
-    public ProxyClientComponent proxyClientComponent() {
-        return new ProxyClientComponent(properties.getProxy());
     }
 
     @Bean

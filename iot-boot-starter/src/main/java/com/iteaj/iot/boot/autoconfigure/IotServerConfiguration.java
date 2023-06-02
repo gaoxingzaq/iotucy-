@@ -1,13 +1,9 @@
 package com.iteaj.iot.boot.autoconfigure;
 
 import com.iteaj.iot.ComponentFactory;
-import com.iteaj.iot.boot.ClientHandleBeanPostProcessor;
 import com.iteaj.iot.boot.condition.ConditionalOnIotServer;
 import com.iteaj.iot.boot.core.IotCoreConfiguration;
 import com.iteaj.iot.business.ProtocolHandleFactory;
-import com.iteaj.iot.client.ClientHandleFactory;
-import com.iteaj.iot.client.ClientProxyServerComponent;
-import com.iteaj.iot.client.ClientProxyServerHandle;
 import com.iteaj.iot.server.DefaultServerBootstrapInitializing;
 import com.iteaj.iot.server.ServerBootstrapInitializing;
 import com.iteaj.iot.server.endpoints.ServerHealthWebsocketEndpoint;
@@ -21,7 +17,6 @@ import org.springframework.beans.factory.BeanInitializationException;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -61,28 +56,6 @@ public class IotServerConfiguration {
     @ConditionalOnProperty(prefix = "iot.server.udp", name = "start", havingValue = "true")
     public DefaultUdpServerComponent defaultUdpServerComponent(IotServerProperties properties) {
         return new DefaultUdpServerComponent(properties.getUdp());
-    }
-
-    /**
-     * 用于监听应用程序客户端链接的服务端组件, 默认启用
-     * @return
-     */
-    @Bean
-    @ConditionalOnExpression("${iot.server.proxy.start:true}")
-    public ClientProxyServerComponent appServerComponent(IotServerProperties properties) {
-        return new ClientProxyServerComponent(properties.getProxy());
-    }
-
-    @Bean
-    @ConditionalOnBean(ClientProxyServerComponent.class)
-    public ClientProxyServerHandle appClientServerHandle(ObjectProvider<ClientHandleFactory> handleFactories) {
-        return new ClientProxyServerHandle(handleFactories.getIfAvailable());
-    }
-
-    @Bean
-    @ConditionalOnBean(ClientProxyServerComponent.class)
-    public ClientHandleBeanPostProcessor clientHandleFactory() {
-        return new ClientHandleBeanPostProcessor();
     }
 
     @Bean
