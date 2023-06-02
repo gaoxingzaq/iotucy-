@@ -40,7 +40,7 @@ public class ApiTestHandle implements IotTestHandle {
             try {
                 new ApiStopTestProtocol().timeout(8000).request(protocol -> {
                     if(protocol.getExecStatus() == ExecStatus.success) {
-                        logger.info(LOGGER_API_DESC, "FrameworkManager", "register(FrameworkComponent) + start", "成功");
+                        logger.info(LOGGER_API_DESC, "FrameworkManager", "register(FrameworkComponent) + start", "通过");
                         boolean close = FrameworkManager.getInstance().stop(ApiTestClientMessage.class);
                         if(close) {
                             IotThreadManager.instance().getExecutorService().schedule(() -> {

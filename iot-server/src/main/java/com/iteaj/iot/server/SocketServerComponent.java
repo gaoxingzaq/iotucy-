@@ -114,6 +114,7 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
     @Override
     public void start(Object config) {
         if(!this.isStart()) {
+            this.setStart(true);
             this.startTime = System.currentTimeMillis();
             this.deviceManager = createDeviceManager();
 
@@ -297,6 +298,7 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
             this.getChannel()
                     .close()
                     .addListener(future -> {
+                        this.setStart(false);
                         String host = this.config().getHost() == null ? "0.0.0.0" : this.config().getHost();
                         if(future.isSuccess()) {
                             logger.info("关闭组件成功({}) 主机: {}:{} - 简介: {}", getName(), host, config().getPort(), getDesc());

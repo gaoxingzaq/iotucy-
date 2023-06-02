@@ -20,14 +20,14 @@ public class ApiServerCloseTestProtocolHandle implements ServerProtocolHandle<Ap
 
     @Override
     public Object handle(ApiServerCloseTestProtocol protocol) {
-        logger.info(LOGGER_API_DESC, "FrameworkManager", "register(ProtocolHandle)", "成功");
+        logger.info(LOGGER_API_DESC, "FrameworkManager", "register(ProtocolHandle)", "通过");
         int size = FrameworkManager.getInstance().getTimeoutManager().getTimeoutStorages().size();
         IotThreadManager.instance().getExecutorService().schedule(() -> {
             Optional<FrameworkManager.Close> close = FrameworkManager.getInstance().close(ApiTestServerMessage.class);
             if(close.isPresent()) {
                 ServerComponent serverComponent = FrameworkManager.getServerComponent(ApiTestServerMessage.class);
                 if(serverComponent == null) {
-                    logger.info(LOGGER_API_DESC, "FrameworkManager", "close(Class)", "成功");
+                    logger.info(LOGGER_API_DESC, "FrameworkManager", "close(Class)", "通过");
                 } else {
                     logger.error(LOGGER_API_DESC, "FrameworkManager", "close(Class)", "失败");
                 }
@@ -39,7 +39,7 @@ public class ApiServerCloseTestProtocolHandle implements ServerProtocolHandle<Ap
 
                     // 关掉客户端和服务端的Api组件
                     if(size - size1 == 2) {
-                        logger.info(LOGGER_API_DESC, "FrameworkManager", "close(Class) + remove(ProtocolTimeoutStorage)", "成功");
+                        logger.info(LOGGER_API_DESC, "FrameworkManager", "close(Class) + remove(ProtocolTimeoutStorage)", "通过");
                     } else {
                         logger.error(LOGGER_API_DESC, "FrameworkManager", "close(Class) + remove(ProtocolTimeoutStorage)", "失败");
                     }

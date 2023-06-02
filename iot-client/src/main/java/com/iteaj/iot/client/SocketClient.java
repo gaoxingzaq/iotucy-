@@ -13,6 +13,7 @@ import com.iteaj.iot.event.StatusEvent;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.*;
 import io.netty.util.concurrent.BlockingOperationException;
+import io.netty.util.concurrent.ScheduledFuture;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -40,10 +41,11 @@ public abstract class SocketClient implements IotClient {
      * 重连次数
      */
     private int reconnectTimes;
+
     /**
-     * 重连标记
+     * 重连调度任务
      */
-    private boolean reconnectFlag;
+    private ScheduledFuture<?> reconnectSchedule;
 
     private ClientConnectProperties config;
 
@@ -161,6 +163,10 @@ public abstract class SocketClient implements IotClient {
         this.channel.attr(CLIENT_CLOSED_NORMAL).set(Boolean.TRUE);
         return this.channel.disconnect().addListener(future -> {
             if(future.isSuccess()) {
+                if(this.reconnectSchedule != null && !this.reconnectSchedule.isDone()) {
+                    this.reconnectSchedule.cancel(true);
+                }
+
                 if(logger.isDebugEnabled()) {
                     logger.debug("客户端({}) 断开客户端(成功) - 远程地址：{}", getName(), getConfig());
                 }
@@ -179,6 +185,11 @@ public abstract class SocketClient implements IotClient {
         this.channel.attr(CLIENT_CLOSED_NORMAL).set(Boolean.TRUE);
         return this.channel.close().addListener(future -> {
             if(future.isSuccess()) {
+                // 取消重连任务
+                if(this.reconnectSchedule != null && !this.reconnectSchedule.isDone()) {
+                    this.reconnectSchedule.cancel(true);
+                }
+
                 getClientComponent().removeClient(getConfig()); // 移除客户端处理
                 if(logger.isDebugEnabled()) {
                     logger.debug("客户端({}) 关闭客户端(成功) - 远程地址：{}", getName(), getConfig());
@@ -231,16 +242,16 @@ public abstract class SocketClient implements IotClient {
     public synchronized void reconnection() {
         // 指定了重连时间并且客户端未激活
         // 重连五次
-        if(!this.reconnectFlag && this.reconnectTimes < 5 && this.reconnectTime > 0 && !this.getChannel().isActive()) {
-            this.reconnectFlag = true; this.reconnectTimes ++;
+        if(this.reconnectSchedule == null && this.reconnectTimes < 5 && this.reconnectTime > 0 && !this.getChannel().isActive()) {
+            this.reconnectTimes ++;
             logger.warn("客户端({}) 断线重连(第{}次) - 等待重连时间：{}(s) - 远程主机 {}:{} - 客户端标识：{}"
                     , getClientComponent().getName(), this.reconnectTimes, reconnectTime, this.getHost(), this.getPort(), getConfig().connectKey());
-            IotThreadManager.instance().getDeviceManageEventExecutor().schedule(() -> {
+            this.reconnectSchedule = IotThreadManager.instance().getDeviceManageEventExecutor().schedule(() -> {
                 // 只有组件启用才会进行重连
-                if(this.getClientComponent().isStart()) {
+                if (this.getClientComponent().isStart()) {
                     this.connect((future) -> {
                         final ChannelFuture channelFuture = (ChannelFuture) future;
-                        if(channelFuture.isSuccess()) {
+                        if (channelFuture.isSuccess()) {
                             this.reconnectTimes = 0;
                             this.reconnectTime = this.getConfig().getReconnect();
                             logger.info("客户端({}) 重连成功 - 远程主机 {}:{} - 客户端标识：{}", getClientComponent().getName()
@@ -252,7 +263,7 @@ public abstract class SocketClient implements IotClient {
                                     , this.getHost(), this.getPort(), getConfig().connectKey(), channelFuture.cause());
                         }
 
-                        this.reconnectFlag = false;
+                        this.reconnectSchedule = null;
                     }, 3000);
                 }
             }, this.reconnectTime, TimeUnit.SECONDS);

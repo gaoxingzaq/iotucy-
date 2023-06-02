@@ -31,7 +31,6 @@ public interface IotClient {
 
     /**
      * 断开连接
-     * @param remove 是否移除 如果{@code true}将直接移除此连接
      */
     Object close();
 
