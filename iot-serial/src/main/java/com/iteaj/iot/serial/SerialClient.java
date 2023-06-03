@@ -44,7 +44,7 @@ public class SerialClient implements IotClient {
      * @return
      */
     public boolean open() {
-        return this.connect(null, 0);
+        return this.connect(null, 100);
     }
 
     /**
@@ -76,23 +76,6 @@ public class SerialClient implements IotClient {
     }
 
     /**
-     * 同步从串口读取数据, 必须读取填充所有数据{@code msg}或者超时才会返回
-     * @param msg
-     * @param timeout 毫秒
-     * @return
-     */
-    public int readOfSync(byte[] msg, int timeout) {
-        if(this.listener != null) {
-            throw new SerialProtocolException("已经使用异步监听则不允许使用此方法");
-        }
-
-        this.serialPort.setComPortTimeouts(SerialPort.TIMEOUT_READ_BLOCKING, timeout, this.serialPort.getWriteTimeout());
-        int readBytes = this.serialPort.readBytes(msg, msg.length);
-        this.serialPort.setComPortTimeouts(SerialPort.TIMEOUT_NONBLOCKING, 0, this.serialPort.getWriteTimeout());
-        return readBytes;
-    }
-
-    /**
      * 从串口读取数据
      * @param msg
      * @return
@@ -115,19 +98,6 @@ public class SerialClient implements IotClient {
     }
 
     /**
-     * 阻塞等待写完
-     * @param msg
-     * @param timeout 毫秒
-     * @return
-     */
-    public int writeOfSync(byte[] msg, int timeout) {
-        this.serialPort.setComPortTimeouts(SerialPort.TIMEOUT_WRITE_BLOCKING, this.serialPort.getReadTimeout(), timeout);
-        int writeBytes = this.serialPort.writeBytes(msg, msg.length);
-        this.serialPort.setComPortTimeouts(SerialPort.TIMEOUT_NONBLOCKING, this.serialPort.getReadTimeout(), 0);
-        return writeBytes;
-    }
-
-    /**
      * 写数据到串口
      * @param msg
      * @return
@@ -138,14 +108,17 @@ public class SerialClient implements IotClient {
 
     @Override
     public Boolean connect(Consumer<?> consumer, long timeout) {
-        boolean openPort = this.serialPort.openPort(this.connectProperties.getSafetySleepTime()
+        boolean openPort = this.serialPort.openPort((int) timeout
                 , this.connectProperties.getSendDeviceQueueSize()
                 , this.connectProperties.getReceiveDeviceQueueSize());
+        if(openPort) {
+            this.getClientComponent().addClient(this.connectProperties, this);
+        }
+
         if(consumer != null) {
             ((Consumer<Boolean>) consumer).accept(openPort);
         } else {
             if(openPort) {
-                this.getClientComponent().addClient(this.connectProperties, this);
                 if(logger.isInfoEnabled()) {
                     logger.info("串口客户端 打开串口成功 - 串口：{}", this.connectProperties);
                 }
@@ -189,13 +162,16 @@ public class SerialClient implements IotClient {
 
     /**
      * 关闭串口
-     * @param remove 是否移除 如果{@code true}将直接移除此连接
      * @return
      */
     @Override
     public Boolean close() {
-        this.getClientComponent().removeClient(this.getConfig());
-        return this.serialPort.isOpen() ? this.serialPort.closePort() : true;
+        if(this.disconnect()) {
+            this.getClientComponent().removeClient(this.getConfig());
+            return true;
+        }
+
+        return false;
     }
 
     @Override

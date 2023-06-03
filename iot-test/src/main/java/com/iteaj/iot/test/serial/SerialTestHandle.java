@@ -17,20 +17,20 @@ public class SerialTestHandle implements IotTestHandle {
     @Override
     public void start() throws Exception {
         System.out.println("------------------------------------------------------ 开始串口测试 ---------------------------------------------");
-        String serialPort1 = "com3", serialPort2 = "com4";
+        String serialPort1 = "com1", serialPort2 = "com2";
         SerialClient com1 = SerialPortCreator.open(new SerialConnectProperties(serialPort1));// 打开串口1
         SerialClient com2 = SerialPortCreator.openByAsync(new SerialConnectProperties(serialPort2), 13, (receivedData, protocol) -> {
             System.out.println("异步读取报文(固定长度13)： - " + new String(receivedData));
         });// 打开串口2
 
 
-        com2.writeOfSync("hello serial2".getBytes(StandardCharsets.UTF_8), 10000);
+        com2.write("hello serial2".getBytes(StandardCharsets.UTF_8));
 
         byte[] readMsg = new byte[13];
-        com1.readOfSync(readMsg, 10000);
+        com1.read(readMsg);
         System.out.println("同步读取报文: - " + new String(readMsg));
 
-        com1.writeOfSync("packetSize 13".getBytes(StandardCharsets.UTF_8), 3000);
+        com1.write("packetSize 13".getBytes(StandardCharsets.UTF_8));
         TimeUnit.SECONDS.sleep(1);
         com2.close();
         SerialPortCreator.openByAsync(new SerialConnectProperties(serialPort2), "\r".getBytes(), ((receivedData, protocol) -> {

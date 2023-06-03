@@ -31,12 +31,6 @@ public interface ProtocolHandle<T extends Protocol> {
     Object handle(T protocol);
 
     default Class<T> protocolClass() {
-//        Map<Type, Type> typeMap = TypeUtil.getTypeMap(getClass());
-//        Class<?>[] interfaces = getClass().getSuperclass();
-//        Optional<Class<?>> first = Arrays.stream(interfaces)
-//                .filter(item -> ProtocolHandle.class.isAssignableFrom(item))
-//                .findFirst();
-//        Class<?> aClass = first.get();
         ParameterizedType parameterizedType = toParameterizedType(getClass(), ProtocolHandle.class);
         if(parameterizedType != null) {
             return (Class<T>) parameterizedType.getActualTypeArguments()[0];

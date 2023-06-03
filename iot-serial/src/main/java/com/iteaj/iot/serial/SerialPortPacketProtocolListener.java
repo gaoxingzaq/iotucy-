@@ -8,13 +8,12 @@ import com.iteaj.iot.ProtocolHandle;
 public class SerialPortPacketProtocolListener implements SerialPortPacketListener {
 
     private int packetSize;
-    private SerialConnectProperties properties;
+    private SerialEventProtocol eventProtocol;
     private ProtocolHandle<SerialEventProtocol> handle;
-
     public SerialPortPacketProtocolListener(int packetSize, SerialConnectProperties properties, SerialEventProtocolHandle handle) {
         this.handle = handle;
-        this.properties = properties;
         this.packetSize = packetSize;
+        this.eventProtocol = new SerialEventProtocol(null, properties);
     }
 
     @Override
@@ -32,6 +31,6 @@ public class SerialPortPacketProtocolListener implements SerialPortPacketListene
 
     @Override
     public void serialEvent(SerialPortEvent event) {
-        this.handle.handle(new SerialEventProtocol(event, this.properties));
+        this.handle.handle(this.eventProtocol.setEvent(event));
     }
 }

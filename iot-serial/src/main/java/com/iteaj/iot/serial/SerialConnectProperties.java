@@ -17,16 +17,11 @@ public class SerialConnectProperties extends ClientConnectProperties {
             stopBits = SerialPort.ONE_STOP_BIT; // 停止位
 
     public SerialConnectProperties(String com) {
-        this(com, 9600);
+        this(com, 100);
     }
 
-    public SerialConnectProperties(String com, int baudRate) {
-        this(com, baudRate, 0);
-    }
-
-    public SerialConnectProperties(String com, int baudRate, int safetySleepTime) {
+    public SerialConnectProperties(String com, int safetySleepTime) {
         this(com, safetySleepTime, 4096, 4096);
-        this.baudRate = baudRate;
     }
 
     public SerialConnectProperties(String com, int safetySleepTime, int sendDeviceQueueSize, int receiveDeviceQueueSize) {

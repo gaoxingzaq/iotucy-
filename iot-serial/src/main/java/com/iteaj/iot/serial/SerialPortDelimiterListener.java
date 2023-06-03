@@ -9,6 +9,7 @@ import com.iteaj.iot.ProtocolHandle;
 public class SerialPortDelimiterListener implements SerialPortMessageListener, SerialPortMessageListenerWithExceptions {
 
     private byte[] delimiter;
+    private SerialEventProtocol eventProtocol;
     private SerialConnectProperties properties;
     private boolean delimiterIndicatesEndOfMessage;
     private ProtocolHandle<SerialEventProtocol> handle;
@@ -18,6 +19,7 @@ public class SerialPortDelimiterListener implements SerialPortMessageListener, S
         this.delimiter = delimiter;
         this.properties = properties;
         this.delimiterIndicatesEndOfMessage = true;
+        this.eventProtocol = new SerialEventProtocol(null, properties);
     }
 
     @Override
@@ -40,12 +42,12 @@ public class SerialPortDelimiterListener implements SerialPortMessageListener, S
 
     @Override
     public void serialEvent(SerialPortEvent event) {
-        this.handle.handle(new SerialEventProtocol(event, properties));
+        this.handle.handle(this.eventProtocol.setEvent(event));
     }
 
     @Override
     public void catchException(Exception e) {
-        this.handle.handle(new SerialEventProtocol(null, this.properties));
+        this.handle.handle(this.eventProtocol);
     }
 
     public SerialPortDelimiterListener setDelimiterIndicatesEndOfMessage(boolean delimiterIndicatesEndOfMessage) {
