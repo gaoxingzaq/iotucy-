@@ -1,9 +1,11 @@
 package com.iteaj.iot.boot.autoconfigure;
 
 import com.iteaj.iot.ComponentFactory;
+import com.iteaj.iot.DeviceManagerFactory;
 import com.iteaj.iot.boot.condition.ConditionalOnIotServer;
 import com.iteaj.iot.boot.core.IotCoreConfiguration;
 import com.iteaj.iot.business.ProtocolHandleFactory;
+import com.iteaj.iot.server.DefaultDeviceManagerFactory;
 import com.iteaj.iot.server.DefaultServerBootstrapInitializing;
 import com.iteaj.iot.server.ServerBootstrapInitializing;
 import com.iteaj.iot.server.endpoints.ServerHealthWebsocketEndpoint;
@@ -50,6 +52,12 @@ public class IotServerConfiguration {
         this.applicationContext = applicationContext;
         this.componentFactory = componentFactory;
         this.protocolHandleFactory = protocolHandleFactory;
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(DeviceManagerFactory.class)
+    public DefaultDeviceManagerFactory deviceManagerFactory() {
+        return new DefaultDeviceManagerFactory();
     }
 
     @Bean

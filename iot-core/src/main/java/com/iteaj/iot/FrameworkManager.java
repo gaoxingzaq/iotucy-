@@ -1,5 +1,7 @@
 package com.iteaj.iot;
 
+import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.ServiceLoaderUtil;
 import com.iteaj.iot.business.ProtocolHandleFactory;
 import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.ClientConnectProperties;
@@ -14,10 +16,7 @@ import com.iteaj.iot.server.ServerComponent;
 import com.iteaj.iot.server.ServerMessage;
 import io.netty.channel.Channel;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 public class FrameworkManager {
 
@@ -31,6 +30,7 @@ public class FrameworkManager {
      */
     private ComponentFactory componentFactory;
 
+
     /**
      * 客户端处理工厂
      */
@@ -40,6 +40,11 @@ public class FrameworkManager {
      * 协议超时管理器
      */
     private ProtocolTimeoutManager timeoutManager;
+
+    /**
+     * 设备管理工厂
+     */
+    private DeviceManagerFactory deviceManagerFactory;
 
     /**
      * 监听列表
@@ -62,10 +67,11 @@ public class FrameworkManager {
 
     public void build(List<FrameworkEventListener> listeners, IotThreadManager threadManager
             , ComponentFactory componentFactory, ProtocolHandleFactory handleFactory
-            , ProtocolTimeoutManager timeoutManager) {
+            , ProtocolTimeoutManager timeoutManager, DeviceManagerFactory deviceManagerFactory) {
         this.handleFactory = handleFactory;
         this.threadManager = threadManager;
         this.timeoutManager = timeoutManager;
+        this.deviceManagerFactory = deviceManagerFactory;
         getFrameworkManager().listeners.addAll(listeners);
         getFrameworkManager().componentFactory = componentFactory;
     }
@@ -240,6 +246,28 @@ public class FrameworkManager {
      */
     public static ProtocolHandle getProtocolHandle(Class<? extends Protocol> clazz) {
         return instance.handleFactory.getHandle(clazz);
+    }
+
+    /**
+     * 创建设备管理器
+     * @param component
+     * @return
+     */
+    public static DeviceManager createDeviceManager(ServerComponent component) {
+        if(getInstance().deviceManagerFactory == null) {
+            synchronized (getInstance()) {
+                if(getInstance().deviceManagerFactory == null) {
+                    List<DeviceManagerFactory> factories = ServiceLoaderUtil.loadList(DeviceManagerFactory.class, FrameworkManager.class.getClassLoader());
+                    if(CollectionUtil.isNotEmpty(factories)) {
+                        getInstance().deviceManagerFactory = factories.get(factories.size() - 1);
+                    } else {
+                        throw new FrameworkException("未指定设备管理器[DeviceManagerFactory]");
+                    }
+                }
+            }
+        }
+
+        return getInstance().deviceManagerFactory.createDeviceManager(component);
     }
 
     /**

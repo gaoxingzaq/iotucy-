@@ -127,7 +127,7 @@ public abstract class UdpServerComponent<M extends UdpServerMessage> extends Soc
 
     @Override
     protected SocketDeviceManager createDeviceManager() {
-        return new UdpDeviceManager();
+        return (SocketDeviceManager) FrameworkManager.createDeviceManager(this);
     }
 
     protected NioDatagramChannel getChannel() {

@@ -1,5 +1,7 @@
 package com.iteaj.iot.builder;
 
+import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.ServiceLoaderUtil;
 import com.iteaj.iot.*;
 import com.iteaj.iot.business.ProtocolHandleFactory;
 import com.iteaj.iot.event.FrameworkEventListener;
@@ -21,10 +23,18 @@ public class IotBuilder {
      */
     private List<FrameworkEventListener> listeners;
 
+    private DeviceManagerFactory deviceManagerFactory;
+
     protected IotBuilder(IotCoreProperties properties) {
         this.properties = properties;
         this.proxyMatchers = new HashSet<>();
         this.listeners = new ArrayList<>(8);
+    }
+
+    public IotBuilder(IotCoreProperties properties, DeviceManagerFactory deviceManagerFactory) {
+        this.properties = properties;
+        this.listeners = new ArrayList<>(8);
+        this.deviceManagerFactory = deviceManagerFactory;
     }
 
     /**
@@ -42,6 +52,16 @@ public class IotBuilder {
      */
     public static IotBuilder use(IotCoreProperties properties) {
         return new IotBuilder(properties);
+    }
+
+
+    /**
+     * 自定义配置构建
+     * @param properties
+     * @return
+     */
+    public static IotBuilder use(IotCoreProperties properties, DeviceManagerFactory managerFactory) {
+        return new IotBuilder(properties, managerFactory);
     }
 
     /**
@@ -104,7 +124,9 @@ public class IotBuilder {
         timeoutManager.start(null);
 
         FrameworkManager frameworkManager = FrameworkManager.getInstance();
-        frameworkManager.build(this.listeners, instance, componentFactory, handleFactory, timeoutManager);
+        frameworkManager.build(this.listeners, instance, componentFactory
+                , handleFactory, timeoutManager, deviceManagerFactory);
+
 
         return frameworkManager;
     }

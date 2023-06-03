@@ -99,7 +99,7 @@ public abstract class TcpServerComponent<M extends ServerMessage> extends Socket
 
     @Override
     protected ChannelManager createDeviceManager() {
-        return new TcpDeviceManager(getName(), IotThreadManager.instance().getDeviceManageEventExecutor());
+        return (ChannelManager) FrameworkManager.createDeviceManager(this);
     }
 
     @Override

@@ -9,11 +9,11 @@ import com.iteaj.iot.client.component.SocketClientComponent;
 import com.iteaj.iot.codec.filter.CombinedInterceptor;
 import com.iteaj.iot.codec.filter.DecoderInterceptor;
 import com.iteaj.iot.event.FrameworkEventListener;
-import com.iteaj.iot.handle.proxy.ProtocolHandleProxyMatcher;
 import com.iteaj.iot.server.SocketServerComponent;
 import com.iteaj.iot.websocket.WebSocketInterceptor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
@@ -23,7 +23,6 @@ import org.springframework.core.annotation.Order;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @AutoConfigureAfter(IotCoreConfiguration.class)
@@ -34,19 +33,21 @@ public class IotApplication implements ApplicationRunner {
     private final ComponentFactory componentFactory;
     private final ApplicationContext applicationContext;
     private final ProtocolTimeoutManager timeoutManager;
+    private final DeviceManagerFactory deviceManagerFactory;
     private final ProtocolHandleFactory protocolHandleFactory;
 
     private static Logger logger = LoggerFactory.getLogger(IotApplication.class);
 
     public IotApplication(IotThreadManager threadManager, IotCoreProperties coreProperties, ComponentFactory componentFactory
             , ApplicationContext applicationContext, ProtocolHandleFactory protocolHandleFactory
-            , ProtocolTimeoutManager timeoutManager) {
+            , ProtocolTimeoutManager timeoutManager, @Autowired(required = false) DeviceManagerFactory deviceManagerFactory) {
         this.threadManager = threadManager;
         this.coreProperties = coreProperties;
         this.timeoutManager = timeoutManager;
         this.componentFactory = componentFactory;
         this.applicationContext = applicationContext;
         this.protocolHandleFactory = protocolHandleFactory;
+        this.deviceManagerFactory = deviceManagerFactory;
     }
 
     @Override
@@ -123,7 +124,7 @@ public class IotApplication implements ApplicationRunner {
         // 构建框架各个组件管理器
         FrameworkManager.getInstance()
                 .build(listeners, this.threadManager, this.componentFactory
-                        , this.protocolHandleFactory, this.timeoutManager);
+                        , this.protocolHandleFactory, this.timeoutManager, this.deviceManagerFactory);
 
         // 注册组件
         applicationContext.getBeanProvider(FrameworkComponent.class).forEach(item -> {
