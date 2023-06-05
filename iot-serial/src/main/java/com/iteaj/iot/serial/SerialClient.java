@@ -61,6 +61,7 @@ public class SerialClient implements IotClient {
 
     /**
      * 从串口读取数据
+     * @see SerialConnectProperties#getReaderIdleTime() 读超时(秒)
      * @param msg
      * @return
      */
@@ -69,17 +70,8 @@ public class SerialClient implements IotClient {
     }
 
     /**
-     * 特定功能解析读取
-     * @param resolver
-     * @param <R>
-     * @return
-     */
-    public <R> R read(FunctionResolver<SerialPort, R> resolver) {
-        return resolver.apply(this.serialPort);
-    }
-
-    /**
      * 从串口读取数据
+     * @see SerialConnectProperties#getReaderIdleTime() 读超时(秒)
      * @param msg
      * @return
      */
@@ -89,6 +81,7 @@ public class SerialClient implements IotClient {
 
     /**
      * 写数据到串口
+     * @see SerialConnectProperties#getWriterIdleTime() 写超时(秒)
      * @param msg
      * @return
      */
@@ -98,6 +91,7 @@ public class SerialClient implements IotClient {
 
     /**
      * 写数据到串口
+     * @see SerialConnectProperties#getWriterIdleTime() 写超时(秒)
      * @param msg
      * @return
      */

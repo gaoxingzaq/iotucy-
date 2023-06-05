@@ -2,11 +2,8 @@ package com.iteaj.iot.modbus.client.rtu;
 
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.ProtocolException;
-import com.iteaj.iot.ProtocolHandle;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.IotClient;
-import com.iteaj.iot.client.SocketClient;
-import com.iteaj.iot.client.protocol.ClientInitiativeSyncProtocol;
 import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.modbus.*;
 import com.iteaj.iot.modbus.consts.ModbusCode;
@@ -21,24 +18,25 @@ import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import org.apache.commons.lang3.ObjectUtils;
 
-public class ModbusRtuClientCommonProtocol extends AbstractProtocol<ModbusRtuClientMessage> implements ModbusCommonProtocol {
+public class ModbusRtuClientProtocol extends AbstractProtocol<ModbusRtuClientMessage> implements ModbusCommonProtocol {
 
     private int start;
     private ModbusCode code;
     private Payload payload;
+    private Object clientKey;
 
-    protected ModbusRtuClientCommonProtocol(ModbusRtuClientMessage message) {
+    protected ModbusRtuClientProtocol(ModbusRtuClientMessage message) {
         this.requestMessage = message;
         this.code = message.getBody().getCode();
         this.start = message.getBody().getStart();
     }
 
-    protected ModbusRtuClientCommonProtocol(ModbusCode code, ModbusRtuClientMessage message) {
+    protected ModbusRtuClientProtocol(ModbusCode code, ModbusRtuClientMessage message) {
         this.code = code;
         this.requestMessage = message;
     }
 
-    protected ModbusRtuClientCommonProtocol(int start, ModbusCode code, ModbusRtuClientMessage message) {
+    protected ModbusRtuClientProtocol(int start, ModbusCode code, ModbusRtuClientMessage message) {
         this.code = code;
         this.start = start;
         this.requestMessage = message;
@@ -57,9 +55,20 @@ public class ModbusRtuClientCommonProtocol extends AbstractProtocol<ModbusRtuCli
         return null;
     }
 
-    protected void sendRequest() throws ProtocolException {
+    public ModbusRtuClientProtocol request(String com) {
+        this.clientKey = com;
+        return this.sendRequest();
+    }
+
+
+    public ModbusRtuClientProtocol request(SerialConnectProperties com) {
+        this.clientKey = com;
+        return this.sendRequest();
+    }
+
+    protected ModbusRtuClientProtocol sendRequest() throws ProtocolException {
         this.buildRequestMessage();
-        IotClient iotClient = this.getRtuClient();
+        IotClient iotClient = this.getClient();
         if(iotClient instanceof SerialClient) {
             synchronized (iotClient) {
                 ClientConnectProperties config = iotClient.getConfig();
@@ -69,65 +78,47 @@ public class ModbusRtuClientCommonProtocol extends AbstractProtocol<ModbusRtuCli
                     }
                 }
 
-                // 写之前清空没有读取的报文
-                int available = ((SerialClient) iotClient).bytesAvailable();
-                if(available > 0) {
-                    byte[] bytes = new byte[available];
-                    ((SerialClient) iotClient).read(bytes);
-                }
-
                 // 写新的报文
                 byte[] message = this.requestMessage().getMessage();
                 ((SerialClient) iotClient).write(message, message.length);
-//                long timeout = this.getTimeout();
-//                long currentTimeMillis = System.currentTimeMillis();
-//
-//                ByteBuf buffer = Unpooled.buffer(256);
-//                while (readBytes((SerialClient) iotClient, buffer, protocolType()) != -1) {
-//                    if(System.currentTimeMillis() - currentTimeMillis > timeout) {
-//                        this.setExecStatus(ExecStatus.timeout); break;
-//                    }
-//                }
+                long currentTimeMillis = System.currentTimeMillis();
 
-//                if(this.getExecStatus() == ExecStatus.success && buffer.readableBytes() > 0) {
-//                    byte[] bytes = new byte[buffer.readableBytes()];
-//                    buffer.readBytes(bytes); buffer.release();
-//
-//                    ModbusRtuHeader rtuHeader = ModbusRtuHeader.buildResponseHeader(bytes);
-//                    ModbusRtuBody modbusRtuBody = ModbusRtuBody.buildResponseBody(bytes);
-//                    this.responseMessage = new ModbusRtuClientMessage(rtuHeader, modbusRtuBody);
-//                    this.responseMessage.setMessage(bytes);
-//                }
-            }
+                ByteBuf buffer = Unpooled.buffer(256);
+                while (readBytes((SerialClient) iotClient, buffer, protocolType()) != -1) {
+                    if(System.currentTimeMillis() - currentTimeMillis > config.getReaderIdleTime() * 1000) {
+                        this.setExecStatus(ExecStatus.timeout); break;
+                    }
+                }
 
-            this.buildResponseMessage();
+                if(this.getExecStatus() == ExecStatus.success && buffer.readableBytes() > 0) {
+                    byte[] bytes = new byte[buffer.readableBytes()];
+                    buffer.readBytes(bytes).release();
 
-//            ProtocolHandle protocolHandle = this.getProtocolHandle();
-//            if(protocolHandle != null) {
-//                protocolHandle.handle(this);
-//            }
-        }
-    }
-
-    public IotClient getRtuClient() {
-        ClientConnectProperties clientKey = null;
-        if(clientKey instanceof SerialConnectProperties) {
-            SerialComponent instance = SerialComponent.instance();
-            SerialClient client = instance.getClient(clientKey);
-            if(client == null) {
-                client = instance.createNewClient(clientKey);
-                client.init(null);
-                if(client.connect(null, 100)) {
-                    instance.addClient(clientKey, client);
-                } else {
-                    throw new ProtocolException("开启串口失败["+clientKey+"]");
+                    ModbusRtuHeader rtuHeader = ModbusRtuHeader.buildResponseHeader(bytes);
+                    ModbusRtuBody modbusRtuBody = ModbusRtuBody.buildResponseBody(bytes);
+                    this.responseMessage = new ModbusRtuClientMessage(rtuHeader, modbusRtuBody);
+                    this.responseMessage.setMessage(bytes);
                 }
             }
 
-            return client;
-        } else {
-            throw new ProtocolException("获取客户端失败");
+            this.buildResponseMessage();
         }
+
+        return this;
+    }
+
+    protected synchronized IotClient getClient() {
+        SerialComponent instance = SerialComponent.instance();
+        SerialClient client = instance.getClient(this.clientKey);
+        if(client == null) {
+            if(this.clientKey instanceof String) {
+                this.clientKey = new SerialConnectProperties((String) this.clientKey);
+            }
+
+            return instance.createNewClientAndConnect((ClientConnectProperties) clientKey);
+        }
+
+        return client;
     }
 
     protected int readBytes(SerialClient client, ByteBuf buffer, ModbusCode code) {
@@ -139,7 +130,7 @@ public class ModbusRtuClientCommonProtocol extends AbstractProtocol<ModbusRtuCli
         if(readableBytes == 0) { // 先校验是否是错误报文
             // 先读取两个字节
             byte[] message = new byte[2];
-//            client.read(message, (int) getTimeout());
+            client.read(message);
             buffer.writeBytes(message);
             int respCode = message[1] & 0xFF;
             if(respCode > 0x80) { // 错误报文
@@ -180,10 +171,6 @@ public class ModbusRtuClientCommonProtocol extends AbstractProtocol<ModbusRtuCli
         }
     }
 
-    public SocketClient getIotClient() {
-        throw new UnsupportedOperationException("不支持,请用getRtuClient()替代");
-    }
-
     public void doBuildResponseMessage(ModbusRtuClientMessage responseMessage) {
         if(getExecStatus() == ExecStatus.success) {
             ModbusCode code = responseMessage.getBody().getCode();
@@ -213,9 +200,9 @@ public class ModbusRtuClientCommonProtocol extends AbstractProtocol<ModbusRtuCli
      * @param num 读多少个
      * @return
      */
-    public static ModbusRtuClientCommonProtocol buildRead01(int device, int start, int num) {
+    public static ModbusRtuClientProtocol buildRead01(int device, int start, int num) {
         ModbusRtuClientMessage message = ModbusRtuMessageBuilder.buildRead01Message(device, start, num);
-        return new ModbusRtuClientCommonProtocol(num, ModbusCode.Read01, message);
+        return new ModbusRtuClientProtocol(num, ModbusCode.Read01, message);
     }
 
     /**
@@ -226,9 +213,9 @@ public class ModbusRtuClientCommonProtocol extends AbstractProtocol<ModbusRtuCli
      * @param num 读多少个
      * @return
      */
-    public static ModbusRtuClientCommonProtocol buildRead02(int device, int start, int num) {
+    public static ModbusRtuClientProtocol buildRead02(int device, int start, int num) {
         ModbusRtuClientMessage message = ModbusRtuMessageBuilder.buildRead02Message(device, start, num);
-        return new ModbusRtuClientCommonProtocol(num, ModbusCode.Read02, message);
+        return new ModbusRtuClientProtocol(num, ModbusCode.Read02, message);
     }
 
     /**
@@ -238,9 +225,9 @@ public class ModbusRtuClientCommonProtocol extends AbstractProtocol<ModbusRtuCli
      * @param num 读几个寄存器
      * @return
      */
-    public static ModbusRtuClientCommonProtocol buildRead03(int device, int start, int num) {
+    public static ModbusRtuClientProtocol buildRead03(int device, int start, int num) {
         ModbusRtuClientMessage message = ModbusRtuMessageBuilder.buildRead03Message(device, start, num);
-        return new ModbusRtuClientCommonProtocol(start, ModbusCode.Read03, message);
+        return new ModbusRtuClientProtocol(start, ModbusCode.Read03, message);
     }
 
     /**
@@ -250,9 +237,9 @@ public class ModbusRtuClientCommonProtocol extends AbstractProtocol<ModbusRtuCli
      * @param num 读几个寄存器(1-2000)
      * @return
      */
-    public static ModbusRtuClientCommonProtocol buildRead04(int device, int start, int num) {
+    public static ModbusRtuClientProtocol buildRead04(int device, int start, int num) {
         ModbusRtuClientMessage message = ModbusRtuMessageBuilder.buildRead04Message(device, start, num);
-        return new ModbusRtuClientCommonProtocol(start, ModbusCode.Read04, message);
+        return new ModbusRtuClientProtocol(start, ModbusCode.Read04, message);
     }
 
     /**
@@ -262,9 +249,9 @@ public class ModbusRtuClientCommonProtocol extends AbstractProtocol<ModbusRtuCli
      * @param status 写内容
      * @return
      */
-    public static ModbusRtuClientCommonProtocol buildWrite05(int device, int start, ModbusCoilStatus status) {
+    public static ModbusRtuClientProtocol buildWrite05(int device, int start, ModbusCoilStatus status) {
         ModbusRtuClientMessage message = ModbusRtuMessageBuilder.buildWrite05Message(device, start, status);
-        return new ModbusRtuClientCommonProtocol(ModbusCode.Write05, message);
+        return new ModbusRtuClientProtocol(ModbusCode.Write05, message);
     }
 
     /**
@@ -274,9 +261,9 @@ public class ModbusRtuClientCommonProtocol extends AbstractProtocol<ModbusRtuCli
      * @param write 写内容
      * @return
      */
-    public static ModbusRtuClientCommonProtocol buildWrite06(int device, int start, byte[] write) {
+    public static ModbusRtuClientProtocol buildWrite06(int device, int start, byte[] write) {
         ModbusRtuClientMessage message = ModbusRtuMessageBuilder.buildWrite06Message(device, start, write);
-        return new ModbusRtuClientCommonProtocol(ModbusCode.Write06, message);
+        return new ModbusRtuClientProtocol(ModbusCode.Write06, message);
     }
 
     /**
@@ -286,10 +273,10 @@ public class ModbusRtuClientCommonProtocol extends AbstractProtocol<ModbusRtuCli
      * @param value 写内容
      * @return
      */
-    public static ModbusRtuClientCommonProtocol buildWrite06(int device, int start, short value) {
+    public static ModbusRtuClientProtocol buildWrite06(int device, int start, short value) {
         byte[] write = ByteUtil.getBytesOfReverse(value);
         ModbusRtuClientMessage message = ModbusRtuMessageBuilder.buildWrite06Message(device, start, write);
-        return new ModbusRtuClientCommonProtocol(ModbusCode.Write06, message);
+        return new ModbusRtuClientProtocol(ModbusCode.Write06, message);
     }
 
     /**
@@ -300,9 +287,9 @@ public class ModbusRtuClientCommonProtocol extends AbstractProtocol<ModbusRtuCli
      * @param write 写到设备的内容
      * @return
      */
-    public static ModbusRtuClientCommonProtocol buildWrite0F(int device, int start, byte[] write) {
+    public static ModbusRtuClientProtocol buildWrite0F(int device, int start, byte[] write) {
         ModbusRtuClientMessage message = ModbusRtuMessageBuilder.buildWrite0FMessage(device, start, write);
-        return new ModbusRtuClientCommonProtocol(ModbusCode.Write0F, message);
+        return new ModbusRtuClientProtocol(ModbusCode.Write0F, message);
     }
 
     /**
@@ -318,9 +305,9 @@ public class ModbusRtuClientCommonProtocol extends AbstractProtocol<ModbusRtuCli
      * @param write 写到设备的内容
      * @return
      */
-    public static ModbusRtuClientCommonProtocol buildWrite10(int device, int start, int num, byte[] write) {
+    public static ModbusRtuClientProtocol buildWrite10(int device, int start, int num, byte[] write) {
         ModbusRtuClientMessage message = ModbusRtuMessageBuilder.buildWrite10Message(device, start, num, write);
-        return new ModbusRtuClientCommonProtocol(ModbusCode.Write10, message);
+        return new ModbusRtuClientProtocol(ModbusCode.Write10, message);
     }
 
     /**
@@ -335,7 +322,7 @@ public class ModbusRtuClientCommonProtocol extends AbstractProtocol<ModbusRtuCli
      * @param args 写到设备的内容(可以是Number类型和String类型) 如果是字符串类型使用UTF-8编码
      * @return
      */
-    public static ModbusRtuClientCommonProtocol buildWrite10(int device, int start, Object... args) {
+    public static ModbusRtuClientProtocol buildWrite10(int device, int start, Object... args) {
         if(ObjectUtils.isEmpty(args)) {
             throw new ModbusProtocolException("未指定要写的内容", ModbusCode.Write10);
         }
@@ -343,15 +330,19 @@ public class ModbusRtuClientCommonProtocol extends AbstractProtocol<ModbusRtuCli
         ModbusUtil.Write10Build write10Build = ModbusUtil.write10Build(args);
         ModbusRtuClientMessage message = ModbusRtuMessageBuilder.buildWrite10Message(
                 device, start, write10Build.num, write10Build.message);
-        return new ModbusRtuClientCommonProtocol(ModbusCode.Write10, message);
+        return new ModbusRtuClientProtocol(ModbusCode.Write10, message);
     }
 
     /**
      * 根据使用自定义的message构建报文
      * @return
      */
-    public static ModbusRtuClientCommonProtocol build(byte[] message) {
-        return new ModbusRtuClientCommonProtocol(new ModbusRtuClientMessage(message));
+    public static ModbusRtuClientProtocol build(byte[] message) {
+        return new ModbusRtuClientProtocol(new ModbusRtuClientMessage(message));
+    }
+
+    public Object getClientKey() {
+        return clientKey;
     }
 
     @Override

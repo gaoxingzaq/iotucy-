@@ -77,8 +77,7 @@ public class SerialPortCreator {
     public static synchronized SerialClient open(SerialConnectProperties properties) {
         SerialClient serialClient = getIotClient(properties);
         if(serialClient == null) {
-            serialClient = SerialComponent.instance().createNewClient(properties);
-            serialClient.init(null);
+            return SerialComponent.instance().createNewClientAndConnect(properties);
         }
 
         if(!serialClient.isOpen()) {
@@ -128,11 +127,6 @@ public class SerialPortCreator {
         serialClient.removeDataListener();
         serialClient.addDataListener(new SerialPortDelimiterListener(delimiter, connectProperties, handle, endOfMessage));
         return serialClient;
-    }
-
-    protected static SerialEventProtocolHandle getProtocolHandle() {
-        SerialEventProtocolHandle protocolHandle = SerialComponent.instance().getProtocolHandle();
-        return protocolHandle != null ? protocolHandle : SerialEventProtocolHandle.LOGGER_HANDLE;
     }
 
     protected static SerialClient getIotClient(SerialConnectProperties properties) throws ProtocolException {

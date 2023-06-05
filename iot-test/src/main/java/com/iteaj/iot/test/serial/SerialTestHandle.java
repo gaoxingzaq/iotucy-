@@ -73,9 +73,6 @@ public class SerialTestHandle implements IotTestHandle {
             logger.error(LOGGER_SERIAL_DESC, "阻塞读(长度不满足)", "失败");
         }
 
-//        FrameworkManager.getClientComponent(ModbusRtuClientMessage.class)
-//        Payload read = com1.read(new ModbusRtuResolver());
-
         com2.disconnect();
         SerialPortCreator.openByAsync(new SerialConnectProperties(serialPort2), "\r".getBytes(), ((receivedData, protocol) -> {
             String value1 = new String(receivedData);
@@ -87,9 +84,7 @@ public class SerialTestHandle implements IotTestHandle {
         }));
 
         com1.write("54321\r".getBytes(StandardCharsets.UTF_8));
-//
-//        com1.close();
-//        com2.close();
+
         TimeUnit.SECONDS.sleep(1);
     }
 
