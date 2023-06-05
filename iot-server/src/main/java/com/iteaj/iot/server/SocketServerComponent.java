@@ -26,7 +26,7 @@ import static com.iteaj.iot.CoreConst.COMPONENT;
 /**
  * 用来封装需要监听在TCP端口的设备的所需要的服务端组件
  */
-public abstract class SocketServerComponent<M extends ServerMessage, R extends ReferenceCounted> extends ProtocolFactory<M>
+public abstract class SocketServerComponent<M extends ServerMessage, R extends ReferenceCounted> extends SocketProtocolFactory<M>
         implements ServerComponent, IotSocketServer, SocketMessageDecoder<R> {
 
     /**

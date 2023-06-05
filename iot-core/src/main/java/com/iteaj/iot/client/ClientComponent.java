@@ -43,7 +43,4 @@ public interface ClientComponent<M extends ClientMessage> extends FrameworkCompo
         return (Class<M>) ClassUtil.getTypeArgument(getClass());
     }
 
-    @Override
-    DecoderInterceptor getInterceptor();
-
 }

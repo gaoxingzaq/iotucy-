@@ -7,16 +7,16 @@ package com.iteaj.iot;
  * @author iteaj
  * @since 1.7
  */
-public abstract class ProtocolFactory<T extends SocketMessage> implements IotProtocolFactory<T> {
+public abstract class SocketProtocolFactory<T extends SocketMessage> implements IotProtocolFactory<T> {
 
     /*报文管理器*/
     private ProtocolTimeoutStorage delegation;
 
-    public ProtocolFactory() {
+    public SocketProtocolFactory() {
 
     }
 
-    public ProtocolFactory(ProtocolTimeoutStorage delegation) {
+    public SocketProtocolFactory(ProtocolTimeoutStorage delegation) {
         this.delegation = delegation;
     }
 

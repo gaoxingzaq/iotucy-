@@ -4,6 +4,7 @@ import com.fazecast.jSerialComm.SerialPort;
 import com.fazecast.jSerialComm.SerialPortDataListener;
 import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.IotClient;
+import com.iteaj.iot.resolver.FunctionResolver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -37,14 +38,10 @@ public class SerialClient implements IotClient {
         this.serialPort.setComPortParameters(this.connectProperties.getBaudRate()
                 , this.connectProperties.getDataBits(), this.connectProperties.getStopBits()
                 , this.connectProperties.getParity(), this.connectProperties.isUseRS485Mode());
-    }
 
-    /**
-     * 打开串口
-     * @return
-     */
-    public boolean open() {
-        return this.connect(null, 100);
+        int timeoutMode = SerialPort.TIMEOUT_READ_BLOCKING | SerialPort.TIMEOUT_WRITE_BLOCKING;
+        this.serialPort.setComPortTimeouts(timeoutMode, (int) this.connectProperties.getReaderIdleTime() * 1000
+                , (int) this.connectProperties.getWriterIdleTime() * 1000);
     }
 
     /**
@@ -68,11 +65,17 @@ public class SerialClient implements IotClient {
      * @return
      */
     public int read(byte[] msg) {
-        if(this.listener != null) {
-            throw new SerialProtocolException("已经使用异步监听则不允许使用此方法");
-        }
-
         return this.serialPort.readBytes(msg, msg.length);
+    }
+
+    /**
+     * 特定功能解析读取
+     * @param resolver
+     * @param <R>
+     * @return
+     */
+    public <R> R read(FunctionResolver<SerialPort, R> resolver) {
+        return resolver.apply(this.serialPort);
     }
 
     /**
@@ -81,10 +84,6 @@ public class SerialClient implements IotClient {
      * @return
      */
     public int read(byte[] msg, int offset) {
-        if(this.listener != null) {
-            throw new SerialProtocolException("已经使用异步监听则不允许使用此方法");
-        }
-
         return this.serialPort.readBytes(msg, msg.length, offset);
     }
 

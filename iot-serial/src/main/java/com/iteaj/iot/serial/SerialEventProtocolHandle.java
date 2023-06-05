@@ -12,29 +12,33 @@ public interface SerialEventProtocolHandle extends ProtocolHandle<SerialEventPro
 
     @Override
     default Object handle(SerialEventProtocol protocol) {
-        if(protocol.getEvent() != null) {
-            int eventType = protocol.getEvent().getEventType();
-            switch (eventType) {
-                case SerialPort.LISTENING_EVENT_DATA_RECEIVED:
-                    readEvent(protocol.getEvent().getReceivedData(), protocol); break;
-                case SerialPort.LISTENING_EVENT_DATA_WRITTEN:
-                    writeEvent(protocol); break;
-                case SerialPort.LISTENING_EVENT_TIMED_OUT:
-                    timeoutEvent(protocol); break;
-                case SerialPort.LISTENING_EVENT_BREAK_INTERRUPT
-                        | SerialPort.LISTENING_EVENT_FRAMING_ERROR
-                        | SerialPort.LISTENING_EVENT_PARITY_ERROR
-                        | SerialPort.LISTENING_EVENT_FIRMWARE_OVERRUN_ERROR
-                        | SerialPort.LISTENING_EVENT_SOFTWARE_OVERRUN_ERROR:
-                    errorEvent(protocol); break;
-                case SerialPort.LISTENING_EVENT_DSR:
-                    dataSetReadyEvent(protocol); break;
-                case SerialPort.LISTENING_EVENT_PORT_DISCONNECTED:
-                    disconnectedEvent(protocol); break;
-                default: otherEvent(eventType, protocol); break;
+        try {
+            if(protocol.getEvent() != null) {
+                int eventType = protocol.getEvent().getEventType();
+                switch (eventType) {
+                    case SerialPort.LISTENING_EVENT_DATA_RECEIVED:
+                        readEvent(protocol.getEvent().getReceivedData(), protocol); break;
+                    case SerialPort.LISTENING_EVENT_DATA_WRITTEN:
+                        writeEvent(protocol); break;
+                    case SerialPort.LISTENING_EVENT_TIMED_OUT:
+                        timeoutEvent(protocol); break;
+                    case SerialPort.LISTENING_EVENT_BREAK_INTERRUPT
+                            | SerialPort.LISTENING_EVENT_FRAMING_ERROR
+                            | SerialPort.LISTENING_EVENT_PARITY_ERROR
+                            | SerialPort.LISTENING_EVENT_FIRMWARE_OVERRUN_ERROR
+                            | SerialPort.LISTENING_EVENT_SOFTWARE_OVERRUN_ERROR:
+                        errorEvent(protocol); break;
+                    case SerialPort.LISTENING_EVENT_DSR:
+                        dataSetReadyEvent(protocol); break;
+                    case SerialPort.LISTENING_EVENT_PORT_DISCONNECTED:
+                        disconnectedEvent(protocol); break;
+                    default: otherEvent(eventType, protocol); break;
+                }
+            } else {
+                errorEvent(protocol);
             }
-        } else {
-            errorEvent(protocol);
+        } catch (Exception e) {
+            e.printStackTrace();
         }
         return null;
     }

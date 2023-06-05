@@ -7,6 +7,7 @@ import com.iteaj.iot.client.ClientComponent;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.IotClient;
 import com.iteaj.iot.codec.filter.DecoderInterceptor;
+import com.iteaj.iot.codec.filter.Interceptor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -128,11 +129,6 @@ public class SerialComponent extends ConcurrentStorageManager<String, IotClient>
         return (SerialClient) client;
     }
 
-    @Override
-    public DecoderInterceptor getInterceptor() {
-        return null;
-    }
-
     public SerialEventProtocolHandle getProtocolHandle() {
         return protocolHandle;
     }
@@ -151,5 +147,10 @@ public class SerialComponent extends ConcurrentStorageManager<String, IotClient>
                 logger.info("启用串口组件成功 - 默认串口: {} - 简介: {}", this.getConfig(), getDesc());
             }
         }
+    }
+
+    @Override
+    public Interceptor getInterceptor() {
+        return null;
     }
 }

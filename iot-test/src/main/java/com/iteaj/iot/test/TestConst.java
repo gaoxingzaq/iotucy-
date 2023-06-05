@@ -8,6 +8,8 @@ public interface TestConst {
 
     String LOGGER_API_DESC = "接口测试({}) 接口：{} - 状态：{}";
 
+    String LOGGER_SERIAL_DESC = "串口测试 测试类型: {} - 状态：{}";
+
     String LOGGER_PROTOCOL_FUNC_DESC = "协议接口测试({}) 接口：{} - 客户端编号：{} - 状态：{}";
 
     String LOGGER_DATA_COLLECT_DESC = "数据采集器测试({}) - 类型：{} - 状态：{}";

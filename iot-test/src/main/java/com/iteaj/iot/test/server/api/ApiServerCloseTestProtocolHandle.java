@@ -3,7 +3,7 @@ package com.iteaj.iot.test.server.api;
 import com.iteaj.iot.FrameworkComponent;
 import com.iteaj.iot.FrameworkManager;
 import com.iteaj.iot.IotThreadManager;
-import com.iteaj.iot.ProtocolFactory;
+import com.iteaj.iot.SocketProtocolFactory;
 import com.iteaj.iot.server.ServerComponent;
 import com.iteaj.iot.server.ServerProtocolHandle;
 import org.slf4j.Logger;
@@ -35,7 +35,7 @@ public class ApiServerCloseTestProtocolHandle implements ServerProtocolHandle<Ap
 
                 FrameworkManager.Close close1 = close.get();
                 FrameworkComponent component = close1.getComponent();
-                if(component instanceof ProtocolFactory) {
+                if(component instanceof SocketProtocolFactory) {
                     int size1 = FrameworkManager.getInstance().getTimeoutManager().getTimeoutStorages().size();
 
                     // 关掉客户端和服务端的Api组件

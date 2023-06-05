@@ -19,11 +19,7 @@ import java.util.stream.Collectors;
  */
 public class SimpleMultiClientManager extends ConcurrentStorageManager<String, IotClient> implements MultiClientManager {
 
-    private ClientComponent clientComponent;
     protected Logger logger = LoggerFactory.getLogger(getClass());
-    public SimpleMultiClientManager(ClientComponent clientComponent) {
-        this.clientComponent = clientComponent;
-    }
 
     @Override
     public synchronized void addClient(Object clientKey, IotClient value) {
@@ -36,7 +32,8 @@ public class SimpleMultiClientManager extends ConcurrentStorageManager<String, I
             add(clientKeyStr, value);
         } else {
             if(logger.isDebugEnabled()) {
-                logger.warn("客户端管理({}) 客户端已存在 - 客户端标识：{} - 当前数量：{}", this.clientComponent.getName(), clientKeyStr, size());
+                logger.warn("客户端管理({}) 客户端已存在 - 客户端标识：{} - 当前数量：{}"
+                        , value.getClientComponent().getName(), clientKeyStr, size());
             }
         }
     }

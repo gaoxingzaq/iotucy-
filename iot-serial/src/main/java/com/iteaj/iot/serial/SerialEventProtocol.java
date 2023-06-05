@@ -61,7 +61,7 @@ public class SerialEventProtocol extends AbstractProtocol<SerialMessage> {
     }
 
     protected SerialEventProtocol setEvent(SerialPortEvent event) {
-        this.event = event; return null;
+        this.event = event; return this;
     }
 
     public SerialConnectProperties getConnectProperties() {

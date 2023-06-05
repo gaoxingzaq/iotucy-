@@ -14,11 +14,11 @@ public class SerialPortDelimiterListener implements SerialPortMessageListener, S
     private boolean delimiterIndicatesEndOfMessage;
     private ProtocolHandle<SerialEventProtocol> handle;
 
-    public SerialPortDelimiterListener(byte[] delimiter, SerialConnectProperties properties, SerialEventProtocolHandle handle) {
+    public SerialPortDelimiterListener(byte[] delimiter, SerialConnectProperties properties, SerialEventProtocolHandle handle, boolean endOfMessage) {
         this.handle = handle;
         this.delimiter = delimiter;
         this.properties = properties;
-        this.delimiterIndicatesEndOfMessage = true;
+        this.delimiterIndicatesEndOfMessage = endOfMessage;
         this.eventProtocol = new SerialEventProtocol(null, properties);
     }
 

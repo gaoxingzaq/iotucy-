@@ -38,5 +38,12 @@
             <artifactId>iot-server</artifactId>
             <version>${project.version}</version>
         </dependency>
+
+        <dependency>
+            <scope>provided</scope>
+            <groupId>com.iteaj</groupId>
+            <artifactId>iot-serial</artifactId>
+            <version>${project.version}</version>
+        </dependency>
     </dependencies>
 </project>

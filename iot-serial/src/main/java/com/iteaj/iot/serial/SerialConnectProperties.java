@@ -26,6 +26,8 @@ public class SerialConnectProperties extends ClientConnectProperties {
 
     public SerialConnectProperties(String com, int safetySleepTime, int sendDeviceQueueSize, int receiveDeviceQueueSize) {
         super(com, 0, com);
+        this.setReaderIdleTime(3);
+        this.setWriterIdleTime(3);
         this.safetySleepTime = safetySleepTime;
         this.sendDeviceQueueSize = sendDeviceQueueSize;
         this.receiveDeviceQueueSize = receiveDeviceQueueSize;

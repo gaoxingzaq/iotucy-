@@ -22,7 +22,7 @@ import java.util.List;
  * 基于socket的客户端组件 主要tcp, upd等
  * @param <M>
  */
-public abstract class SocketClientComponent<M extends ClientMessage, R extends ReferenceCounted> extends ProtocolFactory<M>
+public abstract class SocketClientComponent<M extends ClientMessage, R extends ReferenceCounted> extends SocketProtocolFactory<M>
         implements ClientComponent<M>, SocketMessageDecoder<R>, IotProtocolFactory<M> {
 
     /**
@@ -76,7 +76,7 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
      * @param config 默认客户端
      */
     public SocketClientComponent(ClientConnectProperties config) {
-        this(config, new SimpleMultiClientManager(null));
+        this(config, new SimpleMultiClientManager());
     }
 
     public SocketClientComponent(ClientConnectProperties config, MultiClientManager clientManager) {
@@ -116,7 +116,7 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
                         channelFuture.addListener(future1 -> {
                             if(future1.isSuccess()) {
                                 if (logger.isDebugEnabled()) {
-                                    logger.debug("默认客户端({}) 连接服务器成功 - 远程主机 {}:{} - 客户端标识：{}"
+                                    logger.debug("默认客户端({}) 连接成功 - 远程主机 {}:{} - 客户端标识：{}"
                                             , this.getName(), this.config.getHost(), this.config.getPort(), getConfig().connectKey());
                                 }
                             }

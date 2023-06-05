@@ -64,8 +64,8 @@ public class DefaultComponentFactory implements ComponentFactory {
     }
 
     protected void registerToTimeoutManager(FrameworkComponent component) {
-        if(component instanceof ProtocolFactory) {
-            ProtocolTimeoutStorage delegation = ((ProtocolFactory<?>) component).getDelegation();
+        if(component instanceof SocketProtocolFactory) {
+            ProtocolTimeoutStorage delegation = ((SocketProtocolFactory<?>) component).getDelegation();
             FrameworkManager.getInstance().getTimeoutManager().register(delegation);
         }
     }
@@ -107,8 +107,8 @@ public class DefaultComponentFactory implements ComponentFactory {
     }
 
     protected void unregisterFromTimeoutManager(FrameworkComponent component) {
-        if (component instanceof ProtocolFactory) {
-            ProtocolTimeoutStorage delegation = ((ProtocolFactory<?>) component).getDelegation();
+        if (component instanceof SocketProtocolFactory) {
+            ProtocolTimeoutStorage delegation = ((SocketProtocolFactory<?>) component).getDelegation();
             FrameworkManager.getInstance().getTimeoutManager().remove(delegation);
         }
     }
