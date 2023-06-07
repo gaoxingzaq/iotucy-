@@ -75,13 +75,13 @@ public class FixedLengthClientRequestHandle implements ServerProtocolHandle<Fixe
                         if(id != id1) {
                             logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "服务端异步超时测试", "timeout(long) + request()", equipCode, "通过");
                         } else {
-                            logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "服务端异步超时测试", "timeout(long) + request()", equipCode, "失败");
+                            logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "服务端异步超时测试", "timeout(long) + request()", equipCode, "失败");
                         }
                     } else {
                         if(id != id1) {
                             logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "服务端异步测试", "timeout(long) + request()", equipCode, "通过");
                         } else {
-                            logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "服务端异步测试", "timeout(long) + request()", equipCode, "失败");
+                            logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "服务端异步测试", "timeout(long) + request()", equipCode, "失败");
                         }
                     }
                 }
@@ -113,7 +113,7 @@ public class FixedLengthClientRequestHandle implements ServerProtocolHandle<Fixe
                 if(protocol.getExecStatus() != ExecStatus.success) {
                     logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "设备解除注册同步测试", "sync(long) + request()", equipCode, "通过("+protocol.getExecStatus()+")");
                 } else {
-                    logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "设备解除注册同步测试", "sync(long) + request()", equipCode, "失败");
+                    logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "设备解除注册同步测试", "sync(long) + request()", equipCode, "失败");
                 }
             });
 

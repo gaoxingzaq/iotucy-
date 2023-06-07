@@ -57,12 +57,12 @@ public class SerialComponent extends ConcurrentStorageManager<String, IotClient>
 
     @Override
     public boolean isStart() {
-        return this.startTime != 0;
+        return this.start;
     }
 
     @Override
     public long startTime() {
-        return 0;
+        return this.startTime;
     }
 
     @Override
@@ -77,8 +77,14 @@ public class SerialComponent extends ConcurrentStorageManager<String, IotClient>
     }
 
     @Override
-    public void close() {
-        this.clients().forEach(item -> item.close());
+    public synchronized void close() {
+        try {
+            if(this.isStart()) {
+                this.clients().forEach(item -> item.close());
+            }
+        } finally {
+            this.start = false;
+        }
     }
 
     @Override
