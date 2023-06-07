@@ -1,8 +1,7 @@
 ### 物联网网络中间件
 iot-ucy是使用java语言且基于netty, spring boot, redis等开源项目开发来的物联网网络中间件, 支持udp, tcp, 串口(com)通讯(window、linux、mac)等底层协议和http, mqtt, websocket(默认实现和自定义协议头实现), modbus(tcp,rtu),plc,dtu(支持心跳，设备注册功能以及AT协议和自定义协议支持),dtu for modbus tcp,dtu for modbus rtu组件适配 等上层协议. 主打工业物联网底层网络交互、设备管理、数据存储、大数据处理. (其中plc包括西门子S7系列，欧姆龙Fins，罗克韦尔CIP，三菱MC). 数据存储将使用taos数据库以及redis消息队列
 #### 加入社区
-- 2群：616124620
-- 1群：552167793(已满)
+qq群：616124620
 #### 如果您觉得的还可以点个star让更多开发者了解此项目
 - [iot框架使用教程](http://doc.iteaj.com:8068/)
 - [项目演示网址(支持DTU、PLC、MODBUS、串口等调试)](http://iot.iteaj.com:8068/#/login)
@@ -17,9 +16,12 @@ iot-ucy是使用java语言且基于netty, spring boot, redis等开源项目开�
 6. 串口通讯(支持平台 mac, windows, linux)
 7. DTU模拟器
 8. 支持基于TCP协议的设备协议自定义
-8. 支持基于UDP协议的设备协议自定义
+9. 支持基于UDP协议的设备协议自定义
+10. 支持在任意的java环境使用不依赖其它框架(V3.0.0+)
+11. 支持动态启用和停用组件服务(V3.0.0+)
+12. 支持串口+Modbus Rtu(V3.0.0+)
 #### 商务合作(qq: 97235681)
-1. 设备协议对接，只提供设备的协议接口, 按协议数量报价(800+)
+1. 设备协议对接，只提供设备的协议接口, 按协议数量报价(1000+)
 2. 设备java sdk开发(3000+)
 3. 完整系统定制(根据需求报价)
 #### 接口主要特性
