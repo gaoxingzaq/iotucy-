@@ -129,7 +129,11 @@ public class ProtocolTimeoutManager implements LifeCycle {
                     });
 
                     if(ProtocolTimeoutManager.this.totalSize < 1000) {
-                        Thread.sleep(100);
+                        try {
+                            Thread.sleep(100);
+                        } catch (InterruptedException e) {
+
+                        }
                     }
 
                     if(logger.isTraceEnabled()) {

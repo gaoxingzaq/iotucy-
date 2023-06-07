@@ -18,4 +18,13 @@ public class ModbusRtuForDtuClientTestMessage extends ModbusRtuClientMessage {
         super(head, body);
     }
 
+    @Override
+    protected ModbusRtuHeader doBuild(byte[] message) {
+        this.messageBody = ModbusRtuBody.buildRequestBody(message);
+        this.messageHead = ModbusRtuHeader.buildRequestHeader(message);
+
+        this.getHead().setType(getBody().getCode());
+        this.getHead().setEquipCode(this.getEquipCode());
+        return this.getHead();
+    }
 }

@@ -1,6 +1,7 @@
 package com.iteaj.iot.serial;
 
 import com.fazecast.jSerialComm.SerialPort;
+import com.fazecast.jSerialComm.SerialPortDataListener;
 import com.iteaj.iot.ProtocolException;
 
 import java.util.Arrays;
@@ -90,6 +91,31 @@ public class SerialPortCreator {
     }
 
     /**
+     * 打开指定串口
+     * @param properties
+     * @return
+     */
+    protected static synchronized SerialClient open(SerialConnectProperties properties, SerialPortDataListener listener) {
+        SerialClient serialClient = getIotClient(properties);
+        if(serialClient == null) {
+            return SerialComponent.instance().createNewClientAndConnect(properties, listener);
+        }
+
+        if(!serialClient.isOpen()) {
+            if(serialClient.getListener() != null) {
+                serialClient.removeDataListener();
+                serialClient.addDataListener(listener);
+            }
+
+            if(!serialClient.connect(null, 100)) {
+                throw new SerialProtocolException("打开串口失败["+properties+"]");
+            }
+        }
+
+        return serialClient;
+    }
+
+    /**
      * 异步打开串口
      * @see SerialPort#TIMEOUT_READ_BLOCKING 此方法将导致阻塞方式无效
      * @param connectProperties 串口配置
@@ -97,10 +123,7 @@ public class SerialPortCreator {
      * @return
      */
     public static SerialClient openByAsync(SerialConnectProperties connectProperties, int packetSize, SerialEventProtocolHandle handle) {
-        SerialClient serialClient = open(connectProperties);
-        serialClient.removeDataListener();
-        serialClient.addDataListener(new SerialPortPacketProtocolListener(packetSize, connectProperties, handle));
-        return serialClient;
+        return open(connectProperties, new SerialPortPacketProtocolListener(packetSize, connectProperties, handle));
     }
 
     /**
@@ -123,10 +146,7 @@ public class SerialPortCreator {
      * @return
      */
     public static SerialClient openByAsync(SerialConnectProperties connectProperties, byte[] delimiter, SerialEventProtocolHandle handle, boolean endOfMessage) {
-        SerialClient serialClient = open(connectProperties);
-        serialClient.removeDataListener();
-        serialClient.addDataListener(new SerialPortDelimiterListener(delimiter, connectProperties, handle, endOfMessage));
-        return serialClient;
+        return open(connectProperties, new SerialPortDelimiterListener(delimiter, connectProperties, handle, endOfMessage));
     }
 
     protected static SerialClient getIotClient(SerialConnectProperties properties) throws ProtocolException {

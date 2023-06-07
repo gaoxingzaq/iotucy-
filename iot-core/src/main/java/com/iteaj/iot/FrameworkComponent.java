@@ -19,6 +19,12 @@ public interface FrameworkComponent extends LifeCycle {
     String getDesc();
 
     /**
+     * 组件是否已经启用
+     * @return
+     */
+    boolean isStart();
+
+    /**
      * 开启时间
      * @return
      */
@@ -28,7 +34,7 @@ public interface FrameworkComponent extends LifeCycle {
     void start(Object config);
 
     @Override
-    default void close() { }
+    void close();
 
     /**
      * 组件初始化完成

@@ -39,6 +39,10 @@ public class SerialClient implements IotClient {
                 , this.connectProperties.getDataBits(), this.connectProperties.getStopBits()
                 , this.connectProperties.getParity(), this.connectProperties.isUseRS485Mode());
 
+        if(arg instanceof SerialPortDataListener) {
+            this.addDataListener((SerialPortDataListener) arg);
+        }
+
         int timeoutMode = SerialPort.TIMEOUT_READ_BLOCKING | SerialPort.TIMEOUT_WRITE_BLOCKING;
         this.serialPort.setComPortTimeouts(timeoutMode, (int) this.connectProperties.getReaderIdleTime() * 1000
                 , (int) this.connectProperties.getWriterIdleTime() * 1000);
@@ -111,12 +115,19 @@ public class SerialClient implements IotClient {
         if(consumer != null) {
             ((Consumer<Boolean>) consumer).accept(openPort);
         } else {
+            String style = "同步";
+            if(this.listener instanceof SerialPortDelimiterListener) {
+                style = "异步(分隔符)";
+            } else if(this.listener instanceof SerialPortPacketProtocolListener) {
+                style = "异步(固定长度)";
+            }
+
             if(openPort) {
                 if(logger.isInfoEnabled()) {
-                    logger.info("串口客户端 打开串口成功 - 串口：{}", this.connectProperties);
+                    logger.info("串口客户端({}) 打开成功 - 方式：{}", this.connectProperties, style);
                 }
             } else {
-                logger.error("串口客户端 打开串口失败 - 串口：{}", this.connectProperties);
+                logger.error("串口客户端({}) 打开失败 - 方式：{}", this.connectProperties, style);
             }
         }
 
@@ -125,7 +136,14 @@ public class SerialClient implements IotClient {
 
     @Override
     public Boolean disconnect() {
-        return this.serialPort.isOpen() ? this.serialPort.closePort() : true;
+        boolean status = this.serialPort.isOpen() ? this.serialPort.closePort() : true;
+        if(status) {
+            logger.info("串口客户端({}) 关闭成功", this.connectProperties);
+        } else {
+            logger.error("串口客户端({}) 关闭失败", this.connectProperties);
+        }
+
+        return status;
     }
 
     /**
@@ -134,12 +152,8 @@ public class SerialClient implements IotClient {
      * @return
      */
     public synchronized boolean addDataListener(SerialPortDataListener dataListener) {
-        if(this.getListener() == null) {
-            this.listener = dataListener;
-            return this.getSerialPort().addDataListener(dataListener);
-        } else {
-            return false;
-        }
+        this.listener = dataListener;
+        return this.getSerialPort().addDataListener(dataListener);
     }
 
     /**

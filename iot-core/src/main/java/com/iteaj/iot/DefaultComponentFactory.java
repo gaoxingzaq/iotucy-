@@ -154,26 +154,16 @@ public class DefaultComponentFactory implements ComponentFactory {
         components.stream()
                 .filter(item -> item instanceof ServerComponent)
                 .forEach(component -> {
-                    try {
-                        component.start(config);
-                        registerToTimeoutManager(component);
-                    } catch (Exception e) {
-                        components.remove(component);
-                        logger.error("启动服务端组件失败({})", component.getName(), e);
-                    }
+                    component.start(config);
+                    registerToTimeoutManager(component);
                 });
 
         // 再启用客户端组件
         components.stream()
                 .filter(item -> item instanceof ClientComponent)
                 .forEach(component -> {
-                    try {
-                        component.start(config);
-                        registerToTimeoutManager(component);
-                    } catch (Exception e) {
-                        components.remove(component);
-                        logger.error("启动客户端组件失败({})", component.getName(), e);
-                    }
+                    component.start(config);
+                    registerToTimeoutManager(component);
                 });
     }
 

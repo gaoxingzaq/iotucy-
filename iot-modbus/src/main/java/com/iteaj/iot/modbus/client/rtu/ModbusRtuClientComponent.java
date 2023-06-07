@@ -15,12 +15,15 @@ import com.iteaj.iot.serial.SerialMessage;
 public class ModbusRtuClientComponent<M extends ModbusRtuClientMessage>
         extends SimpleMultiClientManager implements ClientComponent<M> {
 
+    private boolean start;
     private long startTime;
     private SerialComponent serialComponent;
     private static final String DESC = "基于Modbus Rtu协议客户端实现";
 
 
-    public ModbusRtuClientComponent() { }
+    public ModbusRtuClientComponent() {
+        serialComponent = SerialComponent.instance();
+    }
 
     public ModbusRtuClientComponent(SerialConnectProperties serialConnectProperties) {
         serialComponent = SerialComponent.instance(serialConnectProperties);
@@ -43,12 +46,17 @@ public class ModbusRtuClientComponent<M extends ModbusRtuClientMessage>
 
     @Override
     public String getName() {
-        return "ModbusRtuOfClient";
+        return "ModbusRtuClient";
     }
 
     @Override
     public String getDesc() {
         return DESC;
+    }
+
+    @Override
+    public boolean isStart() {
+        return this.start;
     }
 
     @Override
@@ -58,11 +66,20 @@ public class ModbusRtuClientComponent<M extends ModbusRtuClientMessage>
 
     @Override
     public void start(Object config) {
-        ClientComponent clientComponent = FrameworkManager.getClientComponent(SerialMessage.class);
+        this.start = true;
+        ClientComponent clientComponent = FrameworkManager
+                .getClientComponent(SerialMessage.class);
+
+        // 之前没有注册需要先启动
         if(clientComponent == null) {
             serialComponent.start(config); // 启动串口组件
             this.startTime = serialComponent.startTime();
         }
+    }
+
+    @Override
+    public void close() {
+        this.serialComponent.close();
     }
 
     @Override

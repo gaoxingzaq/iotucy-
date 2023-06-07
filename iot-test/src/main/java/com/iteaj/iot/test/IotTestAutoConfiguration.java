@@ -5,6 +5,7 @@ import com.iteaj.iot.boot.autoconfigure.IotRedisAutoConfiguration;
 import com.iteaj.iot.boot.autoconfigure.IotTaosAutoConfiguration;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.modbus.client.rtu.ModbusRtuClientComponent;
 import com.iteaj.iot.modbus.client.tcp.ModbusTcpClientComponent;
 import com.iteaj.iot.modbus.server.dtu.ModbusRtuForDtuServerComponent;
 import com.iteaj.iot.modbus.server.dtu.ModbusTcpForDtuServerComponent;
@@ -191,6 +192,12 @@ public class IotTestAutoConfiguration {
     @ConditionalOnBean(ModbusTcpClientComponent.class)
     public ModbusTestHandle modbusTestHandle() {
         return new ModbusTestHandle();
+    }
+
+    @Bean
+    @ConditionalOnExpression("${iot.test.client:false} and ${iot.test.modbus.start:false}")
+    public ModbusRtuClientComponent modbusRtuClientComponent() {
+        return new ModbusRtuClientComponent();
     }
 
     // Dtu For Server(Modbus Tcp)

@@ -2,8 +2,10 @@ package com.iteaj.iot.modbus.client.rtu;
 
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.ProtocolException;
+import com.iteaj.iot.ProtocolHandle;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.IotClient;
+import com.iteaj.iot.client.protocol.ClientProtocolCallHandle;
 import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.modbus.*;
 import com.iteaj.iot.modbus.consts.ModbusCode;
@@ -18,12 +20,15 @@ import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import org.apache.commons.lang3.ObjectUtils;
 
+import java.util.function.Consumer;
+
 public class ModbusRtuClientProtocol extends AbstractProtocol<ModbusRtuClientMessage> implements ModbusCommonProtocol {
 
     private int start;
     private ModbusCode code;
     private Payload payload;
     private Object clientKey;
+    private ClientProtocolCallHandle  protocolCallHandle;
 
     protected ModbusRtuClientProtocol(ModbusRtuClientMessage message) {
         this.requestMessage = message;
@@ -52,21 +57,49 @@ public class ModbusRtuClientProtocol extends AbstractProtocol<ModbusRtuClientMes
 
     @Override
     public AbstractProtocol buildResponseMessage() {
+        ModbusRtuClientMessage responseMessage = this.responseMessage();
+        if(responseMessage != null) {
+            ModbusCode code = responseMessage.getBody().getCode();
+            byte[] content = responseMessage.getBody().getContent();
+            if(responseMessage.getBody().getErrCode() != null) {
+                return null;
+            }
+
+            switch (code) {
+                case Read01:
+                case Read02:
+                    this.payload = new RealCoilPayload(this.start, content); break;
+                case Read03:
+                case Read04:
+                    this.payload = new ReadPayload(content, this.start); break;
+                default:
+                    this.payload = WritePayload.getInstance();
+            }
+        }
         return null;
     }
 
     public ModbusRtuClientProtocol request(String com) {
         this.clientKey = com;
-        return this.sendRequest();
+        return this.sendRequest(null);
     }
 
+    public ModbusRtuClientProtocol request(String com, Consumer<ModbusRtuClientProtocol> consumer) {
+        this.clientKey = com;
+        return this.sendRequest(consumer);
+    }
 
     public ModbusRtuClientProtocol request(SerialConnectProperties com) {
         this.clientKey = com;
-        return this.sendRequest();
+        return this.sendRequest(null);
     }
 
-    protected ModbusRtuClientProtocol sendRequest() throws ProtocolException {
+    public ModbusRtuClientProtocol request(SerialConnectProperties com, Consumer<ModbusRtuClientProtocol> consumer) {
+        this.clientKey = com;
+        return this.sendRequest(consumer);
+    }
+
+    protected ModbusRtuClientProtocol sendRequest(Consumer<ModbusRtuClientProtocol> consumer) throws ProtocolException {
         this.buildRequestMessage();
         IotClient iotClient = this.getClient();
         if(iotClient instanceof SerialClient) {
@@ -80,7 +113,7 @@ public class ModbusRtuClientProtocol extends AbstractProtocol<ModbusRtuClientMes
 
                 // 写新的报文
                 byte[] message = this.requestMessage().getMessage();
-                ((SerialClient) iotClient).write(message, message.length);
+                ((SerialClient) iotClient).write(message);
                 long currentTimeMillis = System.currentTimeMillis();
 
                 ByteBuf buffer = Unpooled.buffer(256);
@@ -93,15 +126,16 @@ public class ModbusRtuClientProtocol extends AbstractProtocol<ModbusRtuClientMes
                 if(this.getExecStatus() == ExecStatus.success && buffer.readableBytes() > 0) {
                     byte[] bytes = new byte[buffer.readableBytes()];
                     buffer.readBytes(bytes).release();
-
-                    ModbusRtuHeader rtuHeader = ModbusRtuHeader.buildResponseHeader(bytes);
-                    ModbusRtuBody modbusRtuBody = ModbusRtuBody.buildResponseBody(bytes);
-                    this.responseMessage = new ModbusRtuClientMessage(rtuHeader, modbusRtuBody);
-                    this.responseMessage.setMessage(bytes);
+                    this.responseMessage = new ModbusRtuClientMessage(bytes);
+                    this.responseMessage().doBuild(bytes);
                 }
             }
 
             this.buildResponseMessage();
+        }
+
+        if(consumer != null) {
+            consumer.accept(this);
         }
 
         return this;

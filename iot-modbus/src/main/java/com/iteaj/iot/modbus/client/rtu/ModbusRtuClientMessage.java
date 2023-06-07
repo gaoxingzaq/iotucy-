@@ -39,11 +39,12 @@ public class ModbusRtuClientMessage extends ClientMessage implements ModbusRtuMe
 
     @Override
     protected ModbusRtuHeader doBuild(byte[] message) {
-        this.messageBody = ModbusRtuBody.buildRequestBody(message);
-        ModbusRtuHeader rtuHeader = ModbusRtuHeader.buildRequestHeader(message);
-        rtuHeader.setType(getBody().getCode());
-        rtuHeader.setEquipCode(this.getEquipCode());
-        return rtuHeader;
+        this.messageBody = ModbusRtuBody.buildResponseBody(message);
+        this.messageHead = ModbusRtuHeader.buildResponseHeader(message);
+
+        this.getHead().setType(getBody().getCode());
+        this.getHead().setEquipCode(this.getEquipCode());
+        return this.getHead();
     }
 
     @Override

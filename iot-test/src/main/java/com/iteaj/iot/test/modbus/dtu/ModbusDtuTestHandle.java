@@ -6,6 +6,7 @@ import com.iteaj.iot.modbus.ModbusCommonProtocol;
 import com.iteaj.iot.modbus.Payload;
 import com.iteaj.iot.modbus.consts.ModbusBitStatus;
 import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
+import com.iteaj.iot.modbus.consts.ModbusErrCode;
 import com.iteaj.iot.modbus.server.dtu.ModbusRtuForDtuCommonProtocol;
 import com.iteaj.iot.modbus.server.dtu.ModbusRtuForDtuServerComponent;
 import com.iteaj.iot.modbus.server.dtu.ModbusTcpForDtuCommonProtocol;
@@ -60,19 +61,23 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
         return null;
     }
 
-    private void modbusWrite10BatchTest(ModbusCommonProtocol commonProtocol, ExecStatus status, int start, TcpServerComponent component) {
+    private void modbusWrite10BatchTest(ModbusCommonProtocol commonProtocol, ExecStatus status, int start, TcpServerComponent component, ModbusErrCode errCode) {
         Message.MessageHead head = commonProtocol.requestMessage().getHead();
-
         if (status == ExecStatus.success) {
-            short aShort = commonProtocol.getPayload().readShort(start);
-            int readInt = commonProtocol.getPayload().readInt(start + 1);
-            float readFloat = commonProtocol.getPayload().readFloat(start + 3);
-            double readDouble = commonProtocol.getPayload().readDouble(start + 5);
-            long readLong = commonProtocol.getPayload().readLong(start + 9);
-            String readString = commonProtocol.getPayload().readString(start + 13, 3);
+            if(errCode == null) {
+                short aShort = commonProtocol.getPayload().readShort(start);
+                int readInt = commonProtocol.getPayload().readInt(start + 1);
+                float readFloat = commonProtocol.getPayload().readFloat(start + 3);
+                double readDouble = commonProtocol.getPayload().readDouble(start + 5);
+                long readLong = commonProtocol.getPayload().readLong(start + 9);
+                String readString = commonProtocol.getPayload().readString(start + 13, 3);
 
-            logger.info(TestConst.LOGGER_MODBUS_DESC, component.getName(), "Write10(args) -> Read03", head.getEquipCode(), head.getMessageId()
-                    , 5 == aShort && 2 == readInt && 1.8f == readFloat && 3.5 == readDouble && 300000l == readLong && "你好".equals(readString) ? "通过" : "失败");
+                logger.info(TestConst.LOGGER_MODBUS_DESC, component.getName(), "Write10(args) -> Read03", head.getEquipCode(), head.getMessageId()
+                        , 5 == aShort && 2 == readInt && 1.8f == readFloat && 3.5 == readDouble && 300000l == readLong && "你好".equals(readString) ? "通过" : "失败");
+            } else {
+                logger.error(TestConst.LOGGER_MODBUS_DESC, component.getName()
+                        , "Write10(args) -> Read03", head.getEquipCode(), head.getMessageId(), "失败("+errCode.getDesc()+")");
+            }
         } else {
             logger.error(TestConst.LOGGER_MODBUS_DESC, component.getName()
                     , "Write10(args) -> Read03", head.getEquipCode(), head.getMessageId(), "失败");
@@ -108,15 +113,23 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
             ModbusRtuForDtuCommonProtocol.buildRead01(equipCode, 1, 5, 1).request(protocol -> {
                 if (protocol.getExecStatus() == ExecStatus.success) {
                     ModbusRtuForDtuCommonProtocol commonProtocol = (ModbusRtuForDtuCommonProtocol) protocol;
-                    ModbusBitStatus modbusBitStatus = commonProtocol.getPayload().readStatus(0);
-
-                    boolean status = (write05 == ModbusCoilStatus.ON && modbusBitStatus == ModbusBitStatus.ON)
-                            || (write05 == ModbusCoilStatus.OFF && modbusBitStatus == ModbusBitStatus.OFF);
-
+                    ModbusRtuBody body = commonProtocol.responseMessage().getBody();
                     ModbusRtuHeader head = commonProtocol.requestMessage().getHead();
-                    logger.info(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
-                            , "Write05 -> Read01", head.getEquipCode(), head.getMessageId()
-                            , status ? "通过" : "失败");
+
+                    if(body.isSuccess()) {
+                        ModbusBitStatus modbusBitStatus = commonProtocol.getPayload().readStatus(0);
+
+                        boolean status = (write05 == ModbusCoilStatus.ON && modbusBitStatus == ModbusBitStatus.ON)
+                                || (write05 == ModbusCoilStatus.OFF && modbusBitStatus == ModbusBitStatus.OFF);
+
+                        logger.info(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
+                                , "Write05 -> Read01", head.getEquipCode(), head.getMessageId()
+                                , status ? "通过" : "失败");
+                    } else {
+                        logger.error(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
+                                , "Write05 -> Read01", head.getEquipCode(), head.getMessageId()
+                                , "失败("+body.getErrCode().getDesc()+")");
+                    }
                 } else {
                     ModbusRtuHeader head = protocol.requestMessage().getHead();
                     logger.error(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
@@ -131,10 +144,17 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
                 ModbusRtuForDtuCommonProtocol commonProtocol = (ModbusRtuForDtuCommonProtocol) protocol;
                 ModbusRtuHeader head = commonProtocol.requestMessage().getHead();
                 if (protocol.getExecStatus() == ExecStatus.success) {
-                    Payload payload = commonProtocol.getPayload();
-                    logger.info(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
-                            , "Write0F -> Read01", head.getEquipCode(), head.getMessageId()
-                            , write0f[0] == payload.getPayload()[0] ? "通过" : "失败");
+                    ModbusRtuBody body = commonProtocol.responseMessage().getBody();
+                    if(body.isSuccess()) {
+                        Payload payload = commonProtocol.getPayload();
+                        logger.info(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
+                                , "Write0F -> Read01", head.getEquipCode(), head.getMessageId()
+                                , write0f[0] == payload.getPayload()[0] ? "通过" : "失败");
+                    } else {
+                        logger.error(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
+                                , "Write0F -> Read01", head.getEquipCode(), head.getMessageId()
+                                , "失败("+body.getErrCode().getDesc()+")");
+                    }
                 } else {
                     logger.error(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
                             , "Write0F -> Read01", head.getEquipCode(), head.getMessageId(), "失败");
@@ -147,14 +167,21 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
             ModbusRtuForDtuCommonProtocol.buildRead03(equipCode, 1, 8, 1).request(protocol -> {
                 ModbusRtuForDtuCommonProtocol commonProtocol = (ModbusRtuForDtuCommonProtocol) protocol;
                 ModbusRtuHeader head = commonProtocol.requestMessage().getHead();
-                if (protocol.getExecStatus() == ExecStatus.success) {
-                    short i = commonProtocol.getPayload().readShort(8);
-                    logger.info(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
-                            , "Write06 -> Read03", head.getEquipCode(), head.getMessageId()
-                            , i == write06 ? "通过" : "失败");
+                ModbusRtuBody body = commonProtocol.responseMessage().getBody();
+                if(body.isSuccess()) {
+                    if (protocol.getExecStatus() == ExecStatus.success) {
+                        short i = commonProtocol.getPayload().readShort(8);
+                        logger.info(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
+                                , "Write06 -> Read03", head.getEquipCode(), head.getMessageId()
+                                , i == write06 ? "通过" : "失败");
+                    } else {
+                        logger.error(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
+                                , "Write06 -> Read03", head.getEquipCode(), head.getMessageId(), "失败");
+                    }
                 } else {
                     logger.error(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
-                            , "Write06 -> Read03", head.getEquipCode(), head.getMessageId(), "失败");
+                            , "Write06 -> Read03", head.getEquipCode(), head.getMessageId()
+                            , "失败("+body.getErrCode().getDesc()+")");
                 }
                 return null;
             });
@@ -163,21 +190,28 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
             ModbusRtuForDtuCommonProtocol.buildRead03(equipCode, 1, 9, 1).request(protocol -> {
                 ModbusRtuForDtuCommonProtocol commonProtocol = (ModbusRtuForDtuCommonProtocol) protocol;
                 ModbusRtuHeader head = commonProtocol.requestMessage().getHead();
-                if (protocol.getExecStatus() == ExecStatus.success) {
-                    short i = commonProtocol.getPayload().readShort(9);
-                    logger.info(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
-                            , "Write06(arg) -> Read03", head.getEquipCode(), head.getMessageId()
-                            , i == write06 ? "通过" : "失败");
+                ModbusRtuBody body = commonProtocol.responseMessage().getBody();
+                if(body.isSuccess()) {
+                    if (protocol.getExecStatus() == ExecStatus.success) {
+                        short i = commonProtocol.getPayload().readShort(9);
+                        logger.info(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
+                                , "Write06(arg) -> Read03", head.getEquipCode(), head.getMessageId()
+                                , i == write06 ? "通过" : "失败");
+                    } else {
+                        logger.error(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
+                                , "Write06(arg) -> Read03", head.getEquipCode(), head.getMessageId(), "失败");
+                    }
                 } else {
                     logger.error(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
-                            , "Write06(arg) -> Read03", head.getEquipCode(), head.getMessageId(), "失败");
+                            , "Write06(arg) -> Read03", head.getEquipCode(), head.getMessageId(), "失败("+body.getErrCode().getDesc()+")");
                 }
             });
 
             ModbusRtuForDtuCommonProtocol.buildWrite10(equipCode, 1, 860, (short)5, 2, 1.8f, 3.5, 300000l, "你好").request();
             ModbusRtuForDtuCommonProtocol.buildRead03(equipCode, 1, 860, 16).request(protocol -> {
                 ModbusRtuForDtuCommonProtocol commonProtocol = (ModbusRtuForDtuCommonProtocol) protocol;
-                modbusWrite10BatchTest(commonProtocol, protocol.getExecStatus(), 860, rtuForDtuComponent);
+                modbusWrite10BatchTest(commonProtocol, protocol.getExecStatus(), 860
+                        , rtuForDtuComponent, commonProtocol.responseMessage().getBody().getErrCode());
                 return null;
             });
 
@@ -186,16 +220,22 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
             ModbusRtuForDtuCommonProtocol.buildRead03(equipCode, 1, 12, 2).request(protocol -> {
                 ModbusRtuForDtuCommonProtocol commonProtocol = (ModbusRtuForDtuCommonProtocol) protocol;
                 ModbusRtuHeader head = commonProtocol.requestMessage().getHead();
-                if (protocol.getExecStatus() == ExecStatus.success) {
-                    int i = commonProtocol.getPayload().readInt(12);
-                    logger.info(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
-                            , "Write10 -> Read03", head.getEquipCode(), head.getMessageId()
-                            , i == write10 ? "通过" : "失败");
+                ModbusRtuBody body = commonProtocol.responseMessage().getBody();
+                if(body.isSuccess()) {
+                    if (protocol.getExecStatus() == ExecStatus.success) {
+                        int i = commonProtocol.getPayload().readInt(12);
+                        logger.info(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
+                                , "Write10 -> Read03", head.getEquipCode(), head.getMessageId()
+                                , i == write10 ? "通过" : "失败");
+                    } else {
+                        logger.error(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
+                                , "Write10 -> Read03", head.getEquipCode(), head.getMessageId(), "失败");
+                    }
                 } else {
                     logger.error(TestConst.LOGGER_MODBUS_DESC, rtuForDtuComponent.getName()
-                            , "Write10 -> Read03", head.getEquipCode(), head.getMessageId(), "失败");
+                            , "Write10 -> Read03", head.getEquipCode(), head.getMessageId()
+                            , "失败("+body.getErrCode().getDesc()+")");
                 }
-                return null;
             });
 
             // 读取错误地址测试
@@ -351,7 +391,8 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
             ModbusTcpForDtuCommonProtocol.buildWrite10(equipCode, 1, 760, (short)5, 2, 1.8f, 3.5, 300000l, "你好").request();
             ModbusTcpForDtuCommonProtocol.buildRead03(equipCode, 1, 760, 16).request(protocol -> {
                 ModbusTcpForDtuCommonProtocol commonProtocol = (ModbusTcpForDtuCommonProtocol) protocol;
-                modbusWrite10BatchTest(commonProtocol, protocol.getExecStatus(), 760, component);
+                modbusWrite10BatchTest(commonProtocol, protocol.getExecStatus(), 760, component
+                        , commonProtocol.responseMessage().getBody().getErrCode());
                 return null;
             });
 

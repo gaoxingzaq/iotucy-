@@ -1,5 +1,6 @@
 package com.iteaj.iot.test.serial;
 
+import com.fazecast.jSerialComm.SerialPort;
 import com.iteaj.iot.FrameworkManager;
 import com.iteaj.iot.IotThreadManager;
 import com.iteaj.iot.modbus.Payload;
@@ -14,6 +15,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import static com.iteaj.iot.test.TestConst.LOGGER_SERIAL_DESC;
@@ -27,7 +29,12 @@ public class SerialTestHandle implements IotTestHandle {
     @Override
     public void start() throws Exception {
         System.out.println("------------------------------------------------------ 开始串口测试 ---------------------------------------------");
-        String serialPort1 = "com1", serialPort2 = "com2";
+        List<SerialPort> available = SerialPortCreator.available();
+        String serialPort1 = "com3", serialPort2 = "com4";
+        if(available.size() >= 2) {
+            serialPort1 = available.get(0).getSystemPortName();
+            serialPort2 = available.get(1).getSystemPortName();
+        }
         SerialConnectProperties connectProperties = new SerialConnectProperties(serialPort1);
         connectProperties.setReaderIdleTime(5); // 设置读阻塞5秒
         SerialClient com1 = SerialPortCreator.open(connectProperties);// 打开串口1
@@ -85,7 +92,8 @@ public class SerialTestHandle implements IotTestHandle {
 
         com1.write("54321\r".getBytes(StandardCharsets.UTF_8));
 
-        TimeUnit.SECONDS.sleep(1);
+        TimeUnit.SECONDS.sleep(2);
+        com1.close(); com2.close();
     }
 
     @Override
