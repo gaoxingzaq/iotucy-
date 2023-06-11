@@ -72,7 +72,8 @@ public abstract class SocketClient implements IotClient {
                 @Override
                 protected void initChannel(Channel channel) throws Exception {
                     // 关掉原有的链接
-                    if(SocketClient.this.channel != null) {
+                    if(SocketClient.this.channel != null
+                            && SocketClient.this.channel.isActive()) {
                         SocketClient.this.channel.close();
                     }
 

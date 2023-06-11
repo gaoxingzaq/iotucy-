@@ -44,7 +44,7 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
      * 默认客户端
      * @see #config
      */
-    private IotClient iotClient;
+    private SocketClient iotClient;
 
     /**
      * 报文类型
@@ -149,7 +149,7 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
     }
 
     @Override
-    public IotClient getClient() {
+    public SocketClient getClient() {
         if(this.iotClient != null) {
             return this.iotClient;
         } else {
