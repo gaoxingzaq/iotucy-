@@ -18,10 +18,10 @@ public interface DecoderInterceptor<C extends FrameworkComponent> extends Interc
      * 客户端空闲状态的处理
      * @param deviceSn
      * @param state
-     * @return 如果返回{@code null}将直接关闭连接, 可以返回{@code Message} or {@code Protocol}
+     * @return 返回{@code state}将直接关闭连接, 返回{@code null}不处理, 返回{@code Message} or {@code Protocol}直接写出
      */
     default Object idle(String deviceSn, IdleState state) {
-        return null;
+        return state;
     }
 
     /**

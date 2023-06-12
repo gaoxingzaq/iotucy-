@@ -14,6 +14,7 @@ import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
+import io.netty.handler.timeout.IdleState;
 import io.netty.handler.timeout.IdleStateEvent;
 import io.netty.util.Attribute;
 import org.slf4j.Logger;
@@ -50,11 +51,14 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
             String equipCode = (String) ctx.channel().attr(CoreConst.EQUIP_CODE).get();
             TcpServerComponent component = (TcpServerComponent) ctx.channel().attr(CoreConst.COMPONENT).get();
             Object idle = component.idle(equipCode, ((IdleStateEvent) evt).state());
-            if(idle != null) {
-                component.writeAndFlush(equipCode, idle);
-            } else {
+            if(idle instanceof IdleState) { // 返回超时状态直接关闭连接
+                // 声明连接关闭是因为客户端超时导致
                 ctx.channel().attr(CoreConst.CLIENT_TIMEOUT_CLOSED).set(Boolean.TRUE);
                 ctx.channel().close();
+            } else if(idle != null){ // 返回值不为空则直接写出
+                component.writeAndFlush(equipCode, idle);
+            } else {
+                // 什么都不做
             }
         }
 
@@ -126,9 +130,9 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
                 logger.error("注册设备编号({}) 报文头未设置设备编号导致设备注册失败 - 客户端地址: {}", component.getName(), ctx.channel().remoteAddress()); return;
             }
         } else {
-            msg.getHead().setEquipCode(equipCode); // 设置设备编号
+            // 在注册设备编号之后, 如果后面的交互没有指定设备编号则使用第一次注册时的设备编号
             if(msg.getHead().getEquipCode() == null) {
-                logger.error("注册设备编号 报文头未设置设备编号导致设备注册失败 - 客户端地址: {}", ctx.channel().remoteAddress()); return;
+                msg.getHead().setEquipCode(equipCode); // 设置设备编号
             }
         }
 
