@@ -13,6 +13,7 @@ import com.iteaj.iot.server.SocketServerComponent;
 import com.iteaj.iot.websocket.WebSocketInterceptor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -26,8 +27,9 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @AutoConfigureAfter(IotCoreConfiguration.class)
-public class IotApplication implements ApplicationRunner {
+public class IotApplication implements ApplicationRunner, DisposableBean {
 
+    private List<LifeCycle> remainLifeCycles;
     private final IotThreadManager threadManager;
     private final IotCoreProperties coreProperties;
     private final ComponentFactory componentFactory;
@@ -52,7 +54,7 @@ public class IotApplication implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        List<LifeCycle> lifeCycles = applicationContext
+        remainLifeCycles = applicationContext
                 .getBeanProvider(LifeCycle.class)
                 .stream().filter(item ->
                         !(item instanceof IotThreadManager)
@@ -74,27 +76,32 @@ public class IotApplication implements ApplicationRunner {
             processors.forEach(item -> item.postProcessBeforeStart());
 
             // 启动所有生命周期组件
-            startLifeCycle(lifeCycles);
+            startLifeCycle(remainLifeCycles);
 
             // 所有组件已经启动完成
             processors.forEach(item -> item.postProcessAfterStart());
+
         } catch (Exception e) {
-            this.threadManager.close();
-            this.timeoutManager.close();
-            this.componentFactory.close();
-            if(CollectionUtil.isNotEmpty(lifeCycles)) {
-                lifeCycles.forEach(item -> {
-                    try {
-                        item.close();
-                    } catch (Exception ex) {
-                        logger.error("关闭组件失败", ex);
-                    }
-                });
-            }
+            closeAll();
 
             throw e;
         }
 
+    }
+
+    private void closeAll() {
+        this.threadManager.close();
+        this.timeoutManager.close();
+        this.componentFactory.close();
+        if(CollectionUtil.isNotEmpty(remainLifeCycles)) {
+            remainLifeCycles.forEach(item -> {
+                try {
+                    item.close();
+                } catch (Exception ex) {
+                    logger.error("调用生命周期失败", ex);
+                }
+            });
+        }
     }
 
     private void startLifeCycle(List<LifeCycle> lifeCycles) {
@@ -158,5 +165,10 @@ public class IotApplication implements ApplicationRunner {
     @Order
     public LoggerLifeCyclePostProcessor loggerLifeCyclePostProcessor() {
         return new LoggerLifeCyclePostProcessor();
+    }
+
+    @Override
+    public void destroy() throws Exception {
+        closeAll();
     }
 }
