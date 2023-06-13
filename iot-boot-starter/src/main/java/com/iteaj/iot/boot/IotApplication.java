@@ -169,6 +169,6 @@ public class IotApplication implements ApplicationRunner, DisposableBean {
 
     @Override
     public void destroy() throws Exception {
-        closeAll();
+//        closeAll();
     }
 }

@@ -9,6 +9,7 @@ import com.iteaj.iot.server.handle.ProtocolBusinessHandler;
 import com.iteaj.iot.udp.UdpProtocolException;
 import io.netty.bootstrap.AbstractBootstrap;
 import io.netty.bootstrap.Bootstrap;
+import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.*;
 import io.netty.channel.socket.DatagramPacket;
 import io.netty.channel.socket.nio.NioDatagramChannel;
@@ -35,11 +36,10 @@ public abstract class UdpServerComponent<M extends UdpServerMessage> extends Soc
     }
 
     public AbstractBootstrap initParentChannel() {
-        Bootstrap handler = new Bootstrap()
+        return initOptions(new Bootstrap()
                 .group(IotThreadManager.instance().getWorkerGroup())
-                .channel(NioDatagramChannel.class);
-//        this.serverBootstrapInitializing.udp(handler);
-        return handler.handler(new ChannelInitializer<NioDatagramChannel>() {
+                .channel(NioDatagramChannel.class))
+                .handler(new ChannelInitializer<NioDatagramChannel>() {
 
             @Override
             protected void initChannel(NioDatagramChannel ch) throws Exception {
@@ -47,6 +47,10 @@ public abstract class UdpServerComponent<M extends UdpServerMessage> extends Soc
                 UdpServerComponent.this.doInitParentChannel(ch.pipeline());
             }
         });
+    }
+
+    protected Bootstrap initOptions(Bootstrap bootstrap) {
+        return bootstrap;
     }
 
     protected void doInitParentChannel(ChannelPipeline ch) {
@@ -140,8 +144,10 @@ public abstract class UdpServerComponent<M extends UdpServerMessage> extends Soc
     }
 
     @Override
-    public void close() {
-        // 关闭服务端组件
-        super.close();
+    public synchronized void close() {
+        if(isStart()) {
+            // 关闭服务端组件
+            super.close();
+        }
     }
 }

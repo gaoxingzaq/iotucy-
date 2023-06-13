@@ -38,13 +38,17 @@ public abstract class TcpServerComponent<M extends ServerMessage> extends Socket
         return (TcpDeviceManager) super.getDeviceManager();
     }
 
+    /**
+     * 初始化父Channel
+     * @return
+     */
     protected ServerBootstrap initParentChannel() {
         IotThreadManager threadManager = IotThreadManager.instance();
-        return new ServerBootstrap()
-            .group(threadManager.getBossGroup(), threadManager.getWorkerGroup())
-            .handler(new LoggingHandler(threadManager.getProperties().getLevel()))
-            .channel(NioServerSocketChannel.class)
-            .childHandler(new ChannelInitializer<SocketChannel>() {
+        return configOptions(new ServerBootstrap()
+                .group(threadManager.getBossGroup(), threadManager.getWorkerGroup())
+                .handler(new LoggingHandler(threadManager.getProperties().getLevel()))
+                .channel(NioServerSocketChannel.class))
+                .childHandler(new ChannelInitializer<SocketChannel>() {
                 @Override
                 public void initChannel(SocketChannel ch) throws Exception {
                     ChannelPipeline p = ch.pipeline();
@@ -52,6 +56,15 @@ public abstract class TcpServerComponent<M extends ServerMessage> extends Socket
                     TcpServerComponent.this.doInitChildChannel(p);
                 }
             });
+    }
+
+    /**
+     * 配置服务端和客户端连接的tcp参数
+     * @param bootstrap
+     * @return
+     */
+    protected ServerBootstrap configOptions(ServerBootstrap bootstrap) {
+        return bootstrap;
     }
 
     protected void doInitChildChannel(ChannelPipeline p) {
@@ -108,14 +121,16 @@ public abstract class TcpServerComponent<M extends ServerMessage> extends Socket
     }
 
     @Override
-    public void close() {
-        // 关闭所有客户端channel
-        TcpDeviceManager deviceManager = getDeviceManager();
-        if(deviceManager != null && deviceManager.size() > 0) {
-            deviceManager.close().awaitUninterruptibly();
-        }
+    public synchronized void close() {
+        if(isStart()) {
+            // 关闭所有客户端channel
+            TcpDeviceManager deviceManager = getDeviceManager();
+            if(deviceManager != null && deviceManager.size() > 0) {
+                deviceManager.close().awaitUninterruptibly();
+            }
 
-        // 关闭服务端channel
-        super.close();
+            // 关闭服务端channel
+            super.close();
+        }
     }
 }

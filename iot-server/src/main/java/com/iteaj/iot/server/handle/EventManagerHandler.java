@@ -3,6 +3,7 @@ package com.iteaj.iot.server.handle;
 import com.iteaj.iot.*;
 import com.iteaj.iot.codec.filter.CombinedInterceptor;
 import com.iteaj.iot.codec.filter.RegisterParams;
+import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.event.ClientStatus;
 import com.iteaj.iot.event.StatusEvent;
 import com.iteaj.iot.event.OfflineReason;
@@ -52,8 +53,13 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
             TcpServerComponent component = (TcpServerComponent) ctx.channel().attr(CoreConst.COMPONENT).get();
             Object idle = component.idle(equipCode, ((IdleStateEvent) evt).state());
             if(idle instanceof IdleState) { // 返回超时状态直接关闭连接
+                ConnectProperties config = component.config();
+                long timeout = idle == IdleState.ALL_IDLE ? config.getAllIdleTime() :
+                        idle == IdleState.READER_IDLE ? config.getReaderIdleTime() :
+                                config.getWriterIdleTime();
+
                 // 声明连接关闭是因为客户端超时导致
-                ctx.channel().attr(CoreConst.CLIENT_TIMEOUT_CLOSED).set(Boolean.TRUE);
+                ctx.channel().attr(CoreConst.CLIENT_TIMEOUT_CLOSED).set(timeout);
                 ctx.channel().close();
             } else if(idle != null){ // 返回值不为空则直接写出
                 component.writeAndFlush(equipCode, idle);
@@ -181,16 +187,17 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
                     }
                 } else {
                     // 设备因为读写超时导致的关闭
-                    Boolean isTimeout = ctx.channel().attr(CoreConst.CLIENT_TIMEOUT_CLOSED).get();
+                    Long timeout = ctx.channel().attr(CoreConst.CLIENT_TIMEOUT_CLOSED).get();
                     StatusEvent clientStatusEvent = new StatusEvent(equipCode, ClientStatus.offline, serverComponent);
-                    if(isTimeout == Boolean.TRUE) {
+                    if(timeout != null) {
                         clientStatusEvent.setReason(OfflineReason.timeout);
                     }
 
                     FrameworkManager.publishEvent(clientStatusEvent);
                     if(logger.isWarnEnabled()) {
-                        if(isTimeout == Boolean.TRUE) {
-                            logger.warn("客户端断线({}) 读写超时 - 客户端编号: {} - 客户端地址: {}", serverComponent.getName(), equipCode, remoteAddress);
+                        if(timeout != null) {
+                             logger.warn("客户端断线({}) 读写超时({}s) - 客户端编号: {} - 客户端地址: {}"
+                                    , serverComponent.getName(), timeout, equipCode, remoteAddress);
                         } else {
                             logger.warn("客户端断线({}) 连接关闭 - 客户端编号: {} - 客户端地址: {}", serverComponent.getName(), equipCode, remoteAddress);
                         }

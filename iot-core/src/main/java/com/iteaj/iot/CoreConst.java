@@ -72,7 +72,7 @@ public interface CoreConst {
     /**
      * 标识客户端连接因为超时而被关闭
      */
-    AttributeKey<Boolean> CLIENT_TIMEOUT_CLOSED = AttributeKey.newInstance("IOT:CLIENT:TIMEOUT:CLOSED");
+    AttributeKey<Long> CLIENT_TIMEOUT_CLOSED = AttributeKey.newInstance("IOT:CLIENT:TIMEOUT:CLOSED");
 
     /**
      * Websocket关闭标识

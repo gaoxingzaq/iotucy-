@@ -297,6 +297,7 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
         if(this.getChannel() != null) {
             this.getChannel()
                     .close()
+                    .syncUninterruptibly()
                     .addListener(future -> {
                         this.setStart(false);
                         String host = this.config().getHost() == null ? "0.0.0.0" : this.config().getHost();
@@ -305,7 +306,7 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
                         } else {
                             logger.error("关闭组件失败({}) 主机: {}:{} - 简介: {}", getName(), host, config().getPort(), getDesc(), future.cause());
                         }
-                    }).syncUninterruptibly();
+                    });
         }
     }
 
