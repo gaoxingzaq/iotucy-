@@ -40,6 +40,8 @@ public class DeviceProtocolEncoder extends MessageToMessageEncoder<ServerSocketP
             //平台主动请求的则写出请求报文
             if(protocol instanceof ProtocolPreservable) {
                 SocketMessage requestMessage = protocol.requestMessage();
+                // 构建方法必须再放入协议工厂之前调用
+                SocketMessage message = doBuild(requestMessage, "平台请求客户端");
 
                 //如果需要保存映射关系,用relationKey作为关联映射
                 if(((ProtocolPreservable) protocol).isRelation()){
@@ -49,7 +51,6 @@ public class DeviceProtocolEncoder extends MessageToMessageEncoder<ServerSocketP
                     serverComponent.protocolFactory().add((String) ((ProtocolPreservable) protocol).relationKey(), protocol, timeout);
                 }
 
-                SocketMessage message = doBuild(requestMessage, "平台请求客户端");
                 out.add(Unpooled.wrappedBuffer(message.getMessage()));
 
                 //如果是设备请求的则写出响应报文

@@ -251,7 +251,7 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
         return this.constructor;
     }
 
-    public final ProtocolTimeoutStorage protocolTimeoutStorage() {
+    protected final ProtocolTimeoutStorage protocolTimeoutStorage() {
         if(getDelegation() != null) {
             return this.getDelegation();
         }

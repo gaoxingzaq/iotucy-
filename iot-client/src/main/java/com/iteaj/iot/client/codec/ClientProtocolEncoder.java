@@ -33,6 +33,8 @@ public class ClientProtocolEncoder extends MessageToMessageEncoder<ClientSocketP
     protected void encode(ChannelHandlerContext ctx, ClientSocketProtocol protocol, List<Object> out) throws Exception {
         try {
             if(protocol instanceof ProtocolPreservable) {
+                // 必须再放入写入工厂前调用构建
+                doBuild(protocol.requestMessage(), "客户端请求平台");
                 if(((ProtocolPreservable) protocol).isRelation()) {
                     clientComponent.protocolFactory().add((String) ((ProtocolPreservable) protocol)
                             .relationKey(), protocol, ((ProtocolPreservable) protocol).getTimeout());
@@ -45,8 +47,7 @@ public class ClientProtocolEncoder extends MessageToMessageEncoder<ClientSocketP
             } else { // Tcp报文
                 // 构建实体报文到二进制报文
                 if(protocol instanceof ClientInitiativeProtocol) {
-                    UnParseBodyMessage message = doBuild(protocol.requestMessage(), "客户端请求平台");
-                    out.add(Unpooled.wrappedBuffer(message.getMessage()));
+                    out.add(Unpooled.wrappedBuffer(protocol.requestMessage().getMessage()));
                 } else if(protocol instanceof ServerInitiativeProtocol) {
                     UnParseBodyMessage message = doBuild(protocol.responseMessage(), "客户端响应平台");
                     out.add(Unpooled.wrappedBuffer(message.getMessage()));
