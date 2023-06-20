@@ -33,7 +33,7 @@ public class ClientProtocolEncoder extends MessageToMessageEncoder<ClientSocketP
     protected void encode(ChannelHandlerContext ctx, ClientSocketProtocol protocol, List<Object> out) throws Exception {
         try {
             if(protocol instanceof ProtocolPreservable) {
-                // 必须再放入写入工厂前调用构建
+                // 必须再放入协议工厂前调用构建
                 doBuild(protocol.requestMessage(), "客户端请求平台");
                 if(((ProtocolPreservable) protocol).isRelation()) {
                     clientComponent.protocolFactory().add((String) ((ProtocolPreservable) protocol)

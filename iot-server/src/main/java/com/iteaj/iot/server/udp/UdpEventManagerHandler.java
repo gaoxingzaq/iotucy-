@@ -85,9 +85,7 @@ public class UdpEventManagerHandler extends ChannelDuplexHandler {
         if(evt instanceof UdpIdleState) {
             UdpServerComponent serverComponent = (UdpServerComponent)ctx.channel().attr(CoreConst.COMPONENT).get();
             Object idle = serverComponent.idle(((UdpIdleState) evt).getEquipCode(), IdleState.READER_IDLE);
-            if(idle != null) {
-                ctx.writeAndFlush(idle);
-            } else {
+            if(idle instanceof IdleState) { // 直接下线设备
                 UdpIdleState remove = serverComponent.getDeviceManager().remove(((UdpIdleState) evt).getEquipCode());
                 if(logger.isDebugEnabled() && remove != null) {
                     logger.debug("客户端超时下线({}) - 客户端编号: {} - 客户端地址: {} - 状态: 下线成功"
@@ -98,6 +96,11 @@ public class UdpEventManagerHandler extends ChannelDuplexHandler {
                     //触发设备下线事件
                     FrameworkManager.publishEvent(new StatusEvent(remove.getEquipCode(), ClientStatus.offline, serverComponent));
                 }
+            } else if(idle != null) { // 写出报文
+                String equipCode = ((UdpIdleState) evt).getEquipCode();
+                serverComponent.writeAndFlush(equipCode, idle);
+            } else {
+
             }
         }
 
