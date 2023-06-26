@@ -138,10 +138,14 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
                 if(channel instanceof Channel) {
                     if(!channel.isActive()) {
                         this.setExecStatus(ExecStatus.offline);
-                        // 设备不在线, 直接执行业务
-                        exec(getProtocolHandle());
-                        return;
                     }
+                } else {
+                    this.setExecStatus(ExecStatus.offline);
+                }
+
+                if(this.getExecStatus() != ExecStatus.success) {
+                    // 设备不在线, 直接执行业务
+                    exec(getProtocolHandle()); return;
                 }
             } else {
                 channel = ((UdpDeviceManager) component.getDeviceManager()).getChannel();
