@@ -16,11 +16,12 @@ public class IotFrameworkReadyListener implements ApplicationListener<Applicatio
     public void onApplicationEvent(ApplicationReadyEvent event) {
         final ConfigurableApplicationContext context = event.getApplicationContext();
         final String version = context.getEnvironment().getProperty("iot.version");
-        System.out.println("   ===   --------------------------------------------------------------------------------   =======\n"
+        System.out.println(
+                 "   ===   --------------------------------------------------------------------------------   =======\n"
                 +"    |    |                                                                              |      |\n"
-                +"    |    |                     STARTED IOT FRAMEWORK BY NETTY (v"+version+")                  |      |\n"
+                +"    |    |                 STARTED IOT FRAMEWORK SUCCESS BY NETTY (v"+version+")              |      |\n"
                 +"    |    |                             (welcome to apply IOT)                           |      |\n"
                 +"    |    |                                                                              |      |\n"
-                +"   ===   --------------------------------------------------------------------------------      *");
+                +"   =*=   -----------------------------------------*--------------------------------------      *");
     }
 }
