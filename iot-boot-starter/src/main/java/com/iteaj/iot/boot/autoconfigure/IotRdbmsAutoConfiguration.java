@@ -18,7 +18,7 @@ public class IotRdbmsAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean(name = {"rdbmsDataSource"})
-    public DataSource rdbmsDataSource(IotJdbcProperties properties) {
+    public Object rdbmsDataSource(IotJdbcProperties properties) {
         if(properties.getDatasource() == null) {
             throw new BeanCreationException("未配置数据源[iot.jdbc.datasource.xx]");
         }
