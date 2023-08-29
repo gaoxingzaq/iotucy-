@@ -42,7 +42,7 @@ public class FixedLengthClientComponent extends FixedLengthFrameClientComponent<
             protected void doInitChannel(Channel channel) {
                 super.doInitChannel(channel);
                 IotTestProperties.TestMultiConnectConfig connectConfig = (IotTestProperties.TestMultiConnectConfig) config;
-                channel.attr(CoreConst.EQUIP_CODE).set(Long.valueOf(connectConfig.getDeviceSn()));
+                channel.attr(CoreConst.EQUIP_CODE).set(connectConfig.getDeviceSn());
             }
         };
     }

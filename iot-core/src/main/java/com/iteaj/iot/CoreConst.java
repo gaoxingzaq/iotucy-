@@ -51,7 +51,7 @@ public interface CoreConst {
     /**
      * 设备编号的KEY
      */
-    AttributeKey EQUIP_CODE = AttributeKey.newInstance("IOT:EquipCode");
+    AttributeKey<String> EQUIP_CODE = AttributeKey.newInstance("IOT:EquipCode");
 
     /**
      * 设备编号的KEY

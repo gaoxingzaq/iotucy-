@@ -49,7 +49,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
     public void userEventTriggered(ChannelHandlerContext ctx, Object evt) throws Exception {
         if(evt instanceof IdleStateEvent){ //心跳事件
             //获取设备编号
-            String equipCode = (String) ctx.channel().attr(CoreConst.EQUIP_CODE).get();
+            String equipCode = ctx.channel().attr(CoreConst.EQUIP_CODE).get();
             TcpServerComponent component = (TcpServerComponent) ctx.channel().attr(CoreConst.COMPONENT).get();
             Object idle = component.idle(equipCode, ((IdleStateEvent) evt).state());
             if(idle instanceof IdleState) { // 返回超时状态直接关闭连接
@@ -79,14 +79,14 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
         }
 
         //获取设备编号
-        String equipCode = (String) ctx.channel().attr(CoreConst.EQUIP_CODE).get();
+        String equipCode = ctx.channel().attr(CoreConst.EQUIP_CODE).get();
         if(null == equipCode) { // 设备编号还没有注册则注册
             SocketServerComponent component = FrameworkManager
                     .getServerComponent((Class<? extends ServerMessage>) msg.getClass());
 
             ChannelManager deviceManager = (ChannelManager)component.getDeviceManager();
 
-            // 注册设备编号
+            // 先注册设备编号
             CombinedInterceptor filter = component.getInterceptor();
             Message.MessageHead messageHead = filter.register(msg.getHead()
                     , new RegisterParams(msg, ctx.channel(), component));
@@ -98,23 +98,29 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
                     // 注册设备编号到对应的Channel
                     Object ifAbsent = ctx.channel().attr(CoreConst.EQUIP_CODE).setIfAbsent(equipCode);
                     if(ifAbsent == null) { // 注册成功
-                        Channel channel = (Channel) deviceManager.find(equipCode);
+                        Channel channel = deviceManager.find(equipCode);
                         // 出现同一个编号两个连接再用的情况
                         if(channel != null && channel != ctx.channel()) {
                             if(channel.isActive()) { // 上一个还未关闭连接
                                 if(component.isOverride()) { // 组件已设置了可以覆写上一个连接
-                                    channel.attr(CoreConst.CLIENT_OVERRIDE_CLOSED).set(Boolean.TRUE); // 标记此连接因重复而已经被关闭
-                                    channel.close(); // 关闭前一个连接
+                                    deviceManager.remove(equipCode); // 移除旧的连接
+                                    deviceManager.add(equipCode, ctx.channel()); // 使用新连接
+                                    channel.attr(CoreConst.CLIENT_OVERRIDE_CLOSED).set(Boolean.TRUE); // 标记此连接是因重复而被关闭
+                                    // https://gitee.com/iteaj/iot/issues/I7V94U
+                                    // channel.close(); // 此处不在关闭, 等待连接超时自动关闭
                                 }
-                            } else {
-                                boolean remove = deviceManager.remove(equipCode);// 移除设备连接
-                                if(remove && logger.isDebugEnabled()) {
-                                    logger.warn("客户端冲突({}) - 客户端编号: {} - 移除早期的一台", component.getName(), messageHead.getEquipCode());
-                                }
+                            } else { // 连接已经关闭, 直接覆盖
+                                deviceManager.remove(equipCode);
+                                deviceManager.add(equipCode, ctx.channel());
                             }
+
+                            if(logger.isDebugEnabled()) {
+                                logger.warn("客户端冲突({}) - 客户端编号: {}", component.getName(), messageHead.getEquipCode());
+                            }
+                        } else {
+                            deviceManager.add(equipCode, ctx.channel());
                         }
 
-                        deviceManager.add(equipCode, ctx.channel());
                         statusEvent = new StatusEvent(equipCode, ClientStatus.online, component);
                         if(logger.isDebugEnabled()) {
                             logger.debug("客户端上线({}) - 客户端编号: {} - 客户端地址: {}", component.getName(), equipCode, ctx.channel().remoteAddress());

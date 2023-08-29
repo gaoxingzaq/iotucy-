@@ -2,18 +2,17 @@ package com.iteaj.iot.server.manager;
 
 import com.iteaj.iot.*;
 import com.iteaj.iot.client.UnWritableProtocolException;
-import com.iteaj.iot.server.ServerMessage;
-import com.iteaj.iot.server.SocketServerComponent;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.group.DefaultChannelGroup;
-import io.netty.util.ReferenceCounted;
 import io.netty.util.concurrent.EventExecutor;
 import io.netty.util.internal.PlatformDependent;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.Collections;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentMap;
 
@@ -24,14 +23,17 @@ import java.util.concurrent.ConcurrentMap;
  * @author iteaj
  * @since 1.8
  */
-public class TcpDeviceManager extends DefaultChannelGroup implements ChannelManager<Channel> {
+public class TcpDeviceManager extends DefaultChannelGroup implements ChannelManager {
 
     /**
      * 存储客户端编号和对应的连接
      */
     private final EventExecutor executor;
     private static Logger logger = LoggerFactory.getLogger(TcpDeviceManager.class);
-    private final ConcurrentMap<String, Channel> clientChannels = PlatformDependent.newConcurrentHashMap();
+    /**
+     * 已注册客户端编号的通道
+     */
+    private final ConcurrentMap<String, Channel> registerChannels = PlatformDependent.newConcurrentHashMap();
 
     public TcpDeviceManager(String name, EventExecutor executor) {
         super(name, executor);
@@ -46,17 +48,27 @@ public class TcpDeviceManager extends DefaultChannelGroup implements ChannelMana
     @Override
     public Channel add(String equipCode, Channel channel) {
         this.add(channel);
-        return clientChannels.putIfAbsent(equipCode, channel);
+        return registerChannels.put(equipCode, channel);
     }
 
     @Override
     public int useSize() {
-        return clientChannels.size();
+        return registerChannels.size();
     }
 
     @Override
     public Channel find(String equipCode) {
-        return clientChannels.get(equipCode);
+        return registerChannels.get(equipCode);
+    }
+
+    @Override
+    public Channel remove(String equipCode) {
+        Channel remove = registerChannels.get(equipCode);
+        if(remove != null) {
+            remove((Object) equipCode);
+        }
+
+        return remove;
     }
 
     /**
@@ -90,13 +102,13 @@ public class TcpDeviceManager extends DefaultChannelGroup implements ChannelMana
 
     @Override
     public boolean isEmpty() {
-        return clientChannels.isEmpty();
+        return registerChannels.isEmpty();
     }
 
     @Override
     public boolean contains(Object o) {
         if(o instanceof String) {
-            return clientChannels.containsKey(o);
+            return registerChannels.containsKey(o);
         }
 
         return super.contains(o);
@@ -104,31 +116,40 @@ public class TcpDeviceManager extends DefaultChannelGroup implements ChannelMana
 
     @Override
     public boolean remove(Object o) {
-        Object deviceSn;
         if(o instanceof Channel) {
-            // 移除对应的客户端
-            deviceSn = ((Channel) o).attr(CoreConst.EQUIP_CODE).get();
+            // 移除已经注册的客户端
+            String deviceSn = ((Channel) o).attr(CoreConst.EQUIP_CODE).get();
             if(deviceSn instanceof String) {
-                clientChannels.remove(deviceSn);
+                // 查找要移除的设备的连接
+                Channel channel = this.find(deviceSn);
+                // o是Channel类型, 则此次移除有可能是早期设备的遗留连接
+                // 如果是同一个连接则直接移除
+                // https://gitee.com/iteaj/iot/issues/I7V94U
+                if(channel == o) {
+                    registerChannels.remove(deviceSn);
+                } else if(logger.isTraceEnabled()) {
+                    logger.trace("客户端管理({}) 移除非活动客户端 - 客户端编号: {}", name(), deviceSn);
+                }
             }
         } else if(o instanceof String) {
-            o = clientChannels.remove(o);
+            o = registerChannels.remove(o);
         } else {
-            throw new IllegalArgumentException("只支持客户端key类型[String or Channel]");
+            throw new IllegalArgumentException("只支持使用[String or Channel]移除客户端");
         }
 
+        boolean remove = super.remove(o);
         if(logger.isDebugEnabled()) {
-            logger.debug("客户端管理器({}) 移除客户端 - 客户端编号: 未注册 - 连接数: {} - 注册数: {}"
-                    , name(), o != null ? o : "未注册", size(), clientChannels.size());
+            logger.debug("客户端管理({}) 客户端统计 - 总连接数: {} - 总注册数: {}"
+                    , name(), size(), registerChannels.size());
         }
 
-        return super.remove(o);
+        return remove;
     }
 
     @Override
     public void clear() {
         super.clear();
-        clientChannels.clear();
+        registerChannels.clear();
     }
 
     @Override
@@ -187,7 +208,7 @@ public class TcpDeviceManager extends DefaultChannelGroup implements ChannelMana
         return executor;
     }
 
-    protected ConcurrentMap<String, Channel> getClientChannels() {
-        return clientChannels;
+    protected Map<String, Channel> getRegisterChannels() {
+        return Collections.unmodifiableMap(this.registerChannels);
     }
 }

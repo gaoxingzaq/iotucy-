@@ -1,5 +1,6 @@
 package com.iteaj.iot;
 
+import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.group.ChannelGroup;
 
@@ -12,7 +13,7 @@ import java.util.Optional;
  * @author iteaj
  * @since 1.7
  */
-public interface ChannelManager<T> extends ChannelGroup, SocketDeviceManager<T> {
+public interface ChannelManager extends ChannelGroup, SocketDeviceManager<Channel> {
 
     /**
      * 写出报文

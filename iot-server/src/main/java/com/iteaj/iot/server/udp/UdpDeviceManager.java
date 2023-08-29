@@ -42,6 +42,11 @@ public class UdpDeviceManager extends ConcurrentStorageManager<String, UdpIdleSt
     }
 
     @Override
+    public UdpIdleState remove(String key) {
+        return super.remove(key);
+    }
+
+    @Override
     public Optional<ChannelFuture> writeAndFlush(String equipCode, Object msg, Object... args) {
         ChannelFuture channelFuture = channel.writeAndFlush(msg);
         return Optional.of(channelFuture);

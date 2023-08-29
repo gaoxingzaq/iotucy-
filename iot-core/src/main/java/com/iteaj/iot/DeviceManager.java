@@ -16,6 +16,13 @@ public interface DeviceManager<T> {
     T find(String equipCode);
 
     /**
+     * 移除指定设备
+     * @param equipCode
+     * @return
+     */
+    T remove(String equipCode);
+
+    /**
      * 关闭指定设备
      * @param equipCode
      */

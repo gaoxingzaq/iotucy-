@@ -63,13 +63,15 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
 
         // 断线重连测试
         List<IotClient> clients = component.clients();
-        if (clients.isEmpty()) return;
+        if (clients.isEmpty()) {
+            return;
+        }
 
         int size = component.clients().size();
         ChannelFuture future = (ChannelFuture) component.clients().get(1).close();
         future.addListener(future1 -> {
             int newSize = component.clients().size();
-            Long deviceSn = (Long)future.channel().attr(CoreConst.EQUIP_CODE).get();
+            String deviceSn = future.channel().attr(CoreConst.EQUIP_CODE).get();
             if(newSize == size - 1) {
                 logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线移除测试", "disconnect(true)", deviceSn, "通过");
             } else {
@@ -81,11 +83,11 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
         ChannelFuture reconnect = iotClient.disconnect();
         reconnect.addListener(future1 -> {
             ChannelFuture channelFuture = (ChannelFuture) future1;
-            Long deviceSn = (Long)iotClient.getChannel().attr(CoreConst.EQUIP_CODE).get();
+            String deviceSn = iotClient.getChannel().attr(CoreConst.EQUIP_CODE).get();
             if(!channelFuture.channel().isActive()) {
                 logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线测试", "isActive()", deviceSn, "通过");
                 scheduler.execute(() -> { // 避免测试时出现死锁错误提示
-                    FixedLengthClientMessage build = FixedLengthClientMessage.build(deviceSn, TestProtocolType.CIReq);
+                    FixedLengthClientMessage build = FixedLengthClientMessage.build(Long.valueOf(deviceSn), TestProtocolType.CIReq);
                     new FixedLengthRequestProtocol(build).request(iotClient.getConfig(), protocol -> {
                         if(protocol.getExecStatus() == ExecStatus.success) {
                             logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "断线请求重连测试", "disconnect(false) + request()", deviceSn, "通过");
@@ -105,8 +107,8 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
             final long id = Thread.currentThread().getId();
             // 客户端同步请求测试
             FixedLengthFrameClient syncClient = (FixedLengthFrameClient) component.clients().get(5);
-            Long syncDeviceSn = (Long) syncClient.getChannel().attr(CoreConst.EQUIP_CODE).get();
-            FixedLengthClientMessage build = FixedLengthClientMessage.build(syncDeviceSn, TestProtocolType.CIReq);
+            String syncDeviceSn = syncClient.getChannel().attr(CoreConst.EQUIP_CODE).get();
+            FixedLengthClientMessage build = FixedLengthClientMessage.build(Long.valueOf(syncDeviceSn), TestProtocolType.CIReq);
             new FixedLengthRequestProtocol(build).sync(2000).request(syncClient.getConfig(), protocol -> {
                 final long id1 = Thread.currentThread().getId();
 
@@ -128,8 +130,8 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
             });
 
             FixedLengthFrameClient asyncClient = (FixedLengthFrameClient) component.clients().get(7);
-            Long asyncDeviceSn = (Long) asyncClient.getChannel().attr(CoreConst.EQUIP_CODE).get();
-            FixedLengthClientMessage asyncBuild = FixedLengthClientMessage.build(asyncDeviceSn, TestProtocolType.CIReq);
+            String asyncDeviceSn = asyncClient.getChannel().attr(CoreConst.EQUIP_CODE).get();
+            FixedLengthClientMessage asyncBuild = FixedLengthClientMessage.build(Long.valueOf(asyncDeviceSn), TestProtocolType.CIReq);
             new FixedLengthRequestProtocol(asyncBuild).timeout(2000).request(asyncClient.getConfig(), protocol -> {
                 final long id1 = Thread.currentThread().getId();
                 if(protocol.getExecStatus() == ExecStatus.success) {

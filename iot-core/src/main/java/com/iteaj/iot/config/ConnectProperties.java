@@ -46,6 +46,14 @@ public class ConnectProperties {
         this(null, port);
     }
 
+    /**
+     * @param port 端口
+     * @param readerIdleTime 多久没有读直接关闭连接
+     */
+    public ConnectProperties(Integer port, long readerIdleTime) {
+        this(port, 0, readerIdleTime, 0);
+    }
+
     public ConnectProperties(String host, Integer port) {
         this(host, port, 0, 0, 0);
     }
