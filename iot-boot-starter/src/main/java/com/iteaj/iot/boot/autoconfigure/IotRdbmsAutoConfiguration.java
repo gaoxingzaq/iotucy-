@@ -5,6 +5,7 @@ import com.iteaj.iot.tools.db.rdbms.RdbmsHandle;
 import com.iteaj.iot.tools.db.rdbms.RdbmsHandleProxyMatcher;
 import com.iteaj.iot.tools.db.rdbms.DefaultRdbmsSqlManager;
 import org.springframework.beans.factory.BeanCreationException;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
@@ -32,8 +33,8 @@ public class IotRdbmsAutoConfiguration {
      */
     @Bean
     @ConditionalOnMissingBean(DefaultRdbmsSqlManager.class)
-    public DefaultRdbmsSqlManager rdbmsManager(DataSource rdbmsDataSource) {
-        return new DefaultRdbmsSqlManager(rdbmsDataSource);
+    public DefaultRdbmsSqlManager rdbmsManager(@Qualifier("rdbmsDataSource") Object rdbmsDataSource) {
+        return new DefaultRdbmsSqlManager((DataSource) rdbmsDataSource);
     }
 
     /**

@@ -13,6 +13,7 @@ import com.iteaj.iot.modbus.server.rtu.ModbusRtuHeader;
 import com.iteaj.iot.modbus.server.tcp.ModbusTcpHeader;
 import com.iteaj.iot.serial.SerialPortCreator;
 import com.iteaj.iot.test.IotTestHandle;
+import com.iteaj.iot.test.IotTestProperties;
 import com.iteaj.iot.test.TestConst;
 import com.iteaj.iot.utils.ByteUtil;
 import org.slf4j.Logger;
@@ -24,6 +25,8 @@ import java.util.concurrent.TimeUnit;
 
 public class ModbusTestHandle implements ClientProtocolHandle<ModbusTcpClientCommonProtocol>, IotTestHandle {
 
+    @Autowired
+    private IotTestProperties properties;
     @Autowired
     private ModbusTcpClientComponent modbusTcpClientComponent;
     @Autowired
@@ -128,7 +131,7 @@ public class ModbusTestHandle implements ClientProtocolHandle<ModbusTcpClientCom
         });
 
         List<SerialPort> available = SerialPortCreator.available();
-        if(available.size() >= 4) {
+        if(properties.isSerialStart() && available.size() >= 4) {
             System.out.println("-------------------------------------- Modbus Rtu测试 ----------------------------------------------");
             String com = available.get(2).getSystemPortName();
             ModbusRtuClientProtocol.buildWrite05(1, 0, ModbusCoilStatus.ON).request(com);

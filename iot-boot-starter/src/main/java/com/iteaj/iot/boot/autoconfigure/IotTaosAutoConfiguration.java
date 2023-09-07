@@ -46,8 +46,8 @@ public class IotTaosAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean(TaosSqlManager.class)
-    public TaosSqlManager taosSqlManager(@Qualifier("taosDataSource") DataSource taosDataSource) {
-        return new DefaultTaosSqlManager(taosDataSource);
+    public TaosSqlManager taosSqlManager(@Qualifier("taosDataSource") Object taosDataSource) {
+        return new DefaultTaosSqlManager((DataSource) taosDataSource);
     }
 
     @Bean

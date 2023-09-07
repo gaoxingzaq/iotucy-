@@ -129,27 +129,29 @@ public class FixedLengthRequestHandle implements ClientProtocolHandle<FixedLengt
                 return null;
             });
 
-            FixedLengthFrameClient asyncClient = (FixedLengthFrameClient) component.clients().get(7);
-            String asyncDeviceSn = asyncClient.getChannel().attr(CoreConst.EQUIP_CODE).get();
-            FixedLengthClientMessage asyncBuild = FixedLengthClientMessage.build(Long.valueOf(asyncDeviceSn), TestProtocolType.CIReq);
-            new FixedLengthRequestProtocol(asyncBuild).timeout(2000).request(asyncClient.getConfig(), protocol -> {
+            new Thread(() -> {
                 final long id1 = Thread.currentThread().getId();
-                if(protocol.getExecStatus() == ExecStatus.success) {
-                    if(id != id1) {
-                        logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "客户端异步测试", "timeout(long) + request()", asyncDeviceSn, "通过");
+                FixedLengthFrameClient asyncClient = (FixedLengthFrameClient) component.clients().get(7);
+                String asyncDeviceSn = asyncClient.getChannel().attr(CoreConst.EQUIP_CODE).get();
+                FixedLengthClientMessage asyncBuild = FixedLengthClientMessage.build(Long.valueOf(asyncDeviceSn), TestProtocolType.CIReq);
+                new FixedLengthRequestProtocol(asyncBuild).timeout(2000).request(asyncClient.getConfig(), protocol -> {
+                    if(protocol.getExecStatus() == ExecStatus.success) {
+                        if(id != id1) {
+                            logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "客户端异步测试", "timeout(long) + request()", asyncDeviceSn, "通过");
+                        } else {
+                            logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "客户端异步测试", "timeout(long) + request()", asyncDeviceSn, "失败");
+                        }
                     } else {
-                        logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "客户端异步测试", "timeout(long) + request()", asyncDeviceSn, "失败");
+                        if(id != id1) {
+                            logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "客户端异步超时测试", "timeout(long) + request()", asyncDeviceSn, "通过");
+                        } else {
+                            logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "客户端异步超时测试", "timeout(long) + request()", asyncDeviceSn, "失败");
+                        }
                     }
-                } else {
-                    if(id != id1) {
-                        logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "客户端异步超时测试", "timeout(long) + request()", asyncDeviceSn, "通过");
-                    } else {
-                        logger.error(TestConst.LOGGER_PROTOCOL_FUNC_DESC, "客户端异步超时测试", "timeout(long) + request()", asyncDeviceSn, "失败");
-                    }
-                }
 
-                return null;
-            });
+                    return null;
+                });
+            }).start();
         });
 
         TimeUnit.SECONDS.sleep(11);
