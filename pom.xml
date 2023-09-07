@@ -10,10 +10,10 @@
         <artifactId>spring-boot-starter-parent</artifactId>
     </parent>
 
-    <version>3.0.0</version>
     <packaging>pom</packaging>
     <groupId>com.iteaj</groupId>
     <artifactId>iot</artifactId>
+    <version>${reversion}</version>
     <url>https://github.com/iteaj/iot.git</url>
 
     <description>基于Netty和Spring Boot的网络通讯框架(物联网)</description>
@@ -54,6 +54,7 @@
     </modules>
 
     <properties>
+        <reversion>3.0.1</reversion>
         <java.version>1.8</java.version>
         <taos.version>3.0.3</taos.version>
         <hutool.version>5.7.18</hutool.version>
@@ -121,6 +122,31 @@
                         <!--在生命周期后执行绑定的source插件的goals -->
                         <goals>
                             <goal>jar-no-fork</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <version>1.2.7</version>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>flatten-maven-plugin</artifactId>
+                <configuration>
+                    <updatePomFile>true</updatePomFile>
+                    <flattenMode>resolveCiFriendliesOnly</flattenMode>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>flatten</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>flatten</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>flatten.clean</id>
+                        <phase>clean</phase>
+                        <goals>
+                            <goal>clean</goal>
                         </goals>
                     </execution>
                 </executions>
