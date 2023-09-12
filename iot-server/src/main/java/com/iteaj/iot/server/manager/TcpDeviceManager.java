@@ -182,8 +182,10 @@ public class TcpDeviceManager extends DefaultChannelGroup implements ChannelMana
 
     @Override
     public Optional<ChannelFuture> writeAndFlush(String equipCode, Protocol protocol) {
-        if(StringUtils.isBlank(equipCode))
+        if(StringUtils.isBlank(equipCode)) {
             throw new IllegalArgumentException("设备编号不能为空");
+        }
+
         if(null == protocol) {
             throw new IllegalArgumentException("请传入要发送的协议报文");
         }

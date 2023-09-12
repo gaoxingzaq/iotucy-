@@ -93,6 +93,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
      * 默认用报文头的{@link com.iteaj.iot.Message.MessageHead#getMessageId()}作为key
      * @return
      */
+    @Override
     public Object relationKey(){
         return requestMessage().getHead().getMessageId();
     }
@@ -223,7 +224,8 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
         } else {
             if(!future.await(getTimeout(), TimeUnit.MILLISECONDS)) {
                 this.setReason("请求超时");
-                setExecStatus(result = ExecStatus.timeout);
+                setExecStatus(ExecStatus.timeout);
+                return getExecStatus();
             }
 
             if(!future.isSuccess()) {
@@ -237,7 +239,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
                     logger.error("发送失败", future.cause());
                 }
 
-                this.setReason(future.cause() != null ? future.cause().getMessage() : "请求失败");
+                this.setReason(future.cause() != null ? future.cause().getMessage() : this.getExecStatus().desc);
             }
         }
 
@@ -324,6 +326,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
         return protocolHandle;
     }
 
+    @Override
     public long getTimeout() {
         return timeout;
     }
@@ -341,6 +344,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
      *  设置超时时间
      * @param timeout
      */
+    @Override
     public ServerInitiativeProtocol timeout(long timeout) {
         if(timeout < 0) {
             throw new ProtocolException("超时时间必须大于 0(ms)");
@@ -357,10 +361,12 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
      * 是否进行同步请求处理,默认否
      * @return
      */
+    @Override
     public boolean isSyncRequest(){
         return getDownLatch() != null;
     }
 
+    @Override
     public void releaseLock() {
         if(isSyncRequest()) {
             getDownLatch().countDown();

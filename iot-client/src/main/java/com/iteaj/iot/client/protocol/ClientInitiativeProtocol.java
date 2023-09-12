@@ -349,6 +349,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
      * @param timeout 超时时间
      * @return
      */
+    @Override
     public ClientInitiativeProtocol<C> timeout(long timeout) {
         validateTimeout(timeout);
         return this;
@@ -366,10 +367,12 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
      * 是否进行同步请求处理,默认否
      * @return
      */
+    @Override
     public boolean isSyncRequest(){
         return getDownLatch() != null;
     }
 
+    @Override
     public void releaseLock() {
         if(isSyncRequest()) {
             getDownLatch().countDown();
@@ -389,6 +392,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
         return getMessageId();
     }
 
+    @Override
     public long getTimeout() {
         return timeout;
     }

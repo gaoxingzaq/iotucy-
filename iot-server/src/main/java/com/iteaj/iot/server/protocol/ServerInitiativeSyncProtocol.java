@@ -108,6 +108,7 @@ public abstract class ServerInitiativeSyncProtocol<M extends ServerMessage> exte
      * @param component
      * @param channel
      */
+    @Override
     protected void requestMessageHandle(SocketServerComponent component, Channel channel) {
         super.requestMessageHandle(component, channel);
         if(this.requestMessage().getHead().getMessageId() == null) {
