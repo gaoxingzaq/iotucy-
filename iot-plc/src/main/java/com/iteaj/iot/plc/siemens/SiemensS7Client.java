@@ -61,6 +61,9 @@ public class SiemensS7Client extends PlcTcpClient {
                         if(message[8] == 0x03) { // 0x03 属于读写指令的响应
                             String messageId = ctx.channel().id().asShortText();
                             return new SiemensS7Message(message).setChannelId(messageId);
+                        } else {
+                            SiemensS7Client.this.setFailure(new PlcException("不能解析的报文[" + ByteUtil.bytesToHexByFormat(message) + "]"));
+                            logger.error("PLC({}) 不能解析的报文 - 型号：{} - 报文：{}", getName(), getConfig().getModel(), ByteUtil.bytesToHexByFormat(message));
                         }
                     } else {
                         SiemensS7Client.this.setSuccess();
@@ -68,25 +71,25 @@ public class SiemensS7Client extends PlcTcpClient {
                         FrameworkManager.publishEvent(new StatusEvent(SiemensS7Client.this, ClientStatus.online, getClientComponent()));
 
                         if(logger.isDebugEnabled()) {
-                            logger.debug("PLC({}) 报文协商响应(初始化完成) - 型号：{} - 状态：{} - 报文：{}", getName(), getConfig().getModel(), "成功", ByteUtil.bytesToHex(message));
+                            logger.debug("PLC({}) 报文协商响应(初始化完成) - 型号：{} - 状态：{} - 报文：{}", getName(), getConfig().getModel(), "成功", ByteUtil.bytesToHexByFormat(message));
                         }
                     }
                 } else { // 初始化响应
                     if(logger.isDebugEnabled()) {
                         logger.debug("PLC({}) 连接初始化响应 - 型号：{} - 状态：{} - 报文：{}"
-                                , getName(), getConfig().getModel(), "成功", ByteUtil.bytesToHex(message));
+                                , getName(), getConfig().getModel(), "成功", ByteUtil.bytesToHexByFormat(message));
                     }
 
                     ctx.channel().writeAndFlush(Unpooled.wrappedBuffer(SURE_MESSAGE)).addListener(call -> {
                         if(call.isSuccess()) {
                             if(logger.isDebugEnabled()) {
                                 logger.debug("PLC({}) 报文协商请求 - 型号：{} - 状态：{} - 报文：{}"
-                                        , getName(), getConfig().getModel(), "成功", ByteUtil.bytesToHex(SURE_MESSAGE));
+                                        , getName(), getConfig().getModel(), "成功", ByteUtil.bytesToHexByFormat(SURE_MESSAGE));
                             }
                         } else {
                             SiemensS7Client.this.setFailure(new PlcException("报文协商第二阶段失败", call.cause()));
                             logger.error("PLC({}) 报文协商请求 - 型号：{} - 状态：{} - 报文：{}"
-                                    , getName(), getConfig().getModel(), "失败", ByteUtil.bytesToHex(SURE_MESSAGE));
+                                    , getName(), getConfig().getModel(), "失败", ByteUtil.bytesToHexByFormat(SURE_MESSAGE));
                         }
                     });
                 }
@@ -105,12 +108,12 @@ public class SiemensS7Client extends PlcTcpClient {
             if(call.isSuccess()) {
                 if(logger.isDebugEnabled()) {
                     logger.debug("PLC({}) 连接初始化请求 - 型号：{} - 状态：{} - 报文：{}"
-                            , getName(), getConfig().getModel(), "成功", ByteUtil.bytesToHex(INIT_MESSAGE));
+                            , getName(), getConfig().getModel(), "成功", ByteUtil.bytesToHexByFormat(INIT_MESSAGE));
                 }
             } else {
                 this.setFailure(new PlcException("报文协商第一阶段失败", call.cause()));
                 logger.error("PLC({}) 连接初始化请求 - 型号：{} - 状态：{} - 报文：{}"
-                        , getName(), getConfig().getModel(), "失败", ByteUtil.bytesToHex(INIT_MESSAGE));
+                        , getName(), getConfig().getModel(), "失败", ByteUtil.bytesToHexByFormat(INIT_MESSAGE));
             }
         });
     }
