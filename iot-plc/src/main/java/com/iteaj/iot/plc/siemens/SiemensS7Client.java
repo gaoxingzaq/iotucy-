@@ -92,7 +92,7 @@ public class SiemensS7Client extends PlcTcpClient {
                                     , getName(), getConfig().getModel(), "失败", ByteUtil.bytesToHexByFormat(SURE_MESSAGE));
                         }
                     });
-                } 
+                }
 
                 return null;
             }
@@ -171,6 +171,7 @@ public class SiemensS7Client extends PlcTcpClient {
         }
     }
 
+    // 重新修改机柜号和插槽
     protected void resetRackAndSlot() {
         if(this.getConfig().getRack() != 0 || this.getConfig().getSlot() != 0) {
             INIT_MESSAGE[21] = (byte) ((this.getConfig().getRack() * 0x20) + this.getConfig().getSlot());
