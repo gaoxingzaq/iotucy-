@@ -54,7 +54,7 @@ public class SiemensS7Client extends PlcTcpClient {
                 byte[] message = new byte[readableBytes];
                 (decode).readBytes(message).release();
 
-                if(message[4] == 0x02) {
+               if(message[4] == 0x02) {
                     // 读写指令
                     byte type = message[19];
                     if(type == 0x04 || type == 0x05) {
@@ -92,7 +92,7 @@ public class SiemensS7Client extends PlcTcpClient {
                                     , getName(), getConfig().getModel(), "失败", ByteUtil.bytesToHexByFormat(SURE_MESSAGE));
                         }
                     });
-                }
+                } 
 
                 return null;
             }
