@@ -108,12 +108,12 @@ public class SiemensS7Client extends PlcTcpClient {
             if(call.isSuccess()) {
                 if(logger.isDebugEnabled()) {
                     logger.debug("PLC({}) 连接初始化请求 - 型号：{} - 状态：{} - 报文：{}"
-                            , getName(), getConfig().getModel(), "成功", ByteUtil.bytesToHex(INIT_MESSAGE));
+                            , getName(), getConfig().getModel(), "成功", ByteUtil.bytesToHexByFormat(INIT_MESSAGE));
                 }
             } else {
                 this.setFailure(new PlcException("报文协商第一阶段失败", call.cause()));
                 logger.error("PLC({}) 连接初始化请求 - 型号：{} - 状态：{} - 报文：{}"
-                        , getName(), getConfig().getModel(), "失败", ByteUtil.bytesToHex(INIT_MESSAGE));
+                        , getName(), getConfig().getModel(), "失败", ByteUtil.bytesToHexByFormat(INIT_MESSAGE));
             }
         });
     }
