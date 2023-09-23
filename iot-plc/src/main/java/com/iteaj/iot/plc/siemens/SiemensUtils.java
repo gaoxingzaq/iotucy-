@@ -46,7 +46,13 @@ public final class SiemensUtils {
 
     public static int calculateAddressStarted(String address) {
         if (address.indexOf('.') < 0) {
-            return Integer.parseInt(address) * 8;
+            for(int i=0; i<address.length(); i++) {
+                if(Character.isDigit(address.charAt(i))) {
+                    return Integer.parseInt(address.substring(i)) * 8;
+                }
+            }
+
+            throw new PlcException("解析地址["+address+"]失败");
         } else {
             String[] temp = address.split("\\.");
             return Integer.parseInt(temp[0]) * 8 + Integer.parseInt(temp[1]);
