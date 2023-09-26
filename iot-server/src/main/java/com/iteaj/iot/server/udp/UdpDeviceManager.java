@@ -6,7 +6,10 @@ import com.iteaj.iot.SocketDeviceManager;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.socket.DatagramChannel;
 
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class UdpDeviceManager extends ConcurrentStorageManager<String, UdpIdleState> implements SocketDeviceManager<UdpIdleState> {
 
@@ -15,6 +18,11 @@ public class UdpDeviceManager extends ConcurrentStorageManager<String, UdpIdleSt
     @Override
     public int useSize() {
         return size();
+    }
+
+    @Override
+    public Collection<UdpIdleState> devices() {
+        return Collections.unmodifiableCollection(this.getStorage().values());
     }
 
     @Override
@@ -63,5 +71,10 @@ public class UdpDeviceManager extends ConcurrentStorageManager<String, UdpIdleSt
 
     public void setChannel(DatagramChannel channel) {
         this.channel = channel;
+    }
+
+    @Override
+    public ConcurrentHashMap getStorage() {
+        throw new UnsupportedOperationException("不支持的操作");
     }
 }

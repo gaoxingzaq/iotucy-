@@ -152,7 +152,7 @@ public class ProtocolTimeoutManager implements LifeCycle {
      */
     protected void protocolTimeoutValidate(ProtocolTimeoutStorage protocolTimeoutStorage) {
         Iterator<Map.Entry<String, Protocol>> iterator =
-                protocolTimeoutStorage.getMapper().entrySet().iterator();
+                protocolTimeoutStorage.getStorage().entrySet().iterator();
 
         while (iterator.hasNext()){
             Map.Entry<String, Protocol> next = iterator.next();

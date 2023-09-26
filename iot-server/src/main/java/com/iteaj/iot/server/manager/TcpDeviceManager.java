@@ -11,9 +11,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.Collections;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.ConcurrentMap;
 
 /**
@@ -54,6 +52,11 @@ public class TcpDeviceManager extends DefaultChannelGroup implements ChannelMana
     @Override
     public int useSize() {
         return registerChannels.size();
+    }
+
+    @Override
+    public Collection<Channel> devices() {
+        return Collections.unmodifiableCollection(registerChannels.values());
     }
 
     @Override
@@ -210,7 +213,4 @@ public class TcpDeviceManager extends DefaultChannelGroup implements ChannelMana
         return executor;
     }
 
-    protected Map<String, Channel> getRegisterChannels() {
-        return Collections.unmodifiableMap(this.registerChannels);
-    }
 }

@@ -34,7 +34,7 @@ public class TestMultiClientManager extends ConcurrentStorageManager<String, Iot
 
     @Override
     public List<IotClient> clients() {
-        Collection<IotClient> values = this.getMapper().values();
+        Collection<IotClient> values = this.getStorage().values();
         return new ArrayList<>(values);
     }
 

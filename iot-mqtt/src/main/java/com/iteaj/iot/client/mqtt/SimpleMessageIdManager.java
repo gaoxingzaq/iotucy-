@@ -57,7 +57,7 @@ public class SimpleMessageIdManager extends ConcurrentStorageManager<Object, Mes
 
     @Override
     public void expire() {
-        final Iterator<Map.Entry<Object, MessageMapper>> iterator = getMapper().entrySet().iterator();
+        final Iterator<Map.Entry<Object, MessageMapper>> iterator = getStorage().entrySet().iterator();
         while (iterator.hasNext()) {
             final Map.Entry<Object, MessageMapper> entry = iterator.next();
             MessageMapper message = entry.getValue();

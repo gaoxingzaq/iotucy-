@@ -46,15 +46,8 @@ public abstract class ConcurrentStorageManager<K, V>
     }
 
     @Override
-    public ConcurrentHashMap getStorage() {
+    public ConcurrentHashMap<K, V> getStorage() {
         return mapper;
     }
 
-    public ConcurrentHashMap<K, V> getMapper() {
-        return mapper;
-    }
-
-    public void setMapper(ConcurrentHashMap<K, V> mapper) {
-        this.mapper = mapper;
-    }
 }

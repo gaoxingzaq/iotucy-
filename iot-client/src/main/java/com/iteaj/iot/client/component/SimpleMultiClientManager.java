@@ -50,7 +50,7 @@ public class SimpleMultiClientManager extends ConcurrentStorageManager<String, I
 
     @Override
     public List<IotClient> clients() {
-        return Collections.unmodifiableList(getMapper().values()
+        return Collections.unmodifiableList(getStorage().values()
                 .stream()
                 .collect(Collectors.toList()));
     }

@@ -1,5 +1,8 @@
 package com.iteaj.iot;
 
+import java.util.Collection;
+import java.util.List;
+
 public interface DeviceManager<T> {
 
     /**
@@ -7,6 +10,12 @@ public interface DeviceManager<T> {
      * @return
      */
     int useSize();
+
+    /**
+     * 已注册的设备列表
+     * @return
+     */
+    Collection<T> devices();
 
     /**
      * 通过设备编号获取对应的设备信息

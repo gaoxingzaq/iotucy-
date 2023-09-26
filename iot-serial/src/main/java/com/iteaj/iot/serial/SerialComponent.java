@@ -133,7 +133,7 @@ public class SerialComponent extends ConcurrentStorageManager<String, IotClient>
 
     @Override
     public List<IotClient> clients() {
-        return this.getMapper().values().stream().collect(Collectors.toList());
+        return this.getStorage().values().stream().collect(Collectors.toList());
     }
 
     @Override

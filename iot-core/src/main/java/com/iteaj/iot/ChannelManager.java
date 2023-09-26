@@ -22,6 +22,7 @@ public interface ChannelManager extends ChannelGroup, SocketDeviceManager<Channe
      * @param args 自定义参数
      * @return
      */
+    @Override
     Optional<ChannelFuture> writeAndFlush(String equipCode, Object msg, Object... args);
 
     /**
@@ -32,5 +33,6 @@ public interface ChannelManager extends ChannelGroup, SocketDeviceManager<Channe
      * @param protocol 要写出的协议
      * @return
      */
+    @Override
     Optional<ChannelFuture> writeAndFlush(String equipCode, Protocol protocol);
 }
