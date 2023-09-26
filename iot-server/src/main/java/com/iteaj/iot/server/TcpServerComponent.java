@@ -34,6 +34,7 @@ public abstract class TcpServerComponent<M extends ServerMessage> extends Socket
         super(connectProperties, filter);
     }
 
+    @Override
     public TcpDeviceManager getDeviceManager() {
         return (TcpDeviceManager) super.getDeviceManager();
     }

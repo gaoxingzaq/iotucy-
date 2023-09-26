@@ -22,5 +22,6 @@ public abstract class TcpClientComponent<M extends ClientMessage> extends Socket
         super(config, clientManager);
     }
 
+    @Override
     public abstract TcpSocketClient createNewClient(ClientConnectProperties config);
 }

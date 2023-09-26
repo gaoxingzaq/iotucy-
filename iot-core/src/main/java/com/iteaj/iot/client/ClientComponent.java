@@ -23,12 +23,14 @@ public interface ClientComponent<M extends ClientMessage> extends FrameworkCompo
      * @param clientKey 客户端标识
      * @return
      */
+    @Override
     IotClient getClient(Object clientKey);
 
     /**
      * 移除指定的客户端
      * @param clientKey
      */
+    @Override
     IotClient removeClient(Object clientKey);
 
     /**

@@ -23,6 +23,7 @@ public abstract class UdpClientComponent<M extends UdpClientMessage> extends Soc
         super(config, clientManager);
     }
 
+    @Override
     public UdpSocketClient createNewClient(ClientConnectProperties config) {
         if(!(config instanceof UdpClientConnectProperties)) {
             throw new IllegalArgumentException("Udp协议的客户端组件只支持配置类型[UdpClientConnectProperties]");

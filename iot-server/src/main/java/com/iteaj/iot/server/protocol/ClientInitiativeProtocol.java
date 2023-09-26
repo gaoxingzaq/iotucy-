@@ -54,6 +54,7 @@ public abstract class ClientInitiativeProtocol<M extends ServerMessage> extends 
      * @see com.iteaj.iot.server.handle.ProtocolBusinessHandler
      * @return
      */
+    @Override
     public ClientInitiativeProtocol buildResponseMessage() {
         //对于客户端主动发起的请求,必须包含请求报文
         if(null == requestMessage()) {
@@ -82,6 +83,7 @@ public abstract class ClientInitiativeProtocol<M extends ServerMessage> extends 
      * 对请求平台的报文进行报文解析
      * @return
      */
+    @Override
     public ClientInitiativeProtocol buildRequestMessage() {
         doBuildRequestMessage(this.requestMessage());
 

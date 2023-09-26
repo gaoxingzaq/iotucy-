@@ -28,13 +28,13 @@ public class FrameworkManager {
     /**
      * 组件工厂
      */
-    private ComponentFactory componentFactory;
+    private static ComponentFactory componentFactory;
 
 
     /**
      * 客户端处理工厂
      */
-    private ProtocolHandleFactory handleFactory;
+    private static ProtocolHandleFactory handleFactory;
 
     /**
      * 协议超时管理器
@@ -68,12 +68,12 @@ public class FrameworkManager {
     public void build(List<FrameworkEventListener> listeners, IotThreadManager threadManager
             , ComponentFactory componentFactory, ProtocolHandleFactory handleFactory
             , ProtocolTimeoutManager timeoutManager, DeviceManagerFactory deviceManagerFactory) {
-        this.handleFactory = handleFactory;
         this.threadManager = threadManager;
         this.timeoutManager = timeoutManager;
         this.deviceManagerFactory = deviceManagerFactory;
+        FrameworkManager.handleFactory = handleFactory;
         getFrameworkManager().listeners.addAll(listeners);
-        getFrameworkManager().componentFactory = componentFactory;
+        FrameworkManager.componentFactory = componentFactory;
     }
 
     /**
@@ -83,9 +83,9 @@ public class FrameworkManager {
      * @param messageClazz
      * @return
      */
-    public Optional<Close> close(Class<? extends Message> messageClazz) {
-        FrameworkComponent component = this.getComponentFactory().get(messageClazz);
-        boolean close = this.getComponentFactory().close(messageClazz);
+    public static Optional<Close> close(Class<? extends Message> messageClazz) {
+        FrameworkComponent component = getComponentFactory().get(messageClazz);
+        boolean close = getComponentFactory().close(messageClazz);
         if(close) {
             Set removes = getHandleFactory().removes(messageClazz);
             return Optional.of(new Close(component, removes));
@@ -98,8 +98,16 @@ public class FrameworkManager {
      * 启用指定组件
      * @param messageClazz
      */
-    public void start(Class<?> messageClazz) {
+    public static void start(Class<?> messageClazz) {
         getComponentFactory().start(messageClazz);
+    }
+
+    /**
+     * 启用指定组件
+     * @param component
+     */
+    public static void start(FrameworkComponent component) {
+        start(component.getMessageClass());
     }
 
     /**
@@ -107,16 +115,25 @@ public class FrameworkManager {
      * @param messageClazz
      * @return
      */
-    public boolean stop(Class<? extends Message> messageClazz) {
+    public static boolean stop(Class<? extends Message> messageClazz) {
         return getComponentFactory().stop(messageClazz);
+    }
+
+    /**
+     * 停止指定组件
+     * @param component
+     * @return
+     */
+    public static boolean stop(FrameworkComponent component) {
+        return stop(component.getMessageClass());
     }
 
     /**
      * 注册组件
      * @param component
      */
-    public Register register(FrameworkComponent component) {
-        this.getComponentFactory().register(component);
+    public static Register register(FrameworkComponent component) {
+        getComponentFactory().register(component);
         return new Register(component);
     }
 
@@ -124,8 +141,8 @@ public class FrameworkManager {
      * 注册handle组件
      * @param handle
      */
-    public FrameworkManager register(ProtocolHandle handle) {
-        this.getHandleFactory().register(handle); return this;
+    public static FrameworkManager register(ProtocolHandle handle) {
+        getHandleFactory().register(handle); return instance;
     }
 
     /**
@@ -153,7 +170,7 @@ public class FrameworkManager {
      * @return
      */
     public static <T extends ServerComponent> T getTcpComponent(Integer port) {
-        return (T) getFrameworkManager().getComponentFactory().get(PortType.Tcp, port);
+        return (T) getComponentFactory().get(PortType.Tcp, port);
     }
 
     /**
@@ -163,7 +180,7 @@ public class FrameworkManager {
      * @return
      */
     public static <T extends ServerComponent> T getUdpComponent(Integer port) {
-        return (T) getFrameworkManager().getComponentFactory().get(PortType.Udp, port);
+        return (T) getComponentFactory().get(PortType.Udp, port);
     }
 
     /**
@@ -173,7 +190,7 @@ public class FrameworkManager {
      * @return
      */
     public static <T extends FrameworkComponent> T getComponent(Class<? extends Message> messageClass) {
-        return (T) getFrameworkManager().getComponentFactory().get(messageClass);
+        return (T) getComponentFactory().get(messageClass);
     }
 
     /**
@@ -183,7 +200,7 @@ public class FrameworkManager {
      * @return
      */
     public static <T extends ServerComponent> T getServerComponent(Class<? extends ServerMessage> messageClass) {
-        return (T) getFrameworkManager().getComponentFactory().get(messageClass);
+        return (T) getComponentFactory().get(messageClass);
     }
 
     /**
@@ -193,7 +210,7 @@ public class FrameworkManager {
      * @return
      */
     public static <T extends ClientComponent> T getClientComponent(Class<? extends ClientMessage> messageClass) {
-        return (T) getFrameworkManager().getComponentFactory().get(messageClass);
+        return (T) getComponentFactory().get(messageClass);
     }
 
 
@@ -245,7 +262,7 @@ public class FrameworkManager {
      * @return
      */
     public static ProtocolHandle getProtocolHandle(Class<? extends Protocol> clazz) {
-        return instance.handleFactory.getHandle(clazz);
+        return getHandleFactory().getHandle(clazz);
     }
 
     /**
@@ -275,7 +292,7 @@ public class FrameworkManager {
      * @return
      */
     public static int getTcp() {
-        return instance.componentFactory.servers()
+        return getComponentFactory().servers()
                 .stream()
                 .filter(item -> item.getDeviceManager() instanceof ChannelManager)
                 .map(item -> ((ChannelManager) item.getDeviceManager()).size())
@@ -299,11 +316,11 @@ public class FrameworkManager {
         this.listeners.add(listener);
     }
 
-    public ComponentFactory getComponentFactory() {
+    public static ComponentFactory getComponentFactory() {
         return componentFactory;
     }
 
-    public ProtocolHandleFactory getHandleFactory() {
+    public static ProtocolHandleFactory getHandleFactory() {
         return handleFactory;
     }
 
@@ -311,7 +328,7 @@ public class FrameworkManager {
         return timeoutManager;
     }
 
-    public class Register {
+    public static class Register {
 
         private FrameworkComponent component;
 
@@ -324,7 +341,7 @@ public class FrameworkManager {
         }
     }
 
-    public class Close {
+    public static class Close {
 
         private FrameworkComponent component;
         private Set<? extends ProtocolHandle> handles;

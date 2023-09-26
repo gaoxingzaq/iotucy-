@@ -75,26 +75,32 @@ public abstract class AbstractProtocol<M extends Message> implements Protocol {
         return "";
     }
 
+    @Override
     public AbstractProtocol addParam(String key, Object value){
-        if(CollectionUtil.isEmpty(param))
+        if(CollectionUtil.isEmpty(param)) {
             param = new HashMap<>();
+        }
 
         param.put(key, value);
 
         return this;
     }
 
+    @Override
     public AbstractProtocol removeParam(String key){
-        if(CollectionUtil.isEmpty(param))
+        if(CollectionUtil.isEmpty(param)) {
             return this;
+        }
 
         param.remove(key);
         return this;
     }
 
+    @Override
     public Object getParam(String key){
-        if(CollectionUtil.isEmpty(param))
+        if(CollectionUtil.isEmpty(param)) {
             return null;
+        }
 
         return param.get(key);
     }

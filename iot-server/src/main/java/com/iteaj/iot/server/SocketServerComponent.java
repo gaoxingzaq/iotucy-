@@ -168,6 +168,7 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
         return this.writeAndFlush(equipCode, protocol, null);
     }
 
+    @Override
     public SocketDeviceManager getDeviceManager() {
         return this.deviceManager;
     }
@@ -176,6 +177,7 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
      * 创建协议工厂
      * @return
      */
+    @Override
     public IotProtocolFactory protocolFactory() {
         return this;
     }
@@ -310,6 +312,7 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
         }
     }
 
+    @Override
     public boolean isStart() {
         return start;
     }

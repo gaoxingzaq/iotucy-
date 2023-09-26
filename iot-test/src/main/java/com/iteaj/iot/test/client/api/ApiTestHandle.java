@@ -33,18 +33,16 @@ public class ApiTestHandle implements IotTestHandle {
         ServerComponent serverComponent = FrameworkManager.getServerComponent(ApiTestServerMessage.class);
         if(serverComponent != null) {
             // 组件注册测试
-            FrameworkManager.getInstance()
-                    .register(new ApiTestClientComponent(connectProperties))
-                    .start();
+            FrameworkManager.register(new ApiTestClientComponent(connectProperties)).start();
 
             try {
                 new ApiStopTestProtocol().timeout(8000).request(protocol -> {
                     if(protocol.getExecStatus() == ExecStatus.success) {
                         logger.info(LOGGER_API_DESC, "FrameworkManager", "register(FrameworkComponent) + start", "通过");
-                        boolean close = FrameworkManager.getInstance().stop(ApiTestClientMessage.class);
+                        boolean close = FrameworkManager.stop(ApiTestClientMessage.class);
                         if(close) {
                             IotThreadManager.instance().getExecutorService().schedule(() -> {
-                                FrameworkManager.getInstance().start(ApiTestClientMessage.class);
+                                FrameworkManager.start(ApiTestClientMessage.class);
 
                                 // 组件关闭测试
                                 new ApiCloseTestProtocol().request(protocol1 -> {

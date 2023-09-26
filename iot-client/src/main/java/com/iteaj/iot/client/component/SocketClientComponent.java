@@ -256,6 +256,7 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
      * @param config
      * @return
      */
+    @Override
     public abstract SocketClient createNewClient(ClientConnectProperties config);
 
     /**
@@ -322,6 +323,7 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
         return new ProtocolTimeoutStorage(getName());
     }
 
+    @Override
     public ClientConnectProperties getConfig() {
         return config;
     }
@@ -330,6 +332,7 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
         this.config = config;
     }
 
+    @Override
     public boolean isStart() {
         return start;
     }

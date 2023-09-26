@@ -50,6 +50,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
      * 构建请求报文
      * @return
      */
+    @Override
     public ServerInitiativeProtocol buildRequestMessage() {
         try {
             this.requestMessage = this.doBuildRequestMessage();
