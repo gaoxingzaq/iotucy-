@@ -28,22 +28,27 @@ public abstract class MqttClientComponent<M extends MqttClientMessage> extends T
     private Logger logger = LoggerFactory.getLogger(MqttClientComponent.class);
     private MessagePublishListener publishListener = MessagePublishListener.LOGGER_LISTENER;
 
-    public MqttClientComponent() { }
+    public MqttClientComponent() {
+        this.setInterceptor(MqttDecoderInterceptor.DEFAULT);
+    }
 
     /**
      * @param config 默认客户端配置
      */
     public MqttClientComponent(MqttConnectProperties config) {
         super(config);
+        this.setInterceptor(MqttDecoderInterceptor.DEFAULT);
     }
 
     public MqttClientComponent(MqttConnectProperties config, MultiClientManager clientManager) {
         super(config, clientManager);
+        this.setInterceptor(MqttDecoderInterceptor.DEFAULT);
     }
 
     public MqttClientComponent(ClientConnectProperties config, MultiClientManager clientManager, MessagePublishListener publishListener) {
         super(config, clientManager);
         this.publishListener = publishListener;
+        this.setInterceptor(MqttDecoderInterceptor.DEFAULT);
     }
 
     /**

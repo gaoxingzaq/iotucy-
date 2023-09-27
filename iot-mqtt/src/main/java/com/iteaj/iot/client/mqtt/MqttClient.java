@@ -73,13 +73,7 @@ public class MqttClient extends TcpSocketClient implements
      */
     @Override
     protected void doInitChannel(Channel channel) {
-        if(getConfig().getReaderIdleTime() > 0 || getConfig().getReaderIdleTime() > 0
-                || getConfig().getAllIdleTime() > 0) {
-            // 心跳处理
-            channel.pipeline().addLast(new IdleStateHandler(getConfig().getReaderIdleTime()
-                    , getConfig().getWriterIdleTime(), getConfig().getAllIdleTime(), TimeUnit.SECONDS));
-        }
-
+        super.doInitChannel(channel);
         channel.pipeline().addAfter(CLIENT_DECODER_HANDLER, "MqttMessageToClientMessageHandler", this);
     }
 
@@ -303,12 +297,7 @@ public class MqttClient extends TcpSocketClient implements
 
     @Override
     public void userEventTriggered(ChannelHandlerContext ctx, Object evt) throws Exception {
-        if(evt instanceof IdleStateEvent) {
-            // 发送Ping请求
-            ctx.channel().writeAndFlush(MqttMessage.PINGREQ);
-        } else {
-            ctx.fireUserEventTriggered(evt);
-        }
+        ctx.fireUserEventTriggered(evt);
     }
 
     @Override

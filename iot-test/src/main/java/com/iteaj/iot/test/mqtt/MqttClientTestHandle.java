@@ -5,12 +5,16 @@ import cn.hutool.json.JSONUtil;
 import com.iteaj.iot.IotThreadManager;
 import com.iteaj.iot.client.ClientProtocolHandle;
 import com.iteaj.iot.client.mqtt.MqttClient;
+import com.iteaj.iot.client.mqtt.MqttDecoderInterceptor;
 import com.iteaj.iot.client.mqtt.impl.*;
+import com.iteaj.iot.codec.filter.DecoderInterceptor;
 import com.iteaj.iot.test.IotTestHandle;
 import com.iteaj.iot.test.IotTestProperties;
 import com.iteaj.iot.test.TestConst;
+import io.netty.handler.codec.mqtt.MqttMessage;
 import io.netty.handler.codec.mqtt.MqttQoS;
 import io.netty.handler.codec.mqtt.MqttTopicSubscription;
+import io.netty.handler.timeout.IdleState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -31,8 +35,6 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
 
     @Autowired
     private IotTestProperties properties;
-    @Autowired
-    private MqttClientTestComponent component;
     @Autowired(required = false)
     private DefaultMqttComponent defaultMqttComponent;
     private Logger logger = LoggerFactory.getLogger(getClass());
@@ -51,7 +53,18 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
     public void start() throws Exception{
         IotTestProperties.TestMqttConnectProperties config = properties.getMqtt();
 
+        long ReaderIdleTime = 36;
         if(defaultMqttComponent != null) {
+            defaultMqttComponent.setInterceptor(new MqttDecoderInterceptor() {
+
+                @Override
+                public Object idle(String deviceSn, IdleState state) {
+                    logger.info(TestConst.LOGGER_PROTOCOL_FUNC_DESC, defaultMqttComponent.getName()
+                            , "MqttDecoderInterceptor.idle()", deviceSn, "通过");
+                    return MqttDecoderInterceptor.super.idle(deviceSn, state);
+                }
+            });
+
             final ScheduledFuture<?>[] schedule = new ScheduledFuture<?>[1];
             String subscriptionClientId = "Iot:Client:Listener";
             defaultMqttComponent.createNewClientAndConnect(new DefaultMqttConnectProperties(config.getHost()
@@ -114,6 +127,7 @@ public class MqttClientTestHandle implements ClientProtocolHandle<MqttPublishTes
         willTopicConfig.setWillRetain(false); // 不保留的遗嘱
         willTopicConfig.setWillQos(MqttQoS.AT_LEAST_ONCE);
         willTopicConfig.setWillMessage("{\"retain\": false}"); // 不保留遗嘱测试
+        willTopicConfig.setReaderIdleTime(ReaderIdleTime); // 做idleTime测试
         MqttClient retainWillClient = defaultMqttComponent.createNewClientAndConnect(willTopicConfig);
 
         DefaultMqttConnectProperties willRetainTopicConfig = new DefaultMqttConnectProperties("WillTopicByRetain", null);

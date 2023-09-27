@@ -6,6 +6,7 @@ import com.iteaj.iot.*;
 import com.iteaj.iot.codec.SocketMessageDecoder;
 import com.iteaj.iot.codec.filter.CombinedInterceptor;
 import com.iteaj.iot.codec.filter.Interceptor;
+import com.iteaj.iot.codec.filter.RegisterParams;
 import com.iteaj.iot.config.ConnectProperties;
 import com.iteaj.iot.server.protocol.ClientInitiativeProtocol;
 import io.netty.bootstrap.AbstractBootstrap;
@@ -27,7 +28,7 @@ import static com.iteaj.iot.CoreConst.COMPONENT;
  * 用来封装需要监听在TCP端口的设备的所需要的服务端组件
  */
 public abstract class SocketServerComponent<M extends ServerMessage, R extends ReferenceCounted> extends SocketProtocolFactory<M>
-        implements ServerComponent, IotSocketServer, SocketMessageDecoder<R> {
+        implements ServerComponent, IotSocketServer, SocketMessageDecoder<R>, CombinedInterceptor {
 
     /**
      * 是否启用
@@ -210,6 +211,11 @@ public abstract class SocketServerComponent<M extends ServerMessage, R extends R
     @Override
     public boolean isActivation(Channel channel, FrameworkComponent component) {
         return getInterceptor().isActivation(channel, component);
+    }
+
+    @Override
+    public Message.MessageHead register(Message.MessageHead head, RegisterParams params) {
+        return getInterceptor().register(head, params);
     }
 
     @Override

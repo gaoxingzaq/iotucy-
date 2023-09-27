@@ -142,6 +142,7 @@ public abstract class ServerInitiativeProtocol<M extends ServerMessage> extends
                         this.setExecStatus(ExecStatus.offline);
                     }
                 } else {
+                    // https://gitee.com/iteaj/iot/issues/I7V94U
                     this.setExecStatus(ExecStatus.offline);
                 }
 

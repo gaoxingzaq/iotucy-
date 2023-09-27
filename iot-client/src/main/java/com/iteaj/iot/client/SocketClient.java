@@ -167,14 +167,10 @@ public abstract class SocketClient implements IotClient {
                 if(this.reconnectSchedule != null && !this.reconnectSchedule.isDone()) {
                     this.reconnectSchedule.cancel(true);
                 }
-
-                if(logger.isDebugEnabled()) {
-                    logger.debug("客户端({}) 断开客户端(成功) - 远程地址：{}", getName(), getConfig());
-                }
             } else {
                 // 断开失败
                 this.channel.attr(CLIENT_CLOSED_NORMAL).set(Boolean.FALSE);
-                logger.error("客户端({}) 断开客户端(失败) - 远程地址：{}", getName(), getConfig(), future.cause());
+                logger.error("客户端断线({}) disconnect(失败) - 客户端标识：{}", getName(), getConfig(), future.cause());
             }
         });
     }
@@ -182,6 +178,7 @@ public abstract class SocketClient implements IotClient {
     /**
      * 关闭连接 并且移除客户端
      */
+    @Override
     public ChannelFuture close() {
         this.channel.attr(CLIENT_CLOSED_NORMAL).set(Boolean.TRUE);
         return this.channel.close().addListener(future -> {
@@ -192,13 +189,10 @@ public abstract class SocketClient implements IotClient {
                 }
 
                 getClientComponent().removeClient(getConfig()); // 移除客户端处理
-                if(logger.isDebugEnabled()) {
-                    logger.debug("客户端({}) 关闭客户端(成功) - 远程地址：{}", getName(), getConfig());
-                }
             } else {
                 // 断开失败
-                this.channel.attr(CLIENT_CLOSED_NORMAL).set(Boolean.FALSE);
-                logger.error("客户端({}) 关闭客户端(失败) - 远程地址：{}", getName(), getConfig(), future.cause());
+                this.channel.attr(CLIENT_CLOSED_NORMAL).set(null);
+                logger.error("客户端正常关闭({}) 关闭失败 - 客户端标识：{}", getName(), getConfig(), future.cause());
             }
         });
     }
@@ -221,6 +215,7 @@ public abstract class SocketClient implements IotClient {
      * 连接配置
      * @return
      */
+    @Override
     public ClientConnectProperties getConfig() {
         return this.config;
     }

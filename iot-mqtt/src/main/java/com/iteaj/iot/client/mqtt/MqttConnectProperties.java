@@ -103,8 +103,11 @@ public class MqttConnectProperties extends ClientConnectProperties {
             , String localHost, Integer localPort, String clientId) {
         super(remoteHost, remotePort, localHost, localPort, clientId);
         this.clientId = clientId;
-        // keepAlive 默认5分钟检测一次
-        this.keepAlive = 5 * 60;
+        // keepAlive 默认30分钟检测一次
+        this.keepAlive = 30 * 60;
+
+        // 默认读60秒空闲发送Ping请求
+        this.setReaderIdleTime(60);
         if(StrUtil.isBlank(this.clientId)) {
             throw new MqttClientException("clientId不能为空");
         }

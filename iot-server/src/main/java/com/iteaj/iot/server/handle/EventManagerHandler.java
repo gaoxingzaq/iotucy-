@@ -87,14 +87,13 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
             ChannelManager deviceManager = (ChannelManager)component.getDeviceManager();
 
             // 先注册设备编号
-            CombinedInterceptor filter = component.getInterceptor();
-            Message.MessageHead messageHead = filter.register(msg.getHead()
+            Message.MessageHead messageHead = component.register(msg.getHead()
                     , new RegisterParams(msg, ctx.channel(), component));
 
             equipCode = messageHead.getEquipCode();
             if(equipCode != null) {
                 StatusEvent statusEvent = null;
-                synchronized (component) {
+                synchronized (component) { //todo 是否去掉同步处理
                     // 注册设备编号到对应的Channel
                     Object ifAbsent = ctx.channel().attr(CoreConst.EQUIP_CODE).setIfAbsent(equipCode);
                     if(ifAbsent == null) { // 注册成功
@@ -187,7 +186,7 @@ public class EventManagerHandler extends SimpleChannelInboundHandler<UnParseBody
                 InetSocketAddress remoteAddress = (InetSocketAddress) ctx.channel().remoteAddress();
                 // 设备因为连接重复从而导致的关闭
                 Boolean aBoolean = ctx.channel().attr(CoreConst.CLIENT_OVERRIDE_CLOSED).get();
-                if(aBoolean == Boolean.TRUE) {
+                if(Boolean.TRUE.equals(aBoolean)) {
                     if(logger.isWarnEnabled()) {
                         logger.warn("客户端断线({}) 客户端已存在 - 客户端编号: {} - 客户端地址: {}", serverComponent.getName(), equipCode, remoteAddress);
                     }

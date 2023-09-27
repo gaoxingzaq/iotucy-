@@ -74,7 +74,7 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
             if (protocol instanceof BusinessAction) {
                 // 执行业务, 阻塞太长的业务需要自行处理, 否则将影响并发量
                 final AbstractProtocol response = ((BusinessAction) protocol)
-                        .exec(FrameworkManager.getInstance().getHandleFactory());
+                        .exec(FrameworkManager.getHandleFactory());
 
                 // 响应给服务端
                 if (response != null) {
@@ -124,8 +124,27 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
         if (client instanceof SocketClient) {
             Attribute<Boolean> attr = ctx.channel().attr(CoreConst.CLIENT_CLOSED_NORMAL);
             // 如果是调用了disconnect或者close接口导致的断线则不进行重连
-            if(attr.get() != Boolean.TRUE) {
+            if(Boolean.TRUE.equals(attr.get())) {
+                if(logger.isDebugEnabled()) {
+                    logger.debug("客户端正常关闭({}) disconnect/close - 客户端：{} - 远程地址: /{}:{}"
+                            , clientComponent.getName(), config, config.getHost(), config.getPort());
+                }
+
                 ((SocketClient) client).reconnection();
+            }
+
+            /**
+             * 如果是超过设置的空闲时间断开
+             * @see ClientConnectProperties#getAllIdleTime()
+             * @see ClientConnectProperties#getReaderIdleTime()
+             * @see ClientConnectProperties#getWriterIdleTime()
+             */
+            Long timeout = ctx.channel().attr(CoreConst.CLIENT_TIMEOUT_CLOSED).get();
+            if(timeout != null) {
+                if(logger.isWarnEnabled()) {
+                    logger.warn("客户端异常关闭({}) 读写超时({}s) - 客户端: {} - 远程地址: /{}:{}"
+                            , clientComponent.getName(), timeout, config, config.getHost(), config.getPort());
+                }
             }
 
             // 发布掉线事件

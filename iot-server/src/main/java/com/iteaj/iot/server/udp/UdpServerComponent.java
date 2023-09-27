@@ -35,6 +35,7 @@ public abstract class UdpServerComponent<M extends UdpServerMessage> extends Soc
         return super.decodes(ctx, in);
     }
 
+    @Override
     public AbstractBootstrap initParentChannel() {
         return initOptions(new Bootstrap()
                 .group(IotThreadManager.instance().getWorkerGroup())

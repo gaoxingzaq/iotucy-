@@ -43,6 +43,7 @@ public abstract class TcpServerComponent<M extends ServerMessage> extends Socket
      * 初始化父Channel
      * @return
      */
+    @Override
     protected ServerBootstrap initParentChannel() {
         IotThreadManager threadManager = IotThreadManager.instance();
         return configOptions(new ServerBootstrap()

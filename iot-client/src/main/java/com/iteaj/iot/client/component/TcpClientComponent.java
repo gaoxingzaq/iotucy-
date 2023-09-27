@@ -1,10 +1,9 @@
 package com.iteaj.iot.client.component;
 
 import com.iteaj.iot.client.ClientConnectProperties;
-import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.ClientMessage;
 import com.iteaj.iot.client.MultiClientManager;
-import com.iteaj.iot.config.ConnectProperties;
+import com.iteaj.iot.client.TcpSocketClient;
 import io.netty.buffer.ByteBuf;
 
 public abstract class TcpClientComponent<M extends ClientMessage> extends SocketClientComponent<M, ByteBuf> {
@@ -24,4 +23,5 @@ public abstract class TcpClientComponent<M extends ClientMessage> extends Socket
 
     @Override
     public abstract TcpSocketClient createNewClient(ClientConnectProperties config);
+
 }
