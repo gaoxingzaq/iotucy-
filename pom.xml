@@ -54,7 +54,7 @@
     </modules>
 
     <properties>
-        <reversion>3.0.2</reversion>
+        <reversion>3.0.3</reversion>
         <java.version>1.8</java.version>
         <taos.version>3.0.3</taos.version>
         <hutool.version>5.7.18</hutool.version>

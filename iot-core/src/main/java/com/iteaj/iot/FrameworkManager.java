@@ -305,7 +305,7 @@ public class FrameworkManager {
      * @return
      */
     public static int getUseTcp() {
-        return instance.componentFactory.servers()
+        return getComponentFactory().servers()
                 .stream()
                 .filter(item -> item.getDeviceManager() instanceof ChannelManager)
                 .map(item -> item.getDeviceManager().useSize())
