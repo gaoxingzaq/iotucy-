@@ -26,7 +26,7 @@ public interface MultiStageConnect {
     MultiStageConnect setConnectFinishedFlag(ChannelPromise promise);
 
     default ChannelPromise setSuccess() {
-        this.getChannel().attr(CONN_INIT_FLAG).set(true);
+        this.getChannel().attr(CONN_INIT_FLAG).set(Boolean.TRUE);
         final ChannelPromise channelPromise = getConnectFinishedFlag();
         if(channelPromise != null) {
             this.setConnectFinishedFlag(null);
@@ -60,46 +60,60 @@ public interface MultiStageConnect {
 
         // 连接未初始化或者没有激活
         if(this.getChannel() == null || !this.getChannel().isActive()) {
-            ChannelFuture connect = this.doConnect((Consumer<ChannelFuture>) consumer, timeout);
-            final ChannelPromise returnPromise = connect.channel().newPromise();
-            connect.addListener(future -> {
-                Attribute<Boolean> attr = connect.channel().attr(CONN_INIT_FLAG);
-                if(future.isSuccess()) {
-                    if(attr.get() == null) {
-
-                        /**
-                         * @see #connAck(MqttConnAckMessage, ChannelHandlerContext) 改变{@code #writeable}状态
-                         * mqtt在连接之后还不能直接发布报文(会导致mqtt服务器主动断开连接), 需要等待服务端ConnAck
-                         */
-                        if(attr.get() == null && this.getConnectFinishedFlag() == null) {
-                            long ackTimeout = timeout == 0 ? 3000 : timeout;
-                            synchronized (this) {
-                                if(attr.get() == null && this.getConnectFinishedFlag() == null) {
-                                    this.setConnectFinishedFlag(returnPromise); // 用来标记此连接未初始化
-                                    connect.channel().eventLoop().schedule(() -> {
-                                        if(attr.get() == null) { // 初始化失败
-                                            this.setFailure(new TimeoutException("连接初始化超时("+ackTimeout+"ms)"));
-                                        }
-                                    }, ackTimeout, TimeUnit.MILLISECONDS);
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    returnPromise.setFailure(future.cause());
+            long ackTimeout = timeout == 0 ? 3000 : timeout;
+            synchronized (this) {
+                // 说明此客户端已经发起了连接但是还没有完成整个初始化
+                if(this.getConnectFinishedFlag() != null) {
+                    return this.getConnectFinishedFlag();
                 }
-            });
 
-            return returnPromise;
+                // 连接已经建立并且已经初始化完成
+                if(this.getChannel() != null && Boolean.TRUE.equals(this.getChannel().attr(CONN_INIT_FLAG).get())) {
+                    return this.getChannel().newSucceededFuture();
+                }
+
+                // 连接不存在或者已经断开 重新建立一个连接
+                ChannelFuture connect = this.doConnect((Consumer<ChannelFuture>) consumer, timeout);
+                final ChannelPromise returnPromise = connect.channel().newPromise();
+
+                try {
+                    if (!connect.await(ackTimeout, TimeUnit.MILLISECONDS)) {// socket连接失败
+                        return returnPromise.setFailure(new TimeoutException("连接超时[" + ackTimeout + "]"));
+                    }
+                } catch (InterruptedException e) {
+                    return returnPromise.setFailure(e);
+                }
+
+                Attribute<Boolean> attr = connect.channel().attr(CONN_INIT_FLAG);
+                if(connect.isSuccess()) { // socket连接成功
+                    // 如果连接成功先校验是否初始化完成
+                    if(!Boolean.TRUE.equals(attr.get())) { // 还未初始化完成
+                        this.setConnectFinishedFlag(returnPromise); // 用来标记此连接未初始化
+                        // 在指定时间段内没有初始化完成表示初始化失败
+                        connect.channel().eventLoop().schedule(() -> {
+                            if(attr.get() == null) { // 初始化失败
+                                this.setFailure(new TimeoutException("连接初始化超时("+ackTimeout+"ms)"));
+                            }
+                        }, ackTimeout, TimeUnit.MILLISECONDS);
+                    } else { // 已经初始化完成
+                        return returnPromise.setSuccess();
+                    }
+                } else { // 连接失败
+                    return returnPromise.setFailure(connect.cause());
+                }
+
+                return returnPromise;
+            }
+
         } else {
             Attribute<Boolean> attr = this.getChannel().attr(CONN_INIT_FLAG);
-            if(attr.get() != null) { // 说明已经完成初始化
+            if(Boolean.TRUE.equals(attr.get())) { // 说明已经完成初始化
                 return this.getChannel().newSucceededFuture();
             } else { // 未初始化完成
                 final ChannelPromise promise = getConnectFinishedFlag();
                 if(promise != null) {
                     return promise;
-                } else if(attr.get() != null) { // 已经完成且成功
+                } else if(Boolean.TRUE.equals(attr.get())) { // 已经完成且成功
                     return this.getChannel().newSucceededFuture();
                 } else { // 已经完成但是失败了
                     return this.getChannel().newFailedFuture(new ClientProtocolException("初始化失败"));
