@@ -23,6 +23,7 @@ public abstract class ClientInitiativeSyncProtocol<C extends ClientMessage> exte
     /**
      * 平台主动向外发起请求
      */
+    @Override
     protected void sendRequest() throws ProtocolException {
         try {
             // 构建请求报文

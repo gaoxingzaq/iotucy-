@@ -274,7 +274,8 @@ public class FrameworkManager {
         if(getInstance().deviceManagerFactory == null) {
             synchronized (getInstance()) {
                 if(getInstance().deviceManagerFactory == null) {
-                    List<DeviceManagerFactory> factories = ServiceLoaderUtil.loadList(DeviceManagerFactory.class, FrameworkManager.class.getClassLoader());
+                    List<DeviceManagerFactory> factories = ServiceLoaderUtil
+                            .loadList(DeviceManagerFactory.class, FrameworkManager.class.getClassLoader());
                     if(CollectionUtil.isNotEmpty(factories)) {
                         getInstance().deviceManagerFactory = factories.get(factories.size() - 1);
                     } else {

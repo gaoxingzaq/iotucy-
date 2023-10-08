@@ -111,7 +111,7 @@ public abstract class SocketClient implements IotClient {
     public ChannelFuture connect(Consumer<?> consumer, long timeout) {
         try {
             // 只有在未激活的情况下才进行连接
-            if(this.getChannel() == null || !this.getChannel().isActive()) {
+            if(!isConnect()) {
                 return this.doConnect(consumer == null ? (future) -> {
                     if(future.isSuccess()) {
                         this.reconnectTimes = 0; // 恢复重连次数计数
@@ -276,8 +276,16 @@ public abstract class SocketClient implements IotClient {
         return this.writeAndFlush(clientProtocol, null);
     }
 
+    /**
+     * 是否已经连接
+     * @return
+     */
+    protected boolean isConnect() {
+        return this.getChannel() != null && this.getChannel().isActive();
+    }
+
     public ChannelFuture writeAndFlush(Object msg, Object... args) {
-        if(this.getChannel() == null || !this.getChannel().isActive()) {
+        if(!isConnect()) {
             try {
                 // 尝试重连, 并且等待
                 return connect((arg) -> {
@@ -344,6 +352,7 @@ public abstract class SocketClient implements IotClient {
         return new ClientProtocolEncoder(getClientComponent());
     }
 
+    @Override
     public SocketClientComponent getClientComponent() {
         return clientComponent;
     }

@@ -3,12 +3,15 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <parent>
-        <artifactId>iot</artifactId>
-        <groupId>com.iteaj</groupId>
-        <version>${reversion}</version>
+        <version>2.7.2</version>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
     </parent>
+
     <modelVersion>4.0.0</modelVersion>
 
+    <version>3.0.3</version>
+    <groupId>com.iteaj</groupId>
     <artifactId>iot-test</artifactId>
     <description>iot框架并发测试模块</description>
 
@@ -78,9 +81,9 @@
         </dependency>
 
         <dependency>
+            <version>5.7.18</version>
             <groupId>cn.hutool</groupId>
             <artifactId>hutool-json</artifactId>
-            <version>${hutool.version}</version>
         </dependency>
 
         <dependency>
@@ -113,20 +116,8 @@
                     <plugin>
                         <groupId>org.springframework.boot</groupId>
                         <artifactId>spring-boot-maven-plugin</artifactId>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-        <profile>
-            <id>release</id>
-            <build>
-                <plugins>
-                    <plugin>
-                        <version>2.8.2</version>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-deploy-plugin</artifactId>
                         <configuration>
-                            <skip>true</skip>
+                            <mainClass>com.iteaj.iot.test.IotTestApplication</mainClass>
                         </configuration>
                     </plugin>
                 </plugins>

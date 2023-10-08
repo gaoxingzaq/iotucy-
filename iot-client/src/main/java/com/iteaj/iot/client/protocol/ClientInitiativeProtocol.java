@@ -355,6 +355,7 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
         return this;
     }
 
+    @Override
     protected String getMessageId() {
         ClientMessage message = requestMessage();
         return message.getMessageId();

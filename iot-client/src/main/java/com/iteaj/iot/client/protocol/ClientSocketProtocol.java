@@ -49,6 +49,7 @@ public abstract class ClientSocketProtocol<C extends ClientMessage> extends Abst
      * 返回客户端
      * @return
      */
+    @Override
     public SocketClient getIotClient() {
         ClientComponent clientComponent = FrameworkManager.getClientComponent(this.getMessageClass());
         if(clientComponent instanceof SingleTcpClientComponent && getClientKey() != null) {
