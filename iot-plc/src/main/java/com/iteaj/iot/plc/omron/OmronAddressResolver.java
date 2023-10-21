@@ -1,5 +1,6 @@
 package com.iteaj.iot.plc.omron;
 
+import com.iteaj.iot.plc.PLCUtils;
 import com.iteaj.iot.plc.PlcAddressResolver;
 import com.iteaj.iot.plc.PlcException;
 
@@ -49,7 +50,9 @@ public class OmronAddressResolver extends PlcAddressResolver {
         String[] splits = address.split("\\.");
         int addr = Integer.parseInt(splits[0]) * 16;
         // 包含位的情况，例如 D100.F
-//        if (splits.length > 1) addr += HslHelper.CalculateBitStartIndex(splits[1]);
+        if (splits.length > 1) {
+            addr += PLCUtils.calculateBitStartIndex(splits[1]);
+        }
         return addr;
     }
 

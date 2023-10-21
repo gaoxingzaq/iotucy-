@@ -1,7 +1,5 @@
 package com.iteaj.iot.plc;
 
-import com.iteaj.iot.plc.siemens.AddressType;
-
 public class WriteAddress {
 
     /**

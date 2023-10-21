@@ -1,4 +1,4 @@
-package com.iteaj.iot.plc.siemens;
+package com.iteaj.iot.plc;
 
 public enum AddressType {
 
@@ -14,4 +14,5 @@ public enum AddressType {
     public byte getType() {
         return type;
     }
+
 }

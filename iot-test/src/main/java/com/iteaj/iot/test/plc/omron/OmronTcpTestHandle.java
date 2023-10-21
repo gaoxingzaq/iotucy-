@@ -2,16 +2,15 @@ package com.iteaj.iot.test.plc.omron;
 
 import cn.hutool.core.util.RandomUtil;
 import com.iteaj.iot.client.ClientProtocolHandle;
+import com.iteaj.iot.plc.ReadAddress;
 import com.iteaj.iot.plc.omron.OmronTcpProtocol;
 import com.iteaj.iot.test.IotTestHandle;
 import com.iteaj.iot.test.plc.TestPlcUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 import java.math.RoundingMode;
-import java.time.Instant;
+import java.util.Arrays;
 import java.util.concurrent.TimeUnit;
 
 public class OmronTcpTestHandle implements ClientProtocolHandle<OmronTcpProtocol>, IotTestHandle {
@@ -29,6 +28,7 @@ public class OmronTcpTestHandle implements ClientProtocolHandle<OmronTcpProtocol
         System.out.println("--------------------------------------- 开始欧姆龙PLC测试 ------------------------------------------");
         boolean randomBool = RandomUtil.randomInt(0, 2) == 0 ? false : true;
         new OmronTcpProtocol().write("D1.1", randomBool);
+
         Boolean aBoolean = new OmronTcpProtocol().readBool("D1.1");
         logger.info("布尔读写测试 地址：{} - 写值：{} - 读值：{} - 测试状态：{}", "D1.1", randomBool, aBoolean, randomBool == aBoolean);
 
@@ -100,9 +100,8 @@ public class OmronTcpTestHandle implements ClientProtocolHandle<OmronTcpProtocol
         double[] readDouble = new OmronTcpProtocol().readDouble("D250", (short) 2);
         logger.info("Double连续读写测试 地址：{} - 写值：{} - 读值：{} - 测试状态：{}", "D250", randomDoubles, readDouble, TestPlcUtils.arrayEquals(randomDoubles, readDouble));
 
-        Long d273 = new OmronTcpProtocol().readUInt32("D273");
-        Long d274 = new OmronTcpProtocol().readUInt32("D274");
-        int[] d263s = new OmronTcpProtocol().readUInt16("D263", (short) 3);
+        System.out.println("------------------------------------- 欧姆龙PLC批量区域块读写测试 ----------------------------------------");
+        new OmronTcpProtocol().batchRead(Arrays.asList(ReadAddress.buildShortRead("D300")));
 
         System.out.println("------------------------------- 欧姆龙PLC总测试时间：" + (System.currentTimeMillis() - currentTimeMillis) + " (ms) ---------------------------------");
         TimeUnit.SECONDS.sleep(2);

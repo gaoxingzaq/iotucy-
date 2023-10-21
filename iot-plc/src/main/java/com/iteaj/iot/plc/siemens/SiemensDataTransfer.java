@@ -17,6 +17,11 @@ public class SiemensDataTransfer extends ReverseDataTransfer {
     }
 
     @Override
+    public byte[] byte2Transform(byte[] data, int offset) {
+        return data;
+    }
+
+    @Override
     public byte[] byte4Transform(byte[] data, int offset) {
         return data;
     }

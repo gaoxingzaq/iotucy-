@@ -16,6 +16,14 @@ public class OmronDataTransfer extends DefaultDataTransfer {
     }
 
     @Override
+    public byte[] byte2Transform(byte[] data, int offset) {
+        byte[] buffer = new byte[2];
+        buffer[0] = data[offset + 1];
+        buffer[1] = data[offset + 0];
+        return buffer;
+    }
+
+    @Override
     public byte[] byte4Transform(byte[] data, int offset) {
         byte[] buffer = new byte[4];
         buffer[0] = data[offset + 1];

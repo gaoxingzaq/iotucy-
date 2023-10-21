@@ -30,6 +30,8 @@ public interface DataTransfer {
 
     byte[] fromDouble(double value);
 
+    byte[] byte2Transform(byte[] data, int offset);
+
     /**
      * 四个字节的转换
      * @param data

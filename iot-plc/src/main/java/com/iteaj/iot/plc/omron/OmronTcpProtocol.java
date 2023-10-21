@@ -44,16 +44,19 @@ public class OmronTcpProtocol extends PlcClientProtocol<OmronMessage> {
 
         OmronMessageBody requestBody;
         if(this.getWriteAddress() == null) { // 读plc请求
-            requestBody = OmronMessageBody.buildReadRequestBody(this.getBatchAddress());
+            if(this.getBatchAddress().size() == 1) { // 读取一个地址
+                requestBody = OmronMessageBody.buildReadRequestBody(this.getBatchAddress().get(0));
+            } else { // 批量读取
+                requestBody = OmronMessageBody.buildReadRequestBody(this.getBatchAddress());
+            }
         } else { // 写plc请求
             requestBody = OmronMessageBody.buildWriteRequestBody(this.getWriteAddress());
         }
 
         OmronTcpClient iotClient = (OmronTcpClient) getIotClient();
         OmronConnectProperties config = iotClient.getConfig();
-        OmronMessageHeader requestHeader = new OmronMessageHeader();
-
-        requestHeader.buildRequestHeader(config.getSA1(), config.getDA1(), requestBody.getLength());
+        OmronMessageHeader requestHeader = new OmronMessageHeader()
+                .buildRequestHeader(config.getSA1(), config.getDA1(), requestBody.getLength());
         return new OmronMessage(requestHeader, requestBody);
     }
 
@@ -92,11 +95,6 @@ public class OmronTcpProtocol extends PlcClientProtocol<OmronMessage> {
         this.requestMessage = new OmronMessage(new OmronMessageHeader(fullMessage));
         this.sync(this.getTimeout()).request();
         return this.data;
-    }
-
-    @Override
-    public List<byte[]> batchRead(List<ReadAddress> batchAddress) {
-        throw new PlcException("[" +protocolType()+ "]不支持批量读取", PlcProtocolType.Omron);
     }
 
     /**

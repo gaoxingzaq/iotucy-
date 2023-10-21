@@ -1,7 +1,5 @@
 package com.iteaj.iot.plc;
 
-import com.iteaj.iot.plc.siemens.AddressType;
-
 public class ReadAddress {
 
     /**
@@ -18,6 +16,10 @@ public class ReadAddress {
      * 是否按位读取
      */
     private AddressType type;
+
+    protected ReadAddress(String address, AddressType type) {
+        this(address, (short) 0, type);
+    }
 
     protected ReadAddress(String address, short length, AddressType type) {
         this.type = type;
@@ -36,16 +38,21 @@ public class ReadAddress {
     /**
      * 以字节为读取单位
      * @param address M100, I100, Q100, DB1.100
-     * @param length 读取的长度
+     * @param length 读取的字节数
      * @return
      */
     public static ReadAddress buildByteRead(String address, short length) {
         return new ReadAddress(address, length, AddressType.Word);
     }
-//
-//    public static ReadAddress buildShortRead(String address) {
-//
-//    }
+
+    /**
+     * 读取short值
+     * @param address
+     * @return
+     */
+    public static ReadAddress buildShortRead(String address) {
+        return new ReadAddress(address, AddressType.Word);
+    }
 
     public short getLength() {
         if(this.type == AddressType.Bit) {

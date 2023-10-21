@@ -8,22 +8,22 @@ public abstract class DefaultDataTransfer implements DataTransfer {
 
     @Override
     public short toShort(byte[] bytes, int offset) {
-        return ByteUtil.bytesToShort(bytes, offset);
+        return ByteUtil.bytesToShort(byte2Transform(bytes, offset), 0);
     }
 
     @Override
     public byte[] fromShort(short value) {
-        return ByteUtil.getBytes(value);
+        return byte2Transform(ByteUtil.getBytes(value), 0);
     }
 
     @Override
     public int toUShort(byte[] bytes, int offset) {
-        return ByteUtil.bytesToUShort(bytes, offset);
+        return ByteUtil.bytesToUShort(byte2Transform(bytes, offset), 0);
     }
 
     @Override
     public byte[] fromUShort(short value) {
-        return ByteUtil.getBytesOfReverse(value);
+        return byte2Transform(ByteUtil.getBytesOfReverse(value), 0);
     }
 
     @Override

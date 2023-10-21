@@ -4,7 +4,6 @@ import cn.hutool.core.collection.CollectionUtil;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.protocol.ClientInitiativeSyncProtocol;
-import com.iteaj.iot.plc.siemens.AddressType;
 import com.iteaj.iot.utils.ByteUtil;
 
 import java.nio.charset.Charset;
@@ -19,7 +18,7 @@ import java.util.function.Function;
 public abstract class PlcClientProtocol<M extends PlcClientMessage> extends ClientInitiativeSyncProtocol<M> implements PlcReadWrite {
 
     /**
-     *  word的长度
+     *  字 在plc里面占用的寄存器长度
      */
     private int wordLength;
 
