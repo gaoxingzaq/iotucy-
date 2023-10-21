@@ -42,6 +42,10 @@ public class ReadAddress {
     public static ReadAddress buildByteRead(String address, short length) {
         return new ReadAddress(address, length, AddressType.Word);
     }
+//
+//    public static ReadAddress buildShortRead(String address) {
+//
+//    }
 
     public short getLength() {
         if(this.type == AddressType.Bit) {

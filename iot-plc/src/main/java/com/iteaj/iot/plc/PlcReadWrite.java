@@ -47,7 +47,9 @@ public interface PlcReadWrite {
      * 读取16位的有符号的整型数据<br />
      * @param address 起始地址
      */
-    Short readInt16(String address);
+    default Short readInt16(String address) {
+        return this.readInt16(address, (short) 1)[0];
+    }
 
     /**
      * 读取16位的有符号整型数组<br />
@@ -60,7 +62,9 @@ public interface PlcReadWrite {
      * 读取16位的无符号整型<br />
      * @param address 起始地址
      */
-    Integer readUInt16(String address);
+    default Integer readUInt16(String address) {
+        return this.readUInt16(address, (short) 1)[0];
+    }
 
     /**
      * 读取16位的无符号整型数组<br />
@@ -73,7 +77,9 @@ public interface PlcReadWrite {
      * 读取32位的有符号整型<br />
      * @param address 起始地址
      */
-    Integer readInt32(String address);
+    default Integer readInt32(String address) {
+        return this.readInt32(address, (short) 1)[0];
+    }
 
     /**
      * 读取32位有符号整型数组<br />
@@ -86,7 +92,9 @@ public interface PlcReadWrite {
      * 读取32位的无符号整型<br />
      * @param address 起始地址
      */
-    Long readUInt32(String address);
+    default Long readUInt32(String address) {
+        return this.readUInt32(address, (short) 1)[0];
+    }
 
     /**
      * 读取32位的无符号整型数组<br />
@@ -99,7 +107,9 @@ public interface PlcReadWrite {
      * 读取64位的有符号整型<br />
      * @param address 起始地址
      */
-    Long readInt64(String address);
+    default Long readInt64(String address) {
+        return this.readInt64(address, (short) 1)[0];
+    }
 
     /**
      * 读取64位的有符号整型数组<br />
@@ -112,7 +122,9 @@ public interface PlcReadWrite {
      * 读取单浮点数据<br />
      * @param address 起始地址
      */
-    Float readFloat(String address);
+    default Float readFloat(String address) {
+        return this.readFloat(address, (short) 1)[0];
+    }
 
     /**
      * 读取单浮点精度的数组<br />
@@ -125,7 +137,9 @@ public interface PlcReadWrite {
      * 读取双浮点的数据<br />
      * @param address 起始地址
      */
-    Double readDouble(String address);
+    default Double readDouble(String address) {
+        return this.readDouble(address, (short) 1)[0];
+    }
 
     /**
      * 读取双浮点数据的数组<br />
@@ -139,7 +153,9 @@ public interface PlcReadWrite {
      * @param address 起始地址
      * @param length 数据长度
      */
-    String readString(String address, short length);
+    default String readString(String address, short length) {
+        return this.readString(address, length, "UTF-8");
+    }
 
     /**
      * 使用指定的编码，读取字符串数据<br />

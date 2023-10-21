@@ -36,6 +36,12 @@ public class OmronMessageHeader extends DefaultMessageHead {
      * 上位机的网络号地址
      */
     public byte SNA = 0x00;
+
+    /**
+     * 上位机的节点地址，默认是0x01，当连接PLC之后，将由PLC来设定当前的值。<br />
+     */
+    public byte SA1 = 0x01;
+
     /**
      * 上位机的单元号地址
      */

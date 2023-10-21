@@ -13,6 +13,7 @@ import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandler;
+import io.netty.util.AttributeKey;
 
 import java.nio.ByteOrder;
 
@@ -21,13 +22,15 @@ import java.nio.ByteOrder;
  */
 public class OmronTcpClient extends PlcTcpClient {
 
+    private static AttributeKey<Boolean> handSingle = AttributeKey.newInstance("OMRON:HAND");
+
     // 握手信号报文
     private final byte[] handSingleMessage = new byte[] {
         0x46, 0x49, 0x4E, 0x53, // FINS
         0x00, 0x00, 0x00, 0x0C, // 后面的命令长度
         0x00, 0x00, 0x00, 0x00, // 命令码
         0x00, 0x00, 0x00, 0x00, // 错误码
-        0x00, 0x00, 0x00, 0x01  // 节点号
+        0x00, 0x00, 0x00, 0x00  // 节点号(为0将自动获取)
     };
 
     public OmronTcpClient(TcpClientComponent clientComponent, OmronConnectProperties config) {
@@ -51,12 +54,27 @@ public class OmronTcpClient extends PlcTcpClient {
                 byte[] message = new byte[readableBytes];
                 (decode).readBytes(message).release();
 
-                if(message.length != 24) {
+                Boolean isHand = ctx.channel().attr(handSingle).get();
+                // 先校验是否已经完成握手动作
+                if(Boolean.TRUE.equals(isHand)) {
                     String channelId = ctx.channel().id().asShortText();
                     return new OmronMessage(message).setChannelId(channelId);
                 } else {
-                    OmronTcpClient.this.setSuccess();
+                    // 修改连接状态为已握手
+                    ctx.channel().attr(handSingle).set(true);
 
+                    // 自动设置SA1
+                    if(message.length >= 20) {
+                        getConfig().setSA1(message[19]);
+                    }
+
+                    // 自动设置DA1
+                    if(message.length >= 24) {
+                        getConfig().setDA1(message[23]);
+                    }
+
+                    // 完成此次连接动作
+                    OmronTcpClient.this.setSuccess();
                     // 发布客户端上线事件
                     FrameworkManager.publishEvent(new StatusEvent(OmronTcpClient.this, ClientStatus.online, getClientComponent()));
                     if(logger.isDebugEnabled()) {

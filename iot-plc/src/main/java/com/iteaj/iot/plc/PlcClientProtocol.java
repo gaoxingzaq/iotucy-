@@ -143,12 +143,6 @@ public abstract class PlcClientProtocol<M extends PlcClientMessage> extends Clie
     }
 
     @Override
-    public Short readInt16(String address) {
-        byte[] read = this.read(address, (short) getWordLength());
-        return getDataTransfer().toShort(read, 0);
-    }
-
-    @Override
     public short[] readInt16(String address, short length) {
         byte[] read = this.read(address, (short) (getWordLength() * length));
 
@@ -179,12 +173,6 @@ public abstract class PlcClientProtocol<M extends PlcClientMessage> extends Clie
     }
 
     @Override
-    public Integer readInt32(String address) {
-        byte[] read = this.read(address, (short) (2 * getWordLength()));
-        return getDataTransfer().toInt(read, 0);
-    }
-
-    @Override
     public int[] readInt32(String address, short length) {
         byte[] read = this.read(address, (short) ((2 * getWordLength()) * length));
 
@@ -194,12 +182,6 @@ public abstract class PlcClientProtocol<M extends PlcClientMessage> extends Clie
         }
 
         return ints;
-    }
-
-    @Override
-    public Long readUInt32(String address) {
-        byte[] read = this.read(address, (short) (2 * getWordLength()));
-        return getDataTransfer().toUInt(read, 0);
     }
 
     @Override
@@ -215,12 +197,6 @@ public abstract class PlcClientProtocol<M extends PlcClientMessage> extends Clie
     }
 
     @Override
-    public Long readInt64(String address) {
-        byte[] read = this.read(address, (short) (4 * getWordLength()));
-        return getDataTransfer().toLong(read, 0);
-    }
-
-    @Override
     public long[] readInt64(String address, short length) {
         byte[] read = this.read(address, (short) ((4 * getWordLength()) * length));
 
@@ -230,12 +206,6 @@ public abstract class PlcClientProtocol<M extends PlcClientMessage> extends Clie
         }
 
         return longs;
-    }
-
-    @Override
-    public Float readFloat(String address) {
-        byte[] read = this.read(address, (short) (2 * getWordLength()));
-        return getDataTransfer().toFloat(read, 0);
     }
 
     @Override
@@ -251,12 +221,6 @@ public abstract class PlcClientProtocol<M extends PlcClientMessage> extends Clie
     }
 
     @Override
-    public Double readDouble(String address) {
-        byte[] read = this.read(address, (short) (4 * getWordLength()));
-        return getDataTransfer().toDouble(read, 0);
-    }
-
-    @Override
     public double[] readDouble(String address, short length) {
         byte[] read = this.read(address, (short) ((4 * getWordLength()) * length));
 
@@ -266,11 +230,6 @@ public abstract class PlcClientProtocol<M extends PlcClientMessage> extends Clie
         }
 
         return doubles;
-    }
-
-    @Override
-    public String readString(String address, short length) {
-        return this.readString(address, length, "UTF-8");
     }
 
     @Override
