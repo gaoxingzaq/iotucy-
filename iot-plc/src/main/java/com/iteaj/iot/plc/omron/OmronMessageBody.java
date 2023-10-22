@@ -94,21 +94,26 @@ public class OmronMessageBody implements Message.MessageBody{
     public static OmronMessageBody buildWriteRequestBody(WriteAddress writeAddress) {
         int length = writeAddress.getData().length;
         byte[] message = new byte[8 + length];
+        OmronAddressResolver resolver = OmronAddressResolver.ParseFrom(writeAddress.getAddress(), (short) 0);
 
-        message[0] = 0x01;  // 写入
+        message[0] = 0x01; // 写入
         message[1] = 0x02;
 
-        boolean isBit = writeAddress.getType() == AddressType.Bit;
-        byte[] address = OmronUtils.analysisAddress(writeAddress.getAddress(), isBit);
-        System.arraycopy(address, 0, message, 2, 4);
+        if (writeAddress.getType() == AddressType.Bit) {
+            message[2] = resolver.getBitCode();
 
-        if (isBit) {
             message[6] = (byte) (length / 256);
             message[7] = (byte) (length % 256);
         } else {
+            message[2] = resolver.getWordCode();
+
             message[6] = (byte) (length / 2 / 256);
             message[7] = (byte) (length / 2 % 256);
         }
+
+        message[3] = (byte) (resolver.getAddressStart() / 16 / 256);
+        message[4] = (byte) (resolver.getAddressStart() / 16 % 256);
+        message[5] = (byte) (resolver.getAddressStart() % 16);
 
         System.arraycopy(writeAddress.getData(), 0, message, 8, length);
         return new OmronMessageBody(message);

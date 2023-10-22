@@ -28,6 +28,7 @@ public class OmronTcpTestHandle implements ClientProtocolHandle<OmronTcpProtocol
         System.out.println("--------------------------------------- 开始欧姆龙PLC测试 ------------------------------------------");
         boolean randomBool = RandomUtil.randomInt(0, 2) == 0 ? false : true;
         new OmronTcpProtocol().write("D1.1", randomBool);
+//        new OmronTcpProtocol().batchRead(Arrays.asList(ReadAddress.buildShortRead("D300")));
 
         Boolean aBoolean = new OmronTcpProtocol().readBool("D1.1");
         logger.info("布尔读写测试 地址：{} - 写值：{} - 读值：{} - 测试状态：{}", "D1.1", randomBool, aBoolean, randomBool == aBoolean);
@@ -73,6 +74,11 @@ public class OmronTcpTestHandle implements ClientProtocolHandle<OmronTcpProtocol
         logger.info("String读写测试 地址：{} - 写值：{} - 读值：{} - 测试状态：{}", "D58", randomString, s, randomString.equals(s));
 
         System.out.println("------------------------------------- 欧姆龙PLC连续区域块读写测试 ----------------------------------------");
+
+        boolean[] booleans = TestPlcUtils.randomBools(11);
+        new OmronTcpProtocol().write("W30", booleans);
+        boolean[] booleans1 = new OmronTcpProtocol().readBool("W30", (short) 11);
+        logger.info("boolean连续读写测试 地址：{} - 写值：{} - 读值：{} - 测试状态：{}", "W30", booleans, booleans1, TestPlcUtils.arrayEquals(booleans, booleans1));
 
         short[] shorts = TestPlcUtils.randomShorts(2);
         new OmronTcpProtocol().write("D68", shorts);

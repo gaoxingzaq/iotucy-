@@ -1,6 +1,7 @@
 package com.iteaj.iot.plc.siemens;
 
 import com.iteaj.iot.Message;
+import com.iteaj.iot.plc.AddressType;
 import com.iteaj.iot.plc.ReadAddress;
 import com.iteaj.iot.plc.WriteAddress;
 
@@ -20,6 +21,11 @@ public class SiemensMessageBody implements Message.MessageBody {
         for(int i = 0; i < batchAddress.size(); i++) {
             ReadAddress address = batchAddress.get(i);
             SiemensAddressResolver resolver = SiemensAddressResolver.ParseFrom(address.getAddress(), address.getLength());
+
+            // 位操作
+            if(address.getType() == AddressType.Bit) {
+                resolver.convertToBoolean();
+            }
 
             // 指定有效值类型
             message[0 + i * 12] = 0x12;

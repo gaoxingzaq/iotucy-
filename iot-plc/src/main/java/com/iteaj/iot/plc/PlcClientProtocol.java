@@ -95,7 +95,8 @@ public abstract class PlcClientProtocol<M extends PlcClientMessage> extends Clie
         // 必须使用同步方式读取
         this.sync(this.getTimeout()).request();
 
-        return doRead(this.batchAddress).get(0);
+        List<byte[]> read = doRead(this.batchAddress);
+        return CollectionUtil.isNotEmpty(read) ? read.get(0) : null;
     }
 
     protected abstract List<byte[]> doRead(List<ReadAddress> batchAddress);
@@ -127,19 +128,35 @@ public abstract class PlcClientProtocol<M extends PlcClientMessage> extends Clie
     }
 
     @Override
-    public Boolean readBool(String address) {
+    public boolean[] readBool(String address, short length) {
         if(address == null) {
             throw new PlcException("参数[address]错误");
         }
 
-        this.batchAddress = Arrays.asList(ReadAddress.buildBitRead(address));
+        short realLength = calcBitLength(length);
+        this.batchAddress = Arrays.asList(ReadAddress.buildBoolRead(address).setLength(realLength));
 
         // 必须使用同步方式读取
         this.sync(this.getTimeout()).request();
 
         byte[] bytes = doRead(this.batchAddress).get(0);
-        return bytes[0] == 1;
+
+        return bytesToBooleans(bytes, length);
     }
+
+    /**
+     * 计算位长度
+     * @param length
+     * @return
+     */
+    protected abstract short calcBitLength(short length);
+
+    /**
+     * 将byte[]转成boolean[]
+     * @param bytes
+     * @return
+     */
+    protected abstract boolean[] bytesToBooleans(byte[] bytes, short length);
 
     @Override
     public short[] readInt16(String address, short length) {
@@ -151,12 +168,6 @@ public abstract class PlcClientProtocol<M extends PlcClientMessage> extends Clie
         }
 
         return shorts;
-    }
-
-    @Override
-    public Integer readUInt16(String address) {
-        byte[] read = this.read(address, (short) getWordLength());
-        return getDataTransfer().toUShort(read, 0);
     }
 
     @Override
@@ -249,12 +260,6 @@ public abstract class PlcClientProtocol<M extends PlcClientMessage> extends Clie
 
         // 必须使用同步方式读取
         this.sync(this.getTimeout()).request();
-    }
-
-    @Override
-    public void write(String address, boolean[] value) {
-        byte[] bytes = ByteUtil.boolArrayToByte(value);
-        this.write(address, bytes);
     }
 
     @Override
@@ -377,5 +382,13 @@ public abstract class PlcClientProtocol<M extends PlcClientMessage> extends Clie
     protected void setCmdStatus(boolean success, String errMsg) {
         this.errMsg = errMsg;
         this.success = success;
+    }
+
+    protected void setWriteAddress(WriteAddress writeAddress) {
+        this.writeAddress = writeAddress;
+    }
+
+    protected void setBatchAddress(List<ReadAddress> batchAddress) {
+        this.batchAddress = batchAddress;
     }
 }

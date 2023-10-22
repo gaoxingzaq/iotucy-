@@ -1,5 +1,7 @@
 package com.iteaj.iot.plc;
 
+import com.iteaj.iot.utils.DataType;
+
 public class ReadAddress {
 
     /**
@@ -11,6 +13,11 @@ public class ReadAddress {
      * 地址
      */
     private String address;
+
+    /**
+     * 数据类型
+     */
+    private DataType dataType;
 
     /**
      * 是否按位读取
@@ -27,11 +34,16 @@ public class ReadAddress {
         this.address = address;
     }
 
+    public ReadAddress(String address, DataType dataType) {
+        this.address = address;
+        this.dataType = dataType;
+    }
+
     /**
      * @param address M100, I100, Q100, DB1.100
      * @return
      */
-    public static ReadAddress buildBitRead(String address) {
+    public static ReadAddress buildBoolRead(String address) {
         return new ReadAddress(address, (short) 1, AddressType.Bit);
     }
 
@@ -51,27 +63,89 @@ public class ReadAddress {
      * @return
      */
     public static ReadAddress buildShortRead(String address) {
-        return new ReadAddress(address, AddressType.Word);
+        return new ReadAddress(address, DataType.Short);
+    }
+
+    /**
+     * 读取UShort值
+     * @param address
+     * @return
+     */
+    public static ReadAddress buildUShortRead(String address) {
+        return new ReadAddress(address, DataType.UShort);
+    }
+
+    /**
+     * 读取int值
+     * @param address
+     * @return
+     */
+    public static ReadAddress buildIntRead(String address) {
+        return new ReadAddress(address, DataType.Int);
+    }
+
+    /**
+     * 读取UInt值
+     * @param address
+     * @return
+     */
+    public static ReadAddress buildUIntRead(String address) {
+        return new ReadAddress(address, DataType.UInt);
+    }
+
+    /**
+     * 读取Float值
+     * @param address
+     * @return
+     */
+    public static ReadAddress buildFloatRead(String address) {
+        return new ReadAddress(address, DataType.Float);
+    }
+
+    /**
+     * 读取Double值
+     * @param address
+     * @return
+     */
+    public static ReadAddress buildDoubleRead(String address) {
+        return new ReadAddress(address, DataType.Double);
+    }
+
+    /**
+     * 读取String值
+     * @param address
+     * @param length 字节长度
+     * @return
+     */
+    public static ReadAddress buildStringRead(String address, int length) {
+        return new ReadAddress(address, DataType.String);
+    }
+
+    /**
+     * 读取Boolean值
+     * @param address
+     * @return
+     */
+    public static ReadAddress buildBooleanRead(String address) {
+        return new ReadAddress(address, DataType.Boolean);
     }
 
     public short getLength() {
-        if(this.type == AddressType.Bit) {
-            return 1;
-        } else {
-            return length;
-        }
+        return length;
     }
 
-    public void setLength(short length) {
+    public ReadAddress setLength(short length) {
         this.length = length;
+        return this;
     }
 
     public String getAddress() {
         return address;
     }
 
-    public void setAddress(String address) {
+    public ReadAddress setAddress(String address) {
         this.address = address;
+        return this;
     }
 
     public AddressType getType() {

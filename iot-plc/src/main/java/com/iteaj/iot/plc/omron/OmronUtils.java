@@ -8,108 +8,6 @@ import com.iteaj.iot.plc.I18n;
 public final class OmronUtils {
 
     /**
-     * 解析欧姆龙的数据地址 比如D100， E1.100
-     * @param address 数据地址
-     * @param isBit 是否是位地址
-     * @return 解析后的结果地址对象
-     */
-    public static byte[] analysisAddress(String address, boolean isBit) {
-        byte[] result = new byte[4];
-        try {
-            switch (address.charAt(0)) {
-                case 'D':
-                case 'd':
-                    // DM区数据
-                    result[0] = getModel(OmronFinsModel.DM, isBit);
-                    break;
-                case 'C':
-                case 'c':
-                    // CIO区数据
-                    result[0] = getModel(OmronFinsModel.CIO, isBit);
-                    break;
-                case 'W':
-                case 'w':
-                    // WR区
-                    result[0] = getModel(OmronFinsModel.WR, isBit);
-                    break;
-                case 'H':
-                case 'h':
-                    // HR区
-                    result[0] = getModel(OmronFinsModel.HR, isBit);
-                    break;
-                case 'A':
-                case 'a':
-                    // AR区
-                    result[0] = getModel(OmronFinsModel.AR, isBit);
-                    break;
-                case 'T':
-                case 't':
-                    result[0] =getModel(OmronFinsModel.TIM, isBit);
-                    break;
-                case 'E':
-                case 'e':
-                    String[] splits = address.split("\\.");
-                    int block = Integer.parseInt(splits[0].substring(1), 16);
-                    if (block < 16) {
-                        result[0] = isBit ? (byte) (0x20 + block) : (byte) (0xA0 + block);
-                    } else {
-                        result[0] = isBit ? (byte) (0xE0 + block - 16) : (byte) (0x60 + block - 16);
-                    }
-                    break;
-                default: throw new PlcException("不支持的地址["+address+"]", PlcProtocolType.Omron);
-            }
-
-            if (address.charAt(0) == 'E' || address.charAt(0) == 'e') {
-                String[] splits = address.split("\\.");
-                if (isBit) {
-                    // 位操作
-                    int addr = Integer.parseInt(splits[1]);
-                    byte[] bytes = ByteUtil.getBytes(addr);
-                    result[1] = bytes[1];
-                    result[2] = bytes[0];
-
-                    if (splits.length > 2) {
-                        result[3] = Byte.parseByte(splits[2]);
-                        if (result[3] > 15) {
-                            throw new PlcException("输入的位地址只能在0-15之间", PlcProtocolType.Omron);
-                        }
-                    }
-                } else {
-                    // 字操作
-                    int addr = Integer.parseInt(splits[1]);
-                    byte[] bytes = ByteUtil.getBytes(addr);
-                    result[1] = bytes[1];
-                    result[2] = bytes[0];
-                }
-            } else {
-                if (isBit) {
-                    // 位操作
-                    String[] splits = address.substring(1).split("\\.");
-                    int addr = Integer.parseInt(splits[0]);
-                    byte[] bytes = ByteUtil.getBytes(addr);
-                    result[1] = bytes[1];
-                    result[2] = bytes[0];
-                    if (splits.length > 1) {
-                        result[3] = Byte.parseByte(splits[1]);
-                        if (result[3] > 15) {
-                            throw new PlcException("输入的位地址只能在0-15之间", PlcProtocolType.Omron);
-                        }
-                    }
-                } else {
-                    // 字操作
-                    int addr = Integer.parseInt(address.substring(1));
-                    byte[] bytes = ByteUtil.getBytes(addr);
-                    result[1] = bytes[1];
-                    result[2] = bytes[0];
-                }
-            }
-        } catch (NumberFormatException e) {
-            throw new PlcException("地址格式错误["+address+"]", PlcProtocolType.Omron);
-        }
-        return result;
-    }
-
-    /**
      * 分析响应数据 并且获取读取的数据
      * @param response
      * @param isRead
@@ -120,7 +18,7 @@ public final class OmronUtils {
 
         byte[] result = new byte[response.length - 16];
         System.arraycopy(response, 16, result, 0, result.length);
-        return udpResponseValidAnalysis(result);
+        return udpResponseValidAnalysis(result, isRead);
     }
 
     public static int getErrorCode(byte[] response) {
@@ -163,58 +61,37 @@ public final class OmronUtils {
     /**
      * 验证欧姆龙的Fins-Udp返回的数据是否正确的数据，如果正确的话，并返回所有的数据内容<br />
      * @param response 来自欧姆龙返回的数据内容
+     * @param isRead 是否读取
      * @return 带有是否成功的结果对象
      */
-    public static byte[] udpResponseValidAnalysis(byte[] response) {
+    public static byte[] udpResponseValidAnalysis(byte[] response, boolean isRead) {
         if (response.length >= 14) {
             int err = (response[12] & 0xff) * 256 + (response[13] & 0xff);
 
-            // Read 响应
-            if ((response[10] == 0x01 & response[11] == 0x01) ||
-                    (response[10] == 0x01 & response[11] == 0x04) ||
-                    (response[10] == 0x02 & response[11] == 0x01) ||
-                    (response[10] == 0x03 & response[11] == 0x06) ||
-                    (response[10] == 0x05 & response[11] == 0x01) ||
-                    (response[10] == 0x05 & response[11] == 0x02) ||
-                    (response[10] == 0x06 & response[11] == 0x01) ||
-                    (response[10] == 0x06 & response[11] == 0x20) ||
-                    (response[10] == 0x07 & response[11] == 0x01) ||
-                    (response[10] == 0x09 & response[11] == 0x20) ||
-                    (response[10] == 0x21 & response[11] == 0x02) ||
-                    (response[10] == 0x22 & response[11] == 0x02)) {
-                // C0 00 02 00 00 00 00 01 00 00 01 01 21 08
-                try {
-                    byte[] content = new byte[response.length - 14];
-                    if (content.length > 0) {
-                        System.arraycopy(response, 14, content, 0, content.length);
-                    }
-
-                    if (content.length == 0) {
-                        String description = getStatusDescription(err);
-                        throw new PlcException(description, PlcProtocolType.Omron);
-                    }
-
-                    if (response[10] == 0x01 & response[11] == 0x04) {          // 多个数据块读取的情况，还需要二次解析数据
-                        byte[] buffer = content.length > 0 ? new byte[content.length * 2 / 3] : new byte[0];
-                        for (int i = 0; i < content.length / 3; i++) {
-                            buffer[i * 2 + 0] = content[i * 3 + 1];
-                            buffer[i * 2 + 1] = content[i * 3 + 2];
-                        }
-
-                        content = buffer;
-                    }
-
-                    return content;
-                } catch (Exception ex) {
-                    throw new PlcException("响应失败" + ex.getMessage() + "\r\nContent: " + ByteUtil.bytesToHexByFormat(response), PlcProtocolType.Omron);
-                }
-            } else { // 写响应
-                if(err != 0) {
-                    String description = getStatusDescription(err);
-                    throw new PlcException(description, PlcProtocolType.Omron);
-                }
-
+            if (!isRead) {
                 return new byte[0];
+            } else {
+                byte[] content = new byte[response.length - 14];
+                if (content.length > 0) {
+                    System.arraycopy(response, 14, content, 0, content.length);
+                } else {
+                    throw new PlcException(getStatusDescription(err), PlcProtocolType.Omron);
+                }
+
+                if(response[10] == 0x00 & response[11] == 0x00) {
+                    return content;
+                } else if(response[10] == 0x01 & response[11] == 0x04){ // 多个数据块读取的情况，还需要二次解析数据
+                    byte[] buffer = content.length > 0 ? new byte[content.length * 2 / 3] : new byte[0];
+                    for (int i = 0; i < content.length / 3; i++) {
+                        buffer[i * 2 + 0] = content[i * 3 + 1];
+                        buffer[i * 2 + 1] = content[i * 3 + 2];
+                    }
+
+                    return buffer;
+                } else {
+                    System.out.println("----------------- [欧姆龙]未知状态["+response[10]+"]["+response[11]+"] --------------");
+                    return content;
+                }
             }
         } else {
             throw new PlcException("数据接收异常", PlcProtocolType.Omron);

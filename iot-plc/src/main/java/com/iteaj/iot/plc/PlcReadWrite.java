@@ -41,7 +41,16 @@ public interface PlcReadWrite {
      * 读取单个的bool数据信息<br />
      * @param address 数据地址
      */
-    Boolean readBool(String address);
+    default Boolean readBool(String address) {
+        return this.readBool(address, (short) 1)[0];
+    }
+
+    /**
+     * 读取单个的bool数据信息<br />
+     * @param address 数据地址
+     * @param length 读取的数组长度
+     */
+    boolean[] readBool(String address, short length);
 
     /**
      * 读取16位的有符号的整型数据<br />
@@ -193,7 +202,9 @@ public interface PlcReadWrite {
      * @param address 起始地址
      * @param value 写入值
      */
-    void write(String address, boolean value);
+    default void write(String address, boolean value) {
+        this.write(address, new boolean[]{value});
+    }
 
     /**
      * 写入short数据，返回是否成功<br />

@@ -1,6 +1,7 @@
 package com.iteaj.iot.plc.omron;
 
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
+import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.plc.*;
 import com.iteaj.iot.plc.ReverseDataTransfer;
 import com.iteaj.iot.utils.ByteUtil;
@@ -62,20 +63,22 @@ public class OmronTcpProtocol extends PlcClientProtocol<OmronMessage> {
 
     @Override
     public void doBuildResponseMessage(OmronMessage responseMessage) {
-        OmronMessage requestMessage = requestMessage();
-        byte[] message = responseMessage.getMessage();
+        if(getExecStatus() == ExecStatus.success) {
+            OmronMessage requestMessage = requestMessage();
+            byte[] message = responseMessage.getMessage();
 
-        try {
-            // 读
-            if(requestMessage.getMessage()[27] == 0x01) {
-                this.data = OmronUtils.responseValidAnalysis(message, true);
-                this.setCmdStatus(true, "读取成功");
-            } else { // 写
-                OmronUtils.responseValidAnalysis(message, false);
-                this.setCmdStatus(true, "写入成功");
+            try {
+                // 读
+                if(requestMessage.getMessage()[27] == 0x01) {
+                    this.data = OmronUtils.responseValidAnalysis(message, true);
+                    this.setCmdStatus(true, "读取成功");
+                } else { // 写
+                    this.data = OmronUtils.responseValidAnalysis(message, false);
+                    this.setCmdStatus(true, "写入成功");
+                }
+            } catch (PlcException e) {
+                this.setCmdStatus(false, e.getMessage());
             }
-        } catch (PlcException e) {
-            this.setCmdStatus(false, e.getMessage());
         }
     }
 
@@ -112,6 +115,23 @@ public class OmronTcpProtocol extends PlcClientProtocol<OmronMessage> {
     }
 
     @Override
+    public void write(String address, boolean[] values) {
+        if(address == null || values == null) {
+            throw new PlcException("参数[address or data]错误");
+        }
+
+        byte[] bytes = new byte[values.length];
+        for(int i = 0; i < values.length; i++) {
+            bytes[i] = values[i] ? (byte) 0x01 : (byte) 0x00;
+        }
+
+        this.setWriteAddress(new WriteAddress(bytes, address, AddressType.Bit));
+
+        // 必须使用同步方式读取
+        this.sync(this.getTimeout()).request();
+    }
+
+    @Override
     protected Class<OmronMessage> getMessageClass() {
         return OmronMessage.class;
     }
@@ -124,6 +144,16 @@ public class OmronTcpProtocol extends PlcClientProtocol<OmronMessage> {
     @Override
     protected List<byte[]> doRead(List<ReadAddress> batchAddress) {
         return Arrays.asList(this.data);
+    }
+
+    @Override
+    protected short calcBitLength(short length) {
+        return length;
+    }
+
+    @Override
+    protected boolean[] bytesToBooleans(byte[] bytes, short length) {
+        return PLCUtils.byteToBoolArray(bytes, (byte) 0x00);
     }
 
 }

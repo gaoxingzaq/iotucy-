@@ -2,9 +2,8 @@ package com.iteaj.iot.plc.siemens;
 
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
+import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.plc.*;
-import com.iteaj.iot.plc.omron.OmronMessage;
-import com.iteaj.iot.plc.omron.OmronMessageHeader;
 import com.iteaj.iot.utils.ByteUtil;
 
 import java.util.ArrayList;
@@ -62,24 +61,26 @@ public class SiemensS7Protocol extends PlcClientProtocol<SiemensS7Message> {
 
     @Override
     public void doBuildResponseMessage(SiemensS7Message responseMessage) {
-        byte[] message = responseMessage.getMessage();
-        byte rwId = message[19];
-        if(rwId == 4) { // 读功能的响应
-            if((message[21] & 0xFF) == 0xFF) {
-                this.setCmdStatus(true, "读取成功");
-                this.data = ByteUtil.subBytes(message, 25);
-            } else { // 读取错误
-                this.setCmdStatus(false, "读取失败");
-            }
-        } else if(rwId == 5) { // 写指令的响应
-            // 写入失败
-            if((message[message.length - 1] & 0xFF) != 0xFF) {
-                this.setCmdStatus(false, "写入失败");
+        if(getExecStatus() == ExecStatus.success) {
+            byte[] message = responseMessage.getMessage();
+            byte rwId = message[19];
+            if(rwId == 4) { // 读功能的响应
+                if((message[21] & 0xFF) == 0xFF) {
+                    this.setCmdStatus(true, "读取成功");
+                    this.data = ByteUtil.subBytes(message, 25);
+                } else { // 读取错误
+                    this.setCmdStatus(false, "读取失败");
+                }
+            } else if(rwId == 5) { // 写指令的响应
+                // 写入失败
+                if((message[message.length - 1] & 0xFF) != 0xFF) {
+                    this.setCmdStatus(false, "写入失败");
+                } else {
+                    this.setCmdStatus(true, "写入成功");
+                }
             } else {
-                this.setCmdStatus(true, "写入成功");
+                throw new PlcException("错误的功能码");
             }
-        } else {
-            throw new PlcException("错误的功能码");
         }
     }
 
@@ -93,21 +94,34 @@ public class SiemensS7Protocol extends PlcClientProtocol<SiemensS7Message> {
     protected List<byte[]> doRead(List<ReadAddress> batchAddress) {
         List<byte[]> result = new ArrayList<>();
         int start = 0;
-        for (int index=0; index < batchAddress.size(); index++) {
-            ReadAddress address = batchAddress.get(index);
+        if(this.data != null) {
+            for (int index=0; index < batchAddress.size(); index++) {
+                ReadAddress address = batchAddress.get(index);
 
-            byte[] bytes = ByteUtil.subBytes(this.data, start, start + address.getLength());
+                byte[] bytes = ByteUtil.subBytes(this.data, start, start + address.getLength());
 
-            if(address.getLength() == 1) {
-                start += address.getLength() + 5;
-            } else {
-                start += address.getLength() + 4;
+                if(address.getType() == AddressType.Bit) {
+                    start += address.getLength() + 5;
+                } else {
+                    start += address.getLength() + 4;
+                }
+
+                result.add(bytes);
             }
-
-            result.add(bytes);
         }
 
         return result;
+    }
+
+    @Override
+    protected short calcBitLength(short length) {
+        return (short) (length / 8 + (length % 8 > 0 ? 1 : 0)) ;
+    }
+
+    @Override
+    protected boolean[] bytesToBooleans(byte[] bytes, short length) {
+        boolean[] booleans = PLCUtils.byteToBoolArray(bytes);
+        return PLCUtils.copeArray(booleans, 0, length);
     }
 
     @Override
@@ -136,6 +150,12 @@ public class SiemensS7Protocol extends PlcClientProtocol<SiemensS7Message> {
         this.requestMessage = new SiemensS7Message(new SiemensMessageHeader(fullMessage));
         this.sync(this.getTimeout()).request();
         return this.data;
+    }
+
+    @Override
+    public void write(String address, boolean[] value) {
+        byte[] bytes = ByteUtil.boolArrayToByte(value);
+        this.write(address, bytes);
     }
 
     public byte[] getData() {

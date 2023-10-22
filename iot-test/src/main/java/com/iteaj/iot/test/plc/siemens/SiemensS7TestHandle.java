@@ -1,7 +1,6 @@
 package com.iteaj.iot.test.plc.siemens;
 
 import cn.hutool.core.util.RandomUtil;
-import com.iteaj.iot.IotThreadManager;
 import com.iteaj.iot.client.ClientProtocolHandle;
 import com.iteaj.iot.plc.DataTransfer;
 import com.iteaj.iot.plc.ReadAddress;
@@ -11,12 +10,8 @@ import com.iteaj.iot.test.IotTestHandle;
 import com.iteaj.iot.test.plc.TestPlcUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.InitializingBean;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 import java.math.RoundingMode;
-import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -36,8 +31,9 @@ public class SiemensS7TestHandle implements ClientProtocolHandle<SiemensS7Protoc
     public void start() throws Exception {
         System.out.println("--------------------------------------- 开始西门子PLC测试 ------------------------------------------");
         long currentTimeMillis = System.currentTimeMillis();
-        new SiemensS7Protocol().write("DB1.0.2", false);
+        new SiemensS7Protocol().write("DB1.0.2", true);
         Boolean aBoolean = new SiemensS7Protocol().readBool("DB1.0.2");
+//        OperateResultExOne<boolean[]> operateResultExOne = new SiemensS7Net(SiemensPLCS.S200, "127.0.0.1").ReadBool("DB1.0.2", (short) 9);
 
         short wshort = (short) RandomUtil.randomInt(10086);
         new SiemensS7Protocol().write("AI1.2", wshort);
@@ -66,7 +62,7 @@ public class SiemensS7TestHandle implements ClientProtocolHandle<SiemensS7Protoc
         // 批量读测试
         List<byte[]> bytes = new SiemensS7Protocol().batchRead(Arrays
                 .asList(
-                        ReadAddress.buildBitRead("DB1.0.2"),
+                        ReadAddress.buildBoolRead("DB1.0.2"),
                         ReadAddress.buildByteRead("AI1.2", (short) 2),
                         ReadAddress.buildByteRead("aq2.4", (short) 4),
                         ReadAddress.buildByteRead("IB3.8", (short) 8),
@@ -74,7 +70,7 @@ public class SiemensS7TestHandle implements ClientProtocolHandle<SiemensS7Protoc
                         ReadAddress.buildByteRead("m5.20", (short) 8),
                         ReadAddress.buildByteRead("DB5.DBW58", (short) 8),
                         ReadAddress.buildByteRead("DB1.4", (short) 3),
-                        ReadAddress.buildBitRead("DB1.0.2")
+                        ReadAddress.buildBoolRead("DB1.0.2")
                 )
         );
 
@@ -93,6 +89,11 @@ public class SiemensS7TestHandle implements ClientProtocolHandle<SiemensS7Protoc
         logger.info("String读取批量测试 - 地址：{} - 写：{} - 读：{} - 批量读：{} - 状态：{}", "DB5.DBW58", randomString, s, s1, s1.equals(s));
 
         System.out.println("---------- 读写连续的内存地址到plc测试 -----------");
+        boolean[] booleans = TestPlcUtils.randomBools(11);
+        new SiemensS7Protocol().write("QD8", booleans);
+        boolean[] readBool = new SiemensS7Protocol().readBool("QD8", (short) 11);
+        logger.info("读写连续的boolean - 地址：{} - 写：{} - 读：{} - 状态：{}", "QD8", booleans, readBool, TestPlcUtils.arrayEquals(booleans, readBool));
+
         short[] randomShorts = TestPlcUtils.randomShorts(5);
         new SiemensS7Protocol().write("T30", randomShorts);
         short[] shorts = new SiemensS7Protocol().readInt16("T30", (short) 5);
