@@ -7,7 +7,7 @@ public enum OfflineReason {
 
     close("正常关闭"),
     timeout("读写超时"),
-
+    connect("连接异常"),
     ;
 
     private String reason;
