@@ -108,7 +108,7 @@ public abstract class SocketClient implements IotClient {
     }
 
     @Override
-    public ChannelFuture connect(Consumer<?> consumer, long timeout) {
+    public ChannelFuture connect(Consumer<?> consumer) {
         try {
             // 只有在未激活的情况下才进行连接
             if(!isConnect()) {
@@ -121,7 +121,7 @@ public abstract class SocketClient implements IotClient {
                                     , getClientComponent().getName(), this.getHost(), this.getPort(), getConfig().connectKey());
                         }
                     }
-                } : (Consumer<ChannelFuture>) consumer, timeout);
+                } : (Consumer<ChannelFuture>) consumer, getConfig().getConnectTimeout());
             } else {
                 return getChannel().newSucceededFuture();
             }
@@ -260,7 +260,7 @@ public abstract class SocketClient implements IotClient {
                         }
 
                         this.reconnectSchedule = null;
-                    }, 3000);
+                    });
                 }
             }, this.reconnectTime, TimeUnit.SECONDS);
         }
@@ -300,7 +300,7 @@ public abstract class SocketClient implements IotClient {
                                 , getClientComponent().getName(), this.getHost(), this.getPort(), getConfig().connectKey(), future.cause());
                     }
                     // todo 回调函数和监听函数合并异常问题
-                }, 3000).syncUninterruptibly().addListener((future) -> {
+                }).syncUninterruptibly().addListener((future) -> {
                     final ChannelFuture channelFuture = (ChannelFuture) future;
                     // 重连成功后写出报文
                     if(channelFuture.isSuccess()) {

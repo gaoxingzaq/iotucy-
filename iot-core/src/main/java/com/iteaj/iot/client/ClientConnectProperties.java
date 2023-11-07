@@ -35,6 +35,11 @@ public class ClientConnectProperties extends ConnectProperties {
      */
     private Integer localPort;
 
+    /**
+     * 客户都安连接超时时间(毫秒)
+     */
+    private long connectTimeout;
+
     public ClientConnectProperties() { }
 
     public ClientConnectProperties(Integer remotePort) {
@@ -46,8 +51,7 @@ public class ClientConnectProperties extends ConnectProperties {
     }
 
     public ClientConnectProperties(String remoteHost, Integer remotePort, String connectKey) {
-        super(remoteHost, remotePort);
-        this.connectKey = connectKey;
+        this(remoteHost, remotePort, null, null, connectKey);
     }
 
     public ClientConnectProperties(String remoteHost, Integer remotePort, Integer localPort) {
@@ -63,15 +67,8 @@ public class ClientConnectProperties extends ConnectProperties {
         this.localHost = localHost;
         this.localPort = localPort;
         this.connectKey = connectKey;
-    }
-
-    public ClientConnectProperties(Integer remotePort, long allIdleTime, long readerIdleTime, long writerIdleTime) {
-        this("127.0.0.1", remotePort, allIdleTime, readerIdleTime, writerIdleTime);
-    }
-
-    public ClientConnectProperties(String remoteHost, Integer remotePort, long allIdleTime, long readerIdleTime, long writerIdleTime) {
-        super(remoteHost, remotePort, allIdleTime, readerIdleTime, writerIdleTime);
-        this.connectKey = remoteHost + ":" + remotePort;
+        // 连接超时时间默认3秒
+        this.connectTimeout = 3_000;
     }
 
     public SocketAddress remoteSocketAddress() {
@@ -136,6 +133,14 @@ public class ClientConnectProperties extends ConnectProperties {
 
     public void setLocalPort(Integer localPort) {
         this.localPort = localPort;
+    }
+
+    public long getConnectTimeout() {
+        return connectTimeout;
+    }
+
+    public ClientConnectProperties setConnectTimeout(long connectTimeout) {
+        this.connectTimeout = connectTimeout; return this;
     }
 
     @Override

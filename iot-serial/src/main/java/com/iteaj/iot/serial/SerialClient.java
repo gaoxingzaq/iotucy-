@@ -104,8 +104,8 @@ public class SerialClient implements IotClient {
     }
 
     @Override
-    public Boolean connect(Consumer<?> consumer, long timeout) {
-        boolean openPort = this.serialPort.openPort((int) timeout
+    public Boolean connect(Consumer<?> consumer) {
+        boolean openPort = this.serialPort.openPort((int) getConfig().getConnectTimeout()
                 , this.connectProperties.getSendDeviceQueueSize()
                 , this.connectProperties.getReceiveDeviceQueueSize());
         if(openPort) {
@@ -190,6 +190,7 @@ public class SerialClient implements IotClient {
         return serialPort;
     }
 
+    @Override
     public SerialConnectProperties getConfig() {
         return connectProperties;
     }

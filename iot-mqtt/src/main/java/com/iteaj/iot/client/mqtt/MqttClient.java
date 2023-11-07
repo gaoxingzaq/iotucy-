@@ -337,8 +337,8 @@ public class MqttClient extends TcpSocketClient implements
     }
 
     @Override
-    public ChannelFuture connect(Consumer<?> consumer, long timeout) {
-        return this.stageConnect(consumer == null ? a -> {} : consumer, timeout);
+    public ChannelFuture connect(Consumer<?> consumer) {
+        return this.stageConnect(consumer == null ? a -> {} : consumer, getConfig().getConnectTimeout());
     }
 
     protected void decoderResultCall(MqttMessage message

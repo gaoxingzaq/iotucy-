@@ -30,11 +30,6 @@ public class OmronConnectProperties extends ClientConnectProperties {
         this.setHost(remoteHost); this.setLocalHost(localHost);
     }
 
-    public OmronConnectProperties(String remoteHost, Integer remotePort, String localHost, long allIdleTime, long readerIdleTime, long writerIdleTime) {
-        super(remoteHost, remotePort, allIdleTime, readerIdleTime, writerIdleTime);
-        this.setHost(remoteHost); this.setLocalHost(localHost);
-    }
-
     public byte getSA1() {
         return SA1;
     }

@@ -48,8 +48,8 @@ public abstract class PlcTcpClient extends TcpSocketClient implements MultiStage
     }
 
     @Override
-    public ChannelFuture connect(Consumer<?> consumer, long timeout) {
-        return this.stageConnect(consumer == null ? a -> {} : consumer, timeout);
+    public ChannelFuture connect(Consumer<?> consumer) {
+        return this.stageConnect(consumer == null ? a -> {} : consumer, getConfig().getConnectTimeout());
     }
 
     @Override
