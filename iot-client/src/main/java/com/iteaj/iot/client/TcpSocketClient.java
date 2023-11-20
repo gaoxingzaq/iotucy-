@@ -47,12 +47,20 @@ public abstract class TcpSocketClient extends SocketClient {
                 || getConfig().getAllIdleTime() > 0) {
 
             // 连接超时处理
-            channel.pipeline().addAfter(CLIENT_ENCODER_HANDLER, IDLE_STATE_EVENT_HANDLER
-                    , new IdleStateHandlerAdapter(getConfig().getReaderIdleTime()
-                            , getConfig().getWriterIdleTime()
-                            , getConfig().getAllIdleTime()
-                            , TimeUnit.SECONDS));
+            channel.pipeline().addAfter(CLIENT_ENCODER_HANDLER, IDLE_STATE_EVENT_HANDLER, initIdleStateHandler(getConfig()));
         }
+    }
+
+    /**
+     * 初始化空闲时间监听handler
+     * @param properties
+     * @return
+     */
+    protected IdleStateHandler initIdleStateHandler(ClientConnectProperties properties) {
+        return new IdleStateHandlerAdapter(properties.getReaderIdleTime()
+                , properties.getWriterIdleTime()
+                , properties.getAllIdleTime()
+                , TimeUnit.SECONDS);
     }
 
     public class IdleStateHandlerAdapter extends IdleStateHandler {
