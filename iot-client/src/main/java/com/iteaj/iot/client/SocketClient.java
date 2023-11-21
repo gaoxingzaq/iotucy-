@@ -90,6 +90,8 @@ public abstract class SocketClient implements IotClient {
 
                     // 设置当前客户端连接的服务器配置信息
                     channel.attr(CLIENT_KEY).set(SocketClient.this.getConfig());
+                    // 设置链接使用得组件
+                    channel.attr(COMPONENT).set(getClientComponent());
 
                     // 设置iot客户端编解码器
                     pipeline.addFirst(CLIENT_DECODER_HANDLER, decoder);

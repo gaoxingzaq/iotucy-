@@ -101,7 +101,9 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
             }
         }
 
-        FrameworkManager.publishEvent(new ExceptionEvent(cause, null));
+        // 发布异常事件
+        ClientConnectProperties config = ctx.channel().attr(CLIENT_KEY).get();
+        FrameworkManager.publishEvent(new ExceptionEvent(cause, config.connectKey()));
     }
 
     @Override
@@ -129,22 +131,28 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
                     logger.debug("客户端正常关闭({}) disconnect/close - 客户端：{} - 远程地址: /{}:{}"
                             , clientComponent.getName(), config, config.getHost(), config.getPort());
                 }
-
-                ((SocketClient) client).reconnection();
-            }
-
-            /**
-             * 如果是超过设置的空闲时间断开
-             * @see ClientConnectProperties#getAllIdleTime()
-             * @see ClientConnectProperties#getReaderIdleTime()
-             * @see ClientConnectProperties#getWriterIdleTime()
-             */
-            Long timeout = ctx.channel().attr(CoreConst.CLIENT_TIMEOUT_CLOSED).get();
-            if(timeout != null) {
-                if(logger.isWarnEnabled()) {
-                    logger.warn("客户端异常关闭({}) 读写超时({}s) - 客户端: {} - 远程地址: /{}:{}"
-                            , clientComponent.getName(), timeout, config, config.getHost(), config.getPort());
+            } else {
+                /**
+                 * 如果是超过设置的空闲时间断开
+                 * @see ClientConnectProperties#getAllIdleTime()
+                 * @see ClientConnectProperties#getReaderIdleTime()
+                 * @see ClientConnectProperties#getWriterIdleTime()
+                 */
+                Long timeout = ctx.channel().attr(CoreConst.CLIENT_TIMEOUT_CLOSED).get();
+                if(timeout != null) {
+                    if(logger.isWarnEnabled()) {
+                        logger.warn("客户端超时关闭({}) 读/写超时({}s) - 客户端: {} - 远程地址: /{}:{}"
+                                , clientComponent.getName(), timeout, config, config.getHost(), config.getPort());
+                    }
+                } else {
+                    if(logger.isWarnEnabled()) {
+                        logger.warn("客户端关闭({}) 未知原因 - 客户端: {} - 远程地址: /{}:{}"
+                                , clientComponent.getName(), timeout, config, config.getHost(), config.getPort());
+                    }
                 }
+
+                // 重连
+                ((SocketClient) client).reconnection();
             }
 
             // 发布掉线事件

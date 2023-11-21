@@ -36,7 +36,7 @@ public class ClientConnectProperties extends ConnectProperties {
     private Integer localPort;
 
     /**
-     * 客户都安连接超时时间(毫秒)
+     * 客户端连接超时时间(毫秒)
      */
     private long connectTimeout;
 

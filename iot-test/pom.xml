@@ -10,7 +10,7 @@
 
     <modelVersion>4.0.0</modelVersion>
 
-    <version>3.0.3</version>
+    <version>3.1.0</version>
     <groupId>com.iteaj</groupId>
     <artifactId>iot-test</artifactId>
     <description>iot框架并发测试模块</description>
@@ -100,6 +100,12 @@
         <dependency>
             <groupId>mysql</groupId>
             <artifactId>mysql-connector-java</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.github.dathlin</groupId>
+            <artifactId>HslCommunication</artifactId>
+            <version>3.6.0</version>
         </dependency>
     </dependencies>
 
