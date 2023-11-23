@@ -33,6 +33,7 @@ public class RealCoilPayload extends Payload {
      * @param bit
      * @return  1. true 0. false
      */
+    @Override
     public boolean readBoolean(int bit) {
         return this.getStatuses().get(bit) == ModbusBitStatus.ON;
     }
@@ -42,6 +43,7 @@ public class RealCoilPayload extends Payload {
      * @param bit
      * @return
      */
+    @Override
     public ModbusBitStatus readStatus(int bit) {
         return this.getStatuses().get(bit);
     }

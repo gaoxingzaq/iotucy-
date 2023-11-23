@@ -7,6 +7,9 @@ import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.IotClient;
 import com.iteaj.iot.client.protocol.ClientProtocolCallHandle;
 import com.iteaj.iot.consts.ExecStatus;
+import com.iteaj.iot.format.ABCDFormat;
+import com.iteaj.iot.format.DataFormat;
+import com.iteaj.iot.format.DataFormatConvert;
 import com.iteaj.iot.modbus.*;
 import com.iteaj.iot.modbus.consts.ModbusCode;
 import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
@@ -28,7 +31,8 @@ public class ModbusRtuClientProtocol extends AbstractProtocol<ModbusRtuClientMes
     private ModbusCode code;
     private Payload payload;
     private Object clientKey;
-    private ClientProtocolCallHandle  protocolCallHandle;
+    // 默认数据格式转换
+    private DataFormatConvert convert = ABCDFormat.INSTANCE;
 
     protected ModbusRtuClientProtocol(ModbusRtuClientMessage message) {
         this.requestMessage = message;
@@ -65,17 +69,9 @@ public class ModbusRtuClientProtocol extends AbstractProtocol<ModbusRtuClientMes
                 return null;
             }
 
-            switch (code) {
-                case Read01:
-                case Read02:
-                    this.payload = new RealCoilPayload(this.start, content); break;
-                case Read03:
-                case Read04:
-                    this.payload = new ReadPayload(content, this.start); break;
-                default:
-                    this.payload = WritePayload.getInstance();
-            }
+            this.payload = ModbusUtil.resolvePayload(content, (short) this.start, code, this.convert);
         }
+
         return null;
     }
 
@@ -219,7 +215,7 @@ public class ModbusRtuClientProtocol extends AbstractProtocol<ModbusRtuClientMes
                     this.payload = new RealCoilPayload(this.start, content); break;
                 case Read03:
                 case Read04:
-                    this.payload = new ReadPayload(content, this.start); break;
+                    this.payload = new ReadPayload(content, this.start, this.convert); break;
                 default:
                     this.payload = WritePayload.getInstance();
             }
@@ -345,7 +341,19 @@ public class ModbusRtuClientProtocol extends AbstractProtocol<ModbusRtuClientMes
     }
 
     /**
-     * 构建Modbus写多个寄存器报文(字符串类型使用UTF-8)
+     * 构建Modbus写多个寄存器报文
+     * @param device
+     * @param start
+     * @param convert 将值做转换
+     * @return
+     */
+    public static ModbusRtuClientProtocol buildWrite10(int device, int start, WriteConvert convert) {
+        byte[] write = convert.getWrite();
+        return buildWrite10(device, start, write.length / 2, write);
+    }
+
+    /**
+     * 使用默认数据格式构建Modbus写多个寄存器报文(字符串类型使用UTF-8)
      * @see ByteUtil#getBytes(int)
      * @see ByteUtil#getBytes(byte)
      * @see ByteUtil#getBytes(long)
@@ -357,11 +365,28 @@ public class ModbusRtuClientProtocol extends AbstractProtocol<ModbusRtuClientMes
      * @return
      */
     public static ModbusRtuClientProtocol buildWrite10(int device, int start, Object... args) {
+        return buildWrite10(device, start, DataFormat.ABCD, args);
+    }
+
+    /**
+     * 构建Modbus写多个寄存器报文(字符串类型使用UTF-8)
+     * @see ByteUtil#getBytes(int)
+     * @see ByteUtil#getBytes(byte)
+     * @see ByteUtil#getBytes(long)
+     * @see ByteUtil#getBytes(float)
+     * ......
+     * @param device 从机的设备地址 (1-255)
+     * @param start 从哪个寄存器开始写
+     * @param format 数据格式
+     * @param args 写到设备的内容(可以是Number类型和String类型) 如果是字符串类型使用UTF-8编码
+     * @return
+     */
+    public static ModbusRtuClientProtocol buildWrite10(int device, int start, DataFormat format, Object... args) {
         if(ObjectUtils.isEmpty(args)) {
             throw new ModbusProtocolException("未指定要写的内容", ModbusCode.Write10);
         }
 
-        ModbusUtil.Write10Build write10Build = ModbusUtil.write10Build(args);
+        ModbusUtil.Write10Build write10Build = ModbusUtil.write10Build(format, args);
         ModbusRtuClientMessage message = ModbusRtuMessageBuilder.buildWrite10Message(
                 device, start, write10Build.num, write10Build.message);
         return new ModbusRtuClientProtocol(ModbusCode.Write10, message);
@@ -372,7 +397,18 @@ public class ModbusRtuClientProtocol extends AbstractProtocol<ModbusRtuClientMes
      * @return
      */
     public static ModbusRtuClientProtocol build(byte[] message) {
-        return new ModbusRtuClientProtocol(new ModbusRtuClientMessage(message));
+        ModbusCode code = ModbusCode.INSTANCE(message[1]);
+        if(code.getCode() < 0x05) { // 读构建
+            short start;
+            if(code.getCode() <= 0x02) { // 读线圈使用读取数量
+                start = ByteUtil.bytesToShortOfReverse(message, 4);
+            } else { // 读其它使用起始地址
+                start = ByteUtil.bytesToShortOfReverse(message, 2);
+            }
+            return new ModbusRtuClientProtocol(start, code, new ModbusRtuClientMessage(message));
+        } else {
+            return new ModbusRtuClientProtocol(code, new ModbusRtuClientMessage(message));
+        }
     }
 
     public Object getClientKey() {
@@ -389,4 +425,13 @@ public class ModbusRtuClientProtocol extends AbstractProtocol<ModbusRtuClientMes
         return this.code;
     }
 
+    /**
+     * 使用格数转换器
+     * @param format
+     * @return
+     */
+    @Override
+    public ModbusRtuClientProtocol convert(DataFormat format) {
+        this.convert = DataFormatConvert.getDataFormatConvert(format); return this;
+    }
 }

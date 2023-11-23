@@ -2,6 +2,7 @@ package com.iteaj.iot.modbus;
 
 import com.iteaj.iot.Protocol;
 import com.iteaj.iot.ProtocolType;
+import com.iteaj.iot.format.DataFormat;
 import com.iteaj.iot.modbus.consts.ModbusCode;
 
 /**
@@ -15,5 +16,13 @@ public interface ModbusCommonProtocol extends Protocol {
      * @see ModbusCode or other
      * @return
      */
+    @Override
     ProtocolType protocolType();
+
+    /**
+     * 设置转换器
+     * @param format
+     * @return
+     */
+    ModbusCommonProtocol convert(DataFormat format);
 }

@@ -1,5 +1,7 @@
 package com.iteaj.iot.modbus;
 
+import com.iteaj.iot.format.DataFormat;
+import com.iteaj.iot.format.DataFormatConvert;
 import com.iteaj.iot.modbus.consts.ModbusCode;
 import com.iteaj.iot.utils.ByteUtil;
 
@@ -54,7 +56,7 @@ public class ModbusUtil {
         return result;
     }
 
-    public static Payload resolvePayload(byte[] content, short start, ModbusCode code) {
+    public static Payload resolvePayload(byte[] content, short start, ModbusCode code, DataFormatConvert convert) {
         Payload payload;
         switch (code) {
             case Read01:
@@ -62,7 +64,7 @@ public class ModbusUtil {
                 payload = new RealCoilPayload(start, content); break;
             case Read03:
             case Read04:
-                payload = new ReadPayload(content, start); break;
+                payload = new ReadPayload(content, start, convert); break;
             default:
                 payload = WritePayload.getInstance();
         }
@@ -70,24 +72,25 @@ public class ModbusUtil {
         return payload;
     }
 
-    public static Write10Build write10Build(Object... args) {
+    public static Write10Build write10Build(DataFormat format, Object... args) {
+        DataFormatConvert convert = DataFormatConvert.getDataFormatConvert(format);
         int num = 0; List<byte[]> bytes = new ArrayList<>();
         for(Object arg : args) {
             if(arg instanceof Integer) {
                 num += 2;
-                bytes.add(ByteUtil.getBytes((Integer) arg));
+                bytes.add(convert.getBytes((Integer) arg));
             } else if(arg instanceof Long) {
                 num += 4;
-                bytes.add(ByteUtil.getBytes((Long) arg));
+                bytes.add(convert.getBytes((Long) arg));
             } else if(arg instanceof Float) {
                 num += 2;
-                bytes.add(ByteUtil.getBytes((Float) arg));
+                bytes.add(convert.getBytes((Float) arg));
             } else if(arg instanceof Double) {
                 num += 4;
-                bytes.add(ByteUtil.getBytes((Double) arg));
+                bytes.add(convert.getBytes((Double) arg));
             } else if(arg instanceof Short) {
                 num += 1;
-                bytes.add(ByteUtil.getBytesOfReverse((Short) arg));
+                bytes.add(convert.getBytes((Short) arg));
             } else if(arg instanceof Byte) {
                 num += 1;
                 bytes.add(new byte[]{0x00, (byte) arg});

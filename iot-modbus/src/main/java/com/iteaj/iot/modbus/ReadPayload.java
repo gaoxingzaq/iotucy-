@@ -1,5 +1,6 @@
 package com.iteaj.iot.modbus;
 
+import com.iteaj.iot.format.DataFormatConvert;
 import com.iteaj.iot.utils.ByteUtil;
 
 import java.nio.charset.Charset;
@@ -7,55 +8,62 @@ import java.nio.charset.Charset;
 public class ReadPayload extends Payload{
 
     private int start;
+    private DataFormatConvert convert;
 
-    public ReadPayload(byte[] payload, int start) {
+    public ReadPayload(byte[] payload, int start, DataFormatConvert convert) {
         super(payload);
         this.start = start;
+        this.convert = convert;
     }
 
+    @Override
     public short readShort(int start) {
         validatorStartAddress(start);
         int offset = (start - this.start) * 2;
-        return ByteUtil.bytesToShortOfReverse(this.getPayload(), offset);
+        return convert.readShort(this.getPayload(), offset);
     }
 
 
+    @Override
     public int readUShort(int start) {
         validatorStartAddress(start);
         int offset = (start - this.start) * 2;
-        return ByteUtil.bytesToUShortOfReverse(this.getPayload(), offset);
+        return convert.readUShort(this.getPayload(), offset);
     }
 
+    @Override
     public int readInt(int start) {
         validatorStartAddress(start);
         int offset = (start - this.start) * 2;
-        return ByteUtil.bytesToInt(this.getPayload(), offset);
+        return convert.readInt(this.getPayload(), offset);
     }
 
+    @Override
     public long readUInt(int start) {
         validatorStartAddress(start);
         int offset = (start - this.start) * 2;
-        return ByteUtil.bytesToUInt(this.getPayload(), offset);
+        return convert.readUInt(this.getPayload(), offset);
     }
 
+    @Override
     public long readLong(int start) {
         validatorStartAddress(start);
         int offset = (start - this.start) * 2;
-        return ByteUtil.bytesToLong(this.getPayload(), offset);
+        return convert.readLong(this.getPayload(), offset);
     }
 
     @Override
     public float readFloat(int start) {
         validatorStartAddress(start);
         int offset = (start - this.start) * 2;
-        return ByteUtil.bytesToFloat(this.getPayload(), offset);
+        return convert.readFloat(this.getPayload(), offset);
     }
 
     @Override
     public double readDouble(int start) {
         validatorStartAddress(start);
         int offset = (start - this.start) * 2;
-        return ByteUtil.bytesToDouble(this.getPayload(), offset);
+        return convert.readDouble(this.getPayload(), offset);
     }
 
     @Override
@@ -70,4 +78,9 @@ public class ReadPayload extends Payload{
             throw new IndexOutOfBoundsException("读取的寄存器地址不能小于["+this.start+"]");
         }
     }
+
+    public DataFormatConvert getConvert() {
+        return convert;
+    }
+
 }

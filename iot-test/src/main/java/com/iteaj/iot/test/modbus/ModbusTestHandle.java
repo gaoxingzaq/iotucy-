@@ -2,7 +2,10 @@ package com.iteaj.iot.test.modbus;
 
 import com.fazecast.jSerialComm.SerialPort;
 import com.iteaj.iot.client.ClientProtocolHandle;
+import com.iteaj.iot.format.ABCDFormat;
+import com.iteaj.iot.format.DataFormat;
 import com.iteaj.iot.modbus.Payload;
+import com.iteaj.iot.modbus.WriteConvert;
 import com.iteaj.iot.modbus.client.rtu.ModbusRtuClientComponent;
 import com.iteaj.iot.modbus.client.rtu.ModbusRtuClientProtocol;
 import com.iteaj.iot.modbus.client.tcp.ModbusTcpClientCommonProtocol;
@@ -98,14 +101,36 @@ public class ModbusTestHandle implements ClientProtocolHandle<ModbusTcpClientCom
         });
 
         // 写多个寄存器测试
-        int write10 = 1000000;
-        ModbusTcpClientCommonProtocol.buildWrite10(1, 6, 2, ByteUtil.getBytes(write10)).request();
+        int write10 = 10020030;
+        ModbusTcpClientCommonProtocol.buildWrite10(1, 6, write10).request();
         ModbusTcpClientCommonProtocol.buildRead03(1, 6, 2).request(protocol -> {
             ModbusTcpClientCommonProtocol commonProtocol = (ModbusTcpClientCommonProtocol) protocol;
             ModbusTcpHeader head = commonProtocol.requestMessage().getHead();
             int i = commonProtocol.getPayload().readInt(6);
             logger.info(TestConst.LOGGER_MODBUS_DESC, modbusTcpClientComponent.getName()
-                    , "Write10 -> Read03", head.getEquipCode(), head.getMessageId()
+                    , "Write10(args) -> Read03", head.getEquipCode(), head.getMessageId()
+                    , i == write10 ? "通过" : "失败");
+            return null;
+        });
+
+        ModbusTcpClientCommonProtocol.buildWrite10(1, 20, 2, ABCDFormat.INSTANCE.getBytes(write10)).request();
+        ModbusTcpClientCommonProtocol.buildRead03(1, 20, 2).request(protocol -> {
+            ModbusTcpClientCommonProtocol commonProtocol = (ModbusTcpClientCommonProtocol) protocol;
+            ModbusTcpHeader head = commonProtocol.requestMessage().getHead();
+            int i = commonProtocol.getPayload().readInt(20);
+            logger.info(TestConst.LOGGER_MODBUS_DESC, modbusTcpClientComponent.getName()
+                    , "Write10(byte) -> Read03", head.getEquipCode(), head.getMessageId()
+                    , i == write10 ? "通过" : "失败");
+            return null;
+        });
+
+        ModbusTcpClientCommonProtocol.buildWrite10(1, 30, WriteConvert.build(write10, DataFormat.ABCD)).request();
+        ModbusTcpClientCommonProtocol.buildRead03(1, 30, 2).request(protocol -> {
+            ModbusTcpClientCommonProtocol commonProtocol = (ModbusTcpClientCommonProtocol) protocol;
+            ModbusTcpHeader head = commonProtocol.requestMessage().getHead();
+            int i = commonProtocol.getPayload().readInt(30);
+            logger.info(TestConst.LOGGER_MODBUS_DESC, modbusTcpClientComponent.getName()
+                    , "Write10(convert) -> Read03", head.getEquipCode(), head.getMessageId()
                     , i == write10 ? "通过" : "失败");
             return null;
         });
@@ -113,7 +138,7 @@ public class ModbusTestHandle implements ClientProtocolHandle<ModbusTcpClientCom
         /**
          *
          */
-        ModbusTcpClientCommonProtocol.buildWrite10(1, 660, (short)5, 2, 1.8f, 3.5, 300000l, "你好").request();
+        ModbusTcpClientCommonProtocol.buildWrite10(1, 660, (short)5, 2, 1.8f, 3.5, 300000L, "你好").request();
         ModbusTcpClientCommonProtocol.buildRead03(1, 660, 16).request(protocol -> {
             ModbusTcpClientCommonProtocol commonProtocol = (ModbusTcpClientCommonProtocol) protocol;
             short aShort = commonProtocol.getPayload().readShort(660);
@@ -125,7 +150,7 @@ public class ModbusTestHandle implements ClientProtocolHandle<ModbusTcpClientCom
 
             ModbusTcpHeader head = commonProtocol.requestMessage().getHead();
             logger.info(TestConst.LOGGER_MODBUS_DESC, modbusTcpClientComponent.getName(), "Write10(args) -> Read03", head.getEquipCode(), head.getMessageId()
-                    , 5==aShort && 2==readInt && 1.8f==readFloat && 3.5==readDouble && 300000l == readLong && "你好".equals(readString) ? "通过" : "失败");
+                    , 5==aShort && 2==readInt && 1.8f==readFloat && 3.5==readDouble && 300000L == readLong && "你好".equals(readString) ? "通过" : "失败");
 
             return null;
         });
@@ -176,16 +201,34 @@ public class ModbusTestHandle implements ClientProtocolHandle<ModbusTcpClientCom
             });
 
             // 写多个寄存器测试
-            ModbusRtuClientProtocol.buildWrite10(1, 6, 2, ByteUtil.getBytes(write10)).request(com);
+            ModbusRtuClientProtocol.buildWrite10(1, 6, write10).request(com);
             ModbusRtuClientProtocol.buildRead03(1, 6, 2).request(com, protocol -> {
                 ModbusRtuHeader head = protocol.requestMessage().getHead();
                 int i = protocol.getPayload().readInt(6);
                 logger.info(TestConst.LOGGER_MODBUS_DESC, modbusRtuClientComponent.getName()
-                        , "Write10 -> Read03", head.getEquipCode(), head.getMessageId()
+                        , "Write10(args) -> Read03", head.getEquipCode(), head.getMessageId()
                         , i == write10 ? "通过" : "失败");
             });
 
-            ModbusRtuClientProtocol.buildWrite10(1, 660, (short)5, 2, 1.8f, 3.5, 300000l, "你好").request(com);
+            ModbusRtuClientProtocol.buildWrite10(1, 20, 2, ABCDFormat.INSTANCE.getBytes(write10)).request(com);
+            ModbusRtuClientProtocol.buildRead03(1, 20, 2).request(com, protocol -> {
+                ModbusRtuHeader head = protocol.requestMessage().getHead();
+                int i = protocol.getPayload().readInt(20);
+                logger.info(TestConst.LOGGER_MODBUS_DESC, modbusRtuClientComponent.getName()
+                        , "Write10(byte) -> Read03", head.getEquipCode(), head.getMessageId()
+                        , i == write10 ? "通过" : "失败");
+            });
+
+            ModbusRtuClientProtocol.buildWrite10(1, 30, WriteConvert.build(write10, DataFormat.ABCD)).request(com);
+            ModbusRtuClientProtocol.buildRead03(1, 30, 2).request(com, protocol -> {
+                ModbusRtuHeader head = protocol.requestMessage().getHead();
+                int i = protocol.getPayload().readInt(30);
+                logger.info(TestConst.LOGGER_MODBUS_DESC, modbusRtuClientComponent.getName()
+                        , "Write10(convert) -> Read03", head.getEquipCode(), head.getMessageId()
+                        , i == write10 ? "通过" : "失败");
+            });
+
+            ModbusRtuClientProtocol.buildWrite10(1, 660, (short)5, 2, 1.8f, 3.5, 300000L, "你好").request(com);
             ModbusRtuClientProtocol.buildRead03(1, 660, 16).request(com, protocol -> {
                 short aShort = protocol.getPayload().readShort(660);
                 int readInt = protocol.getPayload().readInt(661);
@@ -196,7 +239,7 @@ public class ModbusTestHandle implements ClientProtocolHandle<ModbusTcpClientCom
 
                 ModbusRtuHeader head = protocol.requestMessage().getHead();
                 logger.info(TestConst.LOGGER_MODBUS_DESC, modbusRtuClientComponent.getName(), "Write10(args) -> Read03", head.getEquipCode(), head.getMessageId()
-                        , 5==aShort && 2==readInt && 1.8f==readFloat && 3.5==readDouble && 300000l == readLong && "你好".equals(readString) ? "通过" : "失败");
+                        , 5==aShort && 2==readInt && 1.8f==readFloat && 3.5==readDouble && 300000L == readLong && "你好".equals(readString) ? "通过" : "失败");
 
             });
         } else {

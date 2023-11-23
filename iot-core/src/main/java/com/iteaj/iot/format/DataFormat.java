@@ -1,4 +1,4 @@
-package com.iteaj.iot.utils;
+package com.iteaj.iot.format;
 
 public enum DataFormat {
 

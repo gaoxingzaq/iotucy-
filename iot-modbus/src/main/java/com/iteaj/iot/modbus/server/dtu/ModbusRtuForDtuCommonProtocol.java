@@ -3,10 +3,10 @@ package com.iteaj.iot.modbus.server.dtu;
 import cn.hutool.core.util.ArrayUtil;
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.consts.ExecStatus;
-import com.iteaj.iot.modbus.ModbusCommonProtocol;
-import com.iteaj.iot.modbus.ModbusProtocolException;
-import com.iteaj.iot.modbus.ModbusUtil;
-import com.iteaj.iot.modbus.Payload;
+import com.iteaj.iot.format.ABCDFormat;
+import com.iteaj.iot.format.DataFormat;
+import com.iteaj.iot.format.DataFormatConvert;
+import com.iteaj.iot.modbus.*;
 import com.iteaj.iot.modbus.consts.ModbusCode;
 import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
 import com.iteaj.iot.modbus.server.rtu.ModbusRtuBody;
@@ -34,6 +34,8 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeSyncProtocol<
     private Payload payload;
 
     private ProtocolType type;
+
+    private DataFormatConvert convert = ABCDFormat.INSTANCE;
 
     protected ModbusRtuForDtuCommonProtocol(ProtocolType type, ModbusRtuForDtuMessage message) {
         this.type = type;
@@ -64,10 +66,11 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeSyncProtocol<
                 return;
             }
 
-            this.payload = ModbusUtil.resolvePayload(body.getContent(), (short) this.start, body.getCode());
+            this.payload = ModbusUtil.resolvePayload(body.getContent(), (short) this.start, body.getCode(), this.convert);
         }
     }
 
+    @Override
     public Payload getPayload() {
         return payload;
     }
@@ -197,6 +200,19 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeSyncProtocol<
     /**
      * 构建Modbus写多个寄存器报文
      * @param equipCode 要操作的设备的设备编号
+     * @param device
+     * @param start
+     * @param convert 将值做转换
+     * @return
+     */
+    public static ModbusRtuForDtuCommonProtocol buildWrite10(String equipCode, int device, int start, WriteConvert convert) {
+        byte[] write = convert.getWrite();
+        return buildWrite10(equipCode, device, start, write.length / 2, write);
+    }
+
+    /**
+     * 构建Modbus写多个寄存器报文
+     * @param equipCode 要操作的设备的设备编号
      * @param device 从机的设备地址 (1-255)
      * @param start 从哪个寄存器开始写
      * @param num 写几个寄存器
@@ -206,6 +222,23 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeSyncProtocol<
     public static ModbusRtuForDtuCommonProtocol buildWrite10(String equipCode, int device, int start, int num, byte[] write) {
         ModbusRtuForDtuMessage message = ModbusRtuMessageBuilder.buildWrite10Message(new ModbusRtuForDtuMessage(equipCode), device, start, num, write);
         return new ModbusRtuForDtuCommonProtocol(ModbusCode.Write10, message);
+    }
+
+    /**
+     * 使用默认格式构建Modbus写多个寄存器报文(字符串类型使用UTF-8)
+     * @see com.iteaj.iot.utils.ByteUtil#getBytes(int)
+     * @see com.iteaj.iot.utils.ByteUtil#getBytes(byte)
+     * @see com.iteaj.iot.utils.ByteUtil#getBytes(long)
+     * @see com.iteaj.iot.utils.ByteUtil#getBytes(float)
+     * ......
+     * @param device 从机的设备地址 (1-255)
+     * @param start 从哪个寄存器开始写
+     * @param equipCode 要操作的设备的设备编号
+     * @param args 写到设备的内容(可以是Number类型和String类型) 如果是字符串类型使用UTF-8编码
+     * @return
+     */
+    public static ModbusRtuForDtuCommonProtocol buildWrite10(String equipCode, int device, int start, Object... args) {
+        return buildWrite10(equipCode, device, start, DataFormat.ABCD, args);
     }
 
     /**
@@ -221,12 +254,12 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeSyncProtocol<
      * @param args 写到设备的内容(可以是Number类型和String类型) 如果是字符串类型使用UTF-8编码
      * @return
      */
-    public static ModbusRtuForDtuCommonProtocol buildWrite10(String equipCode, int device, int start, Object... args) {
+    public static ModbusRtuForDtuCommonProtocol buildWrite10(String equipCode, int device, int start, DataFormat format, Object... args) {
         if(ArrayUtil.isEmpty(args)) {
             throw new ModbusProtocolException("未指定要写的内容", ModbusCode.Write10);
         }
 
-        ModbusUtil.Write10Build write10Build = ModbusUtil.write10Build(args);
+        ModbusUtil.Write10Build write10Build = ModbusUtil.write10Build(format, args);
         ModbusRtuForDtuMessage message = ModbusRtuMessageBuilder.buildWrite10Message(
                 new ModbusRtuForDtuMessage(equipCode), device, start, write10Build.num, write10Build.message);
         return new ModbusRtuForDtuCommonProtocol(ModbusCode.Write10, message);
@@ -239,5 +272,10 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeSyncProtocol<
     @Override
     public ProtocolType protocolType() {
         return this.type;
+    }
+
+    @Override
+    public ModbusRtuForDtuCommonProtocol convert(DataFormat format) {
+        this.convert = DataFormatConvert.getDataFormatConvert(format); return this;
     }
 }

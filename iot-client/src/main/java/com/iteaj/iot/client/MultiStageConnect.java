@@ -28,10 +28,11 @@ public interface MultiStageConnect {
     default ChannelPromise setSuccess() {
         this.getChannel().attr(CONN_INIT_FLAG).set(Boolean.TRUE);
 
-        // 连接关闭得时候重置初始化标签
+        // 连接关闭时需要重置初始化标签
         this.getChannel().closeFuture().addListener(future -> {
             this.getChannel().attr(CONN_INIT_FLAG).set(null);
         });
+
         final ChannelPromise channelPromise = getConnectFinishedFlag();
         if(channelPromise != null) {
             this.setConnectFinishedFlag(null);
@@ -98,6 +99,10 @@ public interface MultiStageConnect {
                         connect.channel().eventLoop().schedule(() -> {
                             if(attr.get() == null) { // 初始化失败
                                 this.setFailure(new TimeoutException("连接初始化超时("+ackTimeout+"ms)"));
+                            } else if(Boolean.TRUE.equals(attr.get())) { // 初始化成功
+                                if(getConnectFinishedFlag() != null) {
+                                    this.setSuccess();
+                                }
                             }
                         }, ackTimeout, TimeUnit.MILLISECONDS);
                     } else { // 已经初始化完成

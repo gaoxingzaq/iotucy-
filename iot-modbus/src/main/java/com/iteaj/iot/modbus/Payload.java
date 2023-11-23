@@ -73,4 +73,5 @@ public abstract class Payload {
     public void setPayload(byte[] payload) {
         this.payload = payload;
     }
+
 }

@@ -3,6 +3,9 @@ package com.iteaj.iot.modbus.client.tcp;
 import cn.hutool.core.util.ArrayUtil;
 import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.consts.ExecStatus;
+import com.iteaj.iot.format.ABCDFormat;
+import com.iteaj.iot.format.DataFormat;
+import com.iteaj.iot.format.DataFormatConvert;
 import com.iteaj.iot.modbus.*;
 import com.iteaj.iot.modbus.consts.ModbusCode;
 import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
@@ -19,6 +22,7 @@ public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<Modb
     private int start;
     private ModbusCode code;
     private Payload payload;
+    private DataFormatConvert convert = ABCDFormat.INSTANCE;
 
     protected ModbusTcpClientCommonProtocol(ModbusTcpClientMessage message) {
         this.requestMessage = message;
@@ -52,19 +56,12 @@ public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<Modb
                 return;
             }
 
-            switch (code) {
-                case Read01:
-                case Read02:
-                    this.payload = new RealCoilPayload(this.start, content); break;
-                case Read03:
-                case Read04:
-                    this.payload = new ReadPayload(content, this.start); break;
-                default:
-                    this.payload = WritePayload.getInstance();
-            }
+            this.payload = ModbusUtil.resolvePayload(content, (short) this.start, code, this.convert);
+
         }
     }
 
+    @Override
     public Payload getPayload() {
         return payload;
     }
@@ -171,6 +168,18 @@ public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<Modb
 
     /**
      * 构建Modbus写多个寄存器报文
+     * @param device
+     * @param start
+     * @param convert 将值做转换
+     * @return
+     */
+    public static ModbusTcpClientCommonProtocol buildWrite10(int device, int start, WriteConvert convert) {
+        byte[] write = convert.getWrite();
+        return buildWrite10(device, start, write.length / 2, write);
+    }
+
+    /**
+     * 构建Modbus写多个寄存器报文
      * @see com.iteaj.iot.utils.ByteUtil#getBytes(int)
      * @see com.iteaj.iot.utils.ByteUtil#getBytes(byte)
      * @see com.iteaj.iot.utils.ByteUtil#getBytes(long)
@@ -188,7 +197,7 @@ public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<Modb
     }
 
     /**
-     * 构建Modbus写多个寄存器报文(字符串类型使用UTF-8)
+     * 使用默认数据格式构建Modbus写多个寄存器报文(字符串类型使用UTF-8)
      * @see com.iteaj.iot.utils.ByteUtil#getBytes(int)
      * @see com.iteaj.iot.utils.ByteUtil#getBytes(byte)
      * @see com.iteaj.iot.utils.ByteUtil#getBytes(long)
@@ -200,11 +209,27 @@ public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<Modb
      * @return
      */
     public static ModbusTcpClientCommonProtocol buildWrite10(int device, int start, Object... args) {
+        return buildWrite10(device, start, DataFormat.ABCD, args);
+    }
+
+    /**
+     * 构建Modbus写多个寄存器报文(字符串类型使用UTF-8)
+     * @see com.iteaj.iot.utils.ByteUtil#getBytes(int)
+     * @see com.iteaj.iot.utils.ByteUtil#getBytes(byte)
+     * @see com.iteaj.iot.utils.ByteUtil#getBytes(long)
+     * @see com.iteaj.iot.utils.ByteUtil#getBytes(float)
+     * ......
+     * @param device 从机的设备地址 (1-255)
+     * @param start 从哪个寄存器开始写
+     * @param args 写到设备的内容(可以是Number类型和String类型) 如果是字符串类型使用UTF-8编码
+     * @return
+     */
+    public static ModbusTcpClientCommonProtocol buildWrite10(int device, int start, DataFormat format, Object... args) {
         if(ArrayUtil.isEmpty(args)) {
             throw new ModbusProtocolException("未指定要写的内容", ModbusCode.Write10);
         }
 
-        ModbusUtil.Write10Build write10Build = ModbusUtil.write10Build(args);
+        ModbusUtil.Write10Build write10Build = ModbusUtil.write10Build(format, args);
         ModbusTcpClientMessage message = ModbusTcpMessageBuilder.buildWrite10Message(
                 new ModbusTcpClientMessage(), device, start, write10Build.num, write10Build.message);
         return new ModbusTcpClientCommonProtocol(ModbusCode.Write10, message);
@@ -221,6 +246,11 @@ public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<Modb
     @Override
     public ModbusCode protocolType() {
         return this.code;
+    }
+
+    @Override
+    public ModbusTcpClientCommonProtocol convert(DataFormat format) {
+        this.convert = DataFormatConvert.getDataFormatConvert(format); return this;
     }
 
 }
