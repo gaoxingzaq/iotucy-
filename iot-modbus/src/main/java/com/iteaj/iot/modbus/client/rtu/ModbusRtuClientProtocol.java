@@ -2,19 +2,14 @@ package com.iteaj.iot.modbus.client.rtu;
 
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.ProtocolException;
-import com.iteaj.iot.ProtocolHandle;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.IotClient;
-import com.iteaj.iot.client.protocol.ClientProtocolCallHandle;
 import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.format.ABCDFormat;
 import com.iteaj.iot.format.DataFormat;
-import com.iteaj.iot.format.DataFormatConvert;
 import com.iteaj.iot.modbus.*;
 import com.iteaj.iot.modbus.consts.ModbusCode;
 import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
-import com.iteaj.iot.modbus.server.rtu.ModbusRtuBody;
-import com.iteaj.iot.modbus.server.rtu.ModbusRtuHeader;
 import com.iteaj.iot.serial.SerialClient;
 import com.iteaj.iot.serial.SerialComponent;
 import com.iteaj.iot.serial.SerialConnectProperties;
@@ -31,8 +26,6 @@ public class ModbusRtuClientProtocol extends AbstractProtocol<ModbusRtuClientMes
     private ModbusCode code;
     private Payload payload;
     private Object clientKey;
-    // 默认数据格式转换
-    private DataFormatConvert convert = ABCDFormat.INSTANCE;
 
     protected ModbusRtuClientProtocol(ModbusRtuClientMessage message) {
         this.requestMessage = message;
@@ -69,7 +62,7 @@ public class ModbusRtuClientProtocol extends AbstractProtocol<ModbusRtuClientMes
                 return null;
             }
 
-            this.payload = ModbusUtil.resolvePayload(content, (short) this.start, code, this.convert);
+            this.payload = ModbusUtil.resolvePayload(content, (short) this.start, code, ABCDFormat.INSTANCE);
         }
 
         return null;
@@ -215,7 +208,7 @@ public class ModbusRtuClientProtocol extends AbstractProtocol<ModbusRtuClientMes
                     this.payload = new RealCoilPayload(this.start, content); break;
                 case Read03:
                 case Read04:
-                    this.payload = new ReadPayload(content, this.start, this.convert); break;
+                    this.payload = new ReadPayload(content, this.start, ABCDFormat.INSTANCE); break;
                 default:
                     this.payload = WritePayload.getInstance();
             }
@@ -425,13 +418,4 @@ public class ModbusRtuClientProtocol extends AbstractProtocol<ModbusRtuClientMes
         return this.code;
     }
 
-    /**
-     * 使用格数转换器
-     * @param format
-     * @return
-     */
-    @Override
-    public ModbusRtuClientProtocol convert(DataFormat format) {
-        this.convert = DataFormatConvert.getDataFormatConvert(format); return this;
-    }
 }

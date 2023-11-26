@@ -3,6 +3,7 @@ package com.iteaj.iot.modbus;
 import com.iteaj.iot.Protocol;
 import com.iteaj.iot.ProtocolType;
 import com.iteaj.iot.format.DataFormat;
+import com.iteaj.iot.format.DataFormatConvert;
 import com.iteaj.iot.modbus.consts.ModbusCode;
 
 /**
@@ -10,7 +11,24 @@ import com.iteaj.iot.modbus.consts.ModbusCode;
  */
 public interface ModbusCommonProtocol extends Protocol {
 
+    /**
+     * 获取设备响应负载
+     * @return
+     */
     Payload getPayload();
+
+    /**
+     * 获取设备响应负载
+     * @param format 指定的格式
+     * @return
+     */
+    default Payload getPayload(DataFormat format) {
+        if(this.getPayload() instanceof ReadPayload) {
+            ((ReadPayload) this.getPayload()).setConvert(DataFormatConvert.getInstance(format));
+        }
+
+        return this.getPayload();
+    }
 
     /**
      * @see ModbusCode or other
@@ -18,11 +36,4 @@ public interface ModbusCommonProtocol extends Protocol {
      */
     @Override
     ProtocolType protocolType();
-
-    /**
-     * 设置转换器
-     * @param format
-     * @return
-     */
-    ModbusCommonProtocol convert(DataFormat format);
 }

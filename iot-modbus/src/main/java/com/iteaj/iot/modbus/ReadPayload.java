@@ -83,4 +83,7 @@ public class ReadPayload extends Payload{
         return convert;
     }
 
+    public void setConvert(DataFormatConvert convert) {
+        this.convert = convert;
+    }
 }
