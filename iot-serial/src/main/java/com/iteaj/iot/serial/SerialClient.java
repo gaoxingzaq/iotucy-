@@ -104,7 +104,7 @@ public class SerialClient implements IotClient {
     }
 
     @Override
-    public Boolean connect(Consumer<?> consumer) {
+    public Boolean connect() {
         boolean openPort = this.serialPort.openPort((int) getConfig().getConnectTimeout()
                 , this.connectProperties.getSendDeviceQueueSize()
                 , this.connectProperties.getReceiveDeviceQueueSize());
@@ -112,23 +112,19 @@ public class SerialClient implements IotClient {
             this.getClientComponent().addClient(this.connectProperties, this);
         }
 
-        if(consumer != null) {
-            ((Consumer<Boolean>) consumer).accept(openPort);
-        } else {
-            String style = "同步";
-            if(this.listener instanceof SerialPortDelimiterListener) {
-                style = "异步(分隔符)";
-            } else if(this.listener instanceof SerialPortPacketProtocolListener) {
-                style = "异步(固定长度)";
-            }
+        String style = "同步";
+        if(this.listener instanceof SerialPortDelimiterListener) {
+            style = "异步(分隔符)";
+        } else if(this.listener instanceof SerialPortPacketProtocolListener) {
+            style = "异步(固定长度)";
+        }
 
-            if(openPort) {
-                if(logger.isInfoEnabled()) {
-                    logger.info("串口客户端({}) 打开成功 - 方式：{}", this.connectProperties, style);
-                }
-            } else {
-                logger.error("串口客户端({}) 打开失败 - 方式：{}", this.connectProperties, style);
+        if(openPort) {
+            if(logger.isInfoEnabled()) {
+                logger.info("串口客户端({}) 打开成功 - 方式：{}", this.connectProperties, style);
             }
+        } else {
+            logger.error("串口客户端({}) 打开失败 - 方式：{}", this.connectProperties, style);
         }
 
         return openPort;

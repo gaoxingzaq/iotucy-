@@ -18,9 +18,8 @@ public interface IotClient {
 
     /**
      * 连接远程服务器
-     * @param consumer 连接回调
      */
-    Object connect(Consumer<?> consumer);
+    Object connect();
 
     /**
      * 断开连接, 并且移除此客户端

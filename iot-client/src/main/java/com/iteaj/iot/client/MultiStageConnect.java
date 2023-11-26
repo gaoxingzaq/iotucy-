@@ -54,11 +54,10 @@ public interface MultiStageConnect {
 
     /**
      * 多阶段连接
-     * @param consumer
      * @param timeout
      * @return
      */
-    default ChannelFuture stageConnect(Consumer<?> consumer, long timeout) {
+    default ChannelFuture stageConnect(long timeout) {
         // 说明此客户端已经发起了连接但是还没有完成整个初始化
         if(this.getConnectFinishedFlag() != null) {
             return this.getConnectFinishedFlag();
@@ -79,7 +78,7 @@ public interface MultiStageConnect {
                 }
 
                 // 连接不存在或者已经断开 重新建立一个连接
-                ChannelFuture connect = this.doConnect((Consumer<ChannelFuture>) consumer, timeout);
+                ChannelFuture connect = this.doStageConnect();
                 final ChannelPromise returnPromise = connect.channel().newPromise();
 
                 try {
@@ -132,5 +131,5 @@ public interface MultiStageConnect {
         }
     }
 
-    ChannelFuture doConnect(Consumer<ChannelFuture> consumer, long timeout);
+    ChannelFuture doStageConnect();
 }

@@ -20,8 +20,10 @@ import java.util.concurrent.TimeoutException;
  */
 public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends ClientSocketProtocol<C> implements ProtocolPreservable {
 
-    private long timeout = 10 * 1000; // 超时时间, 默认10秒
+    private long timeout = 5 * 1000; // 超时时间, 默认10秒
     private CountDownLatch downLatch; //同步锁
+
+    private SocketClient iotClient;
 
     // 自定义协议处理器
     private FreeProtocolHandle freeProtocolHandle;
@@ -101,20 +103,27 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
     /**
      * 平台主动向外发起请求
      */
-    protected void sendRequest() throws ProtocolException {
+    protected void sendRequest() throws ClientProtocolException {
         try {
-            // 构建请求报文
-            buildRequestMessage();
 
             /**
-             * 获取对应的客户端 {@link #getClientKey()}
+             * 首先 先获取对应的客户端 {@link #getClientKey()}
              */
             SocketClient client = getIotClient();
 
+            /**
+             * 其次 构建要请求的报文
+             */
+            buildRequestMessage();
+
+            /**
+             * 对已经构建好的报文做些其他初始化操作
+             * @see #requestMessage()
+             */
             this.requestMessageHandle(client);
 
             /**
-             * 写报文
+             * 最后 写出报文
              */
             writeAndFlush(client);
 
@@ -144,28 +153,44 @@ public abstract class ClientInitiativeProtocol<C extends ClientMessage> extends 
 
         } catch (InterruptedException e) {
             throw new ClientProtocolException(e);
-        } catch (ExecutionException e) {
-            if(e.getCause() instanceof ClosedChannelException) {
-                throw new ClientProtocolException("请求失败 - 连接关闭", e.getCause());
-            } else {
-                throw new ClientProtocolException("请求失败 - 未知错误", e);
-            }
+        } catch (Exception e) {
+            throw new ClientProtocolException(e.getMessage(), e, this);
         }
+    }
+
+    @Override
+    public SocketClient getIotClient() {
+        if(iotClient == null) {
+            iotClient = super.getIotClient();
+        }
+
+        return iotClient;
     }
 
     protected void requestMessageHandle(SocketClient client) {
         if(client.getChannel() != null) {
-            requestMessage().setChannelId(client.getChannel().id().asShortText());
+            requestMessage().setProperties(client.getConfig())
+                    .setChannelId(client.getChannel().id().asShortText());
         }
     }
 
-    protected void writeAndFlush(SocketClient client) throws InterruptedException, ExecutionException {
-        // 发起请求, 写出请求报文
+    protected void writeAndFlush(SocketClient client) throws InterruptedException {
+        // 没有连接则先进行同步重连
+        if(!client.isConnect()) {
+            boolean await = client.connect().await(client.getConfig().getConnectTimeout());
+            if(!await) {
+                this.setReason("连接超时");
+                setExecStatus(ExecStatus.timeout);
+            }
+        }
+
         ChannelFuture request = client.writeAndFlush(this);
-        boolean await = request.await(getTimeout() > 0 ? getTimeout() : 3000, TimeUnit.MILLISECONDS);
+        boolean await = request.await(getTimeout(), TimeUnit.MILLISECONDS);
         if(!await) {
             this.setReason("请求超时");
             setExecStatus(ExecStatus.timeout);
+        } else if(!request.isDone()) { // 在timeout等于0的情况
+            return;
         } else if(!request.isSuccess()) {
             if(request.cause() instanceof UnWritableProtocolException) {
                 setExecStatus(ExecStatus.notWritable);

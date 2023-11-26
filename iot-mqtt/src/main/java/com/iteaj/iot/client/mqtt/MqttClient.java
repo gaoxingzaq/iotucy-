@@ -14,14 +14,11 @@ import io.netty.buffer.Unpooled;
 import io.netty.channel.*;
 import io.netty.handler.codec.DecoderResult;
 import io.netty.handler.codec.mqtt.*;
-import io.netty.handler.timeout.IdleStateEvent;
-import io.netty.handler.timeout.IdleStateHandler;
 
 import java.io.IOException;
 import java.net.SocketAddress;
 import java.nio.channels.ClosedChannelException;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 import static com.iteaj.iot.CoreConst.CLIENT_DECODER_HANDLER;
@@ -332,13 +329,14 @@ public class MqttClient extends TcpSocketClient implements
     }
 
     @Override
-    public ChannelFuture doConnect(Consumer<ChannelFuture> consumer, long timeout) {
-        return super.doConnect(consumer, timeout);
+    public ChannelFuture doStageConnect() {
+        return super.doConnect();
     }
 
     @Override
-    public ChannelFuture connect(Consumer<?> consumer) {
-        return this.stageConnect(consumer == null ? a -> {} : consumer, getConfig().getConnectTimeout());
+    public ChannelFuture connect() {
+        return this.stageConnect(getConfig().getConnectTimeout())
+                .addListener(future -> finishedConnect(future));
     }
 
     protected void decoderResultCall(MqttMessage message

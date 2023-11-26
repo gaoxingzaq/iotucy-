@@ -102,7 +102,7 @@ public class ModbusRtuClientProtocol extends AbstractProtocol<ModbusRtuClientMes
             synchronized (iotClient) {
                 ClientConnectProperties config = iotClient.getConfig();
                 if(!((SerialClient) iotClient).isOpen()) {
-                    if(!((SerialClient) iotClient).connect(null)) {
+                    if(!((SerialClient) iotClient).connect()) {
                         throw new ProtocolException("打开串口异常["+config.connectKey()+"]");
                     }
                 }

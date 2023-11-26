@@ -50,7 +50,7 @@ public class SerialPortCreator {
         if(serialClient == null) {
             throw new SerialProtocolException("串口不存在["+com+"]");
         } else if(!serialClient.isOpen()) {
-            serialClient.connect(null);
+            serialClient.connect();
         }
 
         return serialClient;
@@ -82,7 +82,7 @@ public class SerialPortCreator {
         }
 
         if(!serialClient.isOpen()) {
-            if(!serialClient.connect(null)) {
+            if(!serialClient.connect()) {
                 throw new SerialProtocolException("打开串口失败["+properties+"]");
             }
         }
@@ -107,7 +107,7 @@ public class SerialPortCreator {
                 serialClient.addDataListener(listener);
             }
 
-            if(!serialClient.connect(null)) {
+            if(!serialClient.connect()) {
                 throw new SerialProtocolException("打开串口失败["+properties+"]");
             }
         }

@@ -111,17 +111,7 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
             if(getConfig() != null) {
                 synchronized (this) {
                     this.getClient().init(config);
-                    this.getClient().connect((future) -> {
-                        final ChannelFuture channelFuture = (ChannelFuture) future;
-                        channelFuture.addListener(future1 -> {
-                            if(future1.isSuccess()) {
-                                if (logger.isDebugEnabled()) {
-                                    logger.debug("默认客户端({}) 连接成功 - 远程主机 {}:{} - 客户端标识：{}"
-                                            , this.getName(), this.config.getHost(), this.config.getPort(), getConfig().connectKey());
-                                }
-                            }
-                        });
-                    });
+                    this.getClient().connect();
                 }
             }
         }
@@ -268,15 +258,10 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
         newClient.init(null);
 
         // 创建连接
-        newClient.connect((future) -> {
-            final ChannelFuture channelFuture = (ChannelFuture) future;
-            channelFuture.addListener(future1 -> {
-                if(future1.isSuccess() && logger.isDebugEnabled()) {
-                    logger.debug("客户端({}) 连接服务器成功 - 远程主机: {}:{} - 客户端标识: {}"
-                            , this.getName(), config.getHost(), config.getPort(), config.connectKey());
-                }
-            });
-        }).syncUninterruptibly();
+        boolean await = newClient.connect().awaitUninterruptibly(config.getConnectTimeout());
+        if(!await) {
+            throw new FrameworkException("连接超时["+config.getConnectTimeout()+"]");
+        }
 
         return newClient;
     }

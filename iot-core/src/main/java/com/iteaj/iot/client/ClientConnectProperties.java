@@ -38,9 +38,9 @@ public class ClientConnectProperties extends ConnectProperties {
     /**
      * 客户端连接超时时间(毫秒)
      */
-    private long connectTimeout;
+    private long connectTimeout = 3_000;
 
-    public ClientConnectProperties() { }
+    protected ClientConnectProperties() { }
 
     public ClientConnectProperties(Integer remotePort) {
         this("127.0.0.1", remotePort);
@@ -67,8 +67,6 @@ public class ClientConnectProperties extends ConnectProperties {
         this.localHost = localHost;
         this.localPort = localPort;
         this.connectKey = connectKey;
-        // 连接超时时间默认3秒
-        this.connectTimeout = 3_000;
     }
 
     public SocketAddress remoteSocketAddress() {

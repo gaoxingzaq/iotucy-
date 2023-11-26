@@ -26,13 +26,14 @@ public abstract class ClientInitiativeSyncProtocol<C extends ClientMessage> exte
     @Override
     protected void sendRequest() throws ProtocolException {
         try {
-            // 构建请求报文
-            buildRequestMessage();
-
             /**
              * 获取对应的客户端 {@link #getClientKey()}
              */
             SocketClient client = getIotClient();
+
+            // 构建请求报文
+            buildRequestMessage();
+
             // 检查是否会出现死锁
             syncDeadValidate(client);
 
@@ -67,12 +68,6 @@ public abstract class ClientInitiativeSyncProtocol<C extends ClientMessage> exte
 
         } catch (InterruptedException e) {
             throw new ClientProtocolException(e);
-        } catch (ExecutionException e) {
-            if(e.getCause() instanceof ClosedChannelException) {
-                throw new ClientProtocolException("连接关闭", e.getCause());
-            } else {
-                throw new ClientProtocolException("请求失败", e);
-            }
         }
     }
 

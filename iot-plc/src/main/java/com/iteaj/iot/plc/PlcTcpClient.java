@@ -10,8 +10,6 @@ import com.iteaj.iot.message.DefaultMessageHead;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelPromise;
 
-import java.util.function.Consumer;
-
 public abstract class PlcTcpClient extends TcpSocketClient implements MultiStageConnect {
 
     private ChannelPromise connectFinishedPromise;
@@ -48,12 +46,13 @@ public abstract class PlcTcpClient extends TcpSocketClient implements MultiStage
     }
 
     @Override
-    public ChannelFuture connect(Consumer<?> consumer) {
-        return this.stageConnect(consumer == null ? a -> {} : consumer, getConfig().getConnectTimeout());
+    public ChannelFuture connect() {
+        return this.stageConnect(getConfig().getConnectTimeout())
+                .addListener(future -> finishedConnect(future));
     }
 
     @Override
-    public ChannelFuture doConnect(Consumer<ChannelFuture> consumer, long timeout) {
-        return PlcTcpClient.super.doConnect(consumer, timeout);
+    public ChannelFuture doStageConnect() {
+        return super.doConnect();
     }
 }

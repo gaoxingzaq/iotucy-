@@ -72,7 +72,7 @@ public class SerialComponent extends ConcurrentStorageManager<String, IotClient>
         if(this.getConfig() != null) {
             SerialClient newClient = this.createNewClient(this.getConfig());
             newClient.init(null);
-            newClient.connect(null);
+            newClient.connect();
         }
     }
 
@@ -153,7 +153,7 @@ public class SerialComponent extends ConcurrentStorageManager<String, IotClient>
         }
 
         client.init(null);
-        client.connect(null);
+        client.connect();
         return (SerialClient) client;
     }
 
@@ -164,7 +164,7 @@ public class SerialComponent extends ConcurrentStorageManager<String, IotClient>
         }
 
         client.init(listener);
-        client.connect(null);
+        client.connect();
         return (SerialClient) client;
     }
 
