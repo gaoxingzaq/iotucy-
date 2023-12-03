@@ -42,8 +42,6 @@ public class ModbusTcpForDtuCommonProtocol extends ServerInitiativeSyncProtocol<
      */
     private Payload payload;
 
-    private DataFormatConvert convert = ABCDFormat.INSTANCE;
-
     protected ModbusTcpForDtuCommonProtocol(ProtocolType type, ModbusTcpForDtuMessage message) {
         this(0, type, message);
     }
@@ -69,7 +67,7 @@ public class ModbusTcpForDtuCommonProtocol extends ServerInitiativeSyncProtocol<
                 return;
             }
 
-            this.payload  = ModbusUtil.resolvePayload(body.getContent(), (short) this.start, body.getCode(), convert);
+            this.payload  = ModbusUtil.resolvePayload(body.getContent(), (short) this.start, body.getCode(), ABCDFormat.INSTANCE);
         }
     }
 
@@ -276,8 +274,4 @@ public class ModbusTcpForDtuCommonProtocol extends ServerInitiativeSyncProtocol<
         return this.type;
     }
 
-    @Override
-    public ModbusTcpForDtuCommonProtocol convert(DataFormat format) {
-        this.convert = DataFormatConvert.getDataFormatConvert(format); return this;
-    }
 }

@@ -15,23 +15,23 @@ public class WriteConvert {
     }
 
     public static WriteConvert build(short value, DataFormat format) {
-        return new WriteConvert(DataFormatConvert.getDataFormatConvert(format).getBytes(value));
+        return new WriteConvert(DataFormatConvert.getInstance(format).getBytes(value));
     }
 
     public static WriteConvert build(int value, DataFormat format) {
-        return new WriteConvert(DataFormatConvert.getDataFormatConvert(format).getBytes(value));
+        return new WriteConvert(DataFormatConvert.getInstance(format).getBytes(value));
     }
 
     public static WriteConvert build(float value, DataFormat format) {
-        return new WriteConvert(DataFormatConvert.getDataFormatConvert(format).getBytes(value));
+        return new WriteConvert(DataFormatConvert.getInstance(format).getBytes(value));
     }
 
     public static WriteConvert build(long value, DataFormat format) {
-        return new WriteConvert(DataFormatConvert.getDataFormatConvert(format).getBytes(value));
+        return new WriteConvert(DataFormatConvert.getInstance(format).getBytes(value));
     }
 
     public static WriteConvert build(double value, DataFormat format) {
-        return new WriteConvert(DataFormatConvert.getDataFormatConvert(format).getBytes(value));
+        return new WriteConvert(DataFormatConvert.getInstance(format).getBytes(value));
     }
 
     public byte[] getWrite() {

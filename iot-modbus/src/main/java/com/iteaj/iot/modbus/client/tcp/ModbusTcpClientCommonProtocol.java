@@ -5,7 +5,6 @@ import com.iteaj.iot.client.protocol.ClientInitiativeProtocol;
 import com.iteaj.iot.consts.ExecStatus;
 import com.iteaj.iot.format.ABCDFormat;
 import com.iteaj.iot.format.DataFormat;
-import com.iteaj.iot.format.DataFormatConvert;
 import com.iteaj.iot.modbus.*;
 import com.iteaj.iot.modbus.consts.ModbusCode;
 import com.iteaj.iot.modbus.consts.ModbusCoilStatus;
@@ -22,7 +21,6 @@ public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<Modb
     private int start;
     private ModbusCode code;
     private Payload payload;
-    private DataFormatConvert convert = ABCDFormat.INSTANCE;
 
     protected ModbusTcpClientCommonProtocol(ModbusTcpClientMessage message) {
         this.requestMessage = message;
@@ -56,7 +54,7 @@ public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<Modb
                 return;
             }
 
-            this.payload = ModbusUtil.resolvePayload(content, (short) this.start, code, this.convert);
+            this.payload = ModbusUtil.resolvePayload(content, (short) this.start, code, ABCDFormat.INSTANCE);
 
         }
     }
@@ -246,11 +244,6 @@ public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<Modb
     @Override
     public ModbusCode protocolType() {
         return this.code;
-    }
-
-    @Override
-    public ModbusTcpClientCommonProtocol convert(DataFormat format) {
-        this.convert = DataFormatConvert.getDataFormatConvert(format); return this;
     }
 
 }

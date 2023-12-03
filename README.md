@@ -8,9 +8,6 @@ qq群：616124620
 - [演示项目后端代码(springboot)](https://gitee.com/iteaj/iboot)
 - [演示项目前端代码(vue3+antdv3+vite2)](https://gitee.com/iteaj/ivzone)
 #### 商务合作(qq号：97235681)
-1. 设备协议开发(1000+)
-2. 设备SDK开发，可发布到maven中央仓库(1500+)
-3. 业务系统开发(根据业务需求报价)
 #### 已实现功能
 1. 西门子和欧姆龙PLC原生协议适配
 2. Modbus Tcp协议客户端实现

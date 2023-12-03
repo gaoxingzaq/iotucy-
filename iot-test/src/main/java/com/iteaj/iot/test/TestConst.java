@@ -14,5 +14,5 @@ public interface TestConst {
 
     String LOGGER_DATA_COLLECT_DESC = "数据采集器测试({}) - 类型：{} - 状态：{}";
 
-    String LOGGER_MODBUS_DESC = "Modbus测试({}) 类型：{} - 客户端编号：{} - messageId: {} - 状态：{}";
+    String LOGGER_MODBUS_DESC = "Modbus测试({}) 类型：{} - 客户端编号：{} - messageId: {} - 寄存器：{} - 状态：{}({})";
 }

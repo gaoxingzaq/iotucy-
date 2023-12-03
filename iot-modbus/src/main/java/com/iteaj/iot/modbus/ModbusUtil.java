@@ -73,7 +73,7 @@ public class ModbusUtil {
     }
 
     public static Write10Build write10Build(DataFormat format, Object... args) {
-        DataFormatConvert convert = DataFormatConvert.getDataFormatConvert(format);
+        DataFormatConvert convert = DataFormatConvert.getInstance(format);
         int num = 0; List<byte[]> bytes = new ArrayList<>();
         for(Object arg : args) {
             if(arg instanceof Integer) {

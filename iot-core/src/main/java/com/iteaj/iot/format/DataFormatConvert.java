@@ -151,7 +151,7 @@ public abstract class DataFormatConvert {
      * @param format
      * @return
      */
-    public static DataFormatConvert getDataFormatConvert(DataFormat format) {
+    public static DataFormatConvert getInstance(DataFormat format) {
         switch (format) {
             case ABCD: return ABCDFormat.INSTANCE;
             case BADC: return BADCFormat.INSTANCE;
