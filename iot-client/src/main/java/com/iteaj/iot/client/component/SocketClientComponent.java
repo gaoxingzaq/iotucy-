@@ -258,9 +258,14 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
         newClient.init(null);
 
         // 创建连接
-        boolean await = newClient.connect().awaitUninterruptibly(config.getConnectTimeout());
+        ChannelFuture connect = newClient.connect();
+        boolean await = connect.awaitUninterruptibly(config.getConnectTimeout());
         if(!await) {
             throw new FrameworkException("连接超时["+config.getConnectTimeout()+"]");
+        }
+
+        if(!connect.isSuccess()) {
+            throw new ProtocolException("连接异常", connect.cause());
         }
 
         return newClient;
