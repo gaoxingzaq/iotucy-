@@ -11,6 +11,7 @@ import org.slf4j.LoggerFactory;
 
 import java.math.RoundingMode;
 import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 public class OmronTcpTestHandle implements ClientProtocolHandle<OmronTcpProtocol>, IotTestHandle {
@@ -107,7 +108,9 @@ public class OmronTcpTestHandle implements ClientProtocolHandle<OmronTcpProtocol
         logger.info("Double连续读写测试 地址：{} - 写值：{} - 读值：{} - 测试状态：{}", "D250", randomDoubles, readDouble, TestPlcUtils.arrayEquals(randomDoubles, readDouble));
 
         System.out.println("------------------------------------- 欧姆龙PLC批量区域块读写测试 ----------------------------------------");
-        new OmronTcpProtocol().batchRead(Arrays.asList(ReadAddress.buildShortRead("D300")));
+//        List<byte[]> batchRead = new OmronTcpProtocol().batchRead(Arrays.asList(
+//                ReadAddress.buildByteRead("D200", (short) 2)
+//                , ReadAddress.buildByteRead("D250", (short) 4)));
 
         System.out.println("------------------------------- 欧姆龙PLC总测试时间：" + (System.currentTimeMillis() - currentTimeMillis) + " (ms) ---------------------------------");
         TimeUnit.SECONDS.sleep(2);
