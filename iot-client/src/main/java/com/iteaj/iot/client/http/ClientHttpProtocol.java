@@ -1,10 +1,13 @@
 package com.iteaj.iot.client.http;
 
-import com.iteaj.iot.FreeProtocolHandle;
+import com.iteaj.iot.FrameworkManager;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.ProtocolHandle;
 import com.iteaj.iot.client.ClientProtocol;
 import com.iteaj.iot.client.IotClient;
+import com.iteaj.iot.consts.ExecStatus;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.net.ConnectException;
 import java.net.NoRouteToHostException;
@@ -12,9 +15,7 @@ import java.net.SocketTimeoutException;
 import java.util.HashMap;
 import java.util.Map;
 
-public abstract class ClientHttpProtocol implements ClientProtocol {
-
-    private String url;
+public abstract class ClientHttpProtocol<M extends HttpClientMessage> implements ClientProtocol<M> {
 
     /**
      * 要请求的设备的设备编号
@@ -22,57 +23,44 @@ public abstract class ClientHttpProtocol implements ClientProtocol {
     private String deviceSn;
 
     /**
-     * 是否同步调用
+     * 默认同步调用
      */
-    private boolean sync = false;
-
-    /**
-     * 请求超时时间
-     */
-    private long timeout = HttpConst.DefaultTimeout;
+    private boolean sync = true;
 
     /**
      * 自定义协议处理
      */
     private ProtocolHandle handle;
+
+    /**
+     * 执行状态
+     */
+    private ExecStatus status;
+
     /**
      * 请求报文
      */
-    private HttpRequestMessage requestMessage;
-
-    /**
-     * 响应报文
-     */
-    private HttpResponseMessage responseMessage;
+    private M requestMessage;
 
     /**
      * 协议额外携带的参数
      */
     private Map<String, Object> param;
 
-    private static HttpClient httpClient = new HttpClient();
+    private Logger logger = LoggerFactory.getLogger(getClass());
 
-    public ClientHttpProtocol(String url) {
-        this.url = url;
-    }
-
-    public ClientHttpProtocol(String url, String deviceSn) {
-        this.url = url;
-        this.deviceSn = deviceSn;
+    public ClientHttpProtocol(M requestMessage) {
+        this.requestMessage = requestMessage;
     }
 
     /**
      * @return 当前协议对象
      * @throws ProtocolException
      */
-    public <T> T request() throws HttpProtocolException {
-        requestMessage = doBuildRequestMessage();
+    public ClientHttpProtocol request() throws HttpProtocolException {
+        doBuildRequestMessage();
         if(requestMessage == null) {
             throw new HttpProtocolException("构建Http协议请求报文失败, 请求报文不能未空");
-        }
-
-        if(requestMessage.getUrl() == null) {
-            requestMessage.setUrl(getUrl());
         }
 
         if(requestMessage.getUrl() == null) {
@@ -80,39 +68,44 @@ public abstract class ClientHttpProtocol implements ClientProtocol {
         }
 
         if(this.handle == null) {
-//            this.handle = FrameworkManager.getProtocolHandle(getClass());
+            this.handle = FrameworkManager.getProtocolHandle(getClass());
         }
 
-        HttpResponseMessage responseMessage = null;
         try {
-            if(getTimeout() != HttpConst.DefaultTimeout) {
-                requestMessage.setTimeout(getTimeout());
+            HttpClientComponent clientComponent = FrameworkManager.getClientComponent(requestMessage.getClass());
+            HttpClient client = clientComponent.getClient(new HttpClientConnectProperties(requestMessage.getUrl()));
+            if(client == null) {
+                throw new HttpProtocolException("请先创建客户端["+requestMessage.getUrl()+"]");
             }
 
             if(requestMessage.getMethod() == HttpMethod.Get) {
                 if(isSync()) {
-//                    responseMessage = IotClientBootstrap.httpManager.get(requestMessage);
+                    client.get(requestMessage);
                 } else {
-//                    IotClientBootstrap.httpManager.get(requestMessage, new HttpProtocolCall());
+                    client.get(requestMessage, message -> handle.handle(this));
                 }
             } else {
                 if(isSync()) {
-//                    responseMessage = IotClientBootstrap.httpManager.post(requestMessage);
+                    client.post(requestMessage);
                 } else {
-//                    IotClientBootstrap.httpManager.post(requestMessage, new HttpProtocolCall());
+                    client.get(requestMessage, message -> handle.handle(this));
                 }
             }
         } catch (Exception e) {
             Throwable cause = e.getCause();
             if(cause instanceof SocketTimeoutException) {
-                throw new HttpProtocolException("网络超时, 请检查网络", cause);
+                this.status = ExecStatus.timeout;
+                logger.error("连接超时", cause);
             } else if(cause instanceof ConnectException) {
-                throw new HttpProtocolException("连接异常, 请检查网络和地址", cause);
+                this.status = ExecStatus.fail;
+                logger.error("连接失败", cause);
             } else if(cause instanceof NoRouteToHostException) {
-                throw new HttpProtocolException("找不到主机, 请检查访问地址", cause);
+                this.status = ExecStatus.notWritable;
+                logger.error("找不到主机, 请检查访问地址", cause);
+            } else {
+                this.status = ExecStatus.fail;
+                logger.error("未知错误", cause);
             }
-
-            throw new HttpProtocolException("请求失败", cause);
         }
 
         /**
@@ -120,25 +113,28 @@ public abstract class ClientHttpProtocol implements ClientProtocol {
          */
         if(this.isSync()) {
             try {
-                resolverResponseMessage(responseMessage);
-
+                if(requestMessage.isOK()) {
+                    this.status = ExecStatus.success;
+                } else {
+                    this.status = ExecStatus.fail;
+                }
+                this.doBuildResponseMessage(requestMessage);
                 if(handle != null) {
                     handle.handle(this);
                 }
 
-                return (T) this;
+                return this;
             } catch (Exception e) {
                 throw new HttpProtocolException("解析设备报文错误", e);
             }
         } else {
             return null;
         }
-
     }
 
     @Override
     public IotClient getIotClient() {
-        return httpClient;
+        return null;
     }
 
     /**
@@ -147,23 +143,23 @@ public abstract class ClientHttpProtocol implements ClientProtocol {
      * @return 当前协议对象
      * @throws ProtocolException
      */
-    public <T extends ClientHttpProtocol> T request(FreeProtocolHandle<T> handle) throws ProtocolException {
+    public ClientHttpProtocol request(HttpProtocolHandler handle) throws ProtocolException {
         this.handle = handle;
         if(this.handle == null) {
-            throw new ProtocolException("参数必填[FreeProtocolHandle]");
+            throw new ProtocolException("参数必填[handle]");
         }
 
         return this.request();
     }
 
-    public <T extends ClientHttpProtocol> T sync(long timeout) {
-        this.sync = true;
-        this.timeout = timeout;
-        return (T) this;
-    }
-
-    public <T extends ClientHttpProtocol> T sync() {
-        return this.sync(HttpConst.DefaultTimeout);
+    /**
+     * 异步调用
+     * @param handle
+     * @return
+     */
+    public ClientHttpProtocol async(HttpProtocolHandler handle) {
+        this.handle = handle; this.sync = false;
+        return this;
     }
 
     public boolean isSync() {
@@ -188,32 +184,16 @@ public abstract class ClientHttpProtocol implements ClientProtocol {
 
     @Override
     public ClientHttpProtocol removeParam(String key) {
-        if(this.param == null) {
-            return this;
-        } else {
+        if (this.param != null) {
             this.param.remove(key);
-            return this;
         }
-    }
 
-    /**
-     * 解析响应报文
-     * @param responseMessage
-     */
-    protected abstract void resolverResponseMessage(HttpResponseMessage responseMessage);
+        return this;
+    }
 
     @Override
     public String desc() {
         return "Http客户端请求协议";
-    }
-
-    public ClientHttpProtocol timeout(long timeout) {
-        if(timeout <= 0) {
-            throw new ProtocolException("超时时间必须大于0(s)");
-        }
-        this.timeout = timeout;
-
-        return this;
     }
 
     public Map<String, Object> getParam() {
@@ -224,28 +204,22 @@ public abstract class ClientHttpProtocol implements ClientProtocol {
      * 构建请求报文
      * @return
      */
-    protected abstract HttpRequestMessage doBuildRequestMessage();
+    protected abstract M doBuildRequestMessage();
+
+    /**
+     * 构建响应报文
+     * @return
+     */
+    protected abstract void doBuildResponseMessage(M message);
 
     @Override
-    public HttpRequestMessage requestMessage() {
+    public M requestMessage() {
         return this.requestMessage;
     }
 
     @Override
-    public HttpResponseMessage responseMessage() {
-        return this.responseMessage;
-    }
-
-    public String getUrl() {
-        return url;
-    }
-
-    public void setUrl(String url) {
-        this.url = url;
-    }
-
-    public long getTimeout() {
-        return timeout;
+    public M responseMessage() {
+        return this.requestMessage;
     }
 
     @Override
@@ -253,19 +227,7 @@ public abstract class ClientHttpProtocol implements ClientProtocol {
         return this.deviceSn;
     }
 
-    public class HttpProtocolCall {
-
-        public void call(Throwable throwable) {
-            throwable.printStackTrace();
-        }
-
-        public void responseResolver(HttpResponseMessage message) {
-            resolverResponseMessage(message);
-            ClientHttpProtocol.this.responseMessage = message;
-
-            if(ClientHttpProtocol.this.handle != null) {
-                ClientHttpProtocol.this.handle.handle(ClientHttpProtocol.this);
-            }
-        }
+    public ExecStatus getStatus() {
+        return status;
     }
 }

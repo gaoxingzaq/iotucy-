@@ -3,8 +3,6 @@ package com.iteaj.iot.boot.autoconfigure;
 import com.iteaj.iot.IotThreadManager;
 import com.iteaj.iot.boot.condition.ConditionalOnIotClient;
 import com.iteaj.iot.boot.core.IotCoreConfiguration;
-import com.iteaj.iot.client.http.HttpManager;
-import com.iteaj.iot.client.http.okhttp.OkHttpManager;
 import com.iteaj.iot.client.websocket.WebSocketClientListener;
 import com.iteaj.iot.client.websocket.impl.DefaultWebSocketClientComponent;
 import com.iteaj.iot.client.websocket.impl.DefaultWebSocketClientProtocolHandle;
@@ -29,12 +27,6 @@ public class IotClientConfiguration {
     public IotClientConfiguration(IotThreadManager threadManager, IotClientProperties properties) {
         this.properties = properties;
         this.threadManager = threadManager;
-    }
-
-//    @Bean("httpManager")
-//    @ConditionalOnMissingBean(HttpManager.class)
-    public HttpManager httpManager() {
-        return new OkHttpManager();
     }
 
     @Bean
