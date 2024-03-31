@@ -2,7 +2,7 @@ package com.iteaj.iot.client.http;
 
 import com.iteaj.iot.FreeProtocolHandle;
 
-public interface HttpProtocolHandler<T extends ClientHttpProtocol> extends FreeProtocolHandle<T> {
+public interface HttpProtocolHandler<T extends HttpClientProtocol> extends FreeProtocolHandle<T> {
 
     @Override
     default Object handle(T protocol) {

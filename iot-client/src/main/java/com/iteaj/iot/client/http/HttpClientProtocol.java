@@ -15,7 +15,7 @@ import java.net.SocketTimeoutException;
 import java.util.HashMap;
 import java.util.Map;
 
-public abstract class ClientHttpProtocol<M extends HttpClientMessage> implements ClientProtocol<M> {
+public abstract class HttpClientProtocol<M extends HttpClientMessage> implements ClientProtocol<M> {
 
     /**
      * 要请求的设备的设备编号
@@ -38,9 +38,19 @@ public abstract class ClientHttpProtocol<M extends HttpClientMessage> implements
     private ExecStatus status;
 
     /**
+     * 失败原因
+     */
+    private String reason;
+
+    /**
      * 请求报文
      */
     private M requestMessage;
+
+    /**
+     * 响应报文
+     */
+    private M responseMessage;
 
     /**
      * 协议额外携带的参数
@@ -49,7 +59,7 @@ public abstract class ClientHttpProtocol<M extends HttpClientMessage> implements
 
     private Logger logger = LoggerFactory.getLogger(getClass());
 
-    public ClientHttpProtocol(M requestMessage) {
+    public HttpClientProtocol(M requestMessage) {
         this.requestMessage = requestMessage;
     }
 
@@ -57,7 +67,7 @@ public abstract class ClientHttpProtocol<M extends HttpClientMessage> implements
      * @return 当前协议对象
      * @throws ProtocolException
      */
-    public ClientHttpProtocol request() throws HttpProtocolException {
+    public HttpClientProtocol request() throws HttpProtocolException {
         doBuildRequestMessage();
         if(requestMessage == null) {
             throw new HttpProtocolException("构建Http协议请求报文失败, 请求报文不能未空");
@@ -118,7 +128,8 @@ public abstract class ClientHttpProtocol<M extends HttpClientMessage> implements
                 } else {
                     this.status = ExecStatus.fail;
                 }
-                this.doBuildResponseMessage(requestMessage);
+
+                this.responseMessage = this.doBuildResponseMessage(requestMessage);
                 if(handle != null) {
                     handle.handle(this);
                 }
@@ -143,7 +154,7 @@ public abstract class ClientHttpProtocol<M extends HttpClientMessage> implements
      * @return 当前协议对象
      * @throws ProtocolException
      */
-    public ClientHttpProtocol request(HttpProtocolHandler handle) throws ProtocolException {
+    public HttpClientProtocol request(HttpProtocolHandler handle) throws ProtocolException {
         this.handle = handle;
         if(this.handle == null) {
             throw new ProtocolException("参数必填[handle]");
@@ -157,7 +168,7 @@ public abstract class ClientHttpProtocol<M extends HttpClientMessage> implements
      * @param handle
      * @return
      */
-    public ClientHttpProtocol async(HttpProtocolHandler handle) {
+    public HttpClientProtocol async(HttpProtocolHandler handle) {
         this.handle = handle; this.sync = false;
         return this;
     }
@@ -174,7 +185,7 @@ public abstract class ClientHttpProtocol<M extends HttpClientMessage> implements
         return this.param.get(key);
     }
 
-    public ClientHttpProtocol addParam(String key, Object value) {
+    public HttpClientProtocol addParam(String key, Object value) {
         if(this.param == null) {
             this.param = new HashMap<>();
         }
@@ -183,7 +194,7 @@ public abstract class ClientHttpProtocol<M extends HttpClientMessage> implements
     }
 
     @Override
-    public ClientHttpProtocol removeParam(String key) {
+    public HttpClientProtocol removeParam(String key) {
         if (this.param != null) {
             this.param.remove(key);
         }
@@ -210,7 +221,7 @@ public abstract class ClientHttpProtocol<M extends HttpClientMessage> implements
      * 构建响应报文
      * @return
      */
-    protected abstract void doBuildResponseMessage(M message);
+    protected abstract M doBuildResponseMessage(M message);
 
     @Override
     public M requestMessage() {
@@ -219,7 +230,15 @@ public abstract class ClientHttpProtocol<M extends HttpClientMessage> implements
 
     @Override
     public M responseMessage() {
-        return this.requestMessage;
+        return this.responseMessage;
+    }
+
+    protected void setRequestMessage(M requestMessage) {
+        this.requestMessage = requestMessage;
+    }
+
+    protected void setResponseMessage(M responseMessage) {
+        this.responseMessage = responseMessage;
     }
 
     @Override
@@ -227,7 +246,31 @@ public abstract class ClientHttpProtocol<M extends HttpClientMessage> implements
         return this.deviceSn;
     }
 
+    public void setDeviceSn(String deviceSn) {
+        this.deviceSn = deviceSn;
+    }
+
     public ExecStatus getStatus() {
         return status;
+    }
+
+    public HttpClientProtocol setStatus(ExecStatus status) {
+        this.status = status; return this;
+    }
+
+    public ProtocolHandle getHandle() {
+        return handle;
+    }
+
+    public HttpClientProtocol setHandle(ProtocolHandle handle) {
+        this.handle = handle; return this;
+    }
+
+    public String getReason() {
+        return reason;
+    }
+
+    public HttpClientProtocol setReason(String reason) {
+        this.reason = reason; return this;
     }
 }

@@ -41,7 +41,7 @@ public class OkHttpClient extends HttpClient {
             response = httpInvoke(null, client.newCall(builder.build()), requestMessage);
             ResponseBody responseBody = response.body();
 
-            requestMessage.response(response.code(), responseBody.bytes(), responseBody.contentType().type(), response.message());
+            requestMessage.build(response.code(), responseBody.string(), responseBody.contentType().type(), response.message());
         } catch (IOException e) {
             throw new HttpProtocolException(e.getMessage(), e);
         } finally {
@@ -112,7 +112,7 @@ public class OkHttpClient extends HttpClient {
 
             response = httpInvoke(null, client.newCall(builder.build()), requestMessage);
             ResponseBody responseBody = response.body();
-            requestMessage.response(response.code(), responseBody.bytes(), responseBody.contentType().type(), response.message());
+            requestMessage.build(response.code(), responseBody.string(), responseBody.contentType().type(), response.message());
         } catch (IOException e) {
             throw new HttpProtocolException(e.getMessage(), e);
         } finally {
@@ -153,13 +153,13 @@ public class OkHttpClient extends HttpClient {
             call.enqueue(new Callback() {
                 @Override
                 public void onFailure(Call call, IOException e) {
-                    handle.accept(message.response(e));
+                    handle.accept(message.build(e));
                 }
 
                 @Override
                 public void onResponse(Call call, Response response) throws IOException {
                     ResponseBody body = response.body();
-                    handle.accept(message.response(response.code(), body.bytes(), body.contentType().type(), response.message()));
+                    handle.accept(message.build(response.code(), body.string(), body.contentType().type(), response.message()));
                 }
             });
 

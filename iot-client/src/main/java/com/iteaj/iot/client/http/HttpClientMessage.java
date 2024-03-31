@@ -5,6 +5,7 @@ import okhttp3.FormBody;
 import okhttp3.RequestBody;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -17,7 +18,7 @@ public class HttpClientMessage extends ClientMessage {
      * @see HttpMethod#Get
      * @see HttpMethod#Post
      */
-    private final HttpMethod method;
+    private HttpMethod method;
 
     /**
      * http请求的请求头
@@ -41,7 +42,7 @@ public class HttpClientMessage extends ClientMessage {
     /**
      * 响应报文
      */
-    private byte[] message;
+    private String content;
 
     /**
      * 响应报文的 contentType
@@ -56,7 +57,11 @@ public class HttpClientMessage extends ClientMessage {
     /**
      * 异常信息
      */
-    private IOException exception;
+    private Exception exception;
+
+    public HttpClientMessage() {
+        super(EMPTY);
+    }
 
     public HttpClientMessage(String url, HttpMethod method) {
         this(url, method, null);
@@ -91,22 +96,50 @@ public class HttpClientMessage extends ClientMessage {
         this.requestBody = requestBody;
     }
 
-    public HttpClientMessage response(int code, byte[] message, String contentType, String statusMsg) {
+    /**
+     * 响应构建
+     * @param code
+     * @param content
+     * @return
+     */
+    public HttpClientMessage build(int code, String content) {
+        return this.build(code, content, null, null);
+    }
+
+    /**
+     * 响应构建
+     * @param code
+     * @param message
+     * @param contentType
+     * @param statusMsg
+     * @return
+     */
+    public HttpClientMessage build(int code, String message, String contentType, String statusMsg) {
         this.code = code;
         this.statusMsg = statusMsg;
-        this.message = message;
+        this.content = message;
         this.contentType = contentType;
         return this;
     }
 
-    public HttpClientMessage response(IOException exception) {
+    /**
+     * 响应构建
+     * @param exception
+     * @return
+     */
+    public HttpClientMessage build(Exception exception) {
+        this.code = 500;
         this.exception = exception;
         return this;
     }
 
+    public String getContent() {
+        return this.content;
+    }
+
     @Override
     public int length() {
-        return message != null ? message.length : 0;
+        return content != null ? content.length() : 0;
     }
 
     /**
@@ -115,7 +148,7 @@ public class HttpClientMessage extends ClientMessage {
      */
     @Override
     public byte[] getMessage() {
-        return message;
+        return content.getBytes(StandardCharsets.UTF_8);
     }
 
     public boolean isOK() {
@@ -200,12 +233,33 @@ public class HttpClientMessage extends ClientMessage {
         return statusMsg;
     }
 
-    public IOException cause() {
+    public Exception cause() {
         return exception;
     }
 
     @Override
     protected MessageHead doBuild(byte[] message) {
         throw new UnsupportedOperationException("不支持此操作");
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+
+        if(getCode() != 0 || cause() != null) {
+            if(cause() != null) {
+                sb.append(cause().getMessage());
+            } else {
+                sb.append(this.getContent());
+            }
+        } else {
+            sb.append("method=").append(method);
+            if(queryParam != null) {
+                queryParam.forEach((key, value) -> {
+                    sb.append(key).append('=').append(value).append(',');
+                });
+            }
+        }
+        return sb.toString();
     }
 }

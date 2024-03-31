@@ -3,6 +3,7 @@ package com.iteaj.iot.plc.omron;
 import com.iteaj.iot.plc.PLCUtils;
 import com.iteaj.iot.plc.PlcAddressResolver;
 import com.iteaj.iot.plc.PlcException;
+import com.iteaj.iot.plc.PlcProtocolType;
 
 import java.util.Locale;
 
@@ -152,7 +153,7 @@ public class OmronAddressResolver extends PlcAddressResolver {
             }
 
         } catch (Exception ex) {
-            new PlcException(ex.getMessage(), ex);
+            throw new PlcException(ex.getMessage(), ex, PlcProtocolType.Omron);
         }
 
         return addressData;
