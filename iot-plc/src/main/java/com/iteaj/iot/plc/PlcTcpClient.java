@@ -47,8 +47,7 @@ public abstract class PlcTcpClient extends TcpSocketClient implements MultiStage
 
     @Override
     public ChannelFuture connect() {
-        return this.stageConnect(getConfig().getConnectTimeout())
-                .addListener(future -> finishedConnect(future));
+        return this.stageConnect(getConfig().getConnectTimeout());
     }
 
     @Override

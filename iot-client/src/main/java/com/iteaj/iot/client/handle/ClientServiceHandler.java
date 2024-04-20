@@ -147,7 +147,7 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
                 } else {
                     if(logger.isWarnEnabled()) {
                         logger.warn("客户端关闭({}) 未知原因 - 客户端: {} - 远程地址: /{}:{}"
-                                , clientComponent.getName(), timeout, config, config.getHost(), config.getPort());
+                                , clientComponent.getName(), config, config.getHost(), config.getPort());
                     }
                 }
 

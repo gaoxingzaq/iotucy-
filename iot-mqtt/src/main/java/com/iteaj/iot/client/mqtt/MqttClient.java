@@ -335,8 +335,7 @@ public class MqttClient extends TcpSocketClient implements
 
     @Override
     public ChannelFuture connect() {
-        return this.stageConnect(getConfig().getConnectTimeout())
-                .addListener(future -> finishedConnect(future));
+        return this.stageConnect(getConfig().getConnectTimeout());
     }
 
     protected void decoderResultCall(MqttMessage message
