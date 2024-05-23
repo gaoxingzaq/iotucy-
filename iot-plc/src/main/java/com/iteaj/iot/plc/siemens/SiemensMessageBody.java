@@ -79,7 +79,15 @@ public class SiemensMessageBody implements Message.MessageBody {
         message[1] = 0x0A;
         message[2] = 0x10;
 
-        if(resolver.getDataCode() == 0x06 || resolver.getDataCode() == 0x07) {
+        if(resolver.getDataCode() == 0x81 || resolver.getDataCode() == 0x82) {
+            //I,Q区,按bit位
+            message[3] = 0x01;
+
+            // 数据长度
+            message[4] = 0x00;
+            message[5] = 0x01;
+            //DWORD,DINT
+        }else if(resolver.getDataCode() == 0x06 || resolver.getDataCode() == 0x07) {
             // 写入方式，1是按位，2是按字节，4按字
             message[3] = 0x04;
 
@@ -107,13 +115,23 @@ public class SiemensMessageBody implements Message.MessageBody {
         message[10] = (byte) (resolver.getAddressStart() / 256 % 256);
         message[11] = (byte) (resolver.getAddressStart() % 256);
 
-        // 写入方式
-        message[12] = 0x00;
-        message[13] = 0x04;
+        // 写入方式 Data Item
+        message[12] = 0x00;//错误码
+        if(resolver.getDataCode() == 0x82){
+            //BIT
+            message[13] = 0x03;
 
-        // 计算的长度
-        message[14] = (byte) (length * 8 / 256);
-        message[15] = (byte) (length * 8 % 256);
+            // 长度
+            message[14] = 0x00;
+            message[15] = 0x01;
+        }else{
+            //BYTE/WORD/DWORD
+            message[13] = 0x04;
+
+            // 计算的长度
+            message[14] = (byte) (length * 8 / 256);
+            message[15] = (byte) (length * 8 % 256);
+        }
 
         System.arraycopy(address.getData(), 0, message, 16, length);
         return new SiemensMessageBody(message);
