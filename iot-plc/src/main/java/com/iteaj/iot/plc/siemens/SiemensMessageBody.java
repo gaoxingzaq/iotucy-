@@ -22,10 +22,10 @@ public class SiemensMessageBody implements Message.MessageBody {
             ReadAddress address = batchAddress.get(i);
             SiemensAddressResolver resolver = SiemensAddressResolver.ParseFrom(address.getAddress(), address.getLength());
 
-            // 位操作
-            if(address.getType() == AddressType.Bit) {
-                resolver.convertToBoolean();
-            }
+            // 位操作  2024-05-23 09:14:23 读取I\Q区时,导致读取地址不对 leo注销
+            // if(address.getType() == AddressType.Bit) {
+            //     resolver.convertToBoolean();
+            // }
 
             // 指定有效值类型
             message[0 + i * 12] = 0x12;
@@ -34,12 +34,19 @@ public class SiemensMessageBody implements Message.MessageBody {
             // 语法标记 ANY
             message[2 + i * 12] = 0x10;
 
-            // 按字为单位
-            if(resolver.getDataCode() == 0x1E || resolver.getDataCode() == 0x1F) {
+            if(resolver.getDataCode() == 0x81 || resolver.getDataCode() == 0x82) {
+                // I区,Q区,请求数据类型按bit位
+                message[3 + i * 12] = 0x01;
+                // 访问数据的个数
+                message[4 + i * 12] = 0x00;
+                message[5 + i * 12] = 0x01;
+                //IEC TIMER,IEC COUNTER
+            } else if(resolver.getDataCode() == 0x1E || resolver.getDataCode() == 0x1F) {
                 message[3 + i * 12] = (byte) resolver.getDataCode();
                 // 访问数据的个数
                 message[4 + i * 12] = (byte) (address.getLength() / 256);
                 message[5 + i * 12] = (byte) (address.getLength() % 256);
+                //DWORD,DINT
             } else if(resolver.getDataCode() == 0x06 | resolver.getDataCode() == 0x07) {
                 message[3 + i * 12] = 0x04;
                 // 访问数据的个数
