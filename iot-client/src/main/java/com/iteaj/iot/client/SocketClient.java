@@ -165,6 +165,7 @@ public abstract class SocketClient implements IotClient {
     public ChannelFuture disconnect() {
         if(isConnect()) {
             this.channel.attr(CLIENT_CLOSED_NORMAL).set(Boolean.TRUE);
+            this.channel.attr(CLIENT_CLOSED_TYPE).set(Integer.valueOf(2));
             return this.channel.disconnect().addListener(future -> {
                 if(future.isSuccess()) {
                     if(this.reconnectSchedule != null && !this.reconnectSchedule.isDone()) {
@@ -188,14 +189,13 @@ public abstract class SocketClient implements IotClient {
     public ChannelFuture close() {
         if(isConnect()) {
             this.channel.attr(CLIENT_CLOSED_NORMAL).set(Boolean.TRUE);
+            this.channel.attr(CLIENT_CLOSED_TYPE).set(Integer.valueOf(1));
             return this.channel.close().addListener(future -> {
                 if(future.isSuccess()) {
                     // 取消重连任务
                     if(this.reconnectSchedule != null && !this.reconnectSchedule.isDone()) {
                         this.reconnectSchedule.cancel(true);
                     }
-
-                    getClientComponent().removeClient(getConfig()); // 移除客户端处理
                 } else {
                     // 断开失败
                     this.channel.attr(CLIENT_CLOSED_NORMAL).set(null);

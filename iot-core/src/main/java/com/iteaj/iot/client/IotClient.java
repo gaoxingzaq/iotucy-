@@ -22,13 +22,13 @@ public interface IotClient {
     Object connect();
 
     /**
-     * 断开连接, 并且移除此客户端
+     * 断开连接
      * @return
      */
     Object disconnect();
 
     /**
-     * 断开连接
+     * 断开连接, 并且移除此客户端
      */
     Object close();
 

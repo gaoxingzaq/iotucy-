@@ -264,7 +264,7 @@ public class DefaultDtuMessageAware<M extends ServerMessage> implements DtuMessa
         return atErrorEnd;
     }
 
-    public DtuMessageType getMessageType() {
-        return messageType;
+    public void setMessageType(DtuMessageType messageType) {
+        this.messageType = messageType;
     }
 }

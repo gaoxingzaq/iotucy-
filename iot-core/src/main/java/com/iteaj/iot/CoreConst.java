@@ -95,4 +95,8 @@ public interface CoreConst {
      */
     AttributeKey<Boolean> CLIENT_CLOSED_NORMAL = AttributeKey.newInstance("IOT:CLIENT:CLOSE:NORMAL");
 
+    /**
+     * 标识客户端关闭类型(1.关闭 2.断开)
+     */
+    AttributeKey<Integer> CLIENT_CLOSED_TYPE = AttributeKey.newInstance("IOT:CLIENT:CLOSE:TYPE");
 }
