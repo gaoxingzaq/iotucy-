@@ -3,6 +3,7 @@ package com.iteaj.iot.plc.omron;
 import com.iteaj.iot.plc.PLCUtils;
 import com.iteaj.iot.plc.PlcAddressResolver;
 import com.iteaj.iot.plc.PlcException;
+import com.iteaj.iot.plc.PlcProtocolType;
 
 import java.util.Locale;
 
@@ -58,7 +59,6 @@ public class OmronAddressResolver extends PlcAddressResolver {
 
     /**
      * 从实际的欧姆龙的地址里面解析出地址对象<br />
-     * Resolve the address object from the actual Profinet.Omron address
      * @param address 欧姆龙的地址数据信息
      * @return 是否成功的结果对象
      */
@@ -68,7 +68,6 @@ public class OmronAddressResolver extends PlcAddressResolver {
 
     /**
      * 从实际的欧姆龙的地址里面解析出地址对象<br />
-     * Resolve the address object from the actual Profinet.Omron address
      * @param address 欧姆龙的地址数据信息
      * @param length 读取的数据长度
      * @return 是否成功的结果对象
@@ -154,7 +153,7 @@ public class OmronAddressResolver extends PlcAddressResolver {
             }
 
         } catch (Exception ex) {
-            new PlcException(ex.getMessage(), ex);
+            throw new PlcException(ex.getMessage(), ex, PlcProtocolType.Omron);
         }
 
         return addressData;

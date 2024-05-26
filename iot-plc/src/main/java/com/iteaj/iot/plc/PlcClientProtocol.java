@@ -59,11 +59,11 @@ public abstract class PlcClientProtocol<M extends PlcClientMessage> extends Clie
         this.timeout(2000); // 默认超时时间2秒
     }
 
-    protected WriteAddress getWriteAddress() {
+    public WriteAddress getWriteAddress() {
         return writeAddress;
     }
 
-    protected List<ReadAddress> getBatchAddress() {
+    public List<ReadAddress> getBatchAddress() {
         return batchAddress;
     }
 

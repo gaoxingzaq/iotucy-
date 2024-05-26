@@ -101,7 +101,7 @@ public abstract class MqttClientComponent<M extends MqttClientMessage> extends T
                 this.clients().forEach(item -> {
                     MqttClient mqttClient = (MqttClient) item;
                     // 对所有还在线的客户端进行报文重发和移除处理
-                    if(mqttClient.getChannel().isActive()) {
+                    if(mqttClient.isConnect()) {
                         mqttClient.getMessageIdManager().expire();
                     }
                 });

@@ -15,6 +15,8 @@ import java.nio.charset.StandardCharsets;
 
 public class DefaultDtuMessageAware<M extends ServerMessage> implements DtuMessageAware<M> {
 
+    private String atOkEnd;
+    private String atErrorEnd;
     private DtuMessageType messageType;
     private DtuMessageDecoder<M> decoder;
 
@@ -22,13 +24,27 @@ public class DefaultDtuMessageAware<M extends ServerMessage> implements DtuMessa
         this(DtuMessageType.ASCII);
     }
 
-    public DefaultDtuMessageAware(DtuMessageType messageType) {
-        this.messageType = messageType;
-    }
-
     public DefaultDtuMessageAware(DtuMessageDecoder decoder) {
         this(DtuMessageType.ASCII);
         this.decoder = decoder;
+    }
+
+    public DefaultDtuMessageAware(DtuMessageType messageType) {
+        this.messageType = messageType;
+        this.atOkEnd = AT_OK_END;
+        this.atErrorEnd = AT_ERROR_END;
+    }
+
+    /**
+     * 构建具有AT指令功能的Dtu报文对象
+     * @param atOkEnd
+     * @param atErrorEnd
+     * @return
+     */
+    public DtuMessageAware buildAT(String atOkEnd, String atErrorEnd) {
+        this.atOkEnd = atOkEnd;
+        this.atErrorEnd = atErrorEnd;
+        return this;
     }
 
     @Override
@@ -180,11 +196,31 @@ public class DefaultDtuMessageAware<M extends ServerMessage> implements DtuMessa
     }
 
     /**
-     * 是否是AT指令报文
+     * 是否是AT指令报文 默认使用 OK\r\n 和 ERROR\r\n 作为结束符
      * @param message
      * @return 返回的数据需要从 {@param msg}重新读取
      */
     protected byte[] readAtMsg(String equipCode, byte[] message, ByteBuf msg) {
+        if(getAtOkEnd() != null) {
+            String atMsg = new String(message);
+            int indexOf = atMsg.indexOf(getAtOkEnd());
+            if(indexOf > 0) {
+                message = new byte[indexOf + getAtOkEnd().length()];
+                msg.readBytes(message);
+                return message;
+            }
+        }
+
+        if(getAtErrorEnd() != null) {
+            String atMsg = new String(message);
+            int indexOf = atMsg.indexOf(getAtErrorEnd());
+            if(indexOf > 0) {
+                message = new byte[indexOf + getAtErrorEnd().length()];
+                msg.readBytes(message);
+                return message;
+            }
+        }
+
         return null;
     }
 
@@ -218,5 +254,17 @@ public class DefaultDtuMessageAware<M extends ServerMessage> implements DtuMessa
 
     public void setDecoder(DtuMessageDecoder<M> decoder) {
         this.decoder = decoder;
+    }
+
+    public String getAtOkEnd() {
+        return atOkEnd;
+    }
+
+    public String getAtErrorEnd() {
+        return atErrorEnd;
+    }
+
+    public void setMessageType(DtuMessageType messageType) {
+        this.messageType = messageType;
     }
 }

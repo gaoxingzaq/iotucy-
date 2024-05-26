@@ -14,6 +14,7 @@ import io.netty.util.Attribute;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import static com.iteaj.iot.CoreConst.CLIENT_CLOSED_TYPE;
 import static com.iteaj.iot.CoreConst.CLIENT_KEY;
 
 /**
@@ -127,9 +128,15 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
             Attribute<Boolean> attr = ctx.channel().attr(CoreConst.CLIENT_CLOSED_NORMAL);
             // 如果是调用了disconnect或者close接口导致的断线则不进行重连
             if(Boolean.TRUE.equals(attr.get())) {
+                Integer type = ctx.channel().attr(CLIENT_CLOSED_TYPE).get();
+                if(type != null && type == 1) {// 正常关闭则移除客户端
+                    clientComponent.removeClient(config);
+                }
+
                 if(logger.isDebugEnabled()) {
-                    logger.debug("客户端正常关闭({}) disconnect/close - 客户端：{} - 远程地址: /{}:{}"
-                            , clientComponent.getName(), config, config.getHost(), config.getPort());
+                    String typeName = type != null ? (type == 1 ? "close" : "disconnect") : "other";
+                    logger.debug("客户端正常关闭({}) {} - 客户端：{} - 远程地址: /{}:{}"
+                            , clientComponent.getName(), typeName, config, config.getHost(), config.getPort());
                 }
             } else {
                 /**
@@ -147,7 +154,7 @@ public class ClientServiceHandler extends SimpleChannelInboundHandler<ClientMess
                 } else {
                     if(logger.isWarnEnabled()) {
                         logger.warn("客户端关闭({}) 未知原因 - 客户端: {} - 远程地址: /{}:{}"
-                                , clientComponent.getName(), timeout, config, config.getHost(), config.getPort());
+                                , clientComponent.getName(), config, config.getHost(), config.getPort());
                     }
                 }
 

@@ -1,34 +1,46 @@
 package com.iteaj.iot.client.http;
 
 import com.iteaj.iot.client.ClientComponent;
-import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.IotClient;
 
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * http客户端
- * @see okhttp3.OkHttpClient
  */
-public class HttpClient implements IotClient {
+public abstract class HttpClient implements IotClient {
+
+    private HttpClientComponent component;
+    private HttpClientConnectProperties properties;
+
+    public HttpClient(HttpClientConnectProperties properties, HttpClientComponent component) {
+        this.component = component;
+        this.properties = properties;
+    }
 
     @Override
     public int getPort() {
-        return 0;
+        return getConfig().getPort();
     }
 
     @Override
     public String getHost() {
-        return null;
+        return getConfig().getHost();
     }
 
     @Override
-    public ClientConnectProperties getConfig() {
-        return null;
+    public HttpClientConnectProperties getConfig() {
+        return this.properties;
     }
 
-    @Override
-    public void init(Object arg) { }
+    public abstract void get(HttpClientMessage requestMessage);
+
+    public abstract void get(HttpClientMessage requestMessage, Consumer<HttpClientMessage> call);
+
+    public abstract void post(HttpClientMessage requestMessage);
+
+    public abstract void post(HttpClientMessage requestMessage, Consumer<HttpClientMessage> call);
 
     @Override
     public Object connect() {
@@ -41,12 +53,7 @@ public class HttpClient implements IotClient {
     }
 
     @Override
-    public Object close() {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
     public ClientComponent getClientComponent() {
-        return null;
+        return this.component;
     }
 }

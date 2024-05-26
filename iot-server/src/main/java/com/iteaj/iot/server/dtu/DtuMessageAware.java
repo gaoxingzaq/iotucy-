@@ -14,6 +14,16 @@ import java.nio.charset.StandardCharsets;
 public interface DtuMessageAware<M extends ServerMessage> {
 
     /**
+     * 默认的AT成功标志符
+     */
+    String AT_OK_END = "OK\r\n";
+
+    /**
+     * 默认的AT失败标志符
+     */
+    String AT_ERROR_END = "ERROR\r\n";
+
+    /**
      * 心跳包以及注册包的格式
      * @return
      */
