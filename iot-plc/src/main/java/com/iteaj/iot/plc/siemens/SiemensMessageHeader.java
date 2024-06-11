@@ -29,7 +29,7 @@ public class SiemensMessageHeader extends DefaultMessageHead {
                 0x01, // 请求 03. 响应
                 0x00, 0x00,
                 0x00, 0x01, // 自增的报文标识, 响应头会原封返回
-                0x00, 0x0E, // 参数命令数据总长度 固定
+                (byte) ((length - 17) / 256), (byte) ((length - 17) % 256), // 参数命令数据总长度 固定
                 0x00, 0x00, // 读取存储数据时为00, 读取型号为Data数据长度
                 0x04, // 读取
                 (byte) readCount // 读取地址数量

@@ -41,7 +41,27 @@ public class ModbusRtuClientComponent<M extends ModbusRtuClientMessage>
 
     @Override
     public SerialClient createNewClient(ClientConnectProperties config) {
-        return serialComponent.createNewClient(config);
+        SerialClient client = serialComponent.getClient(config);
+        if(client != null) {
+            return client;
+        }
+
+        return new SerialClient(serialComponent, (SerialConnectProperties) config) {
+            @Override
+            public Boolean close() {
+                Boolean close = super.close();
+                if(close) {
+                    removeClient(this.getConfig());
+                }
+
+                return close;
+            }
+        };
+    }
+
+    @Override
+    public Class<M> getMessageClass() {
+        return (Class<M>) ModbusRtuClientMessage.class;
     }
 
     @Override

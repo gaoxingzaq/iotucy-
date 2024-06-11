@@ -118,18 +118,7 @@ public class MqttClient extends TcpSocketClient implements
         // 发送断开连接报文
         return this.getChannel().writeAndFlush(disconnectMqttMessage).addListener(future -> {
             if(future.isSuccess()) {
-                getChannel().close().addListener(disFuture -> {
-                    if(disFuture.isSuccess()) {
-                        this.getClientComponent().removeClient(getConfig());
-                        if(logger.isTraceEnabled()) {
-                            logger.trace("mqtt({}) 关闭客户端({}) - 远程主机：{} - 状态：成功"
-                                    , getName(), MqttMessageType.DISCONNECT, remoteKey());
-                        }
-                    } else {
-                        logger.warn("mqtt({}) 关闭客户端({}) - 远程主机：{} - 状态：失败"
-                                , getName(), MqttMessageType.DISCONNECT, remoteKey(), disFuture.cause());
-                    }
-                });
+                super.close();
                 if(logger.isTraceEnabled()) {
                     logger.trace("mqtt({}) {} - 远程主机：{} - 状态：成功"
                             , getName(), MqttMessageType.DISCONNECT, remoteKey());
