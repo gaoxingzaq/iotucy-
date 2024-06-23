@@ -1,16 +1,16 @@
 ### 物联网网络中间件
 iot-ucy是使用java语言且基于netty, spring boot, redis等开源项目开发来的物联网网络中间件, 支持udp, tcp, 串口(com)通讯(window、linux、mac)等底层协议和http, mqtt, websocket(默认实现和自定义协议头实现), modbus(tcp,rtu),plc,dtu(支持心跳，设备注册功能以及AT协议和自定义协议支持),dtu for modbus tcp,dtu for modbus rtu组件适配 等上层协议. 主打工业物联网底层网络交互、设备管理、数据存储、大数据处理. (其中plc包括西门子S7系列，欧姆龙Fins). 数据存储将使用taos数据库以及redis消息队列
 #### 加入社区
-qq群：<br>
-3群 - 272518000 <br>
-2群 - 616124620 (已满)<br>
-1群 - 552167793 (已满)<br>
+QQ3群 - 272518000 <br>
+QQ2群 - 616124620 (已满)<br>
+QQ1群 - 552167793 (已满)<br>
+#### 商务合作(qq号：97235681)
 #### 如果您觉得的还可以点个star让更多开发者了解此项目
 - [框架使用教程](http://doc.iteaj.com/)
 - [演示地址(支持DTU、PLC、MODBUS、串口等调试)](https://iot.iteaj.com/#/login)
 - [后端项目仓库(springboot)](https://gitee.com/iteaj/iboot)
 - [前端项目仓库(vue3+antdv3+vite2)](https://gitee.com/iteaj/ivzone)
-#### 商务合作(qq号：97235681)
+
 #### 已实现功能
 1. 西门子和欧姆龙PLC原生协议适配
 2. Modbus Tcp协议客户端实现
