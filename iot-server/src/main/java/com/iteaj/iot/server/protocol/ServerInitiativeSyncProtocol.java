@@ -35,7 +35,7 @@ public abstract class ServerInitiativeSyncProtocol<M extends ServerMessage> exte
             //获取客户端管理器
             TcpServerComponent component = FrameworkManager.getServerComponent(requestMessage().getClass());
             if(component == null) {
-                throw new IllegalArgumentException("获取不到["+responseMessage().getClass().getSimpleName()+"]对应的组件");
+                throw new IllegalArgumentException("获取不到["+requestMessage().getClass().getSimpleName()+"]对应的组件");
             }
 
             Channel channel = component.getDeviceManager().find(getEquipCode());

@@ -100,6 +100,7 @@ public class ModbusRtuClientComponent<M extends ModbusRtuClientMessage>
     @Override
     public void close() {
         this.serialComponent.close();
+        this.start = serialComponent.isStart();
     }
 
     @Override

@@ -9,6 +9,7 @@ import com.iteaj.iot.client.handle.ClientServiceHandler;
 import com.iteaj.iot.client.protocol.ClientSocketProtocol;
 import com.iteaj.iot.codec.adapter.SocketMessageDecoderDelegation;
 import com.iteaj.iot.event.ClientStatus;
+import com.iteaj.iot.event.IotEvent;
 import com.iteaj.iot.event.StatusEvent;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.*;
@@ -203,6 +204,14 @@ public abstract class SocketClient implements IotClient {
                 }
             });
         } else {
+            // 移除客户端
+            getClientComponent().removeClient(getConfig());
+
+            // 取消重连任务
+            if(this.reconnectSchedule != null && !this.reconnectSchedule.isDone()) {
+                this.reconnectSchedule.cancel(true); this.reconnectSchedule = null;
+            }
+
             return getChannel().newSucceededFuture();
         }
     }
