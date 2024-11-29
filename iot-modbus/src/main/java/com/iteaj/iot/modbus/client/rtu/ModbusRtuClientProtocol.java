@@ -62,7 +62,8 @@ public class ModbusRtuClientProtocol extends AbstractProtocol<ModbusRtuClientMes
                 return null;
             }
 
-            this.payload = ModbusUtil.resolvePayload(content, (short) this.start, code, ABCDFormat.INSTANCE);
+            // https://gitee.com/iteaj/iot/issues/IB7HTV
+            this.payload = ModbusUtil.resolvePayload(content, this.start, code, ABCDFormat.INSTANCE);
         }
 
         return null;

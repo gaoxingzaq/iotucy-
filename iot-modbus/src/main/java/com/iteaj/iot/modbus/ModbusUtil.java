@@ -56,7 +56,7 @@ public class ModbusUtil {
         return result;
     }
 
-    public static Payload resolvePayload(byte[] content, short start, ModbusCode code, DataFormatConvert convert) {
+    public static Payload resolvePayload(byte[] content, int start, ModbusCode code, DataFormatConvert convert) {
         Payload payload;
         switch (code) {
             case Read01:

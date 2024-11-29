@@ -64,7 +64,8 @@ public class ModbusRtuForDtuCommonProtocol extends ServerInitiativeSyncProtocol<
                 return;
             }
 
-            this.payload = ModbusUtil.resolvePayload(body.getContent(), (short) this.start, body.getCode(), ABCDFormat.INSTANCE);
+            // https://gitee.com/iteaj/iot/issues/IB7HTV
+            this.payload = ModbusUtil.resolvePayload(body.getContent(), this.start, body.getCode(), ABCDFormat.INSTANCE);
         }
     }
 

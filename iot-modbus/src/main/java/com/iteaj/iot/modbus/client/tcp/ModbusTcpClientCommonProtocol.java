@@ -54,7 +54,8 @@ public class ModbusTcpClientCommonProtocol extends ClientInitiativeProtocol<Modb
                 return;
             }
 
-            this.payload = ModbusUtil.resolvePayload(content, (short) this.start, code, ABCDFormat.INSTANCE);
+            // https://gitee.com/iteaj/iot/issues/IB7HTV
+            this.payload = ModbusUtil.resolvePayload(content, this.start, code, ABCDFormat.INSTANCE);
 
         }
     }
