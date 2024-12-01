@@ -1,0 +1,8 @@
+com.iteaj.iot.boot.IotApplication
+com.iteaj.iot.boot.autoconfigure.IotClientConfiguration
+com.iteaj.iot.boot.autoconfigure.IotServerConfiguration
+com.iteaj.iot.boot.core.IotCoreConfiguration
+com.iteaj.iot.boot.autoconfigure.IotMqttAutoConfiguration
+com.iteaj.iot.boot.autoconfigure.IotTaosAutoConfiguration
+com.iteaj.iot.boot.autoconfigure.IotRedisAutoConfiguration
+com.iteaj.iot.boot.autoconfigure.IotRdbmsAutoConfiguration

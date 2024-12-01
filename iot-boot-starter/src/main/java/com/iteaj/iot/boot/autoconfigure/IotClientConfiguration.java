@@ -21,11 +21,9 @@ import java.util.List;
 @EnableConfigurationProperties(IotClientProperties.class)
 public class IotClientConfiguration {
 
-    private IotClientProperties properties;
     protected final IotThreadManager threadManager;
 
-    public IotClientConfiguration(IotThreadManager threadManager, IotClientProperties properties) {
-        this.properties = properties;
+    public IotClientConfiguration(IotThreadManager threadManager) {
         this.threadManager = threadManager;
     }
 
