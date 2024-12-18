@@ -23,9 +23,9 @@ public class SiemensMessageBody implements Message.MessageBody {
             SiemensAddressResolver resolver = SiemensAddressResolver.ParseFrom(address.getAddress(), address.getLength());
 
             // 位操作
-            if(address.getType() == AddressType.Bit) {
-                resolver.convertToBoolean();
-            }
+//            if(address.getType() == AddressType.Bit) {
+//                resolver.convertToBoolean();
+//            }
 
             // 指定有效值类型
             message[0 + i * 12] = 0x12;
@@ -34,23 +34,31 @@ public class SiemensMessageBody implements Message.MessageBody {
             // 语法标记 ANY
             message[2 + i * 12] = 0x10;
 
-            // 按字为单位
-            if(resolver.getDataCode() == 0x1E || resolver.getDataCode() == 0x1F) {
-                message[3 + i * 12] = (byte) resolver.getDataCode();
+            if(address.getType() == AddressType.Bit) {
+                message[3 + i * 12] = 0x01;
                 // 访问数据的个数
-                message[4 + i * 12] = (byte) (address.getLength() / 256);
-                message[5 + i * 12] = (byte) (address.getLength() % 256);
-            } else if(resolver.getDataCode() == 0x06 | resolver.getDataCode() == 0x07) {
-                message[3 + i * 12] = 0x04;
-                // 访问数据的个数
-                message[4 + i * 12] = (byte) (address.getLength() / 256);
-                message[5 + i * 12] = (byte) (address.getLength() % 256);
+                message[4 + i * 12] = 0x00;
+                message[5 + i * 12] = 0x01;
             } else {
-                message[3 + i * 12] = 0x02;
-                // 访问数据的个数
-                message[4 + i * 12] = (byte) (address.getLength() / 256);
-                message[5 + i * 12] = (byte) (address.getLength() % 256);
+            	// 按字为单位
+                if(resolver.getDataCode() == 0x1E || resolver.getDataCode() == 0x1F) {
+                    message[3 + i * 12] = (byte) resolver.getDataCode();
+                    // 访问数据的个数
+                    message[4 + i * 12] = (byte) (address.getLength() / 256);
+                    message[5 + i * 12] = (byte) (address.getLength() % 256);
+                } else if(resolver.getDataCode() == 0x06 | resolver.getDataCode() == 0x07) {
+                    message[3 + i * 12] = 0x04;
+                    // 访问数据的个数
+                    message[4 + i * 12] = (byte) (address.getLength() / 256);
+                    message[5 + i * 12] = (byte) (address.getLength() % 256);
+                } else {
+                    message[3 + i * 12] = 0x02;
+                    // 访问数据的个数
+                    message[4 + i * 12] = (byte) (address.getLength() / 256);
+                    message[5 + i * 12] = (byte) (address.getLength() % 256);
+                }
             }
+            
 
             // 访问的是DB块
             message[6 + i * 12] = (byte) (resolver.getDbBlock() / 256);
@@ -79,21 +87,30 @@ public class SiemensMessageBody implements Message.MessageBody {
         message[1] = 0x0A;
         message[2] = 0x10;
 
-        if(resolver.getDataCode() == 0x06 || resolver.getDataCode() == 0x07) {
-            // 写入方式，1是按位，2是按字节，4按字
-            message[3] = 0x04;
-
-            // 写入数据的个数
-            message[4] = (byte) (length / 2 / 256);
-            message[5] = (byte) (length / 2 % 256);
-        } else {
-            // 写入方式，1是按位，2是按字节，4按字
-            message[3] = 0x02;
-
+        if(address.getType() == AddressType.Bit) {
+        	message[3] = 0x01;
+        	
             // 写入数据的个数
             message[4] = (byte) (length / 256);
             message[5] = (byte) (length % 256);
+        } else {
+            if(resolver.getDataCode() == 0x06 || resolver.getDataCode() == 0x07) {
+                // 写入方式，1是按位，2是按字节，4按字
+                message[3] = 0x04;
+
+                // 写入数据的个数
+                message[4] = (byte) (length / 2 / 256);
+                message[5] = (byte) (length / 2 % 256);
+            } else {
+                // 写入方式，1是按位，2是按字节，4按字
+                message[3] = 0x02;
+
+                // 写入数据的个数
+                message[4] = (byte) (length / 256);
+                message[5] = (byte) (length % 256);
+            }        	
         }
+
 
         // 访问的是DB块
         message[6] = (byte) (resolver.getDbBlock() / 256);
@@ -107,13 +124,30 @@ public class SiemensMessageBody implements Message.MessageBody {
         message[10] = (byte) (resolver.getAddressStart() / 256 % 256);
         message[11] = (byte) (resolver.getAddressStart() % 256);
 
-        // 写入方式
-        message[12] = 0x00;
-        message[13] = 0x04;
+        if(address.getType() == AddressType.Bit) {
+        	if(resolver.getDataCode() == 0x1C) {
+                // 写入方式
+                message[12] = 0x00;
+                message[13] = 0x09;
+        	} else {
+                // 写入方式
+                message[12] = 0x00;
+                message[13] = 0x03;
+        	}
+        	
+            // 计算的长度
+            message[14] = (byte) (length / 256);
+            message[15] = (byte) (length % 256); 
+        } else {
+            // 写入方式
+            message[12] = 0x00;
+            message[13] = 0x04;
 
-        // 计算的长度
-        message[14] = (byte) (length * 8 / 256);
-        message[15] = (byte) (length * 8 % 256);
+            // 计算的长度
+            message[14] = (byte) (length * 8 / 256);
+            message[15] = (byte) (length * 8 % 256);        	
+        }
+
 
         System.arraycopy(address.getData(), 0, message, 16, length);
         return new SiemensMessageBody(message);
