@@ -119,7 +119,7 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
 
     @Override
     public void close() {
-        if(this.start) {
+        if(this.isStart()) {
             this.start = false;
             List<IotClient> clients = this.clientManager.clients();
             if(CollectionUtil.isNotEmpty(clients)) {
@@ -254,21 +254,25 @@ public abstract class SocketClientComponent<M extends ClientMessage, R extends R
      * @param config
      */
     public SocketClient createNewClientAndConnect(ClientConnectProperties config) {
-        SocketClient newClient = createNewClient(config);
-        newClient.init(null);
+        if(isStart()) {
+            SocketClient newClient = createNewClient(config);
+            newClient.init(null);
 
-        // 创建连接
-        ChannelFuture connect = newClient.connect();
-        boolean await = connect.awaitUninterruptibly(config.getConnectTimeout());
-        if(!await) {
-            throw new FrameworkException("连接超时["+config.getConnectTimeout()+"]");
+            // 创建连接
+            ChannelFuture connect = newClient.connect();
+            boolean await = connect.awaitUninterruptibly(config.getConnectTimeout());
+            if(!await) {
+                throw new FrameworkException("连接超时["+config.getConnectTimeout()+"]");
+            }
+
+            if(!connect.isSuccess()) {
+                throw new ProtocolException("连接异常", connect.cause());
+            }
+
+            return newClient;
+        } else {
+            throw new IllegalStateException("创建客户端失败, 组件已关闭("+getName()+")");
         }
-
-        if(!connect.isSuccess()) {
-            throw new ProtocolException("连接异常", connect.cause());
-        }
-
-        return newClient;
     }
 
     @Override

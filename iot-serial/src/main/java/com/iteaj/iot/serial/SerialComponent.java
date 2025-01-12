@@ -67,12 +67,15 @@ public class SerialComponent extends ConcurrentStorageManager<String, IotClient>
 
     @Override
     public void start(Object config) {
-        this.startTime = System.currentTimeMillis();
+        if(!isStart()) {
+            this.start = true;
+            this.startTime = System.currentTimeMillis();
 
-        if(this.getConfig() != null) {
-            SerialClient newClient = this.createNewClient(this.getConfig());
-            newClient.init(null);
-            newClient.connect();
+            if(this.getConfig() != null) {
+                SerialClient newClient = this.createNewClient(this.getConfig());
+                newClient.init(null);
+                newClient.connect();
+            }
         }
     }
 
@@ -138,34 +141,32 @@ public class SerialComponent extends ConcurrentStorageManager<String, IotClient>
 
     @Override
     public SerialClient createNewClient(ClientConnectProperties config) {
-        IotClient client = this.getClient(config);
-        if(client == null) {
-            client = new SerialClient(this, (SerialConnectProperties) config);
-        }
+        if(isStart()) {
+            IotClient client = this.getClient(config);
+            if(client == null) {
+                client = new SerialClient(this, (SerialConnectProperties) config);
+            }
 
-        return (SerialClient) client;
+            return (SerialClient) client;
+        } else {
+            throw new IllegalStateException("创建客户端失败, 组件已关闭("+getName()+")");
+        }
     }
 
     public SerialClient createNewClientAndConnect(ClientConnectProperties config) {
-        IotClient client = this.getClient(config);
-        if(client == null) {
-            client = new SerialClient(this, (SerialConnectProperties) config);
-        }
+        SerialClient client = createNewClient(config);
 
         client.init(null);
         client.connect();
-        return (SerialClient) client;
+        return client;
     }
 
     public SerialClient createNewClientAndConnect(ClientConnectProperties config, SerialPortDataListener listener) {
-        IotClient client = this.getClient(config);
-        if(client == null) {
-            client = new SerialClient(this, (SerialConnectProperties) config);
-        }
+        SerialClient client = createNewClient(config);
 
         client.init(listener);
         client.connect();
-        return (SerialClient) client;
+        return client;
     }
 
     public SerialEventProtocolHandle getProtocolHandle() {
