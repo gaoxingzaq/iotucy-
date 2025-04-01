@@ -48,15 +48,4 @@ public class MqttGatewayConnectProperties extends MqttConnectProperties {
         this.qoS = qoS;
     }
 
-    @Override
-    public String toString() {
-        StringBuilder sb = new StringBuilder("MqttGatewayConnectProperties{")
-                .append("topic='").append(getTopic()).append("', ")
-                .append("qos='").append(getQoS()).append("', ")
-                .append("clientId='").append(getClientId()).append("', ")
-                .append("version='").append(getVersion()).append("', ")
-                .append("host='").append(getHost()).append(":").append(getPort())
-                .append('}');
-        return sb.toString();
-    }
 }
