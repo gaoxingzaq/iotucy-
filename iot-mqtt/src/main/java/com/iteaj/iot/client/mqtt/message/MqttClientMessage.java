@@ -1,6 +1,7 @@
 package com.iteaj.iot.client.mqtt.message;
 
 import com.iteaj.iot.client.ClientMessage;
+import com.iteaj.iot.utils.ByteUtil;
 import io.netty.handler.codec.mqtt.MqttPublishMessage;
 import io.netty.handler.codec.mqtt.MqttQoS;
 
@@ -119,10 +120,11 @@ public abstract class MqttClientMessage extends ClientMessage {
 
     @Override
     public String toString() {
-        return "MqttClientMessage{" +
+        return "{" +
                 "qos=" + qos +
                 ", topic='" + topic + '\'' +
                 ", retained=" + retained +
+                ", payload=" + getMessage() != null ? ByteUtil.bytesToHexByFormat(getMessage()) : "null" +
                 '}';
     }
 }

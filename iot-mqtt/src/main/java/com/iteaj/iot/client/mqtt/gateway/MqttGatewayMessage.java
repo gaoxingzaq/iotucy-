@@ -34,6 +34,6 @@ public class MqttGatewayMessage extends MqttClientMessage {
 
     @Override
     public String toString() {
-        return "MqttGatewayMessage{message="+ByteUtil.bytesToHexByFormat(getBody().getMessage())+"}";
+        return "{message="+ByteUtil.bytesToHexByFormat(getBody().getMessage())+"}";
     }
 }
