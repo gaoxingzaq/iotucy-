@@ -1,5 +1,6 @@
 package com.iteaj.iot.modbus.client.rtu;
 
+import cn.hutool.core.util.ArrayUtil;
 import com.iteaj.iot.AbstractProtocol;
 import com.iteaj.iot.ProtocolException;
 import com.iteaj.iot.client.ClientConnectProperties;
@@ -16,7 +17,6 @@ import com.iteaj.iot.serial.SerialConnectProperties;
 import com.iteaj.iot.utils.ByteUtil;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
-import org.apache.commons.lang3.ObjectUtils;
 
 import java.util.function.Consumer;
 
@@ -376,7 +376,7 @@ public class ModbusRtuClientProtocol extends AbstractProtocol<ModbusRtuClientMes
      * @return
      */
     public static ModbusRtuClientProtocol buildWrite10(int device, int start, DataFormat format, Object... args) {
-        if(ObjectUtils.isEmpty(args)) {
+        if(ArrayUtil.isEmpty(args)) {
             throw new ModbusProtocolException("未指定要写的内容", ModbusCode.Write10);
         }
 

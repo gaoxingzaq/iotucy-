@@ -1,14 +1,12 @@
 package com.iteaj.iot.utils;
 
 
-import io.netty.buffer.ByteBuf;
-import org.apache.commons.lang3.ArrayUtils;
-import org.apache.commons.lang3.StringUtils;
+import cn.hutool.core.util.ArrayUtil;
+import cn.hutool.core.util.StrUtil;
 
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
-import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
@@ -223,7 +221,7 @@ public class ByteUtil {
 	 * @return
 	 */
 	public static byte[] hexToByte(String hexStr) {
-		if(StringUtils.isBlank(hexStr)) {
+		if(StrUtil.isBlank(hexStr)) {
 			return null;
 		}
 		if(hexStr.length()%2 != 0) {//长度为单数
@@ -250,7 +248,7 @@ public class ByteUtil {
 	 * @param bArray
 	 * @return
 	 */
-	public static final String bytesToHex(byte[] bArray) {
+	public static String bytesToHex(byte[] bArray) {
 		StringBuffer sb = new StringBuffer(bArray.length);
 		String sTemp;
 		for (int i = 0; i < bArray.length; i++) {
@@ -266,7 +264,7 @@ public class ByteUtil {
 	 * @param bArray
 	 * @return
 	 */
-	public static final String bytesToHexByFormat(byte[] bArray) {
+	public static String bytesToHexByFormat(byte[] bArray) {
 		StringBuffer sb = new StringBuffer(bArray.length);
 		String sTemp;
 		for (int i = 0; i < bArray.length; i++) {
@@ -282,18 +280,18 @@ public class ByteUtil {
 	 * @param src
 	 * @return
 	 */
-	public static final String bytesToHex(byte[] src, int offset, int length) {
-		byte[] bArray = ArrayUtils.subarray(src, offset, offset + length);
+	public static String bytesToHex(byte[] src, int offset, int length) {
+		byte[] bArray = ArrayUtil.sub(src, offset, offset + length);
 		return bytesToHex(bArray);
 	}
 
-	public static final String byteToHex(byte value) {
+	public static String byteToHex(byte value) {
 		String s = Integer.toHexString(0xff & value);
 		if(s.length() == 1) return "0"+s;
 		return s;
 	}
 
-	public static final String shortToHex(short value) {
+	public static String shortToHex(short value) {
 		String s = Integer.toHexString(value);
 		switch (s.length()) {
 			case 1: return "000" + s;
@@ -303,7 +301,7 @@ public class ByteUtil {
 		}
 	}
 
-	public static final String intToHex(int value) {
+	public static String intToHex(int value) {
 		String s = Integer.toHexString(value);
 		if(s.length() == 1) return "0"+s;
 		else return s;
@@ -333,7 +331,7 @@ public class ByteUtil {
 	 * @return
 	 */
 	public static String bcdToStr(byte[] src, int offset, int length){
-		byte[] bArray = ArrayUtils.subarray(src, offset, offset + length);
+		byte[] bArray = ArrayUtil.sub(src, offset, offset + length);
 		return bcdToStr(bArray);
 	}
 

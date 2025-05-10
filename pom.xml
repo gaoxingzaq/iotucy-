@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <version>2.7.2</version>
+        <version>3.1.12</version>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
     </parent>
@@ -45,7 +45,6 @@
         <module>iot-server</module>
         <module>iot-redis</module>
         <module>iot-mqtt</module>
-        <module>iot-plc</module>
         <module>iot-tools</module>
         <module>iot-modbus</module>
         <module>iot-serial</module>
@@ -53,15 +52,15 @@
     </modules>
 
     <properties>
-        <reversion>3.1.8</reversion>
-        <java.version>1.8</java.version>
+        <reversion>3.2.0</reversion>
+        <java.version>17</java.version>
         <taos.version>3.0.3</taos.version>
-        <hutool.version>5.7.18</hutool.version>
-        <fastjson.version>1.2.78</fastjson.version>
-        <spring.boot.version>2.7.2</spring.boot.version>
+        <hutool.version>5.8.37</hutool.version>
+        <fastjson.version>2.0.57</fastjson.version>
+        <spring.boot.version>3.1.12</spring.boot.version>
         <jSerialComm.version>2.9.2</jSerialComm.version>
-        <maven.compiler.source>1.8</maven.compiler.source>
-        <maven.compiler.target>1.8</maven.compiler.target>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     </properties>
@@ -86,8 +85,8 @@
         </dependency>
 
         <dependency>
-            <groupId>com.alibaba</groupId>
-            <artifactId>fastjson</artifactId>
+            <groupId>com.alibaba.fastjson2</groupId>
+            <artifactId>fastjson2</artifactId>
             <version>${fastjson.version}</version>
         </dependency>
 
@@ -98,18 +97,29 @@
         </dependency>
         <dependency>
             <groupId>io.netty</groupId>
-            <artifactId>netty-all</artifactId>
+            <artifactId>netty-transport</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.apache.commons</groupId>
-            <artifactId>commons-lang3</artifactId>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-resolver</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-handler</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-codec-http</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-codec-mqtt</artifactId>
         </dependency>
     </dependencies>
 
     <build>
         <plugins>
             <plugin>
-                <version>3.2.1</version>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-source-plugin</artifactId>
                 <!-- 绑定source插件到Maven的生命周期,并在生命周期后执行绑定的source的goal -->

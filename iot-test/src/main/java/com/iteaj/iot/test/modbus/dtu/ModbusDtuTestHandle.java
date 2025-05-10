@@ -1,8 +1,8 @@
 package com.iteaj.iot.test.modbus.dtu;
 
+import cn.hutool.core.util.RandomUtil;
 import com.iteaj.iot.Message;
 import com.iteaj.iot.consts.ExecStatus;
-import com.iteaj.iot.format.ABCDFormat;
 import com.iteaj.iot.format.DataFormat;
 import com.iteaj.iot.format.DataFormatConvert;
 import com.iteaj.iot.modbus.ModbusCommonProtocol;
@@ -26,7 +26,6 @@ import com.iteaj.iot.server.dtu.protocol.DtuDeviceSnProtocol;
 import com.iteaj.iot.test.IotTestHandle;
 import com.iteaj.iot.test.IotTestProperties;
 import com.iteaj.iot.test.TestConst;
-import com.iteaj.iot.test.plc.TestPlcUtils;
 import com.iteaj.iot.utils.ByteUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -93,7 +92,7 @@ public class ModbusDtuTestHandle implements ServerProtocolHandle<DtuDeviceSnProt
 
     @Override
     public void start() throws Exception {
-        short write06 = TestPlcUtils.randomShorts(1)[0];
+        short write06 = Integer.valueOf(RandomUtil.randomInt(Short.MIN_VALUE, Short.MAX_VALUE)).shortValue();
         int write10 = Integer.MAX_VALUE;
         byte[] write0f = new byte[] {(byte) 210}; // 1 1 0 1 0 0 1 0
         ModbusCoilStatus write05 = ModbusCoilStatus.OFF;

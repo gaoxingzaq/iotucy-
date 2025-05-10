@@ -1,6 +1,6 @@
 package com.iteaj.iot.redis.consumer;
 
-import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson2.JSONObject;
 import org.springframework.util.CollectionUtils;
 
 import java.util.Arrays;

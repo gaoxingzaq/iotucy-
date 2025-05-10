@@ -3,7 +3,6 @@ package com.iteaj.iot.test;
 import com.iteaj.iot.server.ServerBootstrapInitializing;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.bootstrap.ServerBootstrap;
-import io.netty.channel.epoll.EpollChannelOption;
 
 public class TestServerInitializing implements ServerBootstrapInitializing {
 

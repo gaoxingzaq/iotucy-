@@ -3,16 +3,10 @@ package com.iteaj.iot;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ClassUtil;
 import cn.hutool.core.util.ReflectUtil;
-import cn.hutool.core.util.TypeUtil;
-import sun.reflect.generics.reflectiveObjects.ParameterizedTypeImpl;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
-import java.lang.reflect.TypeVariable;
-import java.util.Arrays;
-import java.util.Map;
-import java.util.Optional;
 
 /**
  * <p>协议对应的业务处理器</p>
@@ -39,7 +33,7 @@ public interface ProtocolHandle<T extends Protocol> {
         return (Class<T>) ClassUtil.getTypeArgument(getClass());
     }
 
-    static ParameterizedType toParameterizedType(Type type, Class cla) {
+    static ParameterizedType toParameterizedType(Type type, Class<?> cla) {
         ParameterizedType result = null;
         if (type instanceof ParameterizedType) {
             result = (ParameterizedType) type;
@@ -50,11 +44,11 @@ public interface ProtocolHandle<T extends Protocol> {
                 // 如果类没有父类，而是实现一些定义好的泛型接口，则取接口的Type
                 final Type[] genericInterfaces = clazz.getGenericInterfaces();
                 if (ArrayUtil.isNotEmpty(genericInterfaces)) {
-                    for (int i = 0; i < genericInterfaces.length; i++) {
-                        genericSuper = genericInterfaces[i];
-                        if(genericSuper instanceof ParameterizedTypeImpl) {
-                            Class<?> rawType = ((ParameterizedTypeImpl) genericSuper).getRawType();
-                            if(cla.isAssignableFrom(rawType)) {
+                    for (Type genericInterface : genericInterfaces) {
+                        genericSuper = genericInterface;
+                        if(genericSuper instanceof ParameterizedType) {
+                            Type rawType = ((ParameterizedType) genericSuper).getRawType();
+                            if(cla.isAssignableFrom((Class<?>) rawType)) {
                                 break;
                             }
                         }

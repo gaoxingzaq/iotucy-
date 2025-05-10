@@ -1,7 +1,7 @@
 package com.iteaj.iot.client.mqtt.gateway;
 
 import cn.hutool.core.util.StrUtil;
-import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson2.JSON;
 import com.iteaj.iot.client.mqtt.MqttClientException;
 import com.iteaj.iot.client.mqtt.gateway.adapter.MqttGatewayByteHandle;
 import com.iteaj.iot.client.mqtt.gateway.adapter.MqttGatewayJsonHandle;
@@ -42,7 +42,7 @@ public class MqttGatewayProxyMatcher implements ProtocolHandleProxyMatcher {
                  * 发布报文
                  */
                 if(proxy instanceof MqttGatewayJsonHandle) {
-                    final byte[] jsonBytes = JSONObject.toJSONBytes(value);
+                    final byte[] jsonBytes = JSON.toJSONBytes(value);
                     gatewayMessage.setBody(new DefaultMessageBody(jsonBytes));
                 } else if(proxy instanceof MqttGatewayByteHandle) {
                     gatewayMessage.setBody(new DefaultMessageBody((byte[]) value));

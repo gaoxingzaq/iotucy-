@@ -3,9 +3,6 @@ package com.iteaj.iot.test;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.mqtt.MqttConnectProperties;
 import com.iteaj.iot.config.ConnectProperties;
-import com.iteaj.iot.plc.omron.OmronConnectProperties;
-import com.iteaj.iot.plc.siemens.SiemensConnectProperties;
-import com.iteaj.iot.plc.siemens.SiemensModel;
 import com.iteaj.iot.test.client.mutual.MutualType;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
@@ -101,16 +98,6 @@ public class IotTestProperties {
      * modbus tcp Of Rtu 测试
      */
     private ModbusTcpDtuConnectProperties modbusRtuDtu;
-
-    /**
-     * 西门子PLC 协议测试
-     */
-    private TestSiemensConnectProperties siemens;
-
-    /**
-     * 欧姆龙PLC 协议测试
-     */
-    private TestOmronConnectProperties omron;
 
     /**
      * 断路器
@@ -336,51 +323,6 @@ public class IotTestProperties {
         }
     }
 
-    public static class TestSiemensConnectProperties extends SiemensConnectProperties {
-
-        /**
-         * 是否启用测试
-         */
-        private boolean start;
-
-        public TestSiemensConnectProperties() {
-            super("127.0.0.1", SiemensModel.S1200);
-        }
-
-        public TestSiemensConnectProperties(String host, SiemensModel model) {
-            super(host, model);
-        }
-
-        public TestSiemensConnectProperties(String host, Integer port, SiemensModel model) {
-            super(host, port, model);
-        }
-
-        public boolean isStart() {
-            return start;
-        }
-
-        public void setStart(boolean start) {
-            this.start = start;
-        }
-    }
-
-    public static class TestOmronConnectProperties extends OmronConnectProperties {
-
-        private boolean start;
-
-        public TestOmronConnectProperties() {
-            super("127.0.0.1", 9600);
-        }
-
-        public boolean isStart() {
-            return start;
-        }
-
-        public void setStart(boolean start) {
-            this.start = start;
-        }
-    }
-
     public TestMultiConnectConfig getFixed() {
         return fixed;
     }
@@ -403,22 +345,6 @@ public class IotTestProperties {
 
     public void setModbus(TestConnectConfig modbus) {
         this.modbus = modbus;
-    }
-
-    public TestSiemensConnectProperties getSiemens() {
-        return siemens;
-    }
-
-    public void setSiemens(TestSiemensConnectProperties siemens) {
-        this.siemens = siemens;
-    }
-
-    public TestOmronConnectProperties getOmron() {
-        return omron;
-    }
-
-    public void setOmron(TestOmronConnectProperties omron) {
-        this.omron = omron;
     }
 
     public ModbusTcpDtuConnectProperties getModbusTcpDtu() {

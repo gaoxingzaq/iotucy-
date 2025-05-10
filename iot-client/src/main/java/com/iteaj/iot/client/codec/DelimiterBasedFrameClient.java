@@ -1,22 +1,20 @@
 package com.iteaj.iot.client.codec;
 
-import com.iteaj.iot.SocketMessage;
 import com.iteaj.iot.client.ClientConnectProperties;
 import com.iteaj.iot.client.TcpSocketClient;
 import com.iteaj.iot.client.component.TcpClientComponent;
 import com.iteaj.iot.codec.adapter.DelimiterBasedFrameMessageDecoderAdapter;
 import io.netty.buffer.ByteBuf;
-import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandler;
 
 public class DelimiterBasedFrameClient extends TcpSocketClient {
 
-    private int maxFrameLength;
-    private boolean stripDelimiter;
-    private boolean failFast;
-    private ByteBuf[] delimiter;
+    private final int maxFrameLength;
+    private final boolean stripDelimiter;
+    private final boolean failFast;
+    private final ByteBuf[] delimiter;
 
-    public DelimiterBasedFrameClient(TcpClientComponent clientComponent, ClientConnectProperties config
+    public DelimiterBasedFrameClient(TcpClientComponent<?> clientComponent, ClientConnectProperties config
             , int maxFrameLength, boolean stripDelimiter, boolean failFast, ByteBuf... delimiter) {
         super(clientComponent, config);
         this.failFast = failFast;

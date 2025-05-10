@@ -1,13 +1,13 @@
 package com.iteaj.iot.utils;
 
-import org.apache.commons.lang3.RandomUtils;
+import cn.hutool.core.util.RandomUtil;
 
 /**
  * 唯一数据生成器
  */
 public final class UniqueIdGen {
 
-    private static IdWorker worker = new IdWorker(RandomUtils.nextInt(0, 32), RandomUtils.nextInt(0, 32));
+    private static IdWorker worker = new IdWorker(RandomUtil.randomInt(0, 32), RandomUtil.randomInt(0, 32));
 
     public static long nextLong() {
         return worker.nextId();

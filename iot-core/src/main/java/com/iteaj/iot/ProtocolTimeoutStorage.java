@@ -1,6 +1,6 @@
 package com.iteaj.iot;
 
-import org.apache.commons.lang3.StringUtils;
+import cn.hutool.core.util.StrUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -33,7 +33,7 @@ public class ProtocolTimeoutStorage extends ConcurrentStorageManager<String, Pro
     }
 
     public Protocol add(String key, Protocol protocol, long timeout) {
-        if(StringUtils.isBlank(key) || null == protocol) {
+        if(StrUtil.isBlank(key) || null == protocol) {
             throw new IllegalArgumentException("参数错误");
         }
 

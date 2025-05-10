@@ -1,5 +1,6 @@
 package com.iteaj.iot.server.manager;
 
+import cn.hutool.core.util.StrUtil;
 import com.iteaj.iot.*;
 import com.iteaj.iot.client.UnWritableProtocolException;
 import io.netty.channel.Channel;
@@ -7,7 +8,6 @@ import io.netty.channel.ChannelFuture;
 import io.netty.channel.group.DefaultChannelGroup;
 import io.netty.util.concurrent.EventExecutor;
 import io.netty.util.internal.PlatformDependent;
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -160,7 +160,7 @@ public class TcpDeviceManager extends DefaultChannelGroup implements ChannelMana
         if(msg instanceof Protocol) {
             return this.writeAndFlush(equipCode, (Protocol) msg);
         } else {
-            if(StringUtils.isBlank(equipCode)) {
+            if(StrUtil.isBlank(equipCode)) {
                 throw new IllegalArgumentException("设备编号不能为空");
             }
 
@@ -185,7 +185,7 @@ public class TcpDeviceManager extends DefaultChannelGroup implements ChannelMana
 
     @Override
     public Optional<ChannelFuture> writeAndFlush(String equipCode, Protocol protocol) {
-        if(StringUtils.isBlank(equipCode)) {
+        if(StrUtil.isBlank(equipCode)) {
             throw new IllegalArgumentException("设备编号不能为空");
         }
 

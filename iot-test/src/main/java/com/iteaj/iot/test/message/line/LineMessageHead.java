@@ -1,10 +1,10 @@
 package com.iteaj.iot.test.message.line;
 
-import com.alibaba.fastjson.JSONObject;
-import com.alibaba.fastjson.annotation.JSONField;
-import com.alibaba.fastjson.annotation.JSONType;
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONObject;
+import com.alibaba.fastjson2.annotation.JSONField;
+import com.alibaba.fastjson2.annotation.JSONType;
 import com.iteaj.iot.ProtocolType;
-import com.iteaj.iot.test.ProtocolTypeDeserialize;
 import com.iteaj.iot.test.SystemInfo;
 import com.iteaj.iot.test.TestProtocolType;
 import com.iteaj.iot.test.message.TMessageHead;
@@ -36,7 +36,7 @@ public class LineMessageHead extends TMessageHead {
     public static LineMessageHead buildHeader(String equipCode, String messageId, ProtocolType type, SystemInfo payload) {
         LineMessageHead lineMessageHead = new LineMessageHead(equipCode, messageId, type);
         lineMessageHead.setPayload(payload);
-        byte[] bytes = JSONObject.toJSONBytes(lineMessageHead);
+        byte[] bytes = JSON.toJSONBytes(lineMessageHead);
 
         lineMessageHead.setMessage(bytes);
         return lineMessageHead;

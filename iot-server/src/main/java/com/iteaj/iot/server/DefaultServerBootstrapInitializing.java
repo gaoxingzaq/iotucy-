@@ -3,7 +3,6 @@ package com.iteaj.iot.server;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.ChannelOption;
-import io.netty.channel.epoll.EpollChannelOption;
 
 public class DefaultServerBootstrapInitializing implements ServerBootstrapInitializing {
 
@@ -13,7 +12,6 @@ public class DefaultServerBootstrapInitializing implements ServerBootstrapInitia
         bootstrap.option(ChannelOption.SO_RCVBUF, 2 * 1024 * 1024)
                 // 设置写缓冲区为1M
                 .option(ChannelOption.SO_SNDBUF, 1024 * 1024)
-                .option(EpollChannelOption.SO_REUSEPORT, true)
                 .option(ChannelOption.SO_BROADCAST, true);
     }
 

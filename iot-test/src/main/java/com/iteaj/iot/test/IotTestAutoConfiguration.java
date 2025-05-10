@@ -9,8 +9,6 @@ import com.iteaj.iot.modbus.client.rtu.ModbusRtuClientComponent;
 import com.iteaj.iot.modbus.client.tcp.ModbusTcpClientComponent;
 import com.iteaj.iot.modbus.server.dtu.ModbusRtuForDtuServerComponent;
 import com.iteaj.iot.modbus.server.dtu.ModbusTcpForDtuServerComponent;
-import com.iteaj.iot.plc.omron.OmronComponent;
-import com.iteaj.iot.plc.siemens.SiemensS7Component;
 import com.iteaj.iot.serial.SerialComponent;
 import com.iteaj.iot.server.ServerBootstrapInitializing;
 import com.iteaj.iot.server.dtu.DtuMessageType;
@@ -31,8 +29,6 @@ import com.iteaj.iot.test.modbus.dtu.ModbusRtuForDtuClientTestComponent;
 import com.iteaj.iot.test.modbus.dtu.ModbusTcpForDtuClientTestComponent;
 import com.iteaj.iot.test.mqtt.MqttClientTestComponent;
 import com.iteaj.iot.test.mqtt.MqttClientTestHandle;
-import com.iteaj.iot.test.plc.omron.OmronTcpTestHandle;
-import com.iteaj.iot.test.plc.siemens.SiemensS7TestHandle;
 import com.iteaj.iot.test.server.api.ApiTestServerComponent;
 import com.iteaj.iot.test.server.breaker.BreakerServerComponent;
 import com.iteaj.iot.test.server.fixed.FixedLengthClientRequestHandle;
@@ -151,34 +147,6 @@ public class IotTestAutoConfiguration {
     @ConditionalOnBean(MqttClientTestComponent.class)
     public MqttClientTestHandle mqttClientTestHandle() {
         return new MqttClientTestHandle();
-    }
-
-    /**
-     * 西门子S7-200组件
-     * @return
-     */
-    @Bean
-    @ConditionalOnExpression("${iot.test.client:false} and ${iot.test.siemens.start:false}")
-    public SiemensS7Component siemensS7Component() {
-        return new SiemensS7Component(properties.getSiemens());
-    }
-
-    @Bean
-    @ConditionalOnBean(SiemensS7Component.class)
-    public SiemensS7TestHandle siemensS7TestHandle() {
-        return new SiemensS7TestHandle();
-    }
-
-    @Bean
-    @ConditionalOnExpression("${iot.test.client:false} and ${iot.test.omron.start:false}")
-    public OmronComponent omronComponent() {
-        return new OmronComponent(properties.getOmron());
-    }
-
-    @Bean
-    @ConditionalOnBean(OmronComponent.class)
-    public OmronTcpTestHandle omronTcpTestHandle() {
-        return new OmronTcpTestHandle();
     }
 
     /*********************************************  Modbus Tcp And DTU  *******************************/

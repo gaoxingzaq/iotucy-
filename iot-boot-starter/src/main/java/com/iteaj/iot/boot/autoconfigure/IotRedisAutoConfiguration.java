@@ -1,6 +1,6 @@
 package com.iteaj.iot.boot.autoconfigure;
 
-import com.alibaba.fastjson.support.spring.FastJsonRedisSerializer;
+import com.alibaba.fastjson2.support.spring6.data.redis.GenericFastJsonRedisSerializer;
 import com.iteaj.iot.redis.IotRedis;
 import com.iteaj.iot.redis.IotRedisProperties;
 import com.iteaj.iot.redis.consumer.ListConsumer;
@@ -20,7 +20,6 @@ import org.springframework.core.annotation.Order;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 import java.util.List;
 import java.util.concurrent.Executor;
@@ -40,7 +39,7 @@ public class IotRedisAutoConfiguration {
         template.setConnectionFactory(factory);
 
         // FastJsonRedisSerializer
-        FastJsonRedisSerializer<Object> fastJsonRedisSerializer = new FastJsonRedisSerializer<>(Object.class);
+        GenericFastJsonRedisSerializer fastJsonRedisSerializer = new GenericFastJsonRedisSerializer();
 
         StringRedisSerializer stringSerial = new StringRedisSerializer();
 
@@ -53,7 +52,7 @@ public class IotRedisAutoConfiguration {
         // redis hash value 序列化方式使用jackson
         template.setHashValueSerializer(fastJsonRedisSerializer);
 
-        return IotRedis.wrapper.template = template;
+        return IotRedis.RedisTemplateWrapper.template = template;
     }
 
     /**

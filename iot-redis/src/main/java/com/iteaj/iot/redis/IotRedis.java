@@ -4,19 +4,17 @@ import org.springframework.data.redis.core.RedisTemplate;
 
 public interface IotRedis {
 
-    RedisTemplateWrapper wrapper = new RedisTemplateWrapper();
-
-    default RedisTemplate template() {
-        if(wrapper.template == null) {
+    default RedisTemplate<String, Object> template() {
+        if(RedisTemplateWrapper.template == null) {
             throw new IllegalStateException("[RedisTemplate]未完成初始化");
         }
 
-        return wrapper.template;
+        return RedisTemplateWrapper.template;
     }
 
     /**
      */
     class RedisTemplateWrapper {
-        public static RedisTemplate template;
+        public static RedisTemplate<String, Object> template;
     }
 }
