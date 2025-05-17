@@ -52,8 +52,8 @@ public interface ProtocolHandle<T extends Protocol> {
                 if (ArrayUtil.isNotEmpty(genericInterfaces)) {
                     for (int i = 0; i < genericInterfaces.length; i++) {
                         genericSuper = genericInterfaces[i];
-                        if(genericSuper instanceof ParameterizedTypeImpl) {
-                            Class<?> rawType = ((ParameterizedTypeImpl) genericSuper).getRawType();
+                        if(genericSuper instanceof ParameterizedType) {
+                            Class<?> rawType = (Class<?>) ((ParameterizedType) genericSuper).getRawType();
                             if(cla.isAssignableFrom(rawType)) {
                                 break;
                             }
