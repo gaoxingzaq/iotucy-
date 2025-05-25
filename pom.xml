@@ -2,18 +2,17 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-    <modelVersion>4.0.0</modelVersion>
-
     <parent>
         <version>3.1.12</version>
         <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-parent</artifactId>
+        <artifactId>spring-boot-dependencies</artifactId>
     </parent>
 
     <packaging>pom</packaging>
     <groupId>com.iteaj</groupId>
     <artifactId>iot</artifactId>
     <version>${reversion}</version>
+    <modelVersion>4.0.0</modelVersion>
     <url>https://github.com/iteaj/iot.git</url>
 
     <description>基于Netty和Spring Boot的网络通讯框架(物联网)</description>
@@ -57,6 +56,7 @@
         <taos.version>3.0.3</taos.version>
         <hutool.version>5.8.37</hutool.version>
         <fastjson.version>2.0.57</fastjson.version>
+        <netty.version>4.1.110.Final</netty.version>
         <spring.boot.version>3.1.12</spring.boot.version>
         <jSerialComm.version>2.9.2</jSerialComm.version>
         <maven.compiler.source>17</maven.compiler.source>
@@ -97,22 +97,27 @@
         </dependency>
         <dependency>
             <groupId>io.netty</groupId>
+            <version>${netty.version}</version>
             <artifactId>netty-transport</artifactId>
         </dependency>
         <dependency>
             <groupId>io.netty</groupId>
+            <version>${netty.version}</version>
             <artifactId>netty-resolver</artifactId>
         </dependency>
         <dependency>
             <groupId>io.netty</groupId>
+            <version>${netty.version}</version>
             <artifactId>netty-handler</artifactId>
         </dependency>
         <dependency>
             <groupId>io.netty</groupId>
+            <version>${netty.version}</version>
             <artifactId>netty-codec-http</artifactId>
         </dependency>
         <dependency>
             <groupId>io.netty</groupId>
+            <version>${netty.version}</version>
             <artifactId>netty-codec-mqtt</artifactId>
         </dependency>
     </dependencies>
@@ -169,7 +174,6 @@
             <build>
                 <plugins>
                     <plugin>
-                        <version>3.2.0</version>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-javadoc-plugin</artifactId>
                         <executions>
