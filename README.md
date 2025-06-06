@@ -4,7 +4,7 @@ iot-ucy是使用java语言且基于netty, spring boot, redis等开源项目开�
 qq群：616124620
 #### 如果您觉得的还可以点个star让更多开发者了解此项目
 - [框架使用教程](http://doc.iteaj.com/)
-- [演示地址(支持DTU、PLC、MODBUS、串口等调试)](https://iot.iteaj.com/#/login)
+- [演示地址(支持DTU、PLC、MODBUS、串口等调试)](http://iot.iteaj.com/#/login)
 - [后端项目仓库(springboot)](https://gitee.com/iteaj/iboot)
 - [前端项目仓库(vue3+antdv3+vite2)](https://gitee.com/iteaj/ivzone)
 #### 商务合作(qq号：97235681)
